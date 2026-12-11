@@ -248,26 +248,14 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-174 : refuser depuis la fiche (même dialogue, même motif obligatoire que le menu « Déplacer » ; le serveur relit les droits) */}
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
-      {/* D-352 : l'ordre à suivre pour faire une offre (RH de l'offre) */}
-      {rh && ouverte && ["Présélectionné", "Entretien planifié", "Offre envoyée"].includes(fiche.colonne) && !fiche.lectureSeule && <ParcoursOffre colonne={fiche.colonne} signature={fiche.suiviOffre?.signature?.statut ?? null} reponse={fiche.suiviOffre?.reponse ?? null} />}
-      {fiche.suiviOffre && <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />}
-      {/* D-303 (RG-REC-131) : approbation du salaire avant « Offre envoyée » (le bloc se masque s'il n'y a rien à montrer) */}
-      {rh && ouverte && fiche.colonne === "Présélectionné" && <LienCreneaux key={`lc-${fiche.id}`} carteId={fiche.id} onFait={recharger} />}
-      {["Présélectionné", "Entretien planifié", "Offre envoyée"].includes(fiche.colonne) && <ApprobationOffre key={`${fiche.id}-${fiche.colonne}`} carteId={fiche.id} />}
-      {/* RG-REC-118 (D-280) : avis des entretiens en tête de fiche : comptes d'appréciations et extraits de synthèse, jamais une note globale */}
-      {fiche.avis && <AvisEntretiens avis={fiche.avis} onGrille={onGrille} />}
+      {/* D-351 : « Résumé » unique : contact, lecture rapide, correspondance et compétences sous un seul titre (avant : quatre blocs) */}
+      <section aria-labelledby="h-resume" className={s.blocFiche}>
+        <h3 id="h-resume">Résumé</h3>
       {/* D-351 : une phrase dit quoi faire à cette étape (les boutons sont juste dessous) */}
       {ouverte && (() => {
         const t = prochaineEtape(fiche.colonne, { rh: !!rh, entretienAVenir: fiche.entretiens.some((x) => x.statut === "planifie"), entretienRealiseSansGrille: fiche.entretiens.some((x) => x.statut === "realise") && !fiche.avis });
         return t ? <p className={s.prochaineEtape}><strong>Prochaine étape :</strong> {t}</p> : null;
       })()}
-      {/* D-345 : les actions suivantes (entretien, message au candidat) viennent juste sous le statut, avant le profil à lire (Greenhouse, Ashby : l'action en tête de fiche) */}
-      <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
-      {/* RG-REC-120 / RG-REC-126 : message au candidat (action suivante), en carte, avant « Autres informations » */}
-      {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />}
-      {/* D-351 : « Résumé » unique : contact, lecture rapide, correspondance et compétences sous un seul titre (avant : quatre blocs) */}
-      <section aria-labelledby="h-resume" className={s.blocFiche}>
-        <h3 id="h-resume">Résumé</h3>
       {/* D-256 : l'essentiel du contact en une ligne, sans ouvrir « Autres informations » */}
       <p className={s.contactLigne}><a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>{fiche.telephone ? <> · <a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></> : null} · {fiche.source} · {dateFr(fiche.dateCandidature)}</p>
       {/* D-323 : lecture rapide assemblée à partir de la fiche (aucune IA générative), chaque phrase se vérifie plus bas */}
@@ -310,6 +298,16 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
       </div>
       </section>
+      {fiche.criteres && fiche.criteres.length > 0 && (
+        <Banniere statut="attention" role="status">
+          <div>
+            <p><strong>Critère indispensable non rempli</strong> (aide au tri : la décision reste la tienne, aucun refus n&apos;est automatique)</p>
+            <ul>{fiche.criteres.map((c) => <li key={c.question}>{c.question} : attendu « {c.attendue} », réponse « {c.reponse} »</li>)}</ul>
+          </div>
+        </Banniere>
+      )}
+      {/* D-403 : le profil se lit d'abord : le CV (à gauche) et les réponses aux questions du recruteur (à droite) viennent juste après le résumé ; les actions viennent après */}
+      <div className={s.profilDeuxColonnes}>
       {/* D-256 : le CV vient après le résumé (contact, correspondance) et avant les entretiens */}
       <section aria-labelledby="h-cv" className={s.blocFiche}>
         <h3 id="h-cv">CV</h3>
@@ -340,6 +338,15 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         )}
         {message && <Banniere statut="info"><p>{message}</p></Banniere>}
       </section>
+        <div className={s.pile}>
+      {fiche.reponses && fiche.reponses.length > 0 && (
+        <section aria-labelledby="h-reponses" className={s.blocFiche}>
+          <h3 id="h-reponses">Réponses aux questions du recruteur ({fiche.reponses.length})</h3>
+          <ul className={s.reponsesQuestions}>
+            {fiche.reponses.map((r) => <li key={r.rang}><span className={s.questionPosee}>{r.question}</span>{r.reponse.includes("\n") ? <ul className={s.reponseDonnee}>{r.reponse.split("\n").map((x) => <li key={x}>{x}</li>)}</ul> : <p className={s.reponseDonnee}>{r.reponse}</p>}</li>)}
+          </ul>
+        </section>
+      )}
       {fiche.documents && fiche.documents.length > 0 && (
         <section aria-labelledby="h-documents" className={s.blocFiche}>
           <h3 id="h-documents">Documents complémentaires</h3>
@@ -357,22 +364,23 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           </ul>
         </section>
       )}
-      {fiche.criteres && fiche.criteres.length > 0 && (
-        <Banniere statut="attention" role="status">
-          <div>
-            <p><strong>Critère indispensable non rempli</strong> (aide au tri : la décision reste la tienne, aucun refus n&apos;est automatique)</p>
-            <ul>{fiche.criteres.map((c) => <li key={c.question}>{c.question} : attendu « {c.attendue} », réponse « {c.reponse} »</li>)}</ul>
-          </div>
-        </Banniere>
-      )}
-      {fiche.reponses && fiche.reponses.length > 0 && (
-        <section aria-labelledby="h-reponses" className={s.blocFiche}>
-          <h3 id="h-reponses">Réponses aux questions du recruteur</h3>
-          <ul className={s.reponsesQuestions}>
-            {fiche.reponses.map((r) => <li key={r.rang}><strong>{r.question}</strong>{r.reponse.includes("\n") ? <ul>{r.reponse.split("\n").map((x) => <li key={x}>{x}</li>)}</ul> : <p>{r.reponse}</p>}</li>)}
-          </ul>
-        </section>
-      )}
+        </div>
+      </div>
+      {/* RG-REC-118 (D-280) : avis des entretiens en tête de fiche : comptes d'appréciations et extraits de synthèse, jamais une note globale */}
+      {fiche.avis && <AvisEntretiens avis={fiche.avis} onGrille={onGrille} />}
+      <div role="group" aria-labelledby="h-actions" className={s.pile}>
+        <h3 id="h-actions" className={s.titreActions}>Actions et suivi</h3>
+      {/* D-352 : l'ordre à suivre pour faire une offre (RH de l'offre) */}
+      {rh && ouverte && ["Présélectionné", "Entretien planifié", "Offre envoyée"].includes(fiche.colonne) && !fiche.lectureSeule && <ParcoursOffre colonne={fiche.colonne} signature={fiche.suiviOffre?.signature?.statut ?? null} reponse={fiche.suiviOffre?.reponse ?? null} />}
+      {fiche.suiviOffre && <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />}
+      {/* D-303 (RG-REC-131) : approbation du salaire avant « Offre envoyée » (le bloc se masque s'il n'y a rien à montrer) */}
+      {rh && ouverte && fiche.colonne === "Présélectionné" && <LienCreneaux key={`lc-${fiche.id}`} carteId={fiche.id} onFait={recharger} />}
+      {["Présélectionné", "Entretien planifié", "Offre envoyée"].includes(fiche.colonne) && <ApprobationOffre key={`${fiche.id}-${fiche.colonne}`} carteId={fiche.id} />}
+      {/* D-345 : les actions suivantes (entretien, message au candidat) viennent juste sous le statut, avant le profil à lire (Greenhouse, Ashby : l'action en tête de fiche) */}
+      <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
+      {/* RG-REC-120 / RG-REC-126 : message au candidat (action suivante), en carte, avant « Autres informations » */}
+      {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />}
+      </div>
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
       {/* D-351 : deux repliables au lieu d'un fourre-tout : coordonnées et message, puis données personnelles */}
       <Repliable resume="Coordonnées et message du candidat">
