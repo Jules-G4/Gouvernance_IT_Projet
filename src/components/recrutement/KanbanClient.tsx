@@ -431,7 +431,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {/* D-300 : date et source sur une seule ligne, pour une carte plus compacte */}
                         <span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && <> · {c.source}</>}</span>
                         {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
-                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}{m.attention ? " · à relancer" : ""}</span>; })()}
+                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}</span>; })()}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
                           <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"

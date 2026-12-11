@@ -5,7 +5,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/recrutement" }));
 import OffresClient from "@/components/recrutement/OffresClient";
-import { OngletCandidature } from "@/components/recrutement/PanneauCandidat";
+import { ColonneIdentite, OngletCandidature } from "@/components/recrutement/PanneauCandidat";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 
 const offre = { id: "o1", intitule: "Chargé SIRH", codeService: "IT", typeContrat: "CDI", niveau: null, description: null, profil: null, competences: [], statut: "publiee", datePublication: "2026-11-10", dateCloture: null, clotureDepassee: false, managerNom: "A. FRANCOIS", posteReference: null, idManager: 4, managerInactif: false, candidatures: 1, kanban: true, mienne: true };
@@ -28,8 +28,10 @@ describe("D-256 fiche candidat", () => {
     comparatif: null, motifAPreciser: false, competencesCv: [], correspondance: { pourcentage: 50, couvertes: ["SQL"], manquantes: ["Paie"], enPlus: [], demandees: 2 }, conservation: { genre: "en_cours" }, historique: [], entretiens: [] } as unknown as FicheVue;
   it("contact en une ligne (mailto, tel) et correspondance en pastilles avec légende courte", () => {
     const h = renderToString(<OngletCandidature fiche={fiche} ouverte recharger={async () => {}} onRectifier={() => {}} onCvSupprime={async () => {}} rh />);
-    expect(h).toContain('href="mailto:marie@exemple.test"');
-    expect(h).toContain('href="tel:0600000000"');
+    // D-411 : le contact est dans la colonne d'identité (à gauche), plus dans le dossier
+    const g = renderToString(<ColonneIdentite fiche={fiche} ouverte rh />);
+    expect(g).toContain('href="mailto:marie@exemple.test"');
+    expect(g).toContain('href="tel:0600000000"');
     expect(h).toContain("lignesMatch");
     expect(h).toContain("Aide à la lecture");
     expect(h).toContain("ne décide de rien");

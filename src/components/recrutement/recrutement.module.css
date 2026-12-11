@@ -555,3 +555,14 @@ form.barreFiltresOffres > ul { flex-basis: 100%; }
 .barreCout { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-2) var(--jules-esp-4); background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
 .titreCout { margin: 0; font-size: var(--jules-t-base, 1rem); }
 .resumeCout { display: flex; flex-wrap: wrap; gap: var(--jules-esp-1) var(--jules-esp-4); margin: 0; }
+
+/* D-411 : fiche candidat en deux colonnes (identité et décision à gauche, dossier à droite) ; sous 900 px, la colonne devient un bandeau au-dessus des onglets */
+.ficheDeuxColonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--jules-esp-4); align-items: start; }
+.ficheDeuxColonnes > * { min-width: 0; }
+.colIdentite { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-carte); }
+.colIdentite p { margin: 0; }
+@media (min-width: 900px) {
+  .ficheDeuxColonnes { grid-template-columns: 280px minmax(0, 1fr); }
+  .colIdentite { position: sticky; top: var(--jules-esp-3); }
+}
+.titreSection { margin: var(--jules-esp-4) 0 0; }
