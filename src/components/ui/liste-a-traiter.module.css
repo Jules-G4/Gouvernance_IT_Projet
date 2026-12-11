@@ -17,3 +17,11 @@
   .nombre { grid-column: 2; grid-row: 2; }
   .action { grid-column: 1 / -1; justify-content: center; }
 }
+
+/* D-405 : variante repliable (fermée par défaut) */
+.repliable > summary { cursor: pointer; list-style: none; min-height: var(--jules-cible-tactile, 44px); }
+.repliable > summary::-webkit-details-marker { display: none; }
+.repliable[open] > summary { margin-bottom: var(--jules-esp-3); }
+.indice { margin-left: auto; color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.indice::before { content: "Afficher ▾"; }
+.repliable[open] .indice::before { content: "Masquer ▴"; }

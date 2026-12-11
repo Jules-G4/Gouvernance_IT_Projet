@@ -15,16 +15,14 @@ export interface LigneATraiter {
   /** Libellé de l'action (bouton). */ action: string;
 }
 
-export default function ListeATraiter({ titre = "À traiter", id, lignes, total, statutTotal = "attention", note }: {
+export default function ListeATraiter({ titre = "À traiter", id, lignes, total, statutTotal = "attention", note, repliable = false }: {
   titre?: string; id: string; lignes: LigneATraiter[]; /** Nombre affiché dans la pastille (défaut : nombre de lignes). */ total?: number; statutTotal?: Statut; note?: string;
+  /** D-405 : bloc replié par défaut derrière son titre et son compteur (la page garde sa place d'abord). */ repliable?: boolean;
 }) {
   if (lignes.length === 0) return null;
-  return (
-    <Carte as="section" aria-labelledby={id} className={s.carte}>
-      <div className={s.entete}>
-        <h2 id={id}>{titre}</h2>
-        <Badge statut={statutTotal}>{total ?? lignes.length}</Badge>
-      </div>
+  const entete = <><h2 id={id}>{titre}</h2><Badge statut={statutTotal}>{total ?? lignes.length}</Badge></>;
+  const corps = (
+    <>
       <ul className={s.liste}>
         {lignes.map((l) => (
           <li key={l.cle}>
@@ -36,6 +34,13 @@ export default function ListeATraiter({ titre = "À traiter", id, lignes, total,
         ))}
       </ul>
       {note && <p className="legende">{note}</p>}
+    </>
+  );
+  return (
+    <Carte as="section" aria-labelledby={id} className={s.carte}>
+      {repliable
+        ? <details className={s.repliable}><summary className={s.entete}>{entete}<span className={s.indice} aria-hidden="true" /></summary>{corps}</details>
+        : <><div className={s.entete}>{entete}</div>{corps}</>}
     </Carte>
   );
 }

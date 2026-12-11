@@ -322,6 +322,17 @@ export async function nbNouvellesCandidatures(ctx: CtxRec): Promise<number | nul
   return count ?? 0;
 }
 
+/** D-407 : offres (les plus chargées d'abord) qui ont des candidatures dans « Nouveau », pour que le raccourci de l'accueil ouvre la bonne file. Mêmes droits que nbNouvellesCandidatures. */
+export async function offresAvecNouveaux(ctx: CtxRec): Promise<string[]> {
+  const vis = await offresDeMesTaches(ctx);
+  if (!vis || vis.length === 0) return [];
+  const { data, error } = await admin().from("candidatures").select("offre_id").eq("colonne", "Nouveau").in("offre_id", vis).limit(2000);
+  if (error) throw new Error("nouveaux");
+  const n = new Map<string, number>();
+  for (const x of data ?? []) n.set(x.offre_id as string, (n.get(x.offre_id as string) ?? 0) + 1);
+  return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+}
+
 /**
  * D-226 : candidats auxquels on peut planifier un entretien depuis le calendrier (candidatures encore actives des offres que la personne gère :
  * RH = offres qu'il a créées ; manager = ses offres). Le serveur re-contrôle les droits à la planification (`planifierEntretien`).

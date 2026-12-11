@@ -52,6 +52,20 @@ async function lireObjets(octets: Uint8Array): Promise<Map<number, Objet>> {
     }
     objets.set(num, { dict, flux });
   }
+  // D-406 : PDF récents (Word, LibreOffice, Chromium récents) : les dictionnaires (polices, pages, ressources) sont rangés dans des flux d'objets compressés
+  for (const o of [...objets.values()]) {
+    if (!o.flux || !/\/Type\s*\/ObjStm/.test(o.dict)) continue;
+    const n = Number(/\/N\s+(\d+)/.exec(o.dict)?.[1] ?? 0);
+    const premier = Number(/\/First\s+(\d+)/.exec(o.dict)?.[1] ?? 0);
+    if (!n || !premier) continue;
+    const texte = dec.decode(o.flux);
+    const entete = texte.slice(0, premier).trim().split(/\s+/).map(Number);
+    for (let i = 0; i < n && 2 * i + 1 < entete.length; i++) {
+      const debut = premier + entete[2 * i + 1];
+      const fin = 2 * i + 3 < entete.length ? premier + entete[2 * i + 3] : texte.length;
+      if (!objets.has(entete[2 * i])) objets.set(entete[2 * i], { dict: texte.slice(debut, fin), flux: null });
+    }
+  }
   return objets;
 }
 
@@ -124,19 +138,34 @@ function decoderChaine(brut: string, table: TableCodes | null, hex: boolean): st
 function texteDuFlux(contenu: string, polices: Map<string, TableCodes>): string {
   let sortie = "";
   let table: TableCodes | null = null;
-  const jetons = /\/([A-Za-z0-9_.+-]+)\s+[\d.]+\s+Tf|\[((?:[^\]\\]|\\.)*)\]\s*TJ|\(((?:[^()\\]|\\.|\((?:[^()\\]|\\.)*\))*)\)\s*(?:Tj|'|")|<([0-9A-Fa-f\s]+)>\s*Tj|(T\*|Td|TD|ET|Tm)\b/g;
+  let taille = 10;
+  let derniereY: number | null = null;
+  // D-406 : un saut de ligne seulement quand la position verticale change ; un déplacement horizontal sur la même ligne (lettres ou mots placés un à un) ne coupe pas le mot
+  const fin = (c: string) => sortie.length === 0 || sortie.endsWith("\n") || sortie.endsWith(c);
+  const num = "(-?\\d*\\.?\\d+)";
+  const jetons = new RegExp(
+    `\\/([A-Za-z0-9_.+-]+)\\s+([\\d.]+)\\s+Tf|\\[((?:[^\\]\\\\]|\\\\.)*)\\]\\s*TJ|\\(((?:[^()\\\\]|\\\\.|\\((?:[^()\\\\]|\\\\.)*\\))*)\\)\\s*(?:Tj|'|")|<([0-9A-Fa-f\\s]+)>\\s*Tj|${num}\\s+${num}\\s+(Td|TD)\\b|${num}\\s+${num}\\s+${num}\\s+${num}\\s+${num}\\s+${num}\\s+Tm\\b|(T\\*|ET)\\b`, "g");
   let m: RegExpExecArray | null;
   while ((m = jetons.exec(contenu))) {
-    if (m[1] !== undefined) table = polices.get(m[1]) ?? null;
-    else if (m[2] !== undefined) {
-      for (const p of m[2].matchAll(/\(((?:[^()\\]|\\.)*)\)|<([0-9A-Fa-f\s]+)>|(-?\d+(?:\.\d+)?)/g)) {
+    if (m[1] !== undefined) { table = polices.get(m[1]) ?? null; taille = Number(m[2]) || taille; }
+    else if (m[3] !== undefined) {
+      for (const p of m[3].matchAll(/\(((?:[^()\\]|\\.)*)\)|<([0-9A-Fa-f\s]+)>|(-?\d+(?:\.\d+)?)/g)) {
         if (p[1] !== undefined) sortie += decoderChaine(p[1], table, false);
         else if (p[2] !== undefined) sortie += decoderChaine(p[2], table, true);
-        else if (p[3] !== undefined && Number(p[3]) < -200) sortie += " ";
+        else if (p[3] !== undefined && Number(p[3]) < -200 && !fin(" ")) sortie += " ";
       }
-    } else if (m[3] !== undefined) sortie += decoderChaine(m[3], table, false);
-    else if (m[4] !== undefined) sortie += decoderChaine(m[4], table, true);
-    else if (m[5] !== undefined) sortie += m[5] === "Td" || m[5] === "TD" || m[5] === "T*" || m[5] === "ET" || m[5] === "Tm" ? "\n" : "";
+    } else if (m[4] !== undefined) sortie += decoderChaine(m[4], table, false);
+    else if (m[5] !== undefined) sortie += decoderChaine(m[5], table, true);
+    else if (m[6] !== undefined) {
+      const tx = Number(m[6]), ty = Number(m[7]);
+      if (Math.abs(ty) > 0.5) { if (!fin("\n")) sortie += "\n"; }
+      else if (tx > 4 * taille && !fin(" ")) sortie += " ";
+    } else if (m[9] !== undefined) {
+      const y = Number(m[14]);
+      if (derniereY !== null && Math.abs(y - derniereY) > 0.5) { if (!fin("\n")) sortie += "\n"; }
+      else if (derniereY !== null && !fin(" ")) sortie += " ";
+      derniereY = y;
+    } else if (m[15] !== undefined) { if (m[15] === "T*" && !fin("\n")) sortie += "\n"; }
   }
   return NET(sortie);
 }
@@ -160,12 +189,18 @@ export async function extraireTextePdf(octets: Uint8Array): Promise<string> {
       }
     }
     const polices = new Map<string, TableCodes>();
+    const lirePolices = (bloc: string) => {
+      for (const p of bloc.matchAll(/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+\d+\s+R/g)) {
+        const t = tableDePolice.get(Number(p[2]));
+        if (t && !polices.has(p[1])) polices.set(p[1], t);
+      }
+    };
     for (const o of objets.values()) {
-      for (const bloc of o.dict.matchAll(/\/Font\s*<<([^>]*(?:<<[^>]*>>[^>]*)*)>>/g)) {
-        for (const p of bloc[1].matchAll(/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+\d+\s+R/g)) {
-          const t = tableDePolice.get(Number(p[2]));
-          if (t && !polices.has(p[1])) polices.set(p[1], t);
-        }
+      for (const bloc of o.dict.matchAll(/\/Font\s*<<([^>]*(?:<<[^>]*>>[^>]*)*)>>/g)) lirePolices(bloc[1]);
+      // D-406 : dictionnaire de polices référencé (/Font 24 0 R), cas de LibreOffice
+      for (const ref of o.dict.matchAll(/\/Font\s+(\d+)\s+\d+\s+R/g)) {
+        const cible = objets.get(Number(ref[1]));
+        if (cible) lirePolices(cible.dict);
       }
     }
     // 2. flux de contenu (ceux qui contiennent un bloc de texte)
