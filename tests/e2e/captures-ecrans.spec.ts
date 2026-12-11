@@ -46,9 +46,10 @@ for (const [largeur, hauteur] of [[1440, 900], [390, 844]] as const) {
             await offre.click({ timeout: 8000 });
             await page.waitForURL(/\/recrutement\/offres\//);
             await prise(page, `${compte}-${largeur}-kanban`);
-            const carte = page.getByText(/Reçue le/).first();
-            await carte.click({ timeout: 6000 });
-            await page.getByRole("tab", { name: "Dossier" }).waitFor({ timeout: 15000 }); // D-411 : la fiche est ouverte avant la capture
+            const carte = page.locator('button[class*="carteNom"]').first(); // le nom ouvre la fiche
+            await carte.waitFor({ state: "visible", timeout: 20000 });
+            await carte.click({ timeout: 10000 });
+            await page.getByRole("tab", { name: "Dossier" }).waitFor({ timeout: 20000 }).catch(async () => { await prise(page, `${compte}-${largeur}-fiche-echec`); throw new Error("onglet Dossier absent"); }); // D-411 : la fiche est ouverte avant la capture
             await page.waitForTimeout(800);
             await prise(page, `${compte}-${largeur}-fiche-candidat`);
           } catch (e) { absents.push(`kanban/fiche: ${String(e).slice(0, 80)}`); }
