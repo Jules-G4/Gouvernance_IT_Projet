@@ -46,7 +46,7 @@ import { prochaineEtape } from "@/lib/recrutement/prochaine-etape";
 import ParcoursOffre from "./ParcoursOffre";
 import s from "./recrutement.module.css";
 
-type Onglet = "candidature" | "notes" | "historique";
+type Onglet = "candidature" | "entretiens" | "suivi";
 const LIBELLE_EVENEMENT: Record<string, string> = { motif_precise: "Motif précisé", creation: "Candidature créée", creation_vivier: "Candidature créée depuis le vivier", avance: "Avancée", retour: "Retour en arrière", refus: "Refus", integration: "Intégration", cloture_auto: "Clôture automatique" };
 
 export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste, onRefuser, grilleInitiale, barre, pied, navigation }: { /** D-279 : candidat précédent / suivant du tableau (ordre des colonnes), touches ← et → ; absent = pas de navigation. */ navigation?: { position: number; total: number; precedent: (() => void) | null; suivant: (() => void) | null; /** D-288 : ids des fiches voisines, préchargées. */ voisins?: string[] }; /** D-184 : barre collée en bas à droite de la fenêtre (boutons du tri pour qui préfère cliquer). */ pied?: React.ReactNode; /** D-179 : barre d'actions du mode tri (compteur, Présélectionner, Refuser, Passer). */ barre?: React.ReactNode; /** D-178 : ouvre directement la grille de cet entretien (depuis le calendrier). */ grilleInitiale?: string; carte: CarteVue; estRh?: boolean; ouverte: boolean; onFermer: () => void; /** Ouvre le dialogue de refus (motif obligatoire) de l'écran appelant ; absent = pas de bouton. */ onRefuser?: () => void; /** Intitulé de l'offre, pour les modèles de refus. */ poste?: string }) {
@@ -153,10 +153,6 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
             <p>{succes}</p>
           </Banniere>
         )}
-        <OngletsEtat
-          etiquette="Sections de la fiche" actif={onglet} onChoisir={setOnglet}
-          onglets={[{ id: "candidature", libelle: "Candidature" }, { id: "notes", libelle: "Notes et échanges" }, { id: "historique", libelle: "Historique" }]}
-        />
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {/* D-279 : squelette de chargement au lieu d'une phrase seule (la fiche garde sa forme pendant la lecture) */}
         {!fiche && !erreur && (
@@ -164,9 +160,19 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
             <span /><span /><span /><span className="sr-only">Chargement de la fiche</span>
           </div>
         )}
-        {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} rh={estRh === true} grille={grille} onGrille={setGrille} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
-        {fiche && onglet === "notes" && <OngletNotes fiche={fiche} />}
-        {fiche && onglet === "historique" && <OngletHistorique fiche={fiche} />}
+        {/* D-411 : fiche en deux colonnes (identité et décision à gauche, qui ne défilent pas ; dossier à droite en trois onglets). Grille d'entretien ouverte : la colonne d'identité cède la place à la grille. */}
+        <div className={fiche && grille === null ? s.ficheDeuxColonnes : s.pile}>
+          {fiche && grille === null && <ColonneIdentite fiche={fiche} ouverte={ouverte} rh={estRh === true} />}
+          <div className={s.pile}>
+            <OngletsEtat
+              etiquette="Sections de la fiche" actif={onglet} onChoisir={setOnglet}
+              onglets={[{ id: "candidature", libelle: "Dossier" }, { id: "entretiens", libelle: fiche?.avis ? "Entretiens et avis" : "Entretiens" }, { id: "suivi", libelle: "Échanges et historique" }]}
+            />
+            {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} rh={estRh === true} grille={grille} onGrille={setGrille} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
+            {fiche && onglet === "entretiens" && <OngletEntretiens fiche={fiche} ouverte={ouverte} recharger={charger} grille={grille} onGrille={setGrille} />}
+            {fiche && onglet === "suivi" && <><OngletNotes fiche={fiche} /><h3 className={s.titreSection}>Historique</h3><OngletHistorique fiche={fiche} /></>}
+          </div>
+        </div>
       </div>
       )}
       {grille !== null && !rectification && (
@@ -252,13 +258,6 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-351 : « Résumé » unique : contact, lecture rapide, correspondance et compétences sous un seul titre (avant : quatre blocs) */}
       <section aria-labelledby="h-resume" className={s.blocFiche}>
         <h3 id="h-resume">Résumé</h3>
-      {/* D-351 : une phrase dit quoi faire à cette étape (les boutons sont juste dessous) */}
-      {ouverte && (() => {
-        const t = prochaineEtape(fiche.colonne, { rh: !!rh, entretienAVenir: fiche.entretiens.some((x) => x.statut === "planifie"), entretienRealiseSansGrille: fiche.entretiens.some((x) => x.statut === "realise") && !fiche.avis });
-        return t ? <p className={s.prochaineEtape}><strong>Prochaine étape :</strong> {t}</p> : null;
-      })()}
-      {/* D-256 : l'essentiel du contact en une ligne, sans ouvrir « Autres informations » */}
-      <p className={s.contactLigne}><a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>{fiche.telephone ? <> · <a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></> : null} · {fiche.source} · {dateFr(fiche.dateCandidature)}</p>
       {/* D-323 : lecture rapide assemblée à partir de la fiche (aucune IA générative), chaque phrase se vérifie plus bas */}
       {fiche.colonne !== "Refusé" && (
         <div aria-labelledby="h-lecture" role="group">
@@ -368,8 +367,6 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       )}
         </div>
       </div>
-      {/* RG-REC-118 (D-280) : avis des entretiens en tête de fiche : comptes d'appréciations et extraits de synthèse, jamais une note globale */}
-      {fiche.avis && <AvisEntretiens avis={fiche.avis} onGrille={onGrille} />}
       <div role="group" aria-labelledby="h-actions" className={s.pile}>
         <h3 id="h-actions" className={s.titreActions}>Actions et suivi</h3>
       {/* D-352 : l'ordre à suivre pour faire une offre (RH de l'offre) */}
@@ -379,7 +376,6 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {rh && ouverte && fiche.colonne === "Présélectionné" && <LienCreneaux key={`lc-${fiche.id}`} carteId={fiche.id} onFait={recharger} />}
       {["Présélectionné", "Entretien planifié", "Offre envoyée"].includes(fiche.colonne) && <ApprobationOffre key={`${fiche.id}-${fiche.colonne}`} carteId={fiche.id} />}
       {/* D-345 : les actions suivantes (entretien, message au candidat) viennent juste sous le statut, avant le profil à lire (Greenhouse, Ashby : l'action en tête de fiche) */}
-      <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
       {/* RG-REC-120 / RG-REC-126 : message au candidat (action suivante), en carte, avant « Autres informations » */}
       {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />}
       </div>
@@ -506,6 +502,36 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
 const pastilles = (l: string[], statut: "succes" | "erreur" | "information") => (l.length ? <ul className={s.pastilles}>{l.map((x) => <li key={x}><Badge statut={statut} icone={null}>{x}</Badge></li>)}</ul> : <span className="vide">Aucune</span>);
 const liste = (l: string[]) => (l.length ? <ul className={s.liste}>{l.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="vide">Aucune.</p>);
 
+/** D-411 : colonne de gauche de la fiche : étape, correspondance, prochaine étape et contact, toujours visibles (les actions sont dans l'en-tête). */
+export function ColonneIdentite({ fiche, ouverte, rh }: { fiche: FicheVue; ouverte: boolean; rh: boolean }) {
+  const e = etiquetteCandidat(fiche.colonne, fiche.entretiens);
+  const pct = fiche.correspondance?.pourcentage ?? null;
+  const t = ouverte ? prochaineEtape(fiche.colonne, { rh, entretienAVenir: fiche.entretiens.some((x) => x.statut === "planifie"), entretienRealiseSansGrille: fiche.entretiens.some((x) => x.statut === "realise") && !fiche.avis }) : null;
+  return (
+    <aside className={s.colIdentite} aria-label="Identité et décision">
+      <p><span className={s.etiquette} data-ton={e.ton}>{e.texte}</span></p>
+      {pct !== null && <p className={s.correspondance}><strong className={s.pourcentage} data-niveau={niveauCorrespondance(pct)}>{pct} %</strong><span className={s.niveauMatch} data-niveau={niveauCorrespondance(pct)}>{LIBELLE_NIVEAU[niveauCorrespondance(pct)]}</span></p>}
+      {t && <p className={s.prochaineEtape}><strong>Prochaine étape :</strong> {t}</p>}
+      <p className={s.contactLigne}>
+        <a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>
+        {fiche.telephone && <><br /><a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></>}
+        <br />{fiche.source} · reçue le {dateFr(fiche.dateCandidature)}
+      </p>
+    </aside>
+  );
+}
+
+/** D-411 : onglet « Entretiens et avis » : avis des entretiens (RG-REC-118) et planification, sortis du dossier. */
+function OngletEntretiens({ fiche, ouverte, recharger, grille, onGrille }: { fiche: FicheVue; ouverte: boolean; recharger: () => Promise<void>; grille: string | null; onGrille: (id: string | null) => void }) {
+  const modifiable = !fiche.lectureSeule && ouverte;
+  return (
+    <div id="panneau-entretiens" role="tabpanel" aria-labelledby="onglet-entretiens" className={s.pile}>
+      {fiche.avis && <AvisEntretiens avis={fiche.avis} onGrille={onGrille} />}
+      <PlanificationEntretien fiche={fiche} modifiable={modifiable} peutAnnuler={!fiche.lectureSeule} recharger={recharger} grille={grille} onGrille={onGrille} />
+    </div>
+  );
+}
+
 function OngletNotes({ fiche }: { fiche: FicheVue }) {
   const [notes, setNotes] = useState<NoteVue[] | null>(null);
   const [echanges, setEchanges] = useState<EchangeVue[]>([]);
@@ -532,7 +558,7 @@ function OngletNotes({ fiche }: { fiche: FicheVue }) {
     setOccupe(false);
   }
   return (
-    <div id="panneau-notes" role="tabpanel" aria-labelledby="onglet-notes" className={s.pile}>
+    <div id="panneau-suivi" role="tabpanel" aria-labelledby="onglet-suivi" className={s.pile}>
       {notes === null ? <p>Je prépare les notes…</p> : notes.length === 0 ? <p className="vide">Aucune note pour le moment.</p> : (
         <ul className={s.chronologie}>
           {notes.map((n) => <li key={n.id}><span className={s.meta}>{dateHeure(n.quand)} — {n.auteur}{n.auteurInactif ? " (inactif)" : ""}</span><div className={s.note}>{n.texte}</div></li>)}
@@ -552,7 +578,7 @@ function OngletNotes({ fiche }: { fiche: FicheVue }) {
 
 export function OngletHistorique({ fiche }: { fiche: FicheVue }) {
   return (
-    <div id="panneau-historique" role="tabpanel" aria-labelledby="onglet-historique">
+    <div id="historique-candidat">
       <ol className={s.chronologie}>
         {fiche.historique.map((l, i) => (
           <li key={i}>
