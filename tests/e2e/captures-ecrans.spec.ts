@@ -42,11 +42,11 @@ for (const [largeur, hauteur] of [[1440, 900], [390, 844]] as const) {
         if (compte === "rh" || compte === "manager") {
           try {
             await page.goto("/recrutement");
-            const offre = page.locator('a[href^="/recrutement/offres/"]').filter({ hasNot: page.locator("[href*=nouvelle]") }).first();
+            const offre = page.locator('a[href^="/recrutement/offres/"]:visible').filter({ hasNot: page.locator("[href*=nouvelle]") }).first(); // le bloc « À faire » est replié
             await offre.click({ timeout: 8000 });
             await page.waitForURL(/\/recrutement\/offres\//);
             await prise(page, `${compte}-${largeur}-kanban`);
-            const carte = page.locator('[data-candidature], [draggable="true"], article a, a[href*="fiche="]').first();
+            const carte = page.getByText(/Reçue le/).first();
             await carte.click({ timeout: 6000 });
             await page.waitForTimeout(1200);
             await prise(page, `${compte}-${largeur}-fiche-candidat`);
@@ -55,7 +55,7 @@ for (const [largeur, hauteur] of [[1440, 900], [390, 844]] as const) {
         if (compte === "rh") {
           try {
             await page.goto("/onboarding");
-            await page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /départs/i }).first().click({ timeout: 8000 });
+            await page.locator('a[href^="/onboarding/"]:not([href*="/departs"])').first().click({ timeout: 8000 });
             await prise(page, `${compte}-${largeur}-onboarding-fiche`);
           } catch (e) { absents.push(`onboarding fiche: ${String(e).slice(0, 80)}`); }
         }

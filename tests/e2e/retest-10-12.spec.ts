@@ -23,7 +23,7 @@ test("RH : le registre des droits est dans la fiche d'une candidature (Kanban, o
 test("RH : sur la fiche Onboarding, les onglets sont au-dessus du bloc d'informations", async ({ page }) => {
   await seConnecter(page, "rh");
   await page.goto("/onboarding");
-  const lien = page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /départs/i }).first();
+  const lien = page.locator('a[href^="/onboarding/"]:not([href*="/departs"])').first();
   test.skip(!(await lien.count()), "aucun onboarding");
   await lien.click();
   const onglet = page.getByRole("tab", { name: "Checklist" });
