@@ -72,7 +72,7 @@ describe("RG-TBRH-02 : 6 cartes dans l'ordre figé, une région, des titres ; M-
     const t = texte(h);
     expect(h).toContain('aria-labelledby="tbrh-titre"');
     expect(h).toContain('<h2 id="tbrh-titre">Où en est l&#x27;entreprise ?</h2>');
-    expect(t).toContain("Mes tâches te dit quoi faire. Ici, tu vois où en est l'entreprise.");
+    expect(t).toContain("« À faire » te dit quoi faire. Ici, tu vois où en est l'entreprise.");
     const titres = [...h.matchAll(/<h3 id="[^"]*">([^<]+)<\/h3>/g)].map((x) => x[1]);
     expect(titres).toEqual(["Effectifs", "Répartition", "Absences", "Recrutement", "Entretiens", "Onboarding"]);
     expect(t).toContain("73"); // effectifs

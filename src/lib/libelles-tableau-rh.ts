@@ -13,7 +13,7 @@ export const TBRH = {
   titreBloc: "Où en est l'entreprise ?",
   voirTableau: "Voir le tableau de bord",
   masquerTableau: "Masquer le tableau de bord",
-  liaison: "Mes tâches te dit quoi faire. Ici, tu vois où en est l'entreprise.",
+  liaison: "« À faire » te dit quoi faire. Ici, tu vois où en est l'entreprise.",
   cartes: {
     effectifs: "Effectifs", repartition: "Répartition", absences: "Absences", recrutement: "Recrutement", entretiens: "Entretiens", onboarding: "Onboarding",
   } satisfies Record<CarteTbrh, string>,
@@ -80,7 +80,7 @@ export const TBRH = {
 
   // Bulle de Jules (M-TBRH-80 à 84) : cinq phrases fixes, choisies par règle, sans IA ni donnée sensible
   jules: {
-    entretiensEnRetard: "Des entretiens dépassent la date de clôture : tu les retrouves dans Mes tâches.",
+    entretiensEnRetard: "Des entretiens dépassent la date de clôture : tu les retrouves dans « À faire ».",
     petitsGroupes: "Les petits groupes sont regroupés pour protéger les personnes.",
     arrivees: "Des arrivées sont en cours : l'avancement est dans la carte Onboarding.",
     offres: "Des offres sont ouvertes : regarde où en sont les candidatures.",

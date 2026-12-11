@@ -211,10 +211,10 @@ describe("Accueil copilote : manager (D-094, D-095 ; le tableau de bord descend 
 });
 
 describe("Redirection de /absences (D-083 point 6)", () => {
-  it("vue RH : redirigée vers « À traiter »", async () => {
+  it("vue RH : redirigée vers « À faire »", async () => {
     await expect(PageMesAbsences({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/absences/a-valider");
   });
-  it("vue manager : redirigée vers « À traiter »", async () => {
+  it("vue manager : redirigée vers « À faire »", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");
     await expect(PageMesAbsences({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/absences/a-valider");
   });

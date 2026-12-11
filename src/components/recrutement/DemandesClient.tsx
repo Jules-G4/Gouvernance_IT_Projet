@@ -86,7 +86,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
         <Puces
           etiquette="Filtrer les demandes par statut" valeur={filtre} onChange={setFiltre}
           options={[
-            { valeur: "en_attente", libelle: `À traiter (${demandes.filter((d) => d.statut === "en_attente").length})` },
+            { valeur: "en_attente", libelle: `À faire (${demandes.filter((d) => d.statut === "en_attente").length})` },
             { valeur: "acceptee", libelle: `Acceptées (${demandes.filter((d) => d.statut === "acceptee" && !annulee(d)).length})` },
             { valeur: "annulee", libelle: `Offre annulée (${demandes.filter(annulee).length})` },
             { valeur: "refusee", libelle: `Refusées (${demandes.filter((d) => d.statut === "refusee").length})` },
