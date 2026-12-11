@@ -35,3 +35,6 @@
 .barrePetit { fill-opacity: 0.45; }
 .detail { margin-top: var(--jules-esp-3); font-size: var(--jules-t-md); }
 .vide { margin: 0; color: var(--jules-texte-2); }
+
+/* D-408 : lien « Voir le détail » en bas de chaque tuile du tableau de bord (le détail vit dans l'onglet concerné) */
+.tuileLien { margin-top: auto; padding-top: var(--jules-esp-1); font-size: var(--jules-t-sm); }
