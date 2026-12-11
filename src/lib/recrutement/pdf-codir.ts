@@ -30,7 +30,7 @@ export function genererPdfCodir(st: StatistiquesVue, edite: Date, entreprise = "
   p.ligne(40, (y -= 10), 555, y, 1);
 
   const titre = (t: string) => { p.texte(40, (y -= 26), t, 12, true); };
-  const lignes = (l: [string, string][]) => { for (const [k, v] of l) { p.texte(48, (y -= 15), k, 10, true); p.texte(250, y, v, 10); } };
+  const lignes = (l: [string, string][]) => { for (const [k, v] of l) { p.texte(48, (y -= 15), k, 10, true); p.texte(340, y, v, 10); } }; // D-406 : colonne des valeurs décalée, les libellés longs ne chevauchent plus la valeur
 
   titre("Chiffres clés");
   lignes([
@@ -61,12 +61,21 @@ export function genererPdfCodir(st: StatistiquesVue, edite: Date, entreprise = "
   ]);
 
   titre("Sources de candidatures et délai");
-  const src = st.sources.lignes.slice(0, 6);
-  if (src.length === 0) p.texte(48, (y -= 15), "Aucune source sur la période.", 10);
+  // D-406 : toutes les sources sont comptées ; au-delà de 6 lignes, le reste est regroupé en « Autres sources » pour que le total corresponde
+  const toutes = st.sources.lignes;
+  const src = toutes.length > 6 ? toutes.slice(0, 5) : toutes;
+  const reste = toutes.length > 6 ? toutes.slice(5) : [];
+  if (toutes.length === 0) p.texte(48, (y -= 15), "Aucune source sur la période.", 10);
   for (const s of src) {
     const d = st.delaiSources.lignes.find((x) => x.source === s.source);
     p.texte(48, (y -= 14), `${s.source} : ${s.nombre} candidature(s)${s.pourcent === null ? "" : ` (${fr1(s.pourcent)} %)`}${d ? ` · délai ${jours(d.moyenne)}` : ""}`, 10);
   }
+  if (reste.length > 0) {
+    const n = reste.reduce((t, x) => t + x.nombre, 0);
+    const pc = reste.every((x) => x.pourcent !== null) ? reste.reduce((t, x) => t + (x.pourcent as number), 0) : null;
+    p.texte(48, (y -= 14), `Autres sources (${reste.length}) : ${n} candidature(s)${pc === null ? "" : ` (${fr1(pc)} %)`}`, 10);
+  }
+  if (toutes.length > 0) p.texte(48, (y -= 14), `Total : ${st.sources.total} candidature(s)`, 10, true);
 
   p.ligne(40, 60, 555, 60, 0.5);
   for (const [i, l] of couper("Agrégats uniquement : aucune donnée nominative. Les pourcentages sont arrondis. Les sources de moins de 5 recrues n'ont pas de délai.", 100).entries()) p.texte(40, 48 - i * 10, l, 8);

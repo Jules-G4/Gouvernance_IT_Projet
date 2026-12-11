@@ -33,24 +33,23 @@ export const TACHES_MOBILITE: readonly TacheCycle[] = [
 export const tachesArrivee = (interne: boolean): readonly TacheCycle[] =>
   interne ? [...TACHES_MATERIEL.filter((t) => !(TACHES_SANS_SENS_MOBILITE as readonly string[]).includes(t.code)), ...TACHES_MOBILITE] : TACHES_MATERIEL;
 
+/** D-402 : le préavis est calculé (preavis-regles.ts) et la portabilité figure dans le certificat de travail : ces deux étapes ne sont plus à cocher. Les trois documents de sortie se téléchargent depuis le dossier. */
 /** Départ : l'échéance se calcule par rapport à la date de départ. */
 export const TACHES_DEPART: readonly TacheCycle[] = [
-  { code: "preavis", libelle: "Préavis et date de fin confirmés par écrit", decalage: -30, obligatoire: true },
   { code: "transmission", libelle: "Dossiers et missions transmis", decalage: -7, obligatoire: true },
   { code: "entretien", libelle: "Entretien de départ réalisé (facultatif)", decalage: -7, obligatoire: false },
   { code: "solde_cp", libelle: "Solde de congés payés arrêté (indemnité compensatrice s'il en reste)", decalage: -3, obligatoire: true, reference: "L3141-28" },
   { code: "restitution", libelle: "Matériel restitué (ordinateur, badge, téléphone)", decalage: 0, obligatoire: true },
   { code: "acces", libelle: "Comptes et accès désactivés le dernier jour", decalage: 0, obligatoire: true },
-  { code: "certificat", libelle: "Certificat de travail remis", decalage: 0, obligatoire: true, reference: "L1234-19" },
-  { code: "attestation", libelle: "Attestation France Travail remise", decalage: 0, obligatoire: true, reference: "R1234-9" },
-  { code: "solde_tout_compte", libelle: "Solde de tout compte établi et remis", decalage: 0, obligatoire: true, reference: "L1234-20" },
-  { code: "portabilite", libelle: "Portabilité mutuelle et prévoyance expliquée à la personne", decalage: 0, obligatoire: true, reference: "L911-8 (Code de la sécurité sociale)" },
+  { code: "certificat", libelle: "Certificat de travail signé et envoyé", decalage: 0, obligatoire: true, reference: "L1234-19" },
+  { code: "attestation", libelle: "Attestation France Travail transmise (DSN)", decalage: 0, obligatoire: true, reference: "R1234-9" },
+  { code: "solde_tout_compte", libelle: "Reçu pour solde de tout compte signé et remis", decalage: 0, obligatoire: true, reference: "L1234-20" },
   { code: "fiche", libelle: "Date de fin renseignée sur la fiche collaborateur", decalage: 0, obligatoire: true },
 ];
 
 export const MOTIFS_DEPART = [
   { code: "demission", libelle: "Démission" }, { code: "rupture_conventionnelle", libelle: "Rupture conventionnelle" }, { code: "licenciement", libelle: "Licenciement" },
-  { code: "fin_cdd", libelle: "Fin de CDD ou de mission" }, { code: "fin_periode_essai", libelle: "Fin de période d'essai" }, { code: "retraite", libelle: "Départ ou mise à la retraite" },
+  { code: "fin_cdd", libelle: "Fin de CDD ou de mission" }, { code: "fin_alternance", libelle: "Fin d'alternance (apprentissage ou professionnalisation)" }, { code: "fin_periode_essai", libelle: "Fin de période d'essai" }, { code: "retraite", libelle: "Départ ou mise à la retraite" },
   { code: "mutation", libelle: "Mutation" }, { code: "autre", libelle: "Autre" },
 ] as const;
 export const libelleMotifDepart = (code: string) => MOTIFS_DEPART.find((m) => m.code === code)?.libelle ?? code;

@@ -15,6 +15,8 @@ import { FormulaireEntretien } from "./PlanificationEntretien";
 import { FenetreConfirmation, PanneauLateral, Toast } from "@/components/ui/interactifs";
 import { EXPORT } from "@/lib/libelles";
 import ListeAClore from "./ListeAClore";
+import FiltreReponses, { type SelectionReponses, versDemandeReponses } from "./FiltreReponses";
+import type { QuestionOffre } from "@/lib/recrutement/questions-offre";
 import FiltresRecherche, { type OptionFiltre } from "./FiltresRecherche";
 import { annonceColonne, LIBELLES_FILTRES, titreColonne, UNITE_CANDIDATURE } from "@/lib/recrutement/filtre-libelles";
 import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
@@ -49,7 +51,7 @@ function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
 const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Par date de candidature, puis par nom" }];
 
-export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [], demandeId = null }: { kanban: KanbanVue; demandeId?: string | null; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
+export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [], demandeId = null, questions = [] }: { kanban: KanbanVue; demandeId?: string | null; /** D-403 : questions de l'offre (filtre sur les réponses). */ questions?: QuestionOffre[]; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
   // D-381 : le manager consulte seulement (le RH trie, présélectionne et planifie) ; le serveur refuse aussi ces actions
   const { offre, estRh } = kanban;
@@ -155,10 +157,15 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [erreurFiltre, setErreurFiltre] = useState(false);
   const [chargementFiltre, setChargementFiltre] = useState(false);
   const demandeFiltre = useRef<DemandeFiltre>({});
+  // D-403 : filtre sur les réponses aux questions à choix, combiné aux autres filtres
+  const [selReponses, setSelReponses] = useState<SelectionReponses>({});
+  const selReponsesRef = useRef<SelectionReponses>({});
   const rangFiltre = useRef(0);
   const filtreActif = retenus !== null;
 
-  const chercher = useCallback(async (d: DemandeFiltre): Promise<Set<string> | null> => {
+  const chercher = useCallback(async (dBrute: DemandeFiltre): Promise<Set<string> | null> => {
+    const rep = versDemandeReponses(selReponsesRef.current);
+    const d: DemandeFiltre = rep.length ? { ...dBrute, reponses: rep } : dBrute;
     demandeFiltre.current = d;
     const mon = ++rangFiltre.current;
     if (Object.keys(d).length === 0) { setRetenus(null); setMessageFiltre(null); setErreurFiltre(false); setEpinglees(new Set()); return null; }
@@ -349,6 +356,13 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           n={retenus ? retenus.size : kanban.cartes.length} m={kanban.cartes.length} chargement={chargementFiltre} message={messageFiltre} erreurServeur={erreurFiltre}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
+      )}
+      {kanban.cartes.length > 0 && questions.some((q) => q.genre !== "texte") && (
+        <FiltreReponses questions={questions} selection={selReponses} onChange={(sel) => {
+          selReponsesRef.current = sel; setSelReponses(sel);
+          const { reponses: _ignore, ...reste } = demandeFiltre.current; void _ignore;
+          void chercher(reste);
+        }} />
       )}
       {kanban.cartes.filter((x) => x.colonne === "Intégré").map((x) => (
         <Banniere key={x.id} statut="succes"><p><strong>Embauché(e)</strong> : {x.prenom} {x.nom}. Recrutement conclu, l&apos;offre est pourvue.{estRh && <> <Link href="/onboarding">Voir l&apos;onboarding</Link></>}</p></Banniere>

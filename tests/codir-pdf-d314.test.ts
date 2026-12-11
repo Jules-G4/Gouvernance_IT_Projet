@@ -26,6 +26,12 @@ describe("D-314 PDF CODIR", () => {
     expect(t).toContain("+33,3 %");
     expect(t).not.toMatch(/@/);
   });
+  it("D-406 : toutes les sources comptent (reste regroupé en « Autres sources ») et le total est écrit", () => {
+    const lignes = [["LinkedIn", 20], ["Indeed", 8], ["Cooptation", 4], ["Site carrière", 4], ["APEC", 2], ["Forum", 1], ["Interne", 1]].map(([source, nombre]) => ({ source: source as string, nombre: nombre as number, pourcent: (nombre as number) * 2.5 }));
+    const pdf = new TextDecoder("latin1").decode(genererPdfCodir({ ...stats, sources: { total: 40, lignes } } as StatistiquesVue, new Date("2026-12-06T10:00:00Z")));
+    expect(pdf).toMatch(/Autres sources \\\(2\\\) : 2 candidature/);
+    expect(pdf).toContain("Total : 40 candidature");
+  });
   it("tolère l'absence de période précédente et de données", () => {
     const vide = { ...stats, precedent: undefined, goulots: { lignes: [], principal: null }, taux: [], sources: { total: 0, lignes: [] }, cout: { moyen: null, offresComptees: 0, offresSansCout: 0 }, qualite: { ...stats.qualite, eligibles90: 0, satisfaction: null } } as StatistiquesVue;
     expect(() => genererPdfCodir(vide, new Date())).not.toThrow();

@@ -13,9 +13,10 @@ test("RH : le registre des droits est dans la fiche d'une candidature (Kanban, o
   const offre = page.locator('a[href^="/recrutement/offres/"]').first();
   test.skip(!(await offre.count()), "aucune offre");
   await offre.click();
-  const carte = page.locator("[data-carte], article, li").filter({ hasText: /candidature|Nouveau/i }).locator("button, a").first();
+  const carte = page.getByText(/Reçue le/).first();
   test.skip(!(await carte.count()), "aucune carte");
   await carte.click();
+  await expect(page.getByRole("tab", { name: "Candidature" })).toBeVisible({ timeout: 20000 });
   await expect(page.getByRole("heading", { name: "Droits du candidat : registre" })).toBeAttached({ timeout: 20000 });
 });
 

@@ -6,8 +6,8 @@
 import { dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
 import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { useEffect, useRef, useState } from "react";
+import { actionEnregistrerCoutOffre, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
@@ -24,6 +24,8 @@ interface Props {
   demandeId?: string | null;
   managers: PersonneChoix[];
   postes: string[];
+  /** D-402 : poste qui se libère (bouton du dossier de départ) : valeurs de départ, relues et corrigées par la RH. */
+  posteLibere?: { intitule: string; codeService: string | null; typeContrat: string | null; niveau: string | null; idManager: number | null } | null;
   /** D-204 : questions déjà définies (modification d'une offre). */
   questions?: QuestionOffre[];
   /** Date de clôture : seule modification possible hors brouillon avec les autres champs (RG-REC-03 pt 4). */
@@ -32,23 +34,25 @@ interface Props {
 /** D-349 : date de clôture proposée (aujourd'hui + 30 jours, heure de Paris), modifiable. */
 const cloturePropose = () => ajouterJours(dateDuJourParis(), 30);
 
-export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null }: Props) {
+export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
   const [avert, setAvert] = useState<string[]>([]);
   const [occupe, setOccupe] = useState(false);
   const [relu, setRelu] = useState(false);
+  const [cout, setCout] = useState(""); // D-404 : coût de diffusion saisi à la publication
   const [erreurRelu, setErreurRelu] = useState(false);
   const resume = useRef<HTMLDivElement>(null);
   const [v, setV] = useState({
-    intitule: offre?.intitule ?? "", codeService: offre?.codeService ?? "", typeContrat: offre?.typeContrat ?? "", niveau: offre?.niveau ?? "",
+    intitule: offre?.intitule ?? posteLibere?.intitule ?? "", codeService: offre?.codeService ?? (posteLibere?.codeService && (CODES_SERVICE as readonly string[]).includes(posteLibere.codeService) ? posteLibere.codeService : ""),
+    typeContrat: offre?.typeContrat ?? (posteLibere?.typeContrat && (TYPES_CONTRAT as readonly string[]).includes(posteLibere.typeContrat) ? posteLibere.typeContrat : ""), niveau: offre?.niveau ?? (posteLibere?.niveau && (NIVEAUX as readonly string[]).includes(posteLibere.niveau) ? posteLibere.niveau : ""),
     description: offre?.description ?? "", profil: offre?.profil ?? "", competences: (offre?.competences ?? []).join(", "),
     posteReference: offre?.posteReference ?? "", idManager: "", dateCloture: offre?.dateCloture ?? (offre && offre.statut !== "brouillon" ? "" : cloturePropose()), // D-349 : proposition à +30 jours pour une nouvelle offre, une copie ou un brouillon sans date
   });
   const [qs, setQs] = useState<QuestionBrouillon[]>(questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire, attendue: q.attendue ?? "" })));
   const [prerempli, setPrerempli] = useState<string | null>(null);
-  const [manager, setManager] = useState<string>(offre?.idManager && managers.some((m) => m.id === offre.idManager) ? String(offre.idManager) : "");
+  const [manager, setManager] = useState<string>(offre?.idManager && managers.some((m) => m.id === offre.idManager) ? String(offre.idManager) : posteLibere?.idManager && managers.some((m) => m.id === posteLibere.idManager) ? String(posteLibere.idManager) : "");
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
 
   /** D-211 : reprend les informations du poste choisi dans les champs encore VIDES (rien n'est écrasé). */
@@ -67,6 +71,10 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       setPrerempli(`L'offre est pré-remplie à partir de « ${poste} » : relis et modifie ce qui change.`);
     } catch { /* aide seulement : en cas d'échec, la saisie reste libre */ }
   }
+
+  // D-402 : poste qui se libère : on complète les champs vides (description, profil, compétences, questions) avec le modèle du poste, une seule fois
+  useEffect(() => { if (posteLibere?.intitule) void preRemplir(posteLibere.intitule); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function envoyer(publier: boolean) {
     // RG-CAR-03, QRC-15 : publier rend les textes publics ; la case « J'ai relu » est exigée (et revérifiée par le serveur)
@@ -93,6 +101,11 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`);
         return;
       }
+    }
+    // D-404 : coût de diffusion saisi au moment de publier (facultatif) ; en cas d'échec, l'offre est publiée et le coût se renseigne depuis sa page
+    if (publier && cout.trim()) {
+      const c = await actionEnregistrerCoutOffre(r.id, cout).catch(() => null);
+      if (!c || !("statut" in c) || c.statut !== "ok") { routeur.push(`/recrutement/offres/${r.id}`); routeur.refresh(); return; }
     }
     // D-349 : un brouillon enregistré propose « Publier maintenant » sur la liste (bandeau)
     routeur.push(publier ? "/recrutement" : `/recrutement?enregistree=${r.id}`);
@@ -146,6 +159,9 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           <Choix checked={relu} onChange={(e) => { setRelu(e.target.checked); setErreurRelu(false); }} aria-describedby={erreurRelu ? "relu-erreur" : undefined}>J'ai relu : aucun nom de personne, aucun numéro, aucune donnée interne.</Choix>
           {erreurRelu && <MessageErreurChamp id="relu-erreur">Pour publier, coche d'abord cette case : les textes de l'offre seront lisibles par tout le monde.</MessageErreurChamp>}
         </div>
+      )}
+      {(!offre || offre.statut === "brouillon") && (
+        <Champ id="cout-diffusion" libelle="Coût de diffusion, à renseigner si tu diffuses sur des canaux payants (facultatif)" aide="Montant HT total en euros (annonces, cabinet…). Pris en compte à la publication ; modifiable ensuite sur la page de l'offre." inputMode="decimal" value={cout} onChange={(e) => setCout(e.target.value)} />
       )}
       <div className={s.actions}>
         {(!offre || offre.statut === "brouillon") && <Bouton enCours={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}

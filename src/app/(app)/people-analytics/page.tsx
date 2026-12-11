@@ -26,6 +26,14 @@ export const metadata: Metadata = { title: "People analytics" };
 type Params = Record<string, string | string[] | undefined>;
 const ONGLETS = ["synthese", "effectifs", "recrutement", "rapports", "insights"] as const;
 type Onglet = (typeof ONGLETS)[number];
+/** D-408 : un onglet = une question, dite sous les onglets. */
+const QUESTION: Record<Onglet, string> = {
+  synthese: "Où en est-on ? Un chiffre par sujet ; le détail est dans l'onglet concerné.",
+  effectifs: "Qui sommes-nous ? Effectifs, répartitions, évolution et vigilance de rétention.",
+  recrutement: "Comment recrute-t-on ? Candidatures, parcours, sources, délais, coûts et qualité.",
+  rapports: "Je construis ou j'exporte : rapports sur mesure, enregistrés, comparaison avec les références du marché.",
+  insights: "Que regarder avec prudence ? Absentéisme et points de vigilance.",
+};
 
 export default async function PagePeopleAnalytics({ searchParams }: { searchParams: Promise<Params> }) {
   const g = await ouvrirRec();
@@ -68,6 +76,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
           { href: lien("insights"), libelle: "People Insights", actif: o === "insights" },
         ]}
       />
+      <p className="legende" data-question-onglet={o}>{QUESTION[o]}</p>
       {o === "synthese" && <SyntheseDashboard ctx={g.ctx} q={q} />}
       {o === "effectifs" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><EvolutionEffectifs /><VigilanceRetention /></>}
       {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve(filtreRecrutement)} />}

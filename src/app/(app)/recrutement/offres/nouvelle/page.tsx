@@ -3,17 +3,19 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import FormulaireOffre from "@/components/recrutement/FormulaireOffre";
 import { managersActifs, postesDeReference } from "@/lib/recrutement/offres";
+import { posteLibere } from "@/lib/recrutement/cycle";
 import { tracerRefus } from "@/lib/recrutement/contexte";
 import { ouvrirRec, pageErreurRec } from "../../garde";
 
 export const metadata: Metadata = { title: "Nouvelle offre" };
 
-export default async function PageNouvelleOffre() {
+export default async function PageNouvelleOffre({ searchParams }: { searchParams: Promise<{ poste_libere?: string }> }) {
+  const { poste_libere: libere } = await searchParams; // D-402 : identifiant relu côté serveur, RH seulement
   const g = await ouvrirRec();
   if (!("ctx" in g)) return g.page;
   if (!g.ctx.estRh) { await tracerRefus(g.ctx, "offre_page", null, null); return <AccesRefuse />; }
   try {
-    return <FormulaireOffre offre={null} managers={await managersActifs(g.ctx)} postes={await postesDeReference(g.ctx)} />;
+    return <FormulaireOffre offre={null} posteLibere={libere ? await posteLibere(g.ctx, libere) : null} managers={await managersActifs(g.ctx)} postes={await postesDeReference(g.ctx)} />;
   } catch {
     return pageErreurRec();
   }

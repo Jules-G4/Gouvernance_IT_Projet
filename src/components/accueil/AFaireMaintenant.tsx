@@ -26,7 +26,7 @@ import { rappelsCollaborateur, resumeAccueil } from "@/lib/absences/services";
 import { listeEntretiens } from "@/lib/entretiens/entretien";
 import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { donneesBannieres } from "@/lib/donnees-import";
-import { nbNouvellesCandidatures, rappelEntretiens } from "@/lib/recrutement/entretiens";
+import { nbNouvellesCandidatures, offresAvecNouveaux, rappelEntretiens } from "@/lib/recrutement/entretiens";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { listeOffres } from "@/lib/recrutement/offres";
 import { decisionsRecentesDemandes, nbDemandesEnAttente } from "@/lib/recrutement/demandes";
@@ -67,7 +67,13 @@ const sourceEntretiensCollaborateur = () => proteger(async () => {
 /** Manager : les entretiens annuels qu'il conduit (D-141 : plus les siens). */
 const sourceEntretiensGestion = (ordre: number) => proteger(async () => sourceOk(lignesEntretiensGestion(await resumeAccueilEntretiens(await ctxRec()), ordre)));
 /** Candidatures « Nouveau » : le service ne répond que pour le RH et le manager rattaché à l'offre. */
-const sourceCandidatures = (ordre: number) => proteger(async () => sourceOk([ligneCandidatures(await nbNouvellesCandidatures(await ctxRec()), ordre)]));
+const sourceCandidatures = (ordre: number) => proteger(async () => {
+  const ctx = await ctxRec();
+  const n = await nbNouvellesCandidatures(ctx);
+  let offres: string[] = [];
+  try { if (n && n > 0) offres = await offresAvecNouveaux(ctx); } catch { /* sans la liste, le lien retombe sur la page des offres */ }
+  return sourceOk([ligneCandidatures(n, ordre, offres)]);
+});
 /** D-246 : tâches de recrutement du RH (candidatures à trier, refus à préciser, clôtures, demandes de managers), déplacées de la page Recrutement vers l'accueil. Nombres seuls, jamais de nom. */
 const sourceRecrutementRh = (ordre: number) => proteger(async () => {
   const ctx = await ctxRec();

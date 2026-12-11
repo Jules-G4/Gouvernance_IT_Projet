@@ -44,7 +44,6 @@ export function libelleRetourVers(url: string | undefined): string | null {
   const table: [RegExp, string][] = [
     [/^\/$/, "Retour à l'accueil"],
     [/^\/recrutement$/, "Retour aux offres"],
-    [/^\/recrutement\/pipeline$/, "Retour aux offres par candidature"],
     [/^\/recrutement\/demandes$/, "Retour aux demandes"],
     [/^\/recrutement\/vivier$/, "Retour au vivier"],
     [/^\/recrutement\/calendrier$/, "Retour au calendrier"],

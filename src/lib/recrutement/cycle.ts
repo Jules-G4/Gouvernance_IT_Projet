@@ -7,6 +7,8 @@ import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Ech
 import {
   avancement, MOTIFS_DEPART, obligatoiresDepart, TACHES_DEPART, tachesArrivee, validerDepart, vueCycle, type TacheVueCycle,
 } from "./cycle-regles";
+import { calculerPreavis, type Preavis } from "./preavis-regles";
+import { documentsDeSortie, estTypeDocumentSortie, type DocumentSortie, type DonneesSortie } from "./documents-sortie";
 
 // ---------------------------------------------------------------------------
 // Matériel et accès IT d'une arrivée
@@ -53,15 +55,16 @@ export async function arriveesMaterielEnRetard(ctx: CtxRec): Promise<number> {
 // ---------------------------------------------------------------------------
 // Départs (offboarding)
 // ---------------------------------------------------------------------------
-export interface DepartLigne { id: number; nom: string; poste: string | null; dateDepart: string; motif: string; statut: "en_cours" | "termine" | "annule"; faites: number; total: number; enRetard: number }
-export interface PersonneDepart { id: number; libelle: string }
+export interface DepartLigne { id: number; nom: string; poste: string | null; dateDepart: string; motif: string; statut: "en_cours" | "termine" | "annule"; faites: number; total: number; enRetard: number; /** D-402 : dossier ouvert automatiquement (fin de CDD ou d'alternance). */ auto: boolean }
+/** D-402 : `contrat` et `fin` servent à proposer le motif et la date, la recherche se fait dans le navigateur sur cette liste (la RH voit déjà toutes ces personnes). */
+export interface PersonneDepart { id: number; libelle: string; contrat: string | null; categorie: string | null; embauche: string; fin: string | null }
 
 export async function listeDeparts(ctx: CtxRec): Promise<{ statut: "ok"; departs: DepartLigne[]; personnes: PersonneDepart[] } | Refus> {
   if (!ctx.estRh) { await tracerRefus(ctx, "depart_liste", null, null); return refuse; }
   const a = admin();
-  const d = await a.from("departs").select("id_collaborateur, date_depart, motif, statut").order("date_depart", { ascending: true }).limit(500);
+  const d = await a.from("departs").select("id_collaborateur, date_depart, motif, statut, ouvert_par").order("date_depart", { ascending: true }).limit(500);
   const lignes = d.error ? [] : d.data ?? []; // migration 36 non appliquée : liste vide
-  const col = await a.from("collaborateurs").select("id_collaborateur, prenom, nom, intitule_poste, date_embauche, date_fin_contrat").limit(5000);
+  const col = await a.from("collaborateurs").select("id_collaborateur, prenom, nom, intitule_poste, date_embauche, date_fin_contrat, type_contrat, categorie").limit(5000);
   if (col.error) throw new Error("collaborateurs");
   const parId = new Map((col.data ?? []).map((x) => [x.id_collaborateur as number, x]));
   const t = lignes.length ? await a.from("departs_taches").select("id_collaborateur, code").in("id_collaborateur", lignes.map((x) => x.id_collaborateur as number)) : { data: [], error: null };
@@ -72,26 +75,62 @@ export async function listeDeparts(ctx: CtxRec): Promise<{ statut: "ok"; departs
     const p = parId.get(x.id_collaborateur as number);
     if (!p) return [];
     const av = avancement(vueCycle(TACHES_DEPART, x.date_depart as string, faites.get(x.id_collaborateur as number) ?? [], ctx.dateRef));
-    return [{ id: p.id_collaborateur as number, nom: `${p.prenom} ${p.nom}`, poste: (p.intitule_poste as string | null) ?? null, dateDepart: x.date_depart as string, motif: x.motif as string, statut: x.statut as DepartLigne["statut"], faites: av.faites, total: av.total, enRetard: x.statut === "en_cours" ? av.enRetard : 0 }];
+    return [{ id: p.id_collaborateur as number, nom: `${p.prenom} ${p.nom}`, poste: (p.intitule_poste as string | null) ?? null, dateDepart: x.date_depart as string, motif: x.motif as string, statut: x.statut as DepartLigne["statut"], faites: av.faites, total: av.total, enRetard: x.statut === "en_cours" ? av.enRetard : 0, auto: x.ouvert_par === null }];
   });
   const personnes = (col.data ?? [])
     .filter((p) => (p.date_embauche as string) <= ctx.dateRef && (!p.date_fin_contrat || (p.date_fin_contrat as string) >= ctx.dateRef) && !enCours.has(p.id_collaborateur as number))
-    .map((p) => ({ id: p.id_collaborateur as number, libelle: `${p.nom} ${p.prenom}${p.intitule_poste ? `, ${p.intitule_poste}` : ""}` })).sort((x, y) => x.libelle.localeCompare(y.libelle, "fr"));
+    .map((p) => ({ id: p.id_collaborateur as number, libelle: `${p.nom} ${p.prenom}${p.intitule_poste ? `, ${p.intitule_poste}` : ""}`, contrat: (p.type_contrat as string | null) ?? null, categorie: (p.categorie as string | null) ?? null, embauche: p.date_embauche as string, fin: (p.date_fin_contrat as string | null) ?? null })).sort((x, y) => x.libelle.localeCompare(y.libelle, "fr"));
   return { statut: "ok", departs, personnes };
 }
 
-export interface DepartDossier { id: number; nom: string; poste: string | null; dateDepart: string; motif: string; statut: DepartLigne["statut"]; taches: TacheVueCycle[] }
+export interface DepartDossier {
+  id: number; nom: string; poste: string | null; dateDepart: string; motif: string; statut: DepartLigne["statut"]; taches: TacheVueCycle[];
+  /** D-402 : préavis calculé, documents de sortie du contrat, ouverture automatique. */
+  preavis: Preavis; documents: DocumentSortie[]; contrat: string | null; auto: boolean;
+}
+async function chargerSortie(a: ReturnType<typeof admin>, id: number) {
+  const [d, p, t] = await Promise.all([
+    a.from("departs").select("date_depart, motif, statut, ouvert_par").eq("id_collaborateur", id).maybeSingle(),
+    a.from("collaborateurs").select("prenom, nom, intitule_poste, code_service, type_contrat, categorie, date_embauche, solde_cp").eq("id_collaborateur", id).maybeSingle(),
+    a.from("departs_taches").select("code").eq("id_collaborateur", id),
+  ]);
+  return { d, p, t };
+}
+const preavisDe = (d: { date_depart: unknown; motif: unknown }, p: { type_contrat: unknown; categorie: unknown; date_embauche: unknown }): Preavis =>
+  calculerPreavis({ motif: d.motif as string, contrat: (p.type_contrat as string | null) ?? null, categorie: (p.categorie as string | null) ?? null, embauche: p.date_embauche as string, depart: d.date_depart as string });
+
 export async function dossierDepart(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; depart: DepartDossier } | Refus> {
   if (!ctx.estRh || typeof id !== "string" || !/^\d{1,6}$/.test(id)) { await tracerRefus(ctx, "depart_dossier", null, null); return refuse; }
-  const a = admin();
-  const [d, p, t] = await Promise.all([
-    a.from("departs").select("date_depart, motif, statut").eq("id_collaborateur", Number(id)).maybeSingle(),
-    a.from("collaborateurs").select("prenom, nom, intitule_poste").eq("id_collaborateur", Number(id)).maybeSingle(),
-    a.from("departs_taches").select("code").eq("id_collaborateur", Number(id)),
-  ]);
+  const { d, p, t } = await chargerSortie(admin(), Number(id));
   if (d.error || !d.data || !p.data) return refuse;
   const faites = t.error ? [] : (t.data ?? []).map((x) => x.code as string);
-  return { statut: "ok", depart: { id: Number(id), nom: `${p.data.prenom} ${p.data.nom}`, poste: (p.data.intitule_poste as string | null) ?? null, dateDepart: d.data.date_depart as string, motif: d.data.motif as string, statut: d.data.statut as DepartDossier["statut"], taches: vueCycle(TACHES_DEPART, d.data.date_depart as string, faites, ctx.dateRef) } };
+  const contrat = (p.data.type_contrat as string | null) ?? null;
+  return { statut: "ok", depart: { id: Number(id), nom: `${p.data.prenom} ${p.data.nom}`, poste: (p.data.intitule_poste as string | null) ?? null, dateDepart: d.data.date_depart as string, motif: d.data.motif as string, statut: d.data.statut as DepartDossier["statut"], taches: vueCycle(TACHES_DEPART, d.data.date_depart as string, faites, ctx.dateRef), preavis: preavisDe(d.data, p.data), documents: documentsDeSortie(contrat), contrat, auto: d.data.ouvert_par === null } };
+}
+
+/** D-402 : données d'un document de sortie (RH seulement). Chaque téléchargement est tracé (sans donnée du dossier) : pas de PDF sans trace. */
+export async function donneesDocumentSortie(ctx: CtxRec, id: unknown, type: unknown): Promise<{ statut: "ok"; donnees: DonneesSortie; nomFichier: string } | Refus> {
+  if (!ctx.estRh || typeof id !== "string" || !/^\d{1,6}$/.test(id) || !estTypeDocumentSortie(type)) { await tracerRefus(ctx, "depart_document", null, null); return refuse; }
+  const { d, p } = await chargerSortie(admin(), Number(id));
+  if (d.error || !d.data || !p.data) return refuse;
+  const contrat = (p.data.type_contrat as string | null) ?? null;
+  if (!documentsDeSortie(contrat).some((x) => x.type === type)) return refuse;
+  const trace = await admin().rpc("rec_tracer", { p_evenement: "export_pdf", p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_offre: null, p_carte: null, p_detail: `depart_${type}` });
+  if (trace.error) throw new Error("trace");
+  const nettoye = `${p.data.nom}_${p.data.prenom}`.normalize("NFD").replace(/[^A-Za-z0-9_]+/g, "").slice(0, 40);
+  return { statut: "ok", nomFichier: `${type}_${nettoye}.pdf`, donnees: {
+    nom: p.data.nom as string, prenom: p.data.prenom as string, poste: (p.data.intitule_poste as string | null) ?? null, service: (p.data.code_service as string | null) ?? null, contrat: contrat ?? "",
+    categorie: (p.data.categorie as string | null) ?? null, embauche: p.data.date_embauche as string, depart: d.data.date_depart as string, motif: d.data.motif as string,
+    soldeCp: typeof p.data.solde_cp === "number" ? p.data.solde_cp : null, preavis: preavisDe(d.data, p.data),
+  } };
+}
+
+/** D-402 : poste qui se libère, pour préremplir une offre (RH seulement). Retourne les valeurs du partant, que la RH relit et corrige avant d'enregistrer. */
+export async function posteLibere(ctx: CtxRec, id: unknown): Promise<{ intitule: string; codeService: string | null; typeContrat: string | null; niveau: string | null; idManager: number | null } | null> {
+  if (!ctx.estRh || typeof id !== "string" || !/^\d{1,6}$/.test(id)) return null;
+  const { data, error } = await admin().from("collaborateurs").select("intitule_poste, code_service, type_contrat, niveau_classification, id_manager").eq("id_collaborateur", Number(id)).maybeSingle();
+  if (error || !data) return null;
+  return { intitule: data.intitule_poste as string, codeService: (data.code_service as string | null) ?? null, typeContrat: (data.type_contrat as string | null) ?? null, niveau: (data.niveau_classification as string | null) ?? null, idManager: (data.id_manager as number | null) ?? null };
 }
 
 export async function ouvrirDepart(ctx: CtxRec, brut: unknown): Promise<{ statut: "ok"; id: number } | Refus | Echec> {

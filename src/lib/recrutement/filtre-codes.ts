@@ -32,6 +32,8 @@ export interface DemandeFiltre {
   du?: string;
   au?: string;
   tri?: string;
+  /** D-403 : Kanban d'une offre seulement. Une entrée par question à choix : son rang et les POSITIONS des réponses retenues (jamais un texte). Questions combinées par ET, réponses d'une même question par OU. */
+  reponses?: { rang: number; options: number[] }[];
 }
 
 /** Les codes d'une demande, pour l'adresse (sans le moindre mot). */

@@ -9,7 +9,7 @@ const onglets = readFileSync("src/components/recrutement/OngletsRecrutement.tsx"
 describe("D-248 barre de recherche de candidats", () => {
   it("n'est affichée qu'à qui y a droit (relu en base) ; la sécurité reste dans l'action serveur", () => {
     // D-301 : le droit est relu par chaque page serveur (ouvrirRec + aDroit) et transmis aux onglets
-    for (const f of ["page", "demandes/page", "vivier/page", "pipeline/page", "calendrier/page"]) {
+    for (const f of ["page", "demandes/page", "vivier/page", "calendrier/page"]) {
       expect(readFileSync(`src/app/(app)/recrutement/${f}.tsx`, "utf8")).toContain("recherche={aDroit(g.ctx)}");
     }
   });
