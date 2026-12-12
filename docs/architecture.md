@@ -70,6 +70,10 @@ Ordre des contrôles d'un service (ex. `src/lib/absences/services.ts`) : 1. pers
 7. **Tests** : `npm test` (unitaires) et `npm run lint` (`tsc --noEmit`) verts avant chaque commit ; `npm run test:e2e` sur la version en ligne avant de déclarer une fonctionnalité terminée.
 8. **Secrets** : uniquement en variables d'environnement (`.env.example` liste les noms, sans valeur).
 
+### Écrans jumeaux (D-414)
+
+Deux écrans qui répondent au même besoin (liste d'arrivées / de départs, offres / candidats…) ont **la même structure et les mêmes composants** : `EnTetePage`, onglets, `ListeATraiter` (titre « À faire », repliable), barre de recherche + statut + « Filtrer » (`filtreListe`, filtre porté par l'URL), `Tableau` (en-tête commun), `Badge` pour les statuts, `<progress>` pour l'avancement, `EtatVide`. Aucune liste en `<ul>` maison ni carte isolée pour une liste de personnes. Modèle de référence : `src/app/(app)/onboarding/page.tsx`. Un nouvel écran copie le modèle avant d'inventer.
+
 ## 5. Commandes
 
 ```bash

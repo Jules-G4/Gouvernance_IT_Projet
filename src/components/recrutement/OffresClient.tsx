@@ -18,7 +18,7 @@ import { useEffect, useState } from "react";
 import { depuisParametresOffres, versParametresOffres } from "@/lib/recrutement/filtres-offres-url";
 import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, actionPublierOffre, actionReprendreOffres, actionRouvrirOffre } from "@/app/(app)/recrutement/actions";
 import MenuActions from "@/components/ui/MenuActions";
-import { Badge, Banniere, Bouton, Carte, Champ, Choix, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, Choix, EnTetePage, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
 import { normaliser } from "@/lib/recherche";
@@ -171,9 +171,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   );
   return (
     <div className={s.pile}>
-      <div className={s.entete}>
-        <h1>{rh ? "Recrutement" : vueCollaborateur ? NAVIGATION.offresOuvertes : "Offres d'emploi"}</h1>
-        <div className={s.actions}>
+      <EnTetePage titre={rh ? "Recrutement" : vueCollaborateur ? NAVIGATION.offresOuvertes : "Offres d'emploi"} actions={<>
           {filtreManager && (
             <Selecteur id="filtre-statut-offre" libelle="Filtrer par statut" largeur="auto" value={filtre} onChange={(e) => setFiltre(e.target.value as "tous" | StatutOffre)}>
               <option value="tous">Tous les statuts</option>
@@ -184,8 +182,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
           {/* D-253 : une seule action principale ; D-160 : accès direct au site carrière public (nouvel onglet : c'est le site vu par les candidats) */}
           {rh && <MenuActions entrees={[{ libelle: "Modèles de grille", href: "/recrutement/modeles-grille" }, { libelle: "Voir le site carrière (public)", href: "/carrieres", externe: true }]} />}
           {vueCollaborateur && <LienBouton href="/recrutement/mes-candidatures" variante="secondaire">Mes candidatures</LienBouton>}
-        </div>
-      </div>
+      </>} />
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
       {(() => {
         const o = enregistree ? offres.find((x) => x.id === enregistree) : undefined;

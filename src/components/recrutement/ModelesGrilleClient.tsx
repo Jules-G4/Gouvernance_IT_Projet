@@ -7,7 +7,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionEnregistrerModele, actionSupprimerModele } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, Champ, Choix, EtatVide, LienRetour, Selecteur } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Champ, Choix, EnTetePage, EtatVide, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation, PanneauLateral, Toast } from "@/components/ui/interactifs";
 import { MAX_QUESTIONS_MODELE, type ModeleGrille } from "@/lib/recrutement/modeles-grille-regles";
 import { TYPES_CONTRAT } from "@/lib/recrutement/regles";
@@ -40,13 +40,7 @@ export default function ModelesGrilleClient({ modeles }: { modeles: ModeleGrille
 
   return (
     <div className={s.pile}>
-      <div className={s.entete}>
-        <LienRetour href="/recrutement">Retour aux offres</LienRetour>
-        <h1>Modèles de grille d&apos;entretien</h1>
-        <div className={s.actions}>
-          <Bouton icone="ajouter" onClick={() => { setErreur(null); setEdition(vide()); }}>Nouveau modèle</Bouton>
-        </div>
-      </div>
+      <EnTetePage retour={{ href: "/recrutement", libelle: "Retour aux offres" }} titre="Modèles de grille d'entretien" actions={<Bouton icone="ajouter" onClick={() => { setErreur(null); setEdition(vide()); }}>Nouveau modèle</Bouton>} />
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
       {modeles.length === 0 ? <EtatVide titre="Aucun modèle pour le moment." /> : (
         <ul className={s.cartesOffres}>
