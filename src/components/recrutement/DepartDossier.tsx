@@ -27,15 +27,12 @@ export default function DepartDossier({ depart }: { depart: Dossier }) {
     finally { setOccupe(false); }
   }
   return (
-    <Carte as="section" aria-labelledby="t-depart" className={s.pile}>
-      <h2 id="t-depart">{depart.nom}</h2>
+    <Carte as="section" aria-label="Dossier de départ" className={s.pile}>
       {message && <Banniere statut="erreur"><p>{message}</p></Banniere>}
       {depart.auto && <p className="legende">Dossier ouvert automatiquement à l&apos;approche de la fin du contrat.</p>}
       {/* D-410 : résumé en tête (qui, motif, date de sortie, préavis, statut), puis documents, puis suivi : chaque partie se replie */}
       <Definitions elements={[
-        { cle: "poste", terme: "Poste", valeur: depart.poste ?? "Non renseigné" },
         { cle: "motif", terme: "Motif", valeur: libelleMotifDepart(depart.motif) },
-        { cle: "date", terme: "Date de sortie", valeur: dateFr(depart.dateDepart) },
         { cle: "preavis", terme: "Préavis", valeur: <>{depart.preavis.libelle}{depart.preavis.aConfirmer && <> <Badge statut="attention" icone={null}>À confirmer</Badge></>}{depart.preavis.debutAuPlusTard && depart.preavis.duree && <span className={s.meta} style={{ display: "block" }}>{texteDuree(depart.preavis.duree)} · à notifier au plus tard le {dateFr(depart.preavis.debutAuPlusTard)}{depart.preavis.reference ? ` · ${depart.preavis.reference}` : ""}</span>}</> },
         { cle: "statut", terme: "Statut", valeur: <Badge statut={depart.statut === "en_cours" ? "attention" : depart.statut === "termine" ? "succes" : "neutre"} icone={null}>{depart.statut === "en_cours" ? "En cours" : depart.statut === "termine" ? "Terminé" : "Annulé"}</Badge> },
       ]} />
@@ -57,7 +54,6 @@ export default function DepartDossier({ depart }: { depart: Dossier }) {
         )}
         </div>
       </Repliable>
-      {depart.statut === "en_cours" && <div className={s.actions}><LienBouton href={`/recrutement/offres/nouvelle?poste_libere=${depart.id}`} variante="secondaire">Ouvrir une offre pour le poste qui se libère</LienBouton></div>}
       <Repliable ouvert id="t-suivi" resume={<h3 style={{ display: "inline", margin: 0 }}>Suivi matériel et accès</h3>}>
         <ListeTachesCycle etiquette="Étapes du départ" lecture={depart.statut !== "en_cours"} taches={depart.taches.filter((t) => !Object.values(CODE_DOC).includes(t.code))} cocher={(code, fait) => actionCocherDepart(depart.id, code, fait)} />
       </Repliable>

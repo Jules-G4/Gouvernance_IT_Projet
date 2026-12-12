@@ -5,7 +5,7 @@
 import { rhAdminOuRefus } from "@/lib/refus";
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Onglets } from "@/components/ui/base";
+import { EnTetePage, Onglets } from "@/components/ui/base";
 import { compterIncoherences } from "@/lib/donnees-import";
 import { ongletDepuis, urlImports } from "@/lib/liens";
 import { ACCES_REFUSE, SUIVI } from "@/lib/libelles";
@@ -30,9 +30,7 @@ export default async function Imports({ searchParams }: { searchParams: Promise<
   const n = await compterIncoherences();
   return (
     <>
-      <div className={s.entete}>
-        <h1>{SUIVI.titre}</h1>
-      </div>
+      <EnTetePage titre={SUIVI.titre} />
       <Onglets
         etiquette={SUIVI.titre}
         onglets={[
