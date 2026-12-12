@@ -4785,6 +4785,42 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
+## Entrée 104 : Analyse automatique des CV codée sur une branch, rattrapée par develop
+
+**Date, auteur et outil** : 30/11/2026 au 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5), skills product-owner, rh-metier, rgpd-securite, ux-ui
+
+**Objectif** : Coder l'analyse automatique des CV validée le 30/11 (pourcentage de correspondance, filtre, recherche dans les CV), sans saisie du RH.
+
+**Prompt initial** : « OK je valide, crée la branch feature et code » ; relances pendant le travail : « du coup met que c'est obligatoire de mettre le CV en PDF coté carrière hein » ; « d'accord met il faut que PDF soit le seul format accepter pour garantir le matching » ; « Sur le kanban : je suis obligée de faire etape par etape, je dois pouvoir sauter une etape. Ensuite il faudrait un bouton "planifier un entretien" directement sur le kanban sur les personnes qui sont dans "préséléctionner". quand je clique et planifie mon entretien, la personne doit passer en "entretien planifié" automatiquement et à chaque etape je devrais avoir un bouton "rejeter la candidature" qui les met dans retirer automatiquement. »
+
+**Résultat brut** : branch `feature/add_cv_keyword_matching`, 4 commits (lecture du texte PDF avec pdfjs-dist, calcul, migration `20261130000001_analyse_cv`, écrans, vivier, tâche planifiée), 2 824 tests verts, PR n° 128. La session a été interrompue (redémarrage du processus) ; à la reprise le 03/12, `develop` avait reçu 198 commits, dont D-179 à D-188 (pourcentage sur les compétences, rond coloré, lecture automatique du CV, texte d'information v5) et D-158 / D-180 (plusieurs étapes d'un coup, « Planifier un entretien », passage automatique en « Entretien planifié ») ; le numéro « D-140 » et la règle RG-REC-55 étaient déjà pris ; 12 fichiers en conflit. Rien n'a été mergé. Le CDC §7.3 (« upload PDF ou lien URL ») a été signalé comme écart si le lien était retiré ; non traité.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 105 : Arbitrage après le conflit avec develop, greffe de la recherche dans les compétences du CV
+
+**Date, auteur et outil** : 03/12/2026 · Elsa PAYAN · Claude Code, session cloud (claude-opus-5-5)
+
+**Objectif** : Choisir quoi garder de la branch d'analyse des CV après le constat du conflit avec D-179 à D-188.
+
+**Prompt initial** : réponse au questionnaire : « Greffer sur develop (Recommandé) ».
+
+**Résultat brut** : nouvelle branch `feature/search_cv_detected_skills` depuis `develop` ; constat : la lecture automatique du CV existait déjà (D-188) ; seul apport repris : RG-FIL-19, la recherche du Kanban et du vivier porte aussi sur les compétences repérées dans le CV ; non repris car contraires à des décisions validées : recherche dans le texte complet du CV (D-188, texte v5 « le texte lu n'est pas conservé »), filtre et tri par pourcentage (D-179). D-413 consignée (D-209, D-218, D-230, D-240, D-248, D-261, D-262, D-267, D-272, D-304, D-360, D-373, D-385 puis D-402 étaient pris entre-temps sur develop) ; 4 tests ajoutés, 3 039 tests verts ; PR n° 129 ; PR n° 27 et 128 fermées. La suppression de l'ancienne branch distante `feature/read_cv_skills_automatically` a été refusée par le réseau de la session.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
 ## Entrée 106 : Audit best of breed des pages Recrutement, Onboarding, People analytics et Accueil, puis mise en œuvre
 
 **Date, auteur et outil** : 05/12/2026 · Elsa PAYAN · Claude Code (Opus 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
