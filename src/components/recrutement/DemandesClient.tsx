@@ -26,7 +26,7 @@ const ERREUR_RESEAU = "Oups, ça n'a pas marché : vérifie ta connexion, puis r
 export default function DemandesClient({ rh, demandes, offresReliables = [] }: { rh: boolean; demandes: DemandeVue[]; /** D-252 : offres que le RH peut relier à une demande. */ offresReliables?: OffreReliable[] }) {
   const routeur = useRouter();
   const [v, setV] = useState(VIDE);
-  // D-422 : offre rédigée par le manager (facultative) : description, profil, compétences, questions
+  // D-424 : offre rédigée par le manager (facultative) : description, profil, compétences, questions
   const [prop, setProp] = useState(PROP_VIDE);
   const [qs, setQs] = useState<QuestionBrouillon[]>([]);
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
@@ -83,8 +83,9 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
               <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
             </Selecteur>
             {v.typeContrat === "CDD" && <ChampsCdd v={v} onChange={(k, val) => maj(k, val)} erreurs={erreurs} prefixe="d-cdd" />}
-            <ZoneTexte id="d-justification" libelle="Pourquoi ce besoin ?" obligatoire value={v.justification} onChange={(e) => maj("justification", e.target.value)} erreur={erreurs.justification} aide={`${v.justification.length} / 1 000 caractères`} />
-            {/* D-422 (RG-REC-DEM-05) : le manager rédige l'offre comme le RH ; le RH relit, garde, modifie ou retire chaque élément avant de publier */}
+            {/* D-421 : pour un CDD, « Précision du motif » tient lieu de « Pourquoi ce besoin ? » (un seul champ) */}
+            {v.typeContrat !== "CDD" && <ZoneTexte id="d-justification" libelle="Pourquoi ce besoin ?" obligatoire value={v.justification} onChange={(e) => maj("justification", e.target.value)} erreur={erreurs.justification} aide={`${v.justification.length} / 1 000 caractères`} />}
+            {/* D-424 (RG-REC-DEM-05) : le manager rédige l'offre comme le RH ; le RH relit, garde, modifie ou retire chaque élément avant de publier */}
             <section className={s.blocFiche} aria-labelledby="h-offre-manager">
               <h2 id="h-offre-manager">Rédiger l&apos;offre (facultatif)</h2>
               <p className="legende">Gagne du temps : décris le poste et le profil, ajoute des questions pour les candidats. Le service RH relit et peut tout modifier ou retirer avant de publier.</p>

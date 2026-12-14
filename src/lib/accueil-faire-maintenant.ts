@@ -112,10 +112,6 @@ export function ligneDecisionDemande(d: { id: string; intitule: string; statut: 
   return { id: `demande-${d.id}`, ordre: 2, texte: `Ta demande de recrutement « ${d.intitule} » a été refusée${d.motif ? ` : ${d.motif}` : "."}`, lien };
 }
 
-/** D-303 (RG-REC-131) : salaires proposés à approuver par le manager de l'offre. */
-export function ligneApprobations(n: number): LigneFaire | null {
-  return n > 0 ? { id: "approbations-offre", ordre: 2, nombre: n, texte: n > 1 ? `${n} salaires proposés attendent ton approbation avant l'envoi de l'offre.` : "1 salaire proposé attend ton approbation avant l'envoi de l'offre.", lien: { href: "/recrutement", libelle: "Voir les offres" } } : null;
-}
 
 /** D-309 (lot C, point 21 ; RG-REC-127) : recrues à surveiller en période d'essai (RH seulement : la liste ne calcule la vigilance que pour le RH). */
 export function ligneVigilance(n: number): LigneFaire | null {

@@ -10,7 +10,7 @@ import s from "./recrutement.module.css";
 
 export interface QuestionBrouillon { libelle: string; genre: GenreQuestion; options: string[]; obligatoire: boolean; attendue?: string }
 
-export default function EditeurQuestions({ questions, onChange, erreur, sansReponseAttendue = false }: { questions: QuestionBrouillon[]; onChange: (q: QuestionBrouillon[]) => void; erreur?: string; /** D-422 : le manager ne règle pas le tri (réponse indispensable), réservé au RH. */ sansReponseAttendue?: boolean }) {
+export default function EditeurQuestions({ questions, onChange, erreur, sansReponseAttendue = false }: { questions: QuestionBrouillon[]; onChange: (q: QuestionBrouillon[]) => void; erreur?: string; /** D-424 : le manager ne règle pas le tri (réponse indispensable), réservé au RH. */ sansReponseAttendue?: boolean }) {
   const maj = (i: number, p: Partial<QuestionBrouillon>) => onChange(questions.map((q, k) => (k === i ? { ...q, ...p } : q)));
   const majOption = (i: number, j: number, v: string) => maj(i, { options: questions[i].options.map((o, k) => (k === j ? v : o)) });
   const changerGenre = (i: number, genre: GenreQuestion) => {

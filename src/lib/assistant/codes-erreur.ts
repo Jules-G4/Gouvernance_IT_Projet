@@ -20,7 +20,6 @@ const ETAPES: Record<string, string[]> = {
   REC_CODE_BLOQUE: ["Demande un nouveau code : le compteur d'essais repart de zéro."],
   REC_SIGNATURE_EXPIREE: ["Le lien n'est plus valable : demande-en un nouveau au service RH."],
   REC_TROP_DE_DEMANDES: ["Attends quelques minutes, puis réessaie : trop d'essais ont eu lieu."],
-  REC_APPROBATION_REQUISE: ["Ouvre la fiche du candidat et demande l'approbation du salaire au manager de l'offre."],
 };
 const COMMUNES = ["Recommence l'action depuis l'écran, en vérifiant les champs signalés.", "Si le message revient, utilise « Demander à la RH » : Jules transmet ta demande."];
 

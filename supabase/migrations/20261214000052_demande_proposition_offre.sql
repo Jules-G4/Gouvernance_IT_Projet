@@ -1,4 +1,4 @@
--- D-422 (RG-REC-DEM-05) : le manager rédige l'offre dans sa demande (description, profil recherché, compétences, questions aux candidats).
+-- D-424 (RG-REC-DEM-05) : le manager rédige l'offre dans sa demande (description, profil recherché, compétences, questions aux candidats).
 -- À l'acceptation, l'offre brouillon est créée avec ces éléments ; le RH relit, garde, modifie ou retire chaque élément (dont chaque question), puis publie. Fichier IDEMPOTENT.
 alter table public.demandes_recrutement add column if not exists proposition jsonb check (proposition is null or jsonb_typeof(proposition) = 'object');
 

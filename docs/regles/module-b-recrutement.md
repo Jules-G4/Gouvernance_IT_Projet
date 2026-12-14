@@ -1322,7 +1322,7 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Simplification assumée** : aucune.
 
 ### RG-REC-DEM-05 — Le manager rédige l'offre dans sa demande ; le RH relit et valide
-**Statut** : Validée (demande d'Elsa PAYAN du 14/12/2026, D-422)
+**Statut** : Validée (demande d'Elsa PAYAN du 14/12/2026, D-424)
 **Source** : écart au CDC §7.1 (D-244) ; gain de temps pour le service RH (plus de ressaisie)
 **Règle** : (1) Dans sa demande, le manager peut, **facultativement**, renseigner la description du poste, le profil recherché, les compétences et jusqu'à 5 questions aux candidats (mêmes bornes que le formulaire d'offre). (2) La « réponse indispensable » d'une question (aide au tri) reste réservée au RH. (3) À l'acceptation, l'offre est créée **en brouillon** avec ces éléments ; le RH relit, garde, modifie ou retire chaque élément (dont chaque question) puis publie : rien n'est publié sans le RH. (4) Le manager auteur et le RH voient la proposition dans la demande ; elle n'est modifiable qu'à la création (annuler et redéposer sinon). (5) La justification interne n'est toujours pas recopiée dans l'offre publique.
 **Rôles concernés** : MANAGER (rédaction), RH_ADMIN (relecture, décision, publication)
@@ -1556,6 +1556,10 @@ Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille termin�
 - **RG-OFF-08** Documents de sortie (CDI, CDD, alternance) : certificat de travail (sans motif, avec portabilité L911-8), récapitulatif France Travail (motif, préavis, solde de CP), reçu pour solde de tout compte (lignes selon contrat et motif, montants à compléter depuis la paie). RH seulement, généré à la demande, jamais conservé, téléchargement tracé. Stage et freelance : aucun document.
 - **RG-ONB-DOC-01** Documents d'accueil (RH seulement) : lettre d'accueil (tous les dossiers) ; avenant de mobilité interne (candidat interne seulement). Le contrat de travail reste l'offre de contrat (D-281).
 - **RG-FIL-19** Filtre sur les réponses (Kanban d'une offre) : pour chaque question à CHOIX de l'offre, la RH coche les réponses voulues ; une candidature est retenue si, pour chaque question cochée, elle a donné au moins une des réponses cochées (ET entre questions, OU entre réponses ; une candidature sans réponse à une question filtrée n'est pas retenue). Le navigateur n'envoie que le rang de la question et la position des réponses ; le serveur relit les questions de l'offre, refuse tout rang ou toute position invalide, et applique le périmètre d'abord.
+- **RG-REC-151** (D-420) Fourchette de salaire d'une offre : minimum et maximum facultatifs, en euros brut mensuel, interne (jamais publiée), saisis par le RH à la création ou modification de l'offre ; si les deux sont donnés, minimum ≤ maximum. Écriture par fonction SQL tracée (journal « offre modifiée »).
+- **RG-REC-152** (D-420) « Négociation de salaire » est un critère fixe de toute grille d'entretien (réponse libre : montant évoqué, sans appréciation obligatoire). À la création du collaborateur, le salaire est pré-rempli avec le premier montant lu dans ce critère de la grille terminée la plus récente ; c'est une suggestion modifiable, le contrôle du SMIC (RG-REC-50) s'applique inchangé.
+- **RG-REC-131 à 133** : **retirées par D-420** (approbation du salaire par le manager). Plus de contrôle avant « Offre envoyée ».
+- **RG-REC-DEM-02 (D-421)** : pour un CDD, la justification du besoin est reprise du motif et de sa précision (un seul champ saisi).
 
 ### RG-REC-COO-05 — CV de la personne recommandée (D-419)
 1. Recommander quelqu'un exige le **CV de la personne** (PDF, 2 Mo au plus, vrai PDF) : sans CV, refus côté serveur avant toute écriture (aucune candidature créée).

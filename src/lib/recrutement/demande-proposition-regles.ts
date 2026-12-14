@@ -1,5 +1,5 @@
 /**
- * D-422 (RG-REC-DEM-05) : proposition d'offre rédigée par le manager dans sa demande de recrutement (calcul pur, sans Next.js ni Supabase).
+ * D-424 (RG-REC-DEM-05) : proposition d'offre rédigée par le manager dans sa demande de recrutement (calcul pur, sans Next.js ni Supabase).
  * Contenu : description du poste, profil recherché, compétences, questions aux candidats (mêmes bornes que le formulaire d'offre du RH).
  * La réponse « indispensable » d'une question (aide au tri) reste réservée au RH : elle est retirée ici. Tout est facultatif.
  */

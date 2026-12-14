@@ -1,5 +1,5 @@
 /**
- * D-422 (RG-REC-DEM-05) : le manager rédige l'offre dans sa demande ; le RH la reprend à l'acceptation.
+ * D-424 (RG-REC-DEM-05) : le manager rédige l'offre dans sa demande ; le RH la reprend à l'acceptation.
  * Règles pures + fonctions SQL jouées sur PGlite avec toutes les migrations.
  */
 import { PGlite } from "@electric-sql/pglite";
@@ -8,7 +8,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { validerProposition } from "../src/lib/recrutement/demande-proposition-regles";
 
-describe("D-422 règles de la proposition", () => {
+describe("D-424 règles de la proposition", () => {
   it("RG-REC-DEM-05 : tout est facultatif, une proposition vide vaut « aucune »", () => {
     expect(validerProposition(undefined)).toEqual({ ok: true, v: null });
     expect(validerProposition({ description: " ", profil: "", competences: "", questions: [] })).toEqual({ ok: true, v: null });
@@ -30,7 +30,7 @@ const fn = async (sql: string, p: unknown[] = []) => ((await db.query(sql, p)).r
 const V = { intitule: "Développeur web", code_service: "IT", nb_postes: 1, type_contrat: "CDI", justification: "Charge accrue sur le projet de refonte." };
 const PROP = { description: "Développe nos écrans.", profil: "3 ans d'expérience.", competences: ["SQL", "React"], questions: [{ libelle: "Dispo ?", genre: "choix", options: ["Oui", "Non"], obligatoire: true }, { libelle: "Motivation", genre: "texte", options: [], obligatoire: false }] };
 
-describe("D-422 SQL", () => {
+describe("D-424 SQL", () => {
   beforeAll(async () => {
     db = new PGlite();
     await db.exec(`create role anon; create role authenticated; create role service_role;

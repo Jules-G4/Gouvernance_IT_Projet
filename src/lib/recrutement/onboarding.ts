@@ -4,6 +4,7 @@
  * 1015 (freelance) exclu (QRB-13). Le profil est toujours COLLABORATEUR ; identifiant, manager, contrat, service, date d'embauche viennent du serveur.
  */
 import { lireSuiviIntegration, type SuiviIntegrationVue } from "./suivi-integration";
+import { salaireDepuisGrilles } from "./negociation-salaire";
 import { vigilanceIntegration } from "./vigilance-regles";
 import { randomBytes } from "node:crypto";
 import { DOMAINE_EMAIL_AUTO, genererEmailAuto, racineEmailAuto } from "./creation";
@@ -231,6 +232,7 @@ export interface FormulaireCreation {
   onboardingId: string; nom: string; prenom: string; email: string; arrivee: string; contrat: string; service: string; niveau: string;
   intitule: string; competences: string; managerId: number | null; managerNom: string | null; managerInactif: boolean;
   managers: { id: number; nom: string; prenom: string }[]; soldesForces: boolean;
+  /** D-420 (RG-REC-152) : salaire brut mensuel repris de la grille (« Négociation de salaire »), suggestion modifiable ; null si rien. */ salaireSuggere: string | null;
 }
 
 /** RH_ADMIN ACTIF en vue RH, relu en base, hors 1015 : même contrôle pour afficher le formulaire et pour créer. */
@@ -251,6 +253,12 @@ export async function formulaireCreation(ctx: CtxRec, onboardingId: unknown): Pr
   if (m.error) throw new Error("managers");
   const actifs = (m.data ?? []).filter((x) => estActifLe({ dateEmbauche: x.date_embauche, dateFin: x.date_fin_contrat }, ctx.dateRef));
   const prop = actifs.find((x) => x.id_collaborateur === l.offre.id_manager);
+  // D-420 (RG-REC-152) : salaire suggéré = note « Négociation de salaire » de la dernière grille terminée de cette candidature (lecture seule, aucune erreur bloquante)
+  const ent = await a.from("entretiens_recrutement").select("id").eq("candidature_id", l.carte.id).limit(50);
+  const ids = ((ent.data ?? []) as { id: string }[]).map((x) => x.id);
+  const gr = ids.length ? await a.from("grilles_entretien").select("criteres, terminee_le").in("entretien_id", ids) : null;
+  const terminees = gr && !gr.error ? ((gr.data ?? []) as { criteres: unknown; terminee_le: string | null }[]).filter((x) => x.terminee_le).sort((x, y) => String(y.terminee_le).localeCompare(String(x.terminee_le))) : [];
+  const salaireSuggere = terminees.length ? salaireDepuisGrilles(terminees.map((x) => ({ criteres: Array.isArray(x.criteres) ? (x.criteres as { libelle?: unknown; note?: unknown }[]) : [] }))) : null;
   return {
     statut: "ok",
     formulaire: {
@@ -258,7 +266,7 @@ export async function formulaireCreation(ctx: CtxRec, onboardingId: unknown): Pr
       niveau: l.offre.niveau_classification, intitule: l.offre.intitule, competences: ((c.data.competences ?? []) as string[]).join("|"),
       managerId: prop ? prop.id_collaborateur : null, managerNom: prop ? `${prop.prenom} ${prop.nom}` : null, managerInactif: !prop,
       managers: actifs.map((x) => ({ id: x.id_collaborateur, nom: x.nom, prenom: x.prenom })).sort((x, y) => x.nom.localeCompare(y.nom, "fr")),
-      soldesForces: l.offre.type_contrat === "Stage" || l.offre.type_contrat === "Freelance",
+      soldesForces: l.offre.type_contrat === "Stage" || l.offre.type_contrat === "Freelance", salaireSuggere,
     },
   };
 }

@@ -7,11 +7,13 @@ import { dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
 import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { actionEnregistrerCoutOffre, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionEnregistrerCddOffre, actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
 import ChoixCompetences from "./ChoixCompetences";
+import ChampsCdd, { type ValeursChampsCdd } from "./ChampsCdd";
+import type { CddVue } from "@/lib/recrutement/demandes";
 import EditeurQuestions, { type QuestionBrouillon } from "./EditeurQuestions";
 import type { QuestionOffre } from "@/lib/recrutement/questions-offre";
 import { dateDuJourParis } from "@/lib/import/outils";
@@ -28,13 +30,17 @@ interface Props {
   posteLibere?: { intitule: string; codeService: string | null; typeContrat: string | null; niveau: string | null; idManager: number | null } | null;
   /** D-204 : questions déjà définies (modification d'une offre). */
   questions?: QuestionOffre[];
+  /** D-420 : fourchette de salaire brut mensuel (RH, interne). */
+  fourchette?: { min: number | null; max: number | null };
+  /** D-327, D-422 : motif légal du CDD, saisi dans le formulaire (juste après le type de contrat) et visible pour un CDD seulement. */
+  cdd?: CddVue | null;
   /** Date de clôture : seule modification possible hors brouillon avec les autres champs (RG-REC-03 pt 4). */
 }
 
 /** D-349 : date de clôture proposée (aujourd'hui + 30 jours, heure de Paris), modifiable. */
 const cloturePropose = () => ajouterJours(dateDuJourParis(), 30);
 
-export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null }: Props) {
+export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null, fourchette, cdd = null }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
@@ -42,6 +48,9 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   const [occupe, setOccupe] = useState(false);
   const [relu, setRelu] = useState(false);
   const [cout, setCout] = useState(""); // D-404 : coût de diffusion saisi à la publication
+  const [salMin, setSalMin] = useState(fourchette?.min != null ? String(fourchette.min).replace(".", ",") : ""); // D-420 (RG-REC-151)
+  const [salMax, setSalMax] = useState(fourchette?.max != null ? String(fourchette.max).replace(".", ",") : "");
+  const [vCdd, setVCdd] = useState<ValeursChampsCdd>({ cddMotif: cdd?.motif ?? "", cddDateDebut: cdd?.dateDebut ?? "", cddDateFin: cdd?.dateFin ?? "", cddPrecision: cdd?.precision ?? "" });
   const [erreurRelu, setErreurRelu] = useState(false);
   const resume = useRef<HTMLDivElement>(null);
   const [v, setV] = useState({
@@ -102,6 +111,23 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         return;
       }
     }
+    // D-422 : motif légal du CDD (même formulaire) ; en cas d'échec, l'offre est enregistrée et la personne reste sur le formulaire pour corriger
+    if (v.typeContrat === "CDD") {
+      const c = await actionEnregistrerCddOffre(r.id, { ...vCdd }).catch(() => null);
+      if (!c || !("statut" in c) || c.statut !== "ok") {
+        setOccupe(false);
+        if (offre === null) { routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
+        setErreurs(c && "statut" in c && c.statut === "echec" ? c.champs ?? {} : {});
+        setGlobal(c && "statut" in c && c.statut === "echec" && c.message ? c.message : "L'offre est enregistrée, mais le motif du CDD ne l'est pas : vérifie-le, puis réessaie.");
+        resume.current?.focus();
+        return;
+      }
+    }
+    // D-420 (RG-REC-151) : fourchette de salaire (interne) ; en cas d'échec, l'offre est enregistrée et la fourchette se corrige depuis « Modifier »
+    if (salMin.trim() || salMax.trim() || fourchette?.min != null || fourchette?.max != null) {
+      const f = await actionEnregistrerFourchetteOffre(r.id, salMin, salMax).catch(() => null);
+      if (!f || !("statut" in f) || f.statut !== "ok") { setOccupe(false); setGlobal("L'offre est enregistrée, mais la fourchette de salaire ne l'est pas : saisis des montants bruts mensuels en euros (le minimum ne dépasse pas le maximum), puis réessaie."); setErreurs({ salaireMin: " " }); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
+    }
     // D-404 : coût de diffusion saisi au moment de publier (facultatif) ; en cas d'échec, l'offre est publiée et le coût se renseigne depuis sa page
     if (publier && cout.trim()) {
       const c = await actionEnregistrerCoutOffre(r.id, cout).catch(() => null);
@@ -146,6 +172,19 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           <option value="">À choisir</option>{NIVEAUX.map((c) => <option key={c} value={c}>{c}</option>)}
         </Selecteur>
         <Champ id="cloture" type="date" libelle="Date de clôture" value={v.dateCloture} onChange={(e) => maj("dateCloture", e.target.value)} erreur={erreurs.dateCloture} />
+      </div>
+      {/* D-422 : le motif du CDD suit le type de contrat (avant, il s'affichait sous les boutons) */}
+      {v.typeContrat === "CDD" && (
+        <section className={s.blocFiche} aria-labelledby="h-cdd">
+          <h2 id="h-cdd">Motif du CDD</h2>
+          <p className="legende">Information interne, reprise dans l&apos;offre de contrat. Les candidats ne la voient pas.</p>
+          <ChampsCdd v={vCdd} onChange={(k, val) => setVCdd((x) => ({ ...x, [k]: val }))} erreurs={erreurs} prefixe="o-cdd" />
+        </section>
+      )}
+      {/* D-420 (RG-REC-151) : fourchette interne, jamais affichée aux candidats ; elle cadre l'entretien et la négociation de salaire */}
+      <div className={s.grille2}>
+        <Champ id="salaire-min" libelle="Fourchette de salaire : minimum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMin} onChange={(e) => setSalMin(e.target.value)} erreur={erreurs.salaireMin?.trim() || undefined} />
+        <Champ id="salaire-max" libelle="Fourchette de salaire : maximum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMax} onChange={(e) => setSalMax(e.target.value)} />
       </div>
       <Selecteur id="manager" libelle="Manager qui suit les candidatures" value={manager} onChange={(e) => setManager(e.target.value)} erreur={erreurs.idManager}>
         <option value="">À choisir</option>{managers.map((m) => <option key={m.id} value={m.id}>{libelleOffre(m)}</option>)}

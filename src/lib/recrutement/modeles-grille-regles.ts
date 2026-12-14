@@ -3,6 +3,7 @@
  * Un modèle peut être lié à UN type de contrat : il l'emporte sur le favori pour les entretiens des offres de ce contrat. Aucun score (RG-REC-27).
  */
 import type { CritereGrille } from "./entretiens";
+import { CRITERE_NEGOCIATION } from "./negociation-salaire";
 
 export interface ModeleGrille { id: string; nom: string; typeContrat: string | null; questions: string[]; favori: boolean }
 export const MAX_QUESTIONS_MODELE = 8;
@@ -22,6 +23,11 @@ export function critereDepuisModele(questions: string[], competencesOffre: strin
     const repris = existants.find((e) => e.type === "question" && e.libelle === q);
     return { libelle: q, type: "question" as const, appreciation: repris?.appreciation ?? "", note: repris?.note ?? "" };
   });
+  // D-420 (RG-REC-152) : « Négociation de salaire » est un critère fixe de toute grille (réponse libre : montant évoqué), sauf si le modèle le pose déjà
+  if (!qs.some((q) => q.libelle === CRITERE_NEGOCIATION) && qs.length < MAX_CRITERES_GRILLE) {
+    const repris = existants.find((e) => e.libelle === CRITERE_NEGOCIATION);
+    qs.push({ libelle: CRITERE_NEGOCIATION, type: "question" as const, appreciation: repris?.appreciation ?? "", note: repris?.note ?? "" });
+  }
   const place = Math.max(0, MAX_CRITERES_GRILLE - qs.length);
   const comp = competencesOffre.map((c) => c.trim()).filter(Boolean).slice(0, Math.min(6, place)).map((c) => {
     const libelle = `Compétence : ${c}`.slice(0, 100);

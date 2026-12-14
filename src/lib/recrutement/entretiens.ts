@@ -5,6 +5,7 @@
  * L'avertissement d'absence ne dit JAMAIS le type d'absence (RG-GTA-85) et n'est calculé que pour les interlocuteurs choisis.
  */
 import { ajouterJours, estDateIso, DATE_MAX, DATE_MIN } from "@/lib/absences/calendrier";
+import { CRITERE_NEGOCIATION } from "./negociation-salaire";
 import { estActifLe } from "@/lib/absences/valideur";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { avertissementJour, dansLes7Jours, dureeValide, lienCvValide, parisVersUtc, TYPES_ENTRETIEN, utcVersParis } from "./regles";
@@ -113,12 +114,12 @@ export const APPRECIATIONS = ["a_approfondir", "satisfaisant", "tres_satisfaisan
 /** `type` : « question » (réponse libre), « compétence » (appréciation seule) ; absent = grille d'avant D-200 (appréciation et notes). */
 export interface CritereGrille { libelle: string; type?: "question" | "competence"; appreciation: (typeof APPRECIATIONS)[number] | ""; note: string }
 export interface GrilleVue { /** Modèles à proposer (RH et manager) et modèle retenu d'office pour cet entretien. */ modeles: ModeleGrille[]; modeleId: string | null; /** Compétences de l'offre (pour recomposer la grille quand on change de modèle). */ competencesOffre: string[]; lienVisio: string | null; entretienId: string; criteres: CritereGrille[]; questions: string; synthese: string; /** D-289 : avis Oui / Non de l'évaluateur ('' = pas encore donné). */ recommandation: "" | AvisEvaluateur; terminee: boolean; modifiable: boolean }
-const CRITERES_FIXES = ["Motivation pour le poste", "Expérience en lien avec le poste", "Savoir-être et travail en équipe"];
+const CRITERES_FIXES = ["Motivation pour le poste", "Expérience en lien avec le poste", "Savoir-être et travail en équipe", CRITERE_NEGOCIATION]; // D-420 : négociation de salaire (note = montant évoqué)
 
 /** Critères proposés à la première ouverture : 3 critères fixes + les compétences de l'offre (6 au plus), jamais enregistrés tant que la grille n'est pas sauvegardée. */
 export function criteresParDefaut(competencesOffre: string[]): CritereGrille[] {
   const comp = competencesOffre.map((c) => c.trim()).filter(Boolean).slice(0, 6).map((c) => `Compétence : ${c}`.slice(0, 100));
-  return [...CRITERES_FIXES, ...comp].map((libelle) => ({ libelle, appreciation: "" as const, note: "" }));
+  return [...CRITERES_FIXES, ...comp].map((libelle) => ({ libelle, ...(libelle === CRITERE_NEGOCIATION ? { type: "question" as const } : {}), appreciation: "" as const, note: "" }));
 }
 
 /** Nettoie ce qu'envoie le navigateur : seulement des textes et des appréciations de la liste fermée ; la base revérifie. */
