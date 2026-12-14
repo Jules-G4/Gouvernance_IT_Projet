@@ -12,6 +12,19 @@ import type { ModeleDetail } from "@/lib/entretiens/formulaires";
 import { LIBELLE_TYPE, TYPES_CAMPAGNE } from "@/lib/entretiens/regles";
 import s from "./entretiens.module.css";
 
+/** Boutons d'une ligne : monter, descendre, retirer (noms accessibles complets, libellés courts à l'écran). */
+function OutilsLigne({ nom, onHaut, onBas, onRetirer }: { nom: string; onHaut: () => void; onBas: () => void; onRetirer: () => void }) {
+  const genre = nom.startsWith("la ") ? "la" : "l'";
+  const cible = nom.replace(/^la |^l'/, "");
+  return (
+    <span className={s.outilsLigne}>
+      <button type="button" className={s.outilDeplacer} aria-label={`Monter ${genre === "la" ? "la " : "l'"}${cible}`} title="Monter" onClick={onHaut}>↑</button>
+      <button type="button" className={s.outilDeplacer} aria-label={`Descendre ${genre === "la" ? "la " : "l'"}${cible}`} title="Descendre" onClick={onBas}>↓</button>
+      <button type="button" className={s.outilRetirer} aria-label={`Retirer ${genre === "la" ? "la " : "l'"}${cible}`} onClick={onRetirer}>Retirer</button>
+    </span>
+  );
+}
+
 const ERR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
 export const SOCLE_CDC = [
   "Bilan de l'année", "Compétences (notées de 1 à 5)", "Objectifs (3 à 5, poids = 100 %)", "Souhaits d'évolution", "Évaluation globale",
@@ -91,15 +104,9 @@ export default function FormulaireEditeur({ modele }: { modele: ModeleDetail | n
         <h3 id="bloc-competences">Compétences métier (8 au plus)</h3>
         {champs.competences && <Banniere statut="erreur"><p>{champs.competences}</p></Banniere>}
         {competences.map((c, i) => (
-          <div key={i} className={s.actions}>
+          <div key={i} className={s.ligneModele}>
             <Champ id={`competence-${i}`} libelle={`Compétence ${i + 1}`} libelleMasque maxLength={100} value={c} disabled={verrouille} onChange={(x) => setCompetences((l) => l.map((y, j) => (j === i ? x.target.value : y)))} />
-            {!verrouille && (
-              <>
-                <Bouton variante="discret" compact onClick={() => setCompetences((l) => deplacer(l, i, -1))}>{`Monter la compétence ${i + 1}`}</Bouton>
-                <Bouton variante="discret" compact onClick={() => setCompetences((l) => deplacer(l, i, 1))}>{`Descendre la compétence ${i + 1}`}</Bouton>
-                <Bouton variante="discret" compact onClick={() => setCompetences((l) => l.filter((_, j) => j !== i))}>{`Retirer la compétence ${i + 1}`}</Bouton>
-              </>
-            )}
+            {!verrouille && <OutilsLigne nom={`la compétence ${i + 1}`} onHaut={() => setCompetences((l) => deplacer(l, i, -1))} onBas={() => setCompetences((l) => deplacer(l, i, 1))} onRetirer={() => setCompetences((l) => l.filter((_, j) => j !== i))} />}
           </div>
         ))}
         {!verrouille && competences.length < 8 && <div><Bouton variante="secondaire" compact onClick={() => setCompetences((l) => [...l, ""])}>Ajouter une compétence</Bouton></div>}
@@ -109,16 +116,10 @@ export default function FormulaireEditeur({ modele }: { modele: ModeleDetail | n
         <h3 id="bloc-objectifs">Objectifs types (12 au plus)</h3>
         {champs.objectifs && <Banniere statut="erreur"><p>{champs.objectifs}</p></Banniere>}
         {objectifs.map((o, i) => (
-          <div key={i} className={s.ligneObjectif}>
+          <div key={i} className={`${s.ligneModele} ${s.ligneModeleDouble}`}>
             <Champ id={`type-${i}-intitule`} libelle={`Objectif type ${i + 1} : intitulé`} libelleMasque placeholder="Intitulé" maxLength={200} value={o.intitule} disabled={verrouille} onChange={(x) => setObjectifs((l) => l.map((y, j) => (j === i ? { ...y, intitule: x.target.value } : y)))} />
             <Champ id={`type-${i}-indicateur`} libelle={`Objectif type ${i + 1} : indicateur`} libelleMasque placeholder="Indicateur" maxLength={200} value={o.indicateur} disabled={verrouille} onChange={(x) => setObjectifs((l) => l.map((y, j) => (j === i ? { ...y, indicateur: x.target.value } : y)))} />
-            {!verrouille && (
-              <span className={s.actions}>
-                <Bouton variante="discret" compact onClick={() => setObjectifs((l) => deplacer(l, i, -1))}>{`Monter l'objectif type ${i + 1}`}</Bouton>
-                <Bouton variante="discret" compact onClick={() => setObjectifs((l) => deplacer(l, i, 1))}>{`Descendre l'objectif type ${i + 1}`}</Bouton>
-                <Bouton variante="discret" compact onClick={() => setObjectifs((l) => l.filter((_, j) => j !== i))}>{`Retirer l'objectif type ${i + 1}`}</Bouton>
-              </span>
-            )}
+            {!verrouille && <OutilsLigne nom={`l'objectif type ${i + 1}`} onHaut={() => setObjectifs((l) => deplacer(l, i, -1))} onBas={() => setObjectifs((l) => deplacer(l, i, 1))} onRetirer={() => setObjectifs((l) => l.filter((_, j) => j !== i))} />}
           </div>
         ))}
         {!verrouille && objectifs.length < 12 && <div><Bouton variante="secondaire" compact onClick={() => setObjectifs((l) => [...l, { intitule: "", indicateur: "" }])}>Ajouter un objectif type</Bouton></div>}

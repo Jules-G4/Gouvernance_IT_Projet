@@ -121,3 +121,17 @@
 .socle { margin: 0; padding-left: 0; list-style: none; counter-reset: socle; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2, 8px); }
 .socle li { counter-increment: socle; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
 .socle li::before { content: counter(socle); font-weight: 600; font-size: 0.85em; min-width: 1.6em; height: 1.6em; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--jules-bordure-douce); }
+
+/* Page d'un modèle : une ligne = champ(s) à gauche, outils à droite, centrés verticalement */
+.ligneModele { display: grid; gap: var(--jules-esp-3); grid-template-columns: 1fr; align-items: center; padding: var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+@media (min-width: 640px) {
+  .ligneModele { grid-template-columns: 1fr auto; }
+  .ligneModeleDouble { grid-template-columns: 1fr 1fr auto; }
+}
+.outilsLigne { display: inline-flex; gap: var(--jules-esp-2); align-items: center; }
+.outilsLigne button { min-height: var(--jules-hauteur-bouton-dense); min-width: var(--jules-hauteur-bouton-dense); padding: 0 var(--jules-esp-3); border-radius: var(--jules-radius-champ); font: inherit; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+.outilDeplacer { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); }
+.outilDeplacer:hover { background: var(--jules-info-fond); }
+.outilRetirer { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
+.outilRetirer:hover { border-color: var(--jules-erreur-texte); }
+.outilsLigne button:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
