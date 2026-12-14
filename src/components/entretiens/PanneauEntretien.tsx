@@ -58,6 +58,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   const [notes, setNotes] = useState<Record<number, { note: string; commentaire: string }>>({});
   const [objectifs, setObjectifs] = useState<Ligne[]>([]);
   const [choixTypes, setChoixTypes] = useState(false);
+  const [grand, setGrand] = useState(false);
   const [sh, setSh] = useState({ type: "", horizon: "", poste: "", competences: "", commentaire: "" });
   const [commentaire, setCommentaire] = useState("");
   const [accord, setAccord] = useState("");
@@ -134,7 +135,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   ) : undefined;
 
   return (
-    <PanneauLateral titre={e ? `Entretien de ${e.evalue.nom}` : "Entretien"} sousTitre={enTete} libelleFermer="Fermer" onFermer={onFermer} large fermerSurVoile>
+    <PanneauLateral titre={e ? `Entretien de ${e.evalue.nom}` : "Entretien"} sousTitre={enTete} libelleFermer="Fermer" onFermer={onFermer} large={!grand} centre={grand} tresLarge={grand} fermerSurVoile actionsEntete={<Bouton variante="secondaire" compact aria-pressed={grand} onClick={() => setGrand((v) => !v)}>{grand ? "Réduire" : "Agrandir"}</Bouton>}>
       <div className={s.pile}>
         <div aria-live="polite">
           {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
@@ -197,7 +198,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                       <div key={i} className={s.ligneObjectif}>
                         <Champ id={`obj-${i}-intitule`} libelle={`Objectif ${i + 1} : intitulé`} libelleMasque placeholder="Intitulé" maxLength={200} value={o.intitule} onChange={(x) => majObjectif(i, "intitule", x.target.value)} />
                         <Champ id={`obj-${i}-indicateur`} libelle={`Objectif ${i + 1} : indicateur`} libelleMasque placeholder="Indicateur" maxLength={200} value={o.indicateur} onChange={(x) => majObjectif(i, "indicateur", x.target.value)} />
-                        <Champ id={`obj-${i}-echeance`} libelle={`Objectif ${i + 1} : échéance`} libelleMasque type="date" value={o.echeance} onChange={(x) => majObjectif(i, "echeance", x.target.value)} />
+                        <Champ id={`obj-${i}-echeance`} libelle={`Objectif ${i + 1} : échéance`} libelleMasque aide="" type="date" value={o.echeance} onChange={(x) => majObjectif(i, "echeance", x.target.value)} />
                         <Champ id={`obj-${i}-poids`} libelle={`Objectif ${i + 1} : poids en %`} libelleMasque type="number" min={0} max={100} step={1} value={o.poids} onChange={(x) => majObjectif(i, "poids", x.target.value)} />
                         <Bouton variante="discret" compact onClick={() => setObjectifs((l) => l.filter((_, j) => j !== i))}>Retirer l&apos;objectif {i + 1}</Bouton>
                         <div className={s.mesureObjectif}>
