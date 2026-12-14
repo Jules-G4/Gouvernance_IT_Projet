@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 describe("Palier 1 : mineures corrigées (étape 0)", () => {
   it("la page Entretiens porte un titre de niveau 1", () => {
-    expect(readFileSync("src/app/(app)/entretiens/page.tsx", "utf8")).toContain("<h1>Entretiens</h1>");
+    expect(readFileSync("src/app/(app)/entretiens/page.tsx", "utf8")).toContain(`<EnTetePage titre="Entretiens" />`);
   });
   it("les titres d'offres sont des liens autonomes (44 px au tactile)", () => {
     expect(readFileSync("src/components/recrutement/OffresClient.tsx", "utf8")).toMatch(/<h2><Link href=\{`\/recrutement\/offres\/\$\{o\.id\}`\} className="lien-autonome">/);

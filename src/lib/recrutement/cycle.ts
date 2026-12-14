@@ -55,7 +55,7 @@ export async function arriveesMaterielEnRetard(ctx: CtxRec): Promise<number> {
 // ---------------------------------------------------------------------------
 // Départs (offboarding)
 // ---------------------------------------------------------------------------
-export interface DepartLigne { id: number; nom: string; poste: string | null; dateDepart: string; motif: string; statut: "en_cours" | "termine" | "annule"; faites: number; total: number; enRetard: number; /** D-402 : dossier ouvert automatiquement (fin de CDD ou d'alternance). */ auto: boolean }
+export interface DepartLigne { id: number; nom: string; poste: string | null; dateDepart: string; motif: string; statut: "en_cours" | "termine" | "annule"; faites: number; total: number; enRetard: number; /** Prochaine étape non cochée (échéance la plus proche), alignée sur la liste Onboarding. */ prochaine: { libelle: string; echeance: string } | null; /** D-402 : dossier ouvert automatiquement (fin de CDD ou d'alternance). */ auto: boolean }
 /** D-402 : `contrat` et `fin` servent à proposer le motif et la date, la recherche se fait dans le navigateur sur cette liste (la RH voit déjà toutes ces personnes). */
 export interface PersonneDepart { id: number; libelle: string; contrat: string | null; categorie: string | null; embauche: string; fin: string | null }
 
@@ -74,8 +74,10 @@ export async function listeDeparts(ctx: CtxRec): Promise<{ statut: "ok"; departs
   const departs = lignes.flatMap((x) => {
     const p = parId.get(x.id_collaborateur as number);
     if (!p) return [];
-    const av = avancement(vueCycle(TACHES_DEPART, x.date_depart as string, faites.get(x.id_collaborateur as number) ?? [], ctx.dateRef));
-    return [{ id: p.id_collaborateur as number, nom: `${p.prenom} ${p.nom}`, poste: (p.intitule_poste as string | null) ?? null, dateDepart: x.date_depart as string, motif: x.motif as string, statut: x.statut as DepartLigne["statut"], faites: av.faites, total: av.total, enRetard: x.statut === "en_cours" ? av.enRetard : 0, auto: x.ouvert_par === null }];
+    const vue = vueCycle(TACHES_DEPART, x.date_depart as string, faites.get(x.id_collaborateur as number) ?? [], ctx.dateRef);
+    const av = avancement(vue);
+    const proch = vue.filter((v) => !v.faite).sort((a1, b1) => a1.echeance.localeCompare(b1.echeance))[0];
+    return [{ id: p.id_collaborateur as number, nom: `${p.prenom} ${p.nom}`, poste: (p.intitule_poste as string | null) ?? null, dateDepart: x.date_depart as string, motif: x.motif as string, statut: x.statut as DepartLigne["statut"], faites: av.faites, total: av.total, enRetard: x.statut === "en_cours" ? av.enRetard : 0, prochaine: x.statut === "en_cours" && proch ? { libelle: proch.libelle, echeance: proch.echeance } : null, auto: x.ouvert_par === null }];
   });
   const personnes = (col.data ?? [])
     .filter((p) => (p.date_embauche as string) <= ctx.dateRef && (!p.date_fin_contrat || (p.date_fin_contrat as string) >= ctx.dateRef) && !enCours.has(p.id_collaborateur as number))
