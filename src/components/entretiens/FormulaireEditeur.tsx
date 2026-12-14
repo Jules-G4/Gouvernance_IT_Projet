@@ -83,8 +83,7 @@ export default function FormulaireEditeur({ modele }: { modele: ModeleDetail | n
 
       <section aria-labelledby="socle" className={s.pile}>
         <h3 id="socle">Socle du CDC</h3>
-        <p className="legende">Ces 5 sections sont les mêmes pour tous les modèles. {MESSAGE_SOCLE}</p>
-        <ol className={s.socle}>
+        <ol className={s.socle} title={MESSAGE_SOCLE}>
           {SOCLE_CDC.map((x) => <li key={x}>{x}</li>)}
         </ol>
       </section>

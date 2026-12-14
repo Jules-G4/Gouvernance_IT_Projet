@@ -21,7 +21,6 @@ test.describe("Formulaires (RH)", () => {
     await page.goto("/entretiens?onglet=formulaires");
     await page.getByRole("link", { name: "Ouvrir Modèle Ventes" }).click();
     await expect(page.getByRole("heading", { name: "Socle du CDC" })).toBeVisible();
-    await expect(page.getByText("Section obligatoire du CDC, non modifiable.").first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /Compétences métier/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Objectifs types/ })).toBeVisible();
     await page.getByRole("button", { name: "Voir comme le manager" }).click();
