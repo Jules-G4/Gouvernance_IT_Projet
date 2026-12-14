@@ -90,12 +90,16 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
       {campagnes.length === 0 ? <EtatVide titre="Aucune campagne pour l'instant." /> : (
         <ul className={s.cartes}>
           {campagnes.map((k) => (
-            <li key={k.id} className={s.carte}>
+            <li key={k.id} className={`${s.carte} ${s.carteCampagne} ${s[`campagne_${k.etat}`] ?? ""}`}>
               <div className={s.entete}>
-                <strong>{k.nom}</strong>
+                <strong className={s.nomCampagne}>{k.nom}</strong>
                 <Badge statut={BADGE_ETAT[k.etat]}>{k.etatLibelle}</Badge>
               </div>
-              <p className={s.meta}>{k.typeLibelle} · du {dateFr(k.dateDebut)} au {dateFr(k.dateCloture)} · {k.population}</p>
+              <p className={s.puces}>
+                <span className={s.puceType}>{k.typeLibelle}</span>
+                <span className={s.puce}>{`Du ${dateFr(k.dateDebut)} au ${dateFr(k.dateCloture)}`}</span>
+                <span className={s.puce}>{k.population}</span>
+              </p>
               {enModification === k.id ? (
                 <ModifierCampagne campagne={k} onFini={(m) => { setEnModification(null); if (m) { setInfo(m); setErreur(null); routeur.refresh(); } }} />
               ) : (
@@ -103,9 +107,16 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
                   {k.etat === "annulee" ? (
                     <p>Campagne annulée : {k.signes} entretien{k.signes > 1 ? "s" : ""} signé{k.signes > 1 ? "s" : ""} conservé{k.signes > 1 ? "s" : ""}, {k.annules} annulé{k.annules > 1 ? "s" : ""}.</p>
                   ) : k.lancee ? (
-                    <p>
-                      <strong>{k.pourcent} %</strong> complétés ({k.signes} signés sur {k.total}) · {k.retardataires > 0 ? <span className={s.retard}>{k.retardataires} en retard</span> : "aucun retard"}
-                    </p>
+                    <div className={s.avancementCampagne}>
+                      <div className={s.barreCampagne} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, k.pourcent)} aria-label={`${k.pourcent} % complétés`}>
+                        <span style={{ width: `${Math.min(100, k.pourcent)}%` }} />
+                      </div>
+                      <p className={s.chiffresCampagne}>
+                        <strong>{`${k.pourcent} %`}</strong>
+                        <span>{`complétés (${k.signes} signés sur ${k.total})`}</span>
+                        {k.retardataires > 0 ? <span className={s.pastilleRetard}>{`${k.retardataires} en retard`}</span> : <span className={s.pastilleOk}>Aucun retard</span>}
+                      </p>
+                    </div>
                   ) : null}
                   {!k.lancee && k.attribution && <p className={s.meta}>{`Formulaires : ${k.attribution}`}</p>}
                   <div className={s.actions}>

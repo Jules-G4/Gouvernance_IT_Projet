@@ -233,3 +233,33 @@
 .textesPersonne { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .lienPersonne { flex: none; padding: var(--jules-esp-1) var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action); text-decoration: none; font-size: var(--jules-t-sm); }
 .lienPersonne:hover { background: var(--jules-action-doux); }
+
+/* Onglet Campagnes (RH) : carte de campagne à bande de couleur, barre d'avancement, pastilles */
+.carteCampagne { position: relative; padding-left: var(--jules-esp-5); gap: var(--jules-esp-3); border-radius: var(--jules-radius-carte); overflow: hidden; }
+.carteCampagne::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--jules-bordure-douce); }
+.campagne_ouverte::before { background: var(--jules-action); }
+.campagne_brouillon::before { background: var(--jules-attention-texte); }
+.campagne_cloturee::before { background: var(--jules-info-fond); }
+.campagne_annulee::before { background: var(--jules-erreur-texte); }
+.nomCampagne { font-size: var(--jules-t-md); }
+.puces { margin: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.puce, .puceType { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.puceType { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); }
+.avancementCampagne { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.barreCampagne { height: 10px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); overflow: hidden; }
+.barreCampagne span { display: block; height: 100%; background: var(--jules-action); border-radius: var(--jules-radius-pilule); }
+.chiffresCampagne { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.chiffresCampagne strong { font-size: var(--jules-t-md); }
+.pastilleRetard { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); font-weight: var(--jules-poids-action); font-size: var(--jules-t-sm); }
+.pastilleOk { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); }
+
+/* Entretiens de parcours à prévoir : bandeau coloré avec compteurs */
+.parcoursDus { padding: 0; overflow: hidden; background: var(--jules-action-doux); border-color: transparent; border-radius: var(--jules-radius-carte); }
+.parcoursDusRetard { background: var(--jules-attention-fond); }
+.parcoursDus summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); }
+.parcoursTitre { font-size: var(--jules-t-md); }
+.parcoursCompteur { min-width: 2rem; padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); text-align: center; font-weight: var(--jules-poids-action); }
+.parcoursRetard { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); font-weight: var(--jules-poids-action); font-size: var(--jules-t-sm); margin-left: var(--jules-esp-2); }
+.parcoursDus > p, .parcoursDus > table { margin: 0 var(--jules-esp-4) var(--jules-esp-3); width: calc(100% - 2 * var(--jules-esp-4)); }
+.tableParcours { background: var(--jules-blanc); border-radius: var(--jules-radius-champ); overflow: hidden; }
+.motifParcours { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); font-size: var(--jules-t-sm); white-space: nowrap; }

@@ -17,21 +17,25 @@ export const MESSAGE_AUCUN_PARCOURS_DU = "Personne n'a d'entretien de parcours �
 export default function ParcoursDus({ lignes }: { lignes: LigneParcoursDu[] }) {
   const retard = lignes.filter((l) => l.enRetard).length;
   return (
-    <details className={s.parcoursDus}>
-      <summary>{`Entretiens de parcours à prévoir (${lignes.length})${retard ? ` · ${retard} en retard` : ""}`}</summary>
+    <details className={`${s.parcoursDus} ${retard ? s.parcoursDusRetard : ""}`}>
+      <summary>
+        <span className={s.parcoursTitre}>Entretiens de parcours à prévoir</span>
+        <span className={s.parcoursCompteur}>{lignes.length}</span>
+        {retard > 0 && <span className={s.parcoursRetard}>{`${retard} en retard`}</span>}
+      </summary>
       {lignes.length === 0 ? <p className={s.meta}>{MESSAGE_AUCUN_PARCOURS_DU}</p> : (
         <>
           <p className={s.meta}>Pour les lancer, crée une campagne « Parcours professionnel » ci-dessous.</p>
-          <table>
+          <table className={s.tableParcours}>
             <thead><tr><th scope="col">Collaborateur</th><th scope="col">Service</th><th scope="col">Pourquoi</th><th scope="col">Dernier parcours</th><th scope="col">Échéance</th></tr></thead>
             <tbody>
               {lignes.map((l) => (
                 <tr key={l.id}>
                   <td><Link href={`/collaborateurs/${l.id}`}>{l.nom}</Link></td>
                   <td>{l.service}</td>
-                  <td>{LIBELLE_MOTIF_PARCOURS[l.motif]}</td>
+                  <td><span className={s.motifParcours}>{LIBELLE_MOTIF_PARCOURS[l.motif]}</span></td>
                   <td>{l.dernierParcours ? dateFr(l.dernierParcours) : "Aucun"}</td>
-                  <td>{`${dateFr(l.echeance)}${l.enRetard ? " (en retard)" : ""}`}</td>
+                  <td>{dateFr(l.echeance)}{l.enRetard && <span className={s.parcoursRetard}>En retard</span>}</td>
                 </tr>
               ))}
             </tbody>
