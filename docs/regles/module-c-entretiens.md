@@ -649,3 +649,84 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 **Critères d'acceptation** :
 - **Étant donné** un entretien annuel avec 3 objectifs de poids 40, 30 et 20, **quand** l'évaluateur ouvre le panneau, **alors** la liste affiche « La somme des poids fait 90 % : elle doit faire 100 % (section 3). » et la section Objectifs est « à compléter ».
 **Simplification assumée** : aucune.
+
+## E-01 — Formulaires par famille de postes (14/12/2026) — toutes **Proposées**
+
+> RG-ENT-33 à 39. Rien n'est validé : la validation d'Éloïse est attendue (nouvelles règles, écart à RG-ENT-16). Livraison en trois temps : E-01a (RG-ENT-33 à 38), E-01b (RG-ENT-39), E-01c (mi-année).
+
+### RG-ENT-33 — Modèle de formulaire : socle CDC + bloc métier
+**Statut** : Proposée
+**Validation** : non validée (E-01, question 1 à 4 de `docs/produit/module-c-e01-formulaires.md`)
+**Source** : CDC §8.2 ; demande d'Éloïse SCHMIT du 14/12/2026 (E-01)
+**Règle** : un **modèle** a un nom, une **famille** (une des 9 familles de service du CSV : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT, ou « Générique »), un **type de campagne** (annuel, mi-année, parcours), un statut actif ou inactif, et un **bloc métier** : compétences métier (au plus 8), objectifs types (au plus 12 : intitulé, indicateur, mode de mesure) et questions complémentaires (au plus 5, hors socle). Le **socle** (sections 1 à 5 du CDC §8.2, contrôles de RG-ENT-08, statuts et signature) n'est **jamais** modifiable par un modèle. Un modèle ne contient aucune donnée personnelle.
+**Rôles concernés** : RH_ADMIN en vue RH (création et modification) ; MANAGER (utilise) ; COLLABORATEUR (n'y accède pas).
+**Cas limites** : nom en double dans la même famille et le même type : refusé ; modèle vide (aucun objectif type) : autorisé ; texte de plus de 200 caractères : refusé.
+**Critères d'acceptation** :
+- **Étant donné** le modèle « VENTES annuel » avec 3 objectifs types, **quand** 1091 l'ouvre, **alors** les 5 sections du socle sont affichées verrouillées et les 3 objectifs types modifiables.
+**Simplification assumée** : aucune.
+
+### RG-ENT-34 — Modèle utilisé : non modifiable, on duplique
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : E-01 (« un modèle utilisé par une campagne lancée n'est plus modifiable »)
+**Règle** : un modèle rattaché à au moins une campagne **lancée** ne peut plus être modifié (contenu, famille, type) ; il peut être **dupliqué** (copie inactive nommée « Nom (copie) ») ou **désactivé**. Un modèle inactif n'est plus attribué automatiquement ; les campagnes déjà lancées gardent le leur.
+**Rôles concernés** : RH_ADMIN en vue RH.
+**Cas limites** : modifier un modèle pendant que la campagne est lancée par un autre onglet : le serveur relit l'état et refuse ; désactiver le seul modèle d'une famille : le Générique prend le relais.
+**Critères d'acceptation** :
+- **Étant donné** un modèle utilisé par la campagne « Entretien annuel 2027 » lancée, **quand** 1091 tente de renommer une compétence par appel direct, **alors** le serveur refuse et rien ne change.
+**Simplification assumée** : aucune.
+
+### RG-ENT-35 — Attribution du modèle à la campagne
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : E-01
+**Règle** : à la création d'une campagne, chaque personne ciblée reçoit le **modèle actif de sa famille** (service de l'évalué) pour le type de la campagne ; à défaut, le modèle **Générique**. Avant lancement, la RH voit le résumé « N entretiens : N avec le modèle X » et peut changer le modèle d'une famille. Au lancement, chaque entretien reçoit une **copie figée** des compétences métier et des objectifs types ; modifier ou désactiver ensuite le modèle ne change aucun entretien existant.
+**Rôles concernés** : RH_ADMIN en vue RH.
+**Cas limites** : famille sans modèle actif et Générique inactif : le lancement est refusé avec le nom de la famille ; personne dont le service change après le lancement : garde le modèle copié.
+**Critères d'acceptation** :
+- **Étant donné** la campagne « Entretien annuel 2027 » pour le service VENTES (13 personnes), **quand** 1091 l'ouvre avant lancement, **alors** le résumé affiche « 13 entretiens : 13 avec le modèle VENTES annuel ».
+**Simplification assumée** : aucune.
+
+### RG-ENT-36 — Compétences métier dans la section 2
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : E-01, CDC §8.2 (section 2)
+**Règle** : la section 2 d'un entretien annuel liste les compétences de `competences_cles` du CSV **puis** les compétences métier copiées du modèle (sans doublon, ordre conservé). Chacune est notée de 1 à 5 avec son libellé de niveau (RG-ENT-07). Toutes doivent être notées pour soumettre (RG-ENT-08 inchangée).
+**Rôles concernés** : évaluateur (note), évalué (lecture après soumission).
+**Cas limites** : compétence du CSV identique à une compétence du modèle : une seule ligne ; aucune compétence : section vide, comme aujourd'hui.
+**Critères d'acceptation** :
+- **Étant donné** 1004 avec 2 compétences au CSV et un modèle de 3 compétences métier dont 1 déjà au CSV, **quand** l'entretien est lancé, **alors** la section 2 compte 4 lignes.
+**Simplification assumée** : aucune.
+
+### RG-ENT-37 — Objectifs types et « Objectif libre »
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : E-01
+**Règle** : en section 3, l'évaluateur peut **choisir dans les objectifs types** de son entretien (cochables) : chacun remplit une ligne (intitulé, indicateur) ; il ajuste librement ; l'**objectif libre** reste possible. Les contrôles de RG-ENT-08 (3 à 5 objectifs, indicateur et échéance présents, poids > 0, somme 100 %) s'appliquent à l'identique à toutes les lignes, quelle qu'en soit l'origine.
+**Rôles concernés** : évaluateur.
+**Cas limites** : objectif type coché deux fois : une seule ligne ; plus de 5 lignes : refusé comme aujourd'hui.
+**Critères d'acceptation** :
+- **Étant donné** un objectif type « Taux de transformation » coché, **quand** l'évaluateur saisit poids 100 sur un seul objectif et soumet, **alors** la soumission est refusée (3 à 5 objectifs).
+**Simplification assumée** : le mode de mesure et la cible (chiffré, par étapes) relèvent de E-02, pas de ce lot.
+
+### RG-ENT-38 — Droits et journalisation des modèles
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : E-01 ; CLAUDE.md §3
+**Règle** : seuls RH_ADMIN en **vue RH** créent, modifient, dupliquent, désactivent un modèle et le voient en entier. Le manager voit uniquement, dans son entretien, les compétences et objectifs types **copiés** ; il n'a ni onglet ni lecture directe des modèles. Le collaborateur n'y a aucun accès. Toute création, modification, duplication, désactivation et tout refus sont journalisés (qui, quand, quoi). Contrôle côté serveur, y compris appel direct.
+**Rôles concernés** : voir règle.
+**Cas limites** : RH en vue Manager : même refus que le manager.
+**Critères d'acceptation** :
+- **Étant donné** 1002 (manager), **quand** il appelle directement la liste des modèles, **alors** la réponse est un refus identique à un modèle inexistant, et le refus est tracé.
+**Simplification assumée** : aucune.
+
+### RG-ENT-39 — Souhaits d'évolution structurés (E-01b)
+**Statut** : Proposée
+**Validation** : non validée (question 3)
+**Source** : E-01 (section 4)
+**Règle** : la section 4 propose des **choix** : type de souhait (rester et monter en compétences, évoluer dans mon métier, changer de métier, mobilité géographique, prendre des responsabilités managériales, me former sur un sujet), horizon (moins d'1 an, 1 à 2 ans, 3 ans et plus), poste ou famille visés (liste des postes de l'entreprise), compétences à développer, et un commentaire libre. Remplissage facultatif, par la personne évaluée seulement. Les trois champs libres existants restent **lisibles** sur les entretiens existants (aucune suppression de données).
+**Rôles concernés** : COLLABORATEUR (saisie), évaluateur et RH (lecture, comme aujourd'hui).
+**Cas limites** : choix hors liste (appel direct) : refusé ; tous les champs vides : autorisé.
+**Critères d'acceptation** :
+- **Étant donné** 1004, **quand** il choisit « Évoluer dans mon métier », « 1 à 2 ans » et enregistre, **alors** son évaluateur lit ces choix après soumission.
+**Simplification assumée** : liste de postes issue des postes du CSV, sans référentiel métier.

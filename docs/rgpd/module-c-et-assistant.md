@@ -304,3 +304,17 @@ D-270 (04/12) disait : « le RH en vue Manager reçoit la réponse du manager »
 
 1. Le RH voit-il sa propre ligne (statut seul) dans le suivi ? **Recommandation : oui**, sans lien (comptage exact).
 2. Le jeu de démonstration doit-il être **purgé** après la soutenance ? **Recommandation : oui**, rien de réel ; à noter dans le README.
+
+## E-01 — Formulaires par famille de postes (14/12/2026) — Proposée
+
+| Ressource / action | RH_ADMIN (vue RH) | MANAGER | COLLABORATEUR | Contrôle serveur attendu | Règle |
+|---|---|---|---|---|---|
+| Liste, ouverture, création, duplication, désactivation d'un modèle | Oui | Non | Non | Refus identique à « inexistant » + trace, y compris RH en vue Manager | RG-ENT-33, 34, 38 |
+| Modifier un modèle utilisé par une campagne lancée | Non | Non | Non | Refus serveur sur appel direct | RG-ENT-34 |
+| Voir compétences et objectifs types copiés dans un entretien | Oui | Si évaluateur | Lecture des siens après soumission | Droit d'entretien existant (RG-ENT-06) | RG-ENT-36, 37 |
+| Souhaits structurés (E-01b) | Lecture | Lecture si évaluateur | Saisie sur son entretien | Valeurs de listes fermées vérifiées côté serveur | RG-ENT-39 |
+
+- **Données** : un modèle ne contient aucune donnée personnelle. Les souhaits d'évolution restent soumis aux règles d'accès actuelles (évalué, évaluateur, RH) ; jamais visibles de l'équipe ou d'un autre manager.
+- **Journalisation** (CT-ENT-36 à 40) : création, modification, duplication, désactivation, refus (qui, quand, quoi, id du modèle).
+- **Contournements pour qa-e2e** : (1) 1002 et 1004 ouvrent `/entretiens?onglet=formulaires` → message d'onglet indisponible ; (2) appel direct de chaque action de modèle par 1002, 1004 et 1091 en vue Manager → refus identique ; (3) modification d'un modèle utilisé → refus ; (4) souhait hors liste → refus.
+- **Question ouverte** : aucune pour le moment.
