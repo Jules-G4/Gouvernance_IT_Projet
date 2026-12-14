@@ -45,7 +45,8 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
       <div className={c.marquerPoste}>
         <Selecteur id="poste-cle-ajout" libelle="Marquer un poste clé" value={choix} onChange={(e) => setChoix(e.target.value)}>
           <option value="">Choisir un poste…</option>
-          {vue.marquables.map((m) => <option key={m} value={m}>{m}</option>)}
+          {vue.suggeres.length > 0 && <optgroup label="Postes à titulaire unique (suggérés)">{vue.suggeres.map((m) => <option key={`s-${m}`} value={m}>{m}</option>)}</optgroup>}
+          <optgroup label="Tous les postes">{vue.marquables.map((m) => <option key={m} value={m}>{m}</option>)}</optgroup>
         </Selecteur>
         <Bouton variante="principal" disabled={!choix} onClick={() => agir(async () => { const r = await actionMarquerPosteCle(choix, true); if (r.statut === "ok") setChoix(""); return r; })}>Marquer comme poste clé</Bouton>
       </div>

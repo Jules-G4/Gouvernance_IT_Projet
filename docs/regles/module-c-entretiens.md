@@ -1048,3 +1048,11 @@ Aucune donnée n'est écrite : le kit est une lecture.
 **Rôles concernés** : MANAGER (évaluateur).
 **Critère d'acceptation** : **Étant donné** 1046 évaluateur de 3 entretiens ouverts, **quand** il télécharge le PDF, **alors** 3 blocs apparaissent, aucun mot « potentiel » ; **quand** 1042 (collaborateur) appelle la même adresse, **alors** refus neutre (404).
 **Simplification assumée** : 40 entretiens au plus par document.
+
+### RG-ENT-65 — Postes clés suggérés à la RH
+**Statut** : Proposée
+**Validation** : non validée (D-456)
+**Règle** : dans le plan de succession (RH seule), la liste « Marquer un poste clé » place en tête, dans un groupe « Postes à titulaire unique (suggérés) », les intitulés tenus par une seule personne active et non encore marqués. Simple aide à la sélection : rien n'est marqué automatiquement, tous les postes restent proposés dans « Tous les postes ».
+**Rôles concernés** : RH_ADMIN.
+**Critère d'acceptation** : **Étant donné** un intitulé tenu par une seule personne active, **quand** la RH ouvre le plan, **alors** il figure dans le groupe suggéré et dans « Tous les postes » ; un intitulé tenu par 2 personnes n'est que dans « Tous les postes ».
+**Simplification assumée** : critère unique « titulaire unique » (pas de criticité métier).

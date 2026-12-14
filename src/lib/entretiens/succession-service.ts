@@ -68,7 +68,11 @@ export async function vueSuccession(ctx: CtxRec): Promise<{ statut: "ok"; vue: V
   }
   const pris = new Set(postes.map((p) => p.intitule));
   const marquables = [...new Set(actifs.map((p) => o.identites.get(p.id)!.poste))].filter((x) => x && !pris.has(x)).sort((x, y) => x.localeCompare(y, "fr"));
-  return { statut: "ok", vue: { postes, marquables, synthese: { postesCles: postes.length, sansSuccesseur: postes.filter((p) => p.risque).length, pretsMaintenant: postes.reduce((n, p) => n + p.retenus.filter((r) => r.horizon === "maintenant").length, 0) } } };
+  // RG-ENT-65 : un poste tenu par une seule personne active est suggéré en tête (aucune décision automatique).
+  const effectif = new Map<string, number>();
+  for (const p of actifs) { const x = o.identites.get(p.id)?.poste; if (x) effectif.set(x, (effectif.get(x) ?? 0) + 1); }
+  const suggeres = marquables.filter((x) => effectif.get(x) === 1);
+  return { statut: "ok", vue: { postes, marquables, suggeres, synthese: { postesCles: postes.length, sansSuccesseur: postes.filter((p) => p.risque).length, pretsMaintenant: postes.reduce((n, p) => n + p.retenus.filter((r) => r.horizon === "maintenant").length, 0) } } };
 }
 
 export async function marquerPosteCle(ctx: CtxRec, intitule: unknown, actif: unknown): Promise<{ statut: "ok" } | Refus | Echec> {

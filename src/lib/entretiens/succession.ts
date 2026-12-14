@@ -51,5 +51,5 @@ export interface PosteCle {
   intitule: string; service: string; titulaires: string[]; competences: string[]; retenus: Retenu[]; propositions: Proposition[];
   ecartes: number; risque: boolean; sansCompetence: boolean;
 }
-export interface VueSuccession { postes: PosteCle[]; marquables: string[]; synthese: { postesCles: number; sansSuccesseur: number; pretsMaintenant: number } }
+export interface VueSuccession { postes: PosteCle[]; marquables: string[]; suggeres: string[]; synthese: { postesCles: number; sansSuccesseur: number; pretsMaintenant: number } }
 
