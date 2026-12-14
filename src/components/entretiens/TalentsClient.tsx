@@ -132,19 +132,12 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
           </Selecteur>
         </form>
       </div>
-      <section className={c.introTalent} aria-labelledby="intro-talent">
-        <h3 id="intro-talent">À quoi sert cette page ?</h3>
-        <p>Elle place chaque collaborateur dans la grille 9-box pour repérer les talents. Page confidentielle, réservée au RH et au management.</p>
-        <ol className={c.etapesTalent}>
-          <li><strong>1.</strong> Un entretien annuel signé donne la performance.</li>
-          <li><strong>2.</strong> Le service RH saisit le potentiel.</li>
-          <li><strong>3.</strong> La personne apparaît dans la grille 9-box.</li>
-        </ol>
-        <p className={c.avancementTalent} role="status"><strong>{positionnes} {positionnes > 1 ? "collaborateurs positionnés" : "collaborateur positionné"} sur {total}</strong></p>
+      <section className={c.introTalent} aria-label="Avancement de la grille">
+        <p className={c.avancementTalent} role="status"><strong>{positionnes} {positionnes > 1 ? "collaborateurs positionnés" : "collaborateur positionné"} sur {total}</strong> · page confidentielle</p>
         <details className={c.aideTalent}>
           <summary>Comment ça marche ?</summary>
-          <p>Performance : le dernier entretien annuel signé. Faible : Insuffisant, À améliorer. Moyen : Atteint. Fort : Dépasse les attentes, Exceptionnel.</p>
-          <p>Potentiel : 1 (faible), 2 (moyen) ou 3 (fort), saisi par le service RH. Une personne sans l&apos;un des deux reste dans « Non positionnés ».</p>
+          <p>Un entretien annuel signé donne la performance ; le service RH saisit le potentiel (1 faible, 2 moyen, 3 fort). La personne apparaît alors dans la grille 9-box. Sans l&apos;un des deux, elle reste dans « Non positionnés ».</p>
+          <p>Performance : faible = Insuffisant ou À améliorer ; moyen = Atteint ; fort = Dépasse les attentes ou Exceptionnel.</p>
           <p>Tu ne vois jamais ta propre case ni ton propre potentiel.</p>
         </details>
       </section>
