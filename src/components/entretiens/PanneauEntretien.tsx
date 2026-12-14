@@ -12,7 +12,7 @@ import { PanneauLateral } from "@/components/ui/interactifs";
 import ui from "@/components/ui/ui.module.css";
 import type { EntretienVue } from "@/lib/entretiens/entretien";
 import { elementsManquants, type SaisieEvaluateur } from "@/lib/entretiens/completude";
-import { dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, LIBELLE_MODE, LIBELLE_SENS, MODES_MESURE, NIVEAUX, SENS_MESURE, TYPES_SOUHAIT, UNITES_MESURE, type ModeMesure, type SensMesure, type SouhaitsStructures } from "@/lib/entretiens/regles";
+import { champsSouhaitVisibles, dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, LIBELLE_MODE, LIBELLE_SENS, MODES_MESURE, NIVEAUX, SENS_MESURE, TYPES_SOUHAIT, UNITES_MESURE, type ModeMesure, type SensMesure, type SouhaitsStructures } from "@/lib/entretiens/regles";
 import { dateHeure } from "@/lib/format";
 import PastilleStatut from "./PastilleStatut";
 import s from "./entretiens.module.css";
@@ -100,7 +100,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
       };
     }
     return {
-      ...(e.droits.editerEvalue ? (e.postesProposes ? { bilan_evalue: bilanEvalue, souhaits: sh } : { bilan_evalue: bilanEvalue, souhait_mobilite: souhaits.mobilite, souhait_formation: souhaits.formation, souhait_evolution: souhaits.evolution }) : {}),
+      ...(e.droits.editerEvalue ? (e.postesProposes ? { bilan_evalue: bilanEvalue, souhaits: { ...sh, horizon: champsSouhaitVisibles(sh.type).horizon ? sh.horizon : "", poste: champsSouhaitVisibles(sh.type).poste ? sh.poste : "", competences: champsSouhaitVisibles(sh.type).competences ? sh.competences : "" } } : { bilan_evalue: bilanEvalue, souhait_mobilite: souhaits.mobilite, souhait_formation: souhaits.formation, souhait_evolution: souhaits.evolution }) : {}),
       ...(e.droits.commenter ? { commentaire_evalue: commentaire, accord_evalue: accord === "" ? null : accord } : {}),
     };
   }
@@ -285,15 +285,19 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                     <option value="">Je ne m&apos;exprime pas</option>
                     {Object.entries(TYPES_SOUHAIT).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </Selecteur>
-                  <Selecteur id="souhait-horizon" libelle="Horizon" value={sh.horizon} onChange={(x) => setSh((p) => ({ ...p, horizon: x.target.value }))}>
-                    <option value="">Non précisé</option>
-                    {Object.entries(HORIZONS_SOUHAIT).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                  </Selecteur>
-                  <Selecteur id="souhait-poste" libelle="Poste visé" value={sh.poste} onChange={(x) => setSh((p) => ({ ...p, poste: x.target.value }))}>
-                    <option value="">Aucun poste en particulier</option>
-                    {e.postesProposes.map((p) => <option key={p} value={p}>{p}</option>)}
-                  </Selecteur>
-                  <Champ id="souhait-competences" libelle="Compétences à développer" maxLength={300} value={sh.competences} onChange={(x) => setSh((p) => ({ ...p, competences: x.target.value }))} />
+                  {champsSouhaitVisibles(sh.type).horizon && (
+                    <Selecteur id="souhait-horizon" libelle="Horizon" value={sh.horizon} onChange={(x) => setSh((p) => ({ ...p, horizon: x.target.value }))}>
+                      <option value="">Non précisé</option>
+                      {Object.entries(HORIZONS_SOUHAIT).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </Selecteur>
+                  )}
+                  {champsSouhaitVisibles(sh.type).poste && (
+                    <Selecteur id="souhait-poste" libelle="Poste visé" value={sh.poste} onChange={(x) => setSh((p) => ({ ...p, poste: x.target.value }))}>
+                      <option value="">Aucun poste en particulier</option>
+                      {e.postesProposes.map((p) => <option key={p} value={p}>{p}</option>)}
+                    </Selecteur>
+                  )}
+                  {champsSouhaitVisibles(sh.type).competences && <Champ id="souhait-competences" libelle="Compétences à développer" maxLength={300} value={sh.competences} onChange={(x) => setSh((p) => ({ ...p, competences: x.target.value }))} />}
                   <ZoneTexte id="souhait-commentaire" libelle="Commentaire libre" maxLength={1000} value={sh.commentaire} onChange={(x) => setSh((p) => ({ ...p, commentaire: x.target.value }))} />
                   <p className="legende">{MENTION_SOUHAITS}</p>
                 </>

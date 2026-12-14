@@ -887,3 +887,14 @@ Aucune donnée n'est écrite : le kit est une lecture.
 - **Étant donné** 1046 évaluateur de 1042 en Brouillon, **quand** il ajoute « Gestion de la relation client », **alors** elle apparaît non notée à la fin de la liste.
 - **Étant donné** 1042 ou 1004, **quand** ils appellent l'ajout, **alors** c'est refusé côté serveur.
 **Simplification assumée** : pas de suppression d'une compétence ajoutée (elle peut rester non notée tant que la note n'est pas exigée).
+
+### RG-ENT-48 — Souhaits d'évolution : champs proposés selon le choix
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-442, demande d'Éloïse SCHMIT : « débloquer certaines options selon ce qu'on choisit »)
+**Source** : prompt du 14/12/2026 ; RG-ENT-39.
+**Règle** : dans les souhaits, « Horizon » n'apparaît qu'une fois un souhait choisi ; « Poste visé » seulement pour « Évoluer dans mon métier », « Changer de métier » et « Prendre des responsabilités managériales » ; « Compétences à développer » pour tous les souhaits sauf « Mobilité géographique » ; le commentaire libre reste toujours disponible. Un champ masqué n'est pas enregistré (il est vidé). Aucune obligation de remplir un champ.
+**Rôles concernés** : COLLABORATEUR (saisie) ; MANAGER et RH_ADMIN (lecture, inchangée).
+**Cas limites** : retour à « Je ne m'exprime pas » : horizon, poste et compétences sont vidés à l'enregistrement.
+**Critères d'acceptation** :
+- **Étant donné** « Mobilité géographique » choisi, **quand** la personne enregistre, **alors** seuls le type, l'horizon et le commentaire sont conservés.
+**Simplification assumée** : le filtrage des postes selon les compétences est une question ouverte (non traité).

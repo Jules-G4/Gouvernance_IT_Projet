@@ -235,6 +235,15 @@ export const HORIZONS_SOUHAIT = { moins_1_an: "Moins d'1 an", "1_2_ans": "1 à 2
 export type TypeSouhait = keyof typeof TYPES_SOUHAIT;
 export type HorizonSouhait = keyof typeof HORIZONS_SOUHAIT;
 export interface SouhaitsStructures { type: TypeSouhait | null; horizon: HorizonSouhait | null; poste: string; competences: string; commentaire: string }
+/** Champs proposés selon le souhait choisi (affichage progressif, RG-ENT-48) : rien de plus tant qu'aucun souhait n'est choisi ; le poste visé seulement pour un changement ou une évolution de poste. Le commentaire libre reste toujours disponible. */
+export function champsSouhaitVisibles(type: string): { horizon: boolean; poste: boolean; competences: boolean } {
+  if (!(type in TYPES_SOUHAIT)) return { horizon: false, poste: false, competences: false };
+  return {
+    horizon: true,
+    poste: type === "evoluer_metier" || type === "changer_metier" || type === "responsabilites_manageriales",
+    competences: type !== "mobilite_geographique",
+  };
+}
 export const LIMITES_SOUHAIT = { poste: 100, competences: 300, commentaire: 1000 } as const;
 
 /** Contrôle pur d'une saisie de souhaits : listes fermées, longueurs, poste dans la liste des postes de l'entreprise. Retourne la saisie nettoyée ou des messages par champ. */

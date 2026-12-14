@@ -81,3 +81,14 @@ describe("RG-ENT-02 et 04 sur le fichier fictif", () => {
     await db.close();
   });
 });
+
+describe("Souhaits : champs proposés selon le choix (RG-ENT-48)", () => {
+  it("aucun souhait : ni horizon, ni poste, ni compétences ; évoluer ou changer de métier : poste visé ; mobilité géographique : horizon seul", async () => {
+    const { champsSouhaitVisibles } = await import("@/lib/entretiens/regles");
+    expect(champsSouhaitVisibles("")).toEqual({ horizon: false, poste: false, competences: false });
+    expect(champsSouhaitVisibles("changer_metier")).toEqual({ horizon: true, poste: true, competences: true });
+    expect(champsSouhaitVisibles("responsabilites_manageriales").poste).toBe(true);
+    expect(champsSouhaitVisibles("me_former")).toEqual({ horizon: true, poste: false, competences: true });
+    expect(champsSouhaitVisibles("mobilite_geographique")).toEqual({ horizon: true, poste: false, competences: false });
+  });
+});
