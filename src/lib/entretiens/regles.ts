@@ -276,7 +276,7 @@ export function validerSouhaits(brut: unknown, postes: readonly string[]): { ok:
 }
 
 // ---------------------------------------------------------------------------
-// Objectifs mesurables et avancement (RG-ENT-40 à 43 ; E-02a, D-437)
+// Objectifs mesurables et avancement (RG-ENT-40 à 43 ; E-02a, D-453)
 // ---------------------------------------------------------------------------
 export const MODES_MESURE = ["chiffre", "etapes", "qualitatif"] as const;
 export type ModeMesure = (typeof MODES_MESURE)[number];

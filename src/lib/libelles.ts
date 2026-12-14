@@ -92,6 +92,8 @@ export const ALT_JULES = {
 export const NAVIGATION = {
   etiquette: "Navigation principale",
   etiquetteBas: "Navigation (téléphone)",
+  groupes: { talents: "Talents", pilotage: "Pilotage", gestion: "Gestion RH" },
+  autresRubriques: "Autres rubriques RH",
   espace: { RH_ADMIN: "Espace RH", MANAGER: "Espace manager", COLLABORATEUR: "Mon espace" } as Record<string, string>,
   accueil: "Accueil",
   imports: "Imports",

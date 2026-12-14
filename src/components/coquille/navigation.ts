@@ -40,28 +40,23 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
   const recrutement: EntreeNav = { href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : role === "MANAGER" ? NAVIGATION.mesOffres : NAVIGATION.recrutement, icone: "mallette" }; // module B : une seule entrée (M3, D-080)
   const entretiens: EntreeNav = { href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }; // module C : une seule entrée, onglets selon le rôle (D-084)
   if (role === "RH_ADMIN") {
-    e.push(recrutement);
-    e.push({ href: "/onboarding", libelle: NAVIGATION.onboarding, icone: "personneAjout" }); // D-250 : l'onboarding sort des onglets ; RH seulement (D-248). Pas dans la barre du bas (5 entrées au plus, D-090).
-    e.push({ href: "/people-analytics", libelle: NAVIGATION.peopleAnalytics, icone: "graphique" }); // D-267 : effectifs, statistiques de recrutement et People Insights, RH seulement
-    e.push(absences, entretiens);
+    e.push({ ...recrutement, groupe: NAVIGATION.groupes.talents });
+    e.push({ href: "/onboarding", libelle: NAVIGATION.onboarding, icone: "personneAjout", groupe: NAVIGATION.groupes.talents }); // D-250 : l'onboarding sort des onglets ; RH seulement (D-248). Pas dans la barre du bas (5 entrées au plus, D-090).
+    e.push({ href: "/people-analytics", libelle: NAVIGATION.peopleAnalytics, icone: "graphique", groupe: NAVIGATION.groupes.pilotage }); // D-267 : effectifs, statistiques de recrutement et People Insights, RH seulement
+    e.push({ ...absences, groupe: NAVIGATION.groupes.gestion }, { ...entretiens, groupe: NAVIGATION.groupes.gestion });
   } else {
     e.push(absences, recrutement, entretiens);
   }
   // D-099 : plus d'entrée « Imports » dans la barre latérale ; l'import s'ouvre depuis « Collaborateurs » (bouton « Importer »). Le compteur
   // d'incohérences à traiter suit : il est porté par « Collaborateurs » pour le RH.
-  if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne", ...(role === "RH_ADMIN" ? { compteur: incoherences ?? 0 } : {}) });
+  if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne", ...(role === "RH_ADMIN" ? { compteur: incoherences ?? 0, groupe: NAVIGATION.groupes.gestion } : {}) });
   return e; // D-052 : plus d'entrée « Moi » ; le bloc nom + rôle de l'en-tête mène à /moi
 }
 
 export function entreesBas(role: Role, incoherences: number | null, extras: ExtrasNav = AUCUN_EXTRA): EntreeNav[] {
-  const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
-  const absences: EntreeNav = { href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.conges : NAVIGATION.absencesCourt, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) };
-  const recrutement: EntreeNav = { href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : role === "MANAGER" ? NAVIGATION.mesOffres : NAVIGATION.recrutement, icone: "mallette" };
-  if (role === "RH_ADMIN") e.push(recrutement, absences); else e.push(absences, recrutement); // D-274
-  e.push({ href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" });
-  if (role !== "COLLABORATEUR") e.push({ href: "/collaborateurs", libelle: role === "RH_ADMIN" ? NAVIGATION.collaborateurs : NAVIGATION.equipe, icone: "personne" });
-  // Palier 1, Q4 (D-090) : 5 entrées au plus ; l'import s'ouvre depuis la liste des collaborateurs (bouton « Importer », D-099).
-  return e;
+  // D-090 et D-274 : cinq raccourcis au plus, mêmes libellés et compteurs que sur ordinateur.
+  return entreesLaterales(role, incoherences, extras)
+    .filter(({ href }) => href !== "/onboarding" && href !== "/people-analytics");
 }
 
 /** Entrée active : la plus longue adresse qui correspond. */
