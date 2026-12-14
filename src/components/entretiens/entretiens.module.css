@@ -154,3 +154,7 @@
 .propositionAttente { padding: var(--jules-esp-3); background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-radius: var(--jules-radius-champ); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .propositionAttente p { margin: 0; }
 .caseEtape { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); }
+
+/* Section « Compétences » du panneau : une carte par compétence, nom et note sur la même ligne que le commentaire */
+.carteCompetence { display: grid; gap: var(--jules-esp-2); grid-template-columns: 1fr; padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+@media (min-width: 640px) { .carteCompetence { grid-template-columns: minmax(12rem, 1fr) 2fr; align-items: end; } }
