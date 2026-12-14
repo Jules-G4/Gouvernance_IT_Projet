@@ -6,13 +6,9 @@
 import { admin, echec, idOpaque, organisation, refuse, rpc, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Refus } from "./contexte";
 import { LIBELLE_TYPE, TYPES_CAMPAGNE, type TypeCampagne } from "./regles";
 
-export const FAMILLES = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT", "GENERIQUE"] as const;
-export type Famille = (typeof FAMILLES)[number];
-export const LIBELLE_FAMILLE: Record<Famille, string> = {
-  RH: "Ressources humaines", IT: "Informatique", COMPTA: "Comptabilité", VENTES: "Ventes", LOG: "Logistique", MKT: "Marketing", JUR: "Juridique", DIR: "Direction", ACHAT: "Achats", GENERIQUE: "Générique",
-};
-/** Famille d'un service du CSV : le service lui-même, sinon « Générique » (RG-ENT-35). */
-export const familleDe = (service: string): Famille => ((FAMILLES as readonly string[]).includes(service) && service !== "GENERIQUE" ? (service as Famille) : "GENERIQUE");
+import { FAMILLES, LIBELLE_FAMILLE, familleDe, type Famille } from "./familles";
+export { FAMILLES, LIBELLE_FAMILLE, familleDe };
+export type { Famille };
 
 export interface ObjectifType { intitule: string; indicateur: string }
 export interface ModeleVue {

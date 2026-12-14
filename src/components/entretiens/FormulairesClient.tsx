@@ -7,7 +7,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionBasculerModele, actionDupliquerModele } from "@/app/(app)/entretiens/actions";
 import { Badge, Banniere, Bouton, LienBouton, Selecteur, Tableau } from "@/components/ui/base";
-import { FAMILLES, LIBELLE_FAMILLE, type ModeleVue } from "@/lib/entretiens/formulaires";
+import { FAMILLES, LIBELLE_FAMILLE } from "@/lib/entretiens/familles";
+import type { ModeleVue } from "@/lib/entretiens/formulaires";
 import { LIBELLE_TYPE, TYPES_CAMPAGNE } from "@/lib/entretiens/regles";
 import s from "./entretiens.module.css";
 
