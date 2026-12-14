@@ -14,7 +14,7 @@ import s from "./entretiens.module.css";
 
 const ERR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
 export const SOCLE_CDC = [
-  "1 — Bilan de l'année", "2 — Compétences (notées de 1 à 5)", "3 — Objectifs (3 à 5, poids = 100 %)", "4 — Souhaits d'évolution", "5 — Évaluation globale",
+  "Bilan de l'année", "Compétences (notées de 1 à 5)", "Objectifs (3 à 5, poids = 100 %)", "Souhaits d'évolution", "Évaluation globale",
 ] as const;
 export const MESSAGE_SOCLE = "Section obligatoire du CDC, non modifiable.";
 
@@ -70,9 +70,10 @@ export default function FormulaireEditeur({ modele }: { modele: ModeleDetail | n
 
       <section aria-labelledby="socle" className={s.pile}>
         <h3 id="socle">Socle du CDC</h3>
-        <ul className={s.socle}>
-          {SOCLE_CDC.map((x) => <li key={x}><span aria-hidden="true">🔒 </span>{x} <span className="legende">({MESSAGE_SOCLE})</span></li>)}
-        </ul>
+        <p className="legende">Ces 5 sections sont les mêmes pour tous les modèles. {MESSAGE_SOCLE}</p>
+        <ol className={s.socle}>
+          {SOCLE_CDC.map((x) => <li key={x}>{x}</li>)}
+        </ol>
       </section>
 
       <section aria-labelledby="identite" className={s.pile}>
