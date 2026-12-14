@@ -15,7 +15,7 @@
 | C-05 | RH, manager | 9-box | **À faire (données)** | `20261123000002_entretiens_demo.sql` : 3 potentiels seulement (1048, 1052, 1055). `TalentsClient.tsx` : non-positionnés ouverts, pas de clic sur une case, lot de potentiel présent (`LotPotentiel`) |
 | C-06 | RH | Reconduire | **À faire** | Aucune occurrence de « reconduire » dans `src` ; `modeles-campagne.ts` ne propose que des modèles par année |
 | C-07 | RH | Modifier / annuler | **Fait** | `modifierCampagne` (RG-ENT-21), `ActionsCampagne.tsx` : boutons `variante="danger"`. À confirmer en ligne |
-| C-08 | Toutes | Liens morts | **À faire** | Aucun test E2E « entretiens » dans `tests/e2e/` ; lien précis non identifié (je demande lequel) |
+| C-08 | Toutes | Vérification des liens | **À faire** | Aucun test E2E « entretiens » dans `tests/e2e/`. Reformulé (Éloïse, 14/12) : test E2E qui clique chaque lien du module ; le lien « suivi des offres » signalé en V5 n'a pas été retrouvé le 14/12. À ajouter : un onglet inconnu ou interdit affiche le message générique `AccesRefuse` (`page.tsx`), pas un message d'onglet clair |
 | C-09 | RH, manager | Fiche, « Compétences et talent » | **Fait** | `carte-talent.ts`, `blocEntretiensFiche` ; à ne pas casser |
 | C-10 | RH | Accueil, « Mes tâches » | **À confirmer en ligne** | `accueil-faire-maintenant.ts:150` : « le RH n'a plus de ligne d'entretien annuel » (D-141). Le « 0 / 66 » vient peut-être de `AccueilEntretiens.tsx` ou du bandeau d'accueil |
 | C-11 | Manager | À réaliser, Mon équipe | **À faire** | `ListeEntretiens.tsx` : statut seul, pas de « prochaine étape » |
@@ -94,3 +94,10 @@ Règle retenue : **on ne modifie que `src/lib/entretiens/`, `src/components/entr
 | Données de démo C-05 | Données du module C seulement | Aucune ligne dans les tables d'autres modules |
 
 Impact : lot 6 allégé (C-10, C-16, Jules sortis), lot 4 sans C-13. Les estimations baissent de 1 jour environ.
+
+## 7. Réponses d'Éloïse (14/12/2026)
+
+- **Q2** : validé. « Mes entretiens » n'existe ni en vue RH ni en vue manager, seulement en vue Collaborateur ; refus côté serveur en vue de gestion.
+- **Q4** : validé (« yes »). Migration de données 9-box préparée par Claude, appliquée par l'équipe après test sur base de test.
+- **Q5** : remplacée par la reformulation de C-08 ci-dessus.
+- **Q3** (E-06) et **Q6** (Jules) : en attente, reformulées.
