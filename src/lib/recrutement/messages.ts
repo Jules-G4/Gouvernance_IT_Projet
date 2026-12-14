@@ -100,6 +100,7 @@ export const MSG: Record<string, string> = {
   REC_QUESTIONNAIRE_A_VENIR: "Ton questionnaire d'intégration s'ouvre 30 jours après ton arrivée.",
   REC_QUESTIONNAIRE_DEJA: "Tu as déjà répondu à ce questionnaire : merci !",
   REC_CDD_CONTRAT: "Le motif de recours ne se renseigne que pour une offre en CDD. Choisis d'abord le type de contrat CDD dans l'offre.",
+  REC_CDD_SALARIE: "Choisis le salarié remplacé dans la liste : il est obligatoire pour ce motif.",
   REC_DEPART_INACTIF: "Cette personne n'est pas en poste : un départ ne peut s'ouvrir que pour une personne actuellement en activité.",
   REC_DEPART_DATE: "La date de départ ne peut pas précéder la date d'arrivée de la personne.",
   REC_DEPART_EXISTE: "Un départ est déjà en cours pour cette personne.",

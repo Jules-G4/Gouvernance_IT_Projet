@@ -7,6 +7,7 @@ import { admin, droitSurCarte, refuse, tracerRefus, type CtxRec, type Refus } fr
 import { essaiOffre, offreContratPossible, type DonneesOffreContrat } from "./pdf";
 import { categorieDuNiveau, dateFr } from "./regles";
 import { motifCdd } from "./cdd-regles";
+import { nomsSalaries } from "./salaries-remplacables";
 
 const ACTION = "offre_contrat";
 
@@ -23,10 +24,10 @@ export async function chargerOffreContrat(carteId: string, offreId: string): Pro
   // D-327 : motif du CDD (lecture tolérante : sans la migration 35, la zone reste « à compléter »)
   let cdd: DonneesOffreContrat["cdd"] = null;
   if (contrat === "CDD") {
-    const x = await a.from("cdd_informations").select("motif, date_debut, date_fin, precision").eq("offre_id", offreId).maybeSingle();
+    const x = await a.from("cdd_informations").select("motif, date_debut, date_fin, precision, salarie_remplace").eq("offre_id", offreId).maybeSingle();
     if (!x.error && x.data) {
       const m = motifCdd(x.data.motif);
-      cdd = { motif: m ? `${m.libelle} (art. ${m.article})` : x.data.motif, dates: `du ${dateFr(x.data.date_debut)}${x.data.date_fin ? ` au ${dateFr(x.data.date_fin)}` : " (date de fin non précisée)"}`, precision: x.data.precision ?? null };
+      cdd = { motif: m ? `${m.libelle} (art. ${m.article})` : x.data.motif, dates: `du ${dateFr(x.data.date_debut)}${x.data.date_fin ? ` au ${dateFr(x.data.date_fin)}` : " (date de fin non précisée)"}`, precision: x.data.precision ?? null, salarie: x.data.salarie_remplace != null ? (await nomsSalaries([x.data.salarie_remplace as number])).get(x.data.salarie_remplace as number) ?? null : null };
     }
   }
   return {
