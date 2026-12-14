@@ -83,7 +83,9 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   }, [id]);
   useEffect(() => { charger(); }, [charger]);
 
-  const sansParcours = e && e.campagne.type !== "parcours";
+  const complet = e && e.campagne.type === "annuel";          // formulaire complet (5 sections du CDC §8.2)
+  const pointEtape = e?.campagne.type === "mi_annee";         // E-01c (RG-ENT-58) : bilan, avancement des objectifs, souhaits
+  const parcoursType = e?.campagne.type === "parcours";
   const total = objectifs.reduce((n, o) => n + (Number(o.poids) || 0), 0);
 
   function saisie(): Record<string, unknown> {
@@ -91,13 +93,13 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
     if (e.role === "evaluateur") {
       return {
         bilan_evaluateur: bilanEvaluateur,
-        ...(sansParcours
+        ...(complet
           ? {
               evaluation_globale: globale === "" ? null : Number(globale),
               competences: e.competences.map((k) => ({ rang: k.rang, note: notes[k.rang]?.note === "" ? null : Number(notes[k.rang]?.note), commentaire: notes[k.rang]?.commentaire ?? "" })),
               objectifs: objectifs.filter((o) => o.intitule.trim() !== "").map((o) => ({ intitule: o.intitule, indicateur: o.indicateur, echeance: o.echeance, poids: o.poids === "" ? 0 : Number(o.poids), mode: o.mode, cible: o.mode === "chiffre" ? o.cible : null, unite: o.mode === "chiffre" ? o.unite : null, sens: o.mode === "chiffre" ? o.sens : "augmenter", depart: o.mode === "chiffre" && o.sens === "reduire" ? o.depart : null, etapes: o.mode === "etapes" ? o.etapes : [] })),
             }
-          : { actions_formation: actions }),
+          : parcoursType ? { actions_formation: actions } : {}),
       };
     }
     return {
@@ -155,7 +157,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
             {e.droits.vu && <Banniere statut="attention"><p>Ton entretien est prêt à lire. Lis-le, ajoute si tu veux un commentaire, puis coche « Vu et pris connaissance » (cela ne vaut pas accord).</p></Banniere>}
             {e.masque && <p className="legende">Les évaluations de ton manager seront visibles dès qu&apos;il aura soumis l&apos;entretien. Tu peux déjà remplir ton bilan et tes souhaits.</p>}
 
-            <section aria-labelledby="s1" className={s.pile}><h3 id="s1">{sansParcours ? "1 — Bilan de l'année" : "1 — Bilan du parcours"}</h3>
+            <section aria-labelledby="s1" className={s.pile}><h3 id="s1">{complet ? "1 — Bilan de l'année" : pointEtape ? "1 — Point d'étape de l'année" : "1 — Bilan du parcours"}</h3>
               {lectureEvaluateur && (
                 e.droits.editerEvaluateur
                   ? <ZoneTexte id="bilan-evaluateur" libelle="Bilan de l'évaluateur" value={bilanEvaluateur} maxLength={3000} onChange={(x) => setBilanEvaluateur(x.target.value)} />
@@ -166,7 +168,25 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                 : <Lecture libelle="Bilan de la personne évaluée">{e.bilanEvalue || "—"}</Lecture>}
             </section>
 
-            {sansParcours && !e.masque && (
+            {pointEtape && !e.masque && e.objectifsAnnuel && (
+              <section aria-labelledby="s2e" className={s.pile}><h3 id="s2e">2 — Avancement de tes objectifs de l&apos;année</h3>
+                {e.objectifsAnnuel.length === 0 ? <p className="legende">Aucun objectif signé pour cette personne : ce point d&apos;étape porte sur le bilan et les souhaits.</p> : (
+                  <ul className={s.listeAvancement}>
+                    {e.objectifsAnnuel.map((o, i) => (
+                      <li key={i}>
+                        <strong>{o.intitule}</strong>
+                        <span className="legende">{o.mode === "chiffre" && o.cible !== null ? `${o.realise ?? 0} sur ${o.cible} ${o.unite ?? ""}` : LIBELLE_MODE[o.mode]}{o.echeance ? ` · échéance ${dateFr(o.echeance)}` : ""}</span>
+                        <span className={s.barreAvancement} role="progressbar" aria-valuenow={Math.min(o.pct, 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Avancement de ${o.intitule}`}><span style={{ width: `${Math.min(o.pct, 100)}%` }} /></span>
+                        <span>{o.pct} %</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="legende">Pour ajuster un objectif ou mettre à jour ton avancement, passe par « Mes objectifs ». Cet entretien n&apos;a pas de note et n&apos;a aucun effet sur la 9-box.</p>
+              </section>
+            )}
+
+            {complet && !e.masque && (
               <section aria-labelledby="s2" className={s.pile}><h3 id="s2">2 — Compétences</h3>
                 {e.competences.length === 0 && <p className="legende">Aucune compétence renseignée.</p>}
                 {(() => {
@@ -198,7 +218,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
               </section>
             )}
 
-            {sansParcours && !e.masque && (
+            {complet && !e.masque && (
               <section aria-labelledby="s3" className={s.pile}><h3 id="s3">3 — Objectifs pour l&apos;année suivante</h3>
                 {e.droits.editerEvaluateur ? (
                   <>
@@ -279,7 +299,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
               </section>
             )}
 
-            <section aria-labelledby="s4" className={s.pile}><h3 id="s4">{sansParcours ? "4 — Souhaits d'évolution" : "2 — Souhaits d'évolution et de formation"}</h3>
+            <section aria-labelledby="s4" className={s.pile}><h3 id="s4">{complet ? "4 — Souhaits d'évolution" : pointEtape ? "3 — Souhaits d'évolution" : "2 — Souhaits d'évolution et de formation"}</h3>
               {e.postesProposes ? (
                 <>
                   <Selecteur id="souhait-type" libelle="Ce que je souhaite" value={sh.type} onChange={(x) => setSh((p) => ({ ...p, type: x.target.value }))}>
@@ -328,14 +348,14 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
               )}
             </section>
 
-            {!sansParcours && !e.masque && (
+            {parcoursType && !e.masque && (
               <section aria-labelledby="s5p" className={s.pile}><h3 id="s5p">3 — Actions de formation envisagées</h3>
                 {e.droits.editerEvaluateur
                   ? <ZoneTexte id="actions-formation" libelle="3 — Actions de formation envisagées" libelleMasque maxLength={2000} value={actions} onChange={(x) => setActions(x.target.value)} />
                   : <p className={s.note}>{e.actionsFormation || "—"}</p>}
               </section>
             )}
-            {sansParcours && !e.masque && (
+            {complet && !e.masque && (
               <section aria-labelledby="s5" className={s.pile}><h3 id="s5">5 — Évaluation globale</h3>
                 {e.droits.editerEvaluateur ? (
                   <Selecteur id="evaluation-globale" libelle="5 — Évaluation globale" libelleMasque value={globale} onChange={(x) => setGlobale(x.target.value)}>

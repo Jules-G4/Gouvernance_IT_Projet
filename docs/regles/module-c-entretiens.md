@@ -298,7 +298,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : aucune.
 
 ### RG-ENT-16 — Type « mi-année » (hypothèse QC-04 option A)
-**Statut** : Proposée
+**Statut** : Remplacée
+**Remplacement** : RG-ENT-58 (point d'étape), 14/12/2026 (D-430, D-447). Reste vrai : la mi-année est exclue de l'historique, de la 9-box et du choix des objectifs de RG-ENT-15.
 **Source** : CDC §8.1 ; QC-04.
 **Règle** : un entretien d'une campagne « mi-année » a le **même formulaire** que l'annuel (RG-ENT-06 à 10) mais est **exclu** de l'historique des 3 derniers entretiens, de la 9-box et du choix des objectifs de RG-ENT-15.
 **Rôles concernés** : évaluateur, évalué.
@@ -961,3 +962,16 @@ Aucune donnée n'est écrite : le kit est une lecture.
 ### RG-ENT-57 — Catalogue modifiable par la RH
 **Statut** : Proposée
 **Règle proposée** : onglet « Dispositifs » (RH) pour créer, modifier ou désactiver un dispositif, avec mots-clés déclencheurs, et synthèse « pistes retenues par dispositif et par service ». Non codé : le catalogue est en dur dans cette version.
+
+
+### RG-ENT-58 — Mi-année : point d'étape
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-430 : écart à RG-ENT-16 accepté pour E-01c ; D-447)
+**Source** : prompt initial E-01 (« Mi-année ≠ fin d'année ») ; CDC §8.1.
+**Règle** : l'entretien d'une campagne « mi-année » est un **point d'étape** en trois sections : (1) bilan de l'évaluateur et de la personne évaluée ; (2) **avancement des objectifs de l'annuel signé** de la personne (intitulé, échéance, % validé, en lecture ; les mises à jour passent par « Mes objectifs », RG-ENT-41) ; (3) souhaits d'évolution (RG-ENT-39, pistes RG-ENT-55). **Pas** de compétences notées, **pas** d'évaluation globale, **pas** de contrôle des poids à la soumission. Statuts, signature et PDF restent ceux des autres entretiens. Aucun effet sur la 9-box, l'historique ni les objectifs de l'annuel.
+**Rôles concernés** : MANAGER (évaluateur), COLLABORATEUR (évalué), RH_ADMIN (lecture, suivi de campagne).
+**Cas limites** : personne sans annuel signé : message « Aucun objectif signé » et point d'étape limité au bilan et aux souhaits ; annuel signé plus récent que la mi-année : sans objet (les objectifs affichés sont toujours ceux du dernier annuel signé).
+**Critères d'acceptation** :
+- **Étant donné** 1042 avec un annuel 2027 signé de 3 objectifs, **quand** son manager 1046 ouvre le point d'étape de mi-année, **alors** les 3 objectifs s'affichent avec leur % validé, sans note ni évaluation globale, et 1046 peut le soumettre avec un bilan seulement.
+- **Étant donné** ce point d'étape signé le 15/07/2027, **quand** la RH affiche la 9-box, **alors** la case de 1042 est inchangée.
+**Simplification assumée** : le commentaire par objectif n'existe pas : le bilan commun le remplace.

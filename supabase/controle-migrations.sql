@@ -1360,6 +1360,7 @@ migrations(mig, nom) as (
     ('20261214000120', '20261214000120_entretiens_competence_ajout'),
     ('20261214000130', '20261214000130_entretiens_succession'),
     ('20261214000140', '20261214000140_entretiens_pistes'),
+    ('20261214000150', '20261214000150_entretiens_mi_annee'),
     ('20261214000053', '20261214000053_cdd_salarie_remplace'),
     ('20261214000054', '20261214000054_conge_n1_solde_annee_suivante'),
     ('20261206000040', '20261206000040_jules_demandes_rh'),

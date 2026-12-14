@@ -114,3 +114,11 @@ describe("Alerte de retard des objectifs (RG-ENT-42)", () => {
     expect(objectifAlerte({ echeance: null, pct: 0, statut: "non_demarre" }, "2026-12-20")).toBe(false);
   });
 });
+
+describe("Point d'étape de mi-année (RG-ENT-58)", () => {
+  it("aucun contrôle de poids, de notes ni d'évaluation à la soumission (comme le parcours)", async () => {
+    const { controlerSoumission } = await import("@/lib/entretiens/regles");
+    expect(controlerSoumission("mi_annee", [], [], null)).toEqual({ ok: true });
+    expect(controlerSoumission("annuel", [], [], null)).toMatchObject({ ok: false });
+  });
+});

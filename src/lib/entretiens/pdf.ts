@@ -95,11 +95,17 @@ export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "
   d.champ("Campagne", `${e.campagne.nom} (du ${dateFr(e.campagne.dateDebut)} au ${dateFr(e.campagne.dateCloture)})`);
   d.champ("Statut", e.statutLibelle);
   const parcours = e.campagne.type === "parcours";
+  const pointEtape = e.campagne.type === "mi_annee";   // E-01c (RG-ENT-58) : bilan, avancement des objectifs de l'annuel signé, souhaits
 
-  d.titre(parcours ? "1 — Bilan du parcours" : "1 — Bilan de l'année");
+  d.titre(parcours ? "1 — Bilan du parcours" : pointEtape ? "1 — Point d'étape de l'année" : "1 — Bilan de l'année");
   d.saut(16); d.place(30); d.texte(40, "Évaluateur", 9, true); d.paragraphe(e.bilanEvaluateur);
   d.saut(14); d.place(30); d.texte(40, "Personne évaluée", 9, true); d.paragraphe(e.bilanEvalue);
-  if (!parcours) {
+  if (pointEtape) {
+    d.titre("2 — Avancement des objectifs de l'année");
+    if (!e.objectifsAnnuel?.length) d.paragraphe("Aucun objectif signé pour cette personne.");
+    for (const o of e.objectifsAnnuel ?? []) { d.place(16); d.saut(14); d.texte(40, couper(o.intitule, 60)[0], 9); d.texte(450, `${o.pct} %`, 9, true); }
+  }
+  if (!parcours && !pointEtape) {
     d.titre("2 — Compétences");
     if (!e.competences.length) d.paragraphe("Aucune compétence renseignée.");
     for (const c of e.competences) {
@@ -116,7 +122,7 @@ export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "
     }
     d.saut(14); d.place(14); d.texte(40, `Total des poids : ${e.objectifs.reduce((n, o) => n + o.poids, 0)} %`, 10, true);
   }
-  d.titre(parcours ? "2 — Souhaits d'évolution et de formation" : "4 — Souhaits d'évolution");
+  d.titre(parcours ? "2 — Souhaits d'évolution et de formation" : pointEtape ? "3 — Souhaits d'évolution" : "4 — Souhaits d'évolution");
   d.champ("Mobilité", e.souhaitMobilite ?? "—");
   d.champ("Formation souhaitée", e.souhaitFormation ?? "—");
   d.champ("Évolution de poste", e.souhaitEvolution ?? "—");
@@ -130,7 +136,7 @@ export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "
   }
   if (e.pistes?.length) d.champ("Pistes retenues", e.pistes.map((p) => `${dispositifPar(p.piste)?.nom ?? p.piste} (${SUIVIS[p.suivi]})`).join(" ; "));
   if (parcours) { d.titre("3 — Actions de formation envisagées"); d.paragraphe(e.actionsFormation); }
-  else {
+  else if (!pointEtape) {
     d.titre("5 — Évaluation globale");
     d.saut(16); d.place(16); d.texte(40, e.evaluationLibelle ?? "—", 12, true);
   }

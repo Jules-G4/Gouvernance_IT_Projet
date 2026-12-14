@@ -333,3 +333,10 @@
 .barre_non_atteint { background: var(--jules-erreur-texte); }
 .barre_non_demarre { background: var(--jules-bordure-douce); }
 .listeAlertes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+
+/* Point d'étape de mi-année (E-01c) : avancement des objectifs de l'annuel signé, en lecture */
+.listeAvancement { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.listeAvancement li { display: grid; grid-template-columns: 1fr auto; gap: var(--jules-esp-1) var(--jules-esp-3); align-items: center; padding: var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.listeAvancement li > strong, .listeAvancement li > .legende { grid-column: 1 / -1; }
+.barreAvancement { display: block; height: 0.6rem; background: var(--jules-bordure-douce); border-radius: var(--jules-radius-pilule); overflow: hidden; }
+.barreAvancement > span { display: block; height: 100%; background: var(--jules-action); }

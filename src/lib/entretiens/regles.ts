@@ -57,7 +57,7 @@ export type ControleSoumission = { ok: true } | { ok: false; code: string; somme
 export function controlerSoumission(
   type: TypeCampagne, objectifs: ObjectifSaisi[], notes: (number | null)[], evaluation: number | null,
 ): ControleSoumission {
-  if (type === "parcours") return { ok: true };
+  if (type === "parcours" || type === "mi_annee") return { ok: true };   // RG-ENT-11, RG-ENT-58
   if (objectifs.length < 3 || objectifs.length > 5) return { ok: false, code: "ENT_NB_OBJECTIFS", nombre: objectifs.length };
   if (objectifs.some((o) => !o.indicateur?.trim() || !o.echeance)) return { ok: false, code: "ENT_OBJECTIF_INCOMPLET" };
   if (objectifs.some((o) => !(o.poids > 0))) return { ok: false, code: "ENT_POIDS_NUL" };
