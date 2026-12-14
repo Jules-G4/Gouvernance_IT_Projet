@@ -182,7 +182,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     return null;
   }, [offre.id]);
 
-  const visible = (x: CarteVue) => retenus === null || retenus.has(x.id) || epinglees.has(x.id);
+  // D-424 : « Favoris du manager » : n'affiche que les cartes marquées par le manager de l'offre (combiné aux filtres)
+  const [seulementFavoris, setSeulementFavoris] = useState(false);
+  const visible = (x: CarteVue) => (retenus === null || retenus.has(x.id) || epinglees.has(x.id)) && (!seulementFavoris || estFavori(x));
   const parColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && visible(x));
   /** D-279 : précédent / suivant dans l'ordre visuel du tableau (colonnes de gauche à droite, cartes de haut en bas), filtres compris. */
   const navigationFiche = (id: string) => {
@@ -349,6 +351,11 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         </Toast>
       )}
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>
+      {kanban.cartes.some((x) => estFavori(x)) && (
+        <p><Bouton variante={seulementFavoris ? undefined : "secondaire"} compact aria-pressed={seulementFavoris} onClick={() => setSeulementFavoris((v) => !v)}>
+          {estRh ? "Favoris du manager" : "Mes favoris"} ({kanban.cartes.filter((x) => estFavori(x)).length})
+        </Bouton></p>
+      )}
       {kanban.cartes.length > 0 && (
         <FiltresRecherche
           sansConsigne cleSession={`jules-fil-kanban-${offre.id}`} utilisateur={moi} vue={vue} initial={etatDepuisDemande(depuisParametres(adresse))} serveurAJour={false}
