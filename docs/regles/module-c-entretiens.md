@@ -650,7 +650,7 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 - **Étant donné** un entretien annuel avec 3 objectifs de poids 40, 30 et 20, **quand** l'évaluateur ouvre le panneau, **alors** la liste affiche « La somme des poids fait 90 % : elle doit faire 100 % (section 3). » et la section Objectifs est « à compléter ».
 **Simplification assumée** : aucune.
 
-## E-01 — Formulaires par famille de postes (14/12/2026) — RG-ENT-33 à 38 **Validées** (D-430), RG-ENT-39 **Validée** pour E-01b (non codée)
+## E-01 — Formulaires par famille de postes (14/12/2026) — RG-ENT-33 à 38 **Validées** (D-430), RG-ENT-39 **Validée** (E-01b codée)
 
 > RG-ENT-33 à 39, validées le 14/12/2026 (D-430) avec écart à RG-ENT-16 (mi-année) pour E-01c. Livraison en trois temps : E-01a (RG-ENT-33 à 38), E-01b (RG-ENT-39), E-01c (mi-année).
 
@@ -722,7 +722,7 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 
 ### RG-ENT-39 — Souhaits d'évolution structurés (E-01b)
 **Statut** : Validée
-**Validation** : 14/12/2026 (D-430, question 3 : oui) ; non encore codée
+**Validation** : 14/12/2026 (D-430, question 3 : oui) ; codée le 14/12/2026 (E-01b, migration 20261214000080). Réserves de la relecture rh-metier : voir la fin du fichier
 **Source** : E-01 (section 4)
 **Règle** : la section 4 propose des **choix** : type de souhait (rester et monter en compétences, évoluer dans mon métier, changer de métier, mobilité géographique, prendre des responsabilités managériales, me former sur un sujet), horizon (moins d'1 an, 1 à 2 ans, 3 ans et plus), poste ou famille visés (liste des postes de l'entreprise), compétences à développer, et un commentaire libre. Remplissage facultatif, par la personne évaluée seulement. Les trois champs libres existants restent **lisibles** sur les entretiens existants (aucune suppression de données).
 **Rôles concernés** : COLLABORATEUR (saisie), évaluateur et RH (lecture, comme aujourd'hui).
