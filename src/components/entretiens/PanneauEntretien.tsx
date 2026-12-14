@@ -11,6 +11,7 @@ import { Banniere, Bouton, Champ, Choix, GroupeChoix, Selecteur, Tableau, ZoneTe
 import { PanneauLateral } from "@/components/ui/interactifs";
 import ui from "@/components/ui/ui.module.css";
 import type { EntretienVue } from "@/lib/entretiens/entretien";
+import { elementsManquants, sommaire, type SaisieEvaluateur } from "@/lib/entretiens/completude";
 import { dateFr, FICTIF_BANDEAU, NIVEAUX } from "@/lib/entretiens/regles";
 import { dateHeure } from "@/lib/format";
 import s from "./entretiens.module.css";
@@ -93,6 +94,14 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   const enregistrer = () => agir(() => actionEnregistrer(id, saisie()), "Enregistré.");
   const majObjectif = (i: number, k: keyof Ligne, v: string) => setObjectifs((l) => l.map((o, j) => (j === i ? { ...o, [k]: v } : o)));
   const lectureEvaluateur = e && !e.masque;
+  // C-12 : aide à la saisie de l'évaluateur (le serveur refait les contrôles à la soumission)
+  const aide: SaisieEvaluateur | null = e && e.role === "evaluateur" && e.droits.editerEvaluateur && !e.masque ? {
+    type: e.campagne.type,
+    objectifs: objectifs.map((o) => ({ intitule: o.intitule, indicateur: o.indicateur.trim() || null, echeance: o.echeance || null, poids: Number(o.poids) || 0 })),
+    notes: e.competences.map((k) => (notes[k.rang]?.note ? Number(notes[k.rang].note) : null)),
+    evaluation: globale === "" ? null : Number(globale),
+  } : null;
+  const manques = aide ? elementsManquants(aide) : [];
 
   const enTete = e ? (
     <>
@@ -115,6 +124,16 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
             {e.droits.vu && <Banniere statut="attention"><p>Ton entretien est prêt à lire. Lis-le, ajoute si tu veux un commentaire, puis coche « Vu et pris connaissance » (cela ne vaut pas accord).</p></Banniere>}
             {e.masque && <p className="legende">Les évaluations de ton manager seront visibles dès qu&apos;il aura soumis l&apos;entretien. Tu peux déjà remplir ton bilan et tes souhaits.</p>}
 
+            {aide && (
+              <nav aria-label="Sections de l'entretien" className={s.pile}>
+                <ol className={s.sommaire}>
+                  {sommaire(aide).map((x) => (
+                    <li key={x.id}><a href={`#${x.id}`}>{x.titre}</a>{x.complete === null ? "" : x.complete ? " — complète" : " — à compléter"}</li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+
             <section aria-labelledby="s1" className={s.pile}><h3 id="s1">{sansParcours ? "1 — Bilan de l'année" : "1 — Bilan du parcours"}</h3>
               {lectureEvaluateur && (
                 e.droits.editerEvaluateur
@@ -134,7 +153,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                     <div key={k.rang} className={s.actions}>
                       <Selecteur id={`note-${k.rang}`} libelle={k.competence} largeur="auto" value={notes[k.rang]?.note ?? ""} onChange={(x) => setNotes((n) => ({ ...n, [k.rang]: { ...n[k.rang], note: x.target.value } }))}>
                         <option value="">Note (1 à 5)</option>
-                        {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+                        {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{`${n} — ${NIVEAUX[n - 1]}`}</option>)}
                       </Selecteur>
                       <Champ id={`commentaire-${k.rang}`} libelle={`Commentaire sur ${k.competence}`} libelleMasque largeur="plein" maxLength={1000} value={notes[k.rang]?.commentaire ?? ""} onChange={(x) => setNotes((n) => ({ ...n, [k.rang]: { ...n[k.rang], commentaire: x.target.value } }))} />
                     </div>
@@ -217,6 +236,14 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
               <p className={s.meta}>
                 {e.vuLe ? `Vu et pris connaissance le ${dateHeure(e.vuLe)}. ` : ""}{e.finaliseLe ? `Finalisé le ${dateHeure(e.finaliseLe)}.` : ""}
               </p>
+            )}
+
+            {aide && e.droits.soumettre && (
+              <div aria-live="polite">
+                {manques.length === 0
+                  ? <p className="legende">Tout est rempli : tu peux soumettre.</p>
+                  : <Banniere statut="attention"><p>Avant de soumettre :</p><ul>{manques.map((x) => <li key={x.texte}><a href={`#${x.section}`}>{x.texte}</a></li>)}</ul></Banniere>}
+              </div>
             )}
 
             <div className={s.actions}>

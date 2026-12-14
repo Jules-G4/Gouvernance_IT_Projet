@@ -115,3 +115,5 @@
 .parcoursDus summary { cursor: pointer; font-weight: 600; }
 .parcoursDus table { width: 100%; border-collapse: collapse; margin-top: 8px; }
 .parcoursDus th, .parcoursDus td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--jules-bordure-douce); }
+
+.sommaire { margin: 0; padding-left: var(--jules-esp-3); display: flex; flex-direction: column; gap: 4px; }

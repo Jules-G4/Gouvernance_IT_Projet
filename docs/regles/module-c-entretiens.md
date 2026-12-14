@@ -639,3 +639,13 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 - **Étant donné** 1002 (manager) ou 1004 (collaborateur), **quand** ils appellent la liste, **alors** la réponse est un refus et la tentative est tracée.
 **Simplification assumée** : périodicité de 4 ans du CDC, non vérifiée sur Légifrance (A2).
 **Livré le 14/12/2026 / non livré** : bloc replié « Entretiens de parcours à prévoir (N) » dans l'onglet Campagnes. **Non livrés** : la ligne dans « À faire » de l'accueil RH (module accueil, hors périmètre par consigne d'Éloïse) et la population « Entretien dû » à la création de campagne (exige de modifier la fonction SQL de lancement ; à décider).
+
+### RG-ENT-32 — Formulaire d'entretien : sommaire, niveaux et « ce qui manque » (C-12)
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-429 : lot 1 validé par Éloïse SCHMIT ; aide à la saisie, aucune règle de soumission nouvelle)
+**Source** : CDC §8 ; RG-ENT-08 (3 à 5 objectifs, poids = 100 %, toutes compétences notées, évaluation globale)
+**Règle** : pour l'évaluateur qui peut éditer, le panneau affiche (1) un sommaire des sections avec « complète » ou « à compléter » pour les sections exigées par la soumission (compétences, objectifs, évaluation globale ; bilan et souhaits sans coche) ; (2) les notes de compétence libellées « 1 — Insuffisant » à « 5 — Exceptionnel » ; (3) avant « Soumettre », la liste de ce qui manque, chaque ligne menant à sa section. Le calcul est pur (`completude.ts`) et indicatif : le serveur refait les contrôles de RG-ENT-08. Campagne « parcours » : aucune exigence, aucune coche.
+**Rôles concernés** : évaluateur en édition seulement ; la personne évaluée ne voit ni sommaire ni liste.
+**Critères d'acceptation** :
+- **Étant donné** un entretien annuel avec 3 objectifs de poids 40, 30 et 20, **quand** l'évaluateur ouvre le panneau, **alors** la liste affiche « La somme des poids fait 90 % : elle doit faire 100 % (section 3). » et la section Objectifs est « à compléter ».
+**Simplification assumée** : aucune.
