@@ -508,3 +508,5 @@ Toute décision qui précise, complète ou **s'écarte** du cahier des charges e
 | D-448 | 2026-12-14 | Module C : « Reconduire la campagne » (C-06, RG-ENT-59) et relance des évaluateurs sélectionnés (C-04, RG-ENT-60 ; migration 160). | Validé (Éloïse SCHMIT, 14/12/2026, accord pour avancer en autonomie). |
 
 | D-449 | 2026-12-14 | Module C, E-08 (RG-ENT-44) : kit de préparation repliable en tête de l'entretien en cours : dernier annuel signé, objectifs et %, souhaits, compétences du poste (manager), 4 questions (collaborateur) ; lecture seule, jamais de potentiel ni de 9-box. Le récapitulatif PDF « Préparer mes entretiens » de l'équipe n'est **pas** codé (reste à faire). | Validé pour avancer (Éloïse SCHMIT, 14/12/2026). |
+
+| D-450 | 2026-12-14 | Module C : migration de démo FICTIVE 170 (souhaits structurés, pistes retenues, 3 postes clés) sur les entretiens annuels 2026 signés du jeu 9-box ; idempotente, sans effet tant que le jeu 9-box n'est pas chargé, scénario CDC §8 (VENTES) intact. À purger après la soutenance. | Validé pour avancer (Éloïse SCHMIT, 14/12/2026). |
