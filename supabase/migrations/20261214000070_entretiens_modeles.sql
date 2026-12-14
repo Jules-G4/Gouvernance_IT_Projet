@@ -261,7 +261,7 @@ begin
     ('VENTES', 'Modèle Ventes', array['Négociation commerciale','Connaissance des produits','Suivi de la relation client'],
       array['Chiffre d''affaires réalisé|Chiffre d''affaires réalisé / objectif du vendeur','Nouveaux clients|Nombre de nouveaux clients signés','Taux de transformation|Affaires gagnées / propositions remises']),
     ('LOG', 'Modèle Logistique', array['Sécurité au travail','Organisation des flux','Maîtrise des outils de gestion de stock'],
-      array['Livraisons à l''heure|Livraisons à l''heure / livraisons totales','Erreurs de préparation|Commandes avec erreur / commandes préparées','Accidents du travail|Nombre d''accidents déclarés sur la période']),
+      array['Livraisons à l''heure|Livraisons à l''heure / livraisons totales','Erreurs de préparation|Commandes avec erreur / commandes préparées','Situations dangereuses remontées et traitées|Remontées traitées dans le délai / remontées reçues']),
     ('MKT', 'Modèle Marketing', array['Créativité','Analyse des performances','Gestion de projet'],
       array['Leads qualifiés générés|Nombre de leads acceptés par les ventes','Taux de conversion des campagnes|Conversions / contacts touchés','Respect du budget marketing|Dépenses réelles / budget alloué']),
     ('JUR', 'Modèle Juridique', array['Connaissance juridique','Rédaction des contrats','Conseil aux équipes'],

@@ -2,6 +2,8 @@
 // E-01a, RG-ENT-33 à 38 : fonctions SQL des modèles (PGlite).
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { baseEntretiens } from "./aides-entretiens";
 
 let db: PGlite;
@@ -72,5 +74,16 @@ describe("Lancement avec modèles (RG-ENT-34, 35, 36, 37)", () => {
     const r = await j("select ent_lancer_avec_modeles($1, $2::jsonb, '{}'::jsonb, 1091, 'x') as r", [camp.id, JSON.stringify(evals)]);
     expect(r).toMatchObject({ ok: false, code: "ENT_MODELE_MANQUANT", valeur: "LOG" });
     expect((await q("select statut from campagnes_entretien where id = $1", [camp.id]))[0].statut).not.toBe("lancee");
+  });
+});
+
+describe("Correction du modèle Logistique (migration 90, D-432)", () => {
+  it("ancien objectif « Accidents du travail » remplacé ; idempotent ; aucun modèle ne le porte plus", async () => {
+    const sql = readFileSync(path.resolve(__dirname, "..", "supabase", "migrations", "20261214000090_entretiens_modele_log.sql"), "utf8");
+    expect((await q("select count(*)::int n from modele_objectifs where intitule = 'Accidents du travail'"))[0].n).toBe(0);
+    await db.exec("update modele_objectifs set intitule = 'Accidents du travail', indicateur = 'Nombre' where intitule = 'Situations dangereuses remontées et traitées'");
+    await db.exec(sql); await db.exec(sql);
+    expect((await q("select count(*)::int n from modele_objectifs where intitule = 'Accidents du travail'"))[0].n).toBe(0);
+    expect((await q("select count(*)::int n from modele_objectifs where intitule = 'Situations dangereuses remontées et traitées'"))[0].n).toBe(1);
   });
 });

@@ -36,6 +36,8 @@ function SouhaitsLecture({ s: x }: { s: SouhaitsStructures | null }) {
   );
 }
 
+export const MENTION_SOUHAITS = "Ce souhait n'est pas une promesse : il sert à préparer la discussion. N'écris rien sur ta santé, ta famille ou tes opinions.";
+
 const MSG_ERREUR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
 
 export default function PanneauEntretien({ id, onFermer }: { id: string; onFermer: () => void }) {
@@ -242,6 +244,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                   </Selecteur>
                   <Champ id="souhait-competences" libelle="Compétences à développer" maxLength={300} value={sh.competences} onChange={(x) => setSh((p) => ({ ...p, competences: x.target.value }))} />
                   <ZoneTexte id="souhait-commentaire" libelle="Commentaire libre" maxLength={1000} value={sh.commentaire} onChange={(x) => setSh((p) => ({ ...p, commentaire: x.target.value }))} />
+                  <p className="legende">{MENTION_SOUHAITS}</p>
                 </>
               ) : e.souhaits !== undefined ? <SouhaitsLecture s={e.souhaits} /> : null}
               {e.souhaits === undefined && ([["mobilite", "Mobilité", e.souhaitMobilite], ["formation", "Formation souhaitée", e.souhaitFormation], ["evolution", "Évolution de poste", e.souhaitEvolution]] as const).map(([k, l, v]) => (

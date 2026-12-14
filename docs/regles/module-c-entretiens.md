@@ -760,8 +760,8 @@ Aucune compétence ne vise une caractéristique personnelle (créativité, espri
 - « Mobilité géographique » est un souhait du salarié : à ne jamais lire comme une disponibilité à une mutation.
 
 ### Questions à trancher par l'équipe
-1. **LOG** : remplacer « Accidents du travail » (A) par « Situations dangereuses remontées et traitées » (recommandé), (B) par « Respect des consignes de sécurité », ou (C) garder en indicateur de service seulement (retiré du modèle) ?
-2. **Souhaits** : OK pour ajouter les deux phrases de rappel sous le formulaire (« pas une promesse » et « rien sur la santé, la famille ou les opinions ») ?
+1. **LOG** (tranché le 14/12/2026 : option A, D-432) : remplacer « Accidents du travail » (A) par « Situations dangereuses remontées et traitées » (recommandé), (B) par « Respect des consignes de sécurité », ou (C) garder en indicateur de service seulement (retiré du modèle) ?
+2. **Souhaits** (tranché le 14/12/2026 : oui, D-432) : OK pour ajouter les deux phrases de rappel sous le formulaire (« pas une promesse » et « rien sur la santé, la famille ou les opinions ») ?
 
 ### À transmettre
 - **rgpd-securite** : finalité nouvelle de E-03 et E-04 sur les souhaits ; indicateur « accidents du travail » (donnée de santé indirecte).

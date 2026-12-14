@@ -1316,6 +1316,7 @@ migrations(mig, nom) as (
     ('20261214000060', '20261214000060_entretiens_demo_talents'),
     ('20261214000070', '20261214000070_entretiens_modeles'),
     ('20261214000080', '20261214000080_entretiens_souhaits'),
+    ('20261214000090', '20261214000090_entretiens_modele_log'),
     ('20261206000040', '20261206000040_jules_demandes_rh'),
     ('20261206000041', '20261206000041_jules_journal'),
     ('20261206000036', '20261206000036_ecarts_best_of_breed'),
