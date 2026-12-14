@@ -9,6 +9,9 @@ import { actionAnnulerDemande, actionCreerDemande, actionDeciderDemande, actionR
 import { Badge, Banniere, Bouton, Carte, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, ZoneTexte, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Puces } from "@/components/ui/interactifs";
 import ChampsCdd, { CDD_VIDE } from "./ChampsCdd";
+import ChoixCompetences from "./ChoixCompetences";
+import EditeurQuestions, { type QuestionBrouillon } from "./EditeurQuestions";
+import { estChoix } from "@/lib/recrutement/questions-offre";
 import { motifCdd } from "@/lib/recrutement/cdd-regles";
 import { LIBELLE_STATUT_DEMANDE } from "@/lib/recrutement/libelles-demandes";
 import type { DemandeVue, OffreReliable } from "@/lib/recrutement/demandes";
@@ -17,11 +20,15 @@ import s from "./recrutement.module.css";
 
 const TON: Record<DemandeVue["statut"], Statut> = { en_attente: "attention", acceptee: "succes", refusee: "erreur", annulee: "neutre" };
 const VIDE = { intitule: "", codeService: "", nbPostes: "1", typeContrat: "", justification: "", ...CDD_VIDE };
+const PROP_VIDE = { description: "", profil: "", competences: "" };
 const ERREUR_RESEAU = "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie.";
 
 export default function DemandesClient({ rh, demandes, offresReliables = [] }: { rh: boolean; demandes: DemandeVue[]; /** D-252 : offres que le RH peut relier à une demande. */ offresReliables?: OffreReliable[] }) {
   const routeur = useRouter();
   const [v, setV] = useState(VIDE);
+  // D-422 : offre rédigée par le manager (facultative) : description, profil, compétences, questions
+  const [prop, setProp] = useState(PROP_VIDE);
+  const [qs, setQs] = useState<QuestionBrouillon[]>([]);
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [occupe, setOccupe] = useState(false);
@@ -66,7 +73,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
         <Carte as="section" aria-labelledby="h-nouvelle-demande" className={s.pile}>
           <h2 id="h-nouvelle-demande">Déposer une demande</h2>
           <p className="legende">Décris ton besoin : le service RH l&apos;étudie ; s&apos;il l&apos;accepte, l&apos;offre est créée avec tes informations et le RH la complète.</p>
-          <form className={s.formulaire} onSubmit={async (e) => { e.preventDefault(); if (await lancer(() => actionCreerDemande(v), "Ta demande est envoyée au service RH.")) setV(VIDE); }}>
+          <form className={s.formulaire} onSubmit={async (e) => { e.preventDefault(); if (await lancer(() => actionCreerDemande({ ...v, proposition: { ...prop, questions: qs.map((q) => ({ libelle: q.libelle, genre: q.genre, options: q.options, obligatoire: q.obligatoire })) } }), "Ta demande est envoyée au service RH.")) { setV(VIDE); setProp(PROP_VIDE); setQs([]); } }}>
             <Champ id="d-intitule" libelle="Poste recherché" obligatoire value={v.intitule} onChange={(e) => maj("intitule", e.target.value)} erreur={erreurs.intitule} />
             <Selecteur id="d-service" libelle="Service (facultatif)" value={v.codeService} onChange={(e) => maj("codeService", e.target.value)} erreur={erreurs.codeService}>
               <option value="">À choisir</option>{CODES_SERVICE.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -77,6 +84,15 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
             </Selecteur>
             {v.typeContrat === "CDD" && <ChampsCdd v={v} onChange={(k, val) => maj(k, val)} erreurs={erreurs} prefixe="d-cdd" />}
             <ZoneTexte id="d-justification" libelle="Pourquoi ce besoin ?" obligatoire value={v.justification} onChange={(e) => maj("justification", e.target.value)} erreur={erreurs.justification} aide={`${v.justification.length} / 1 000 caractères`} />
+            {/* D-422 (RG-REC-DEM-05) : le manager rédige l'offre comme le RH ; le RH relit, garde, modifie ou retire chaque élément avant de publier */}
+            <section className={s.blocFiche} aria-labelledby="h-offre-manager">
+              <h2 id="h-offre-manager">Rédiger l&apos;offre (facultatif)</h2>
+              <p className="legende">Gagne du temps : décris le poste et le profil, ajoute des questions pour les candidats. Le service RH relit et peut tout modifier ou retirer avant de publier.</p>
+              <ZoneTexte id="d-description" libelle="Description du poste" value={prop.description} onChange={(e) => setProp((x) => ({ ...x, description: e.target.value }))} aide={`${prop.description.length} / 2 000 caractères`} erreur={erreurs.description} />
+              <ZoneTexte id="d-profil" libelle="Profil recherché" value={prop.profil} onChange={(e) => setProp((x) => ({ ...x, profil: e.target.value }))} aide={`${prop.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
+              <ChoixCompetences id="d-competences" valeur={prop.competences} onChange={(c) => setProp((x) => ({ ...x, competences: c }))} erreur={erreurs.competences} />
+              <EditeurQuestions questions={qs} onChange={setQs} erreur={erreurs.questions} sansReponseAttendue />
+            </section>
             <div className={s.actions}><Bouton type="submit" enCours={occupe}>Envoyer la demande</Bouton></div>
           </form>
         </Carte>
@@ -107,6 +123,12 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
                     {d.cdd && <div className={s.largeur}><dt>Motif du CDD</dt><dd>{motifCdd(d.cdd.motif)?.libelle ?? d.cdd.motif} · du {dateFr(d.cdd.dateDebut)}{d.cdd.dateFin ? ` au ${dateFr(d.cdd.dateFin)}` : " (fin non précisée)"}{d.cdd.precision ? ` · ${d.cdd.precision}` : ""}</dd></div>}
                     {rh && d.managerNom && <div><dt>Manager</dt><dd>{d.managerNom}</dd></div>}
                     <div className={s.largeur}><dt>Besoin exprimé</dt><dd>{d.justification}</dd></div>
+                    {d.proposition?.description && <div className={s.largeur}><dt>Description du poste proposée</dt><dd>{d.proposition.description}</dd></div>}
+                    {d.proposition?.profil && <div className={s.largeur}><dt>Profil recherché proposé</dt><dd>{d.proposition.profil}</dd></div>}
+                    {d.proposition && d.proposition.competences.length > 0 && <div className={s.largeur}><dt>Compétences proposées</dt><dd>{d.proposition.competences.join(", ")}</dd></div>}
+                    {d.proposition && d.proposition.questions.length > 0 && (
+                      <div className={s.largeur}><dt>Questions proposées aux candidats</dt><dd><ol>{d.proposition.questions.map((q, i) => <li key={i}>{q.libelle}{estChoix(q.genre) ? ` (${q.options.join(" / ")})` : ""}{q.obligatoire ? " · obligatoire" : ""}</li>)}</ol>{rh && d.statut === "en_attente" && <span className={s.meta}>À l&apos;acceptation, elles sont reprises dans l&apos;offre : tu peux en retirer ou en modifier chacune.</span>}</dd></div>
+                    )}
                     {d.motifDecision && <div className={s.largeur}><dt>Motif de la décision</dt><dd>{d.motifDecision}</dd></div>}
                   </dl>
                   <div className={s.actionsDemande}>

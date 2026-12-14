@@ -10,7 +10,7 @@ import s from "./recrutement.module.css";
 
 export interface QuestionBrouillon { libelle: string; genre: GenreQuestion; options: string[]; obligatoire: boolean; attendue?: string }
 
-export default function EditeurQuestions({ questions, onChange, erreur }: { questions: QuestionBrouillon[]; onChange: (q: QuestionBrouillon[]) => void; erreur?: string }) {
+export default function EditeurQuestions({ questions, onChange, erreur, sansReponseAttendue = false }: { questions: QuestionBrouillon[]; onChange: (q: QuestionBrouillon[]) => void; erreur?: string; /** D-422 : le manager ne règle pas le tri (réponse indispensable), réservé au RH. */ sansReponseAttendue?: boolean }) {
   const maj = (i: number, p: Partial<QuestionBrouillon>) => onChange(questions.map((q, k) => (k === i ? { ...q, ...p } : q)));
   const majOption = (i: number, j: number, v: string) => maj(i, { options: questions[i].options.map((o, k) => (k === j ? v : o)) });
   const changerGenre = (i: number, genre: GenreQuestion) => {
@@ -41,7 +41,7 @@ export default function EditeurQuestions({ questions, onChange, erreur }: { ques
               {q.options.length < MAX_OPTIONS && <div><Bouton variante="secondaire" compact icone="ajouter" onClick={() => maj(i, { options: [...q.options, ""] })}>Ajouter une réponse</Bouton></div>}
             </div>
           )}
-          {q.genre === "choix" && q.options.filter((o) => o.trim() !== "").length >= 2 && (
+          {!sansReponseAttendue && q.genre === "choix" && q.options.filter((o) => o.trim() !== "").length >= 2 && (
             <Selecteur id={`question-attendue-${i}`} libelle="Réponse indispensable (aide au tri)" value={q.attendue ?? ""} onChange={(e) => maj(i, { attendue: e.target.value })}>
               <option value="">Aucune</option>
               {q.options.filter((o) => o.trim() !== "").map((o) => <option key={o} value={o}>{o}</option>)}

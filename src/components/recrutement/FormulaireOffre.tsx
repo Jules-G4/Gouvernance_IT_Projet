@@ -117,6 +117,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
     <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); envoyer(false); }} noValidate>
       <h1>{offre ? "Modifier l'offre" : "Nouvelle offre"}</h1>
       {demandeId && <p><LienBouton compact variante="secondaire" href={`/recrutement/demandes#demande-${demandeId}`}>Voir la demande du manager</LienBouton></p>}
+      {demandeId && offre?.statut === "brouillon" && <Banniere statut="info"><p>Le manager a rédigé une partie de l'offre (description, profil, compétences, questions). Relis : garde, modifie ou retire chaque élément, puis publie.</p></Banniere>}
       {global && (
         <Banniere ref={resume} tabIndex={-1} statut="erreur">
           <p>{global}</p>
