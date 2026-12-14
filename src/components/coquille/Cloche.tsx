@@ -6,9 +6,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { actionMasquerNotifications, actionMasquerTache, actionNotifications, actionReafficherTaches, type LigneCloche } from "@/app/(app)/accueil/actions";
-import { Bouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { FAIRE } from "@/lib/libelles";
+import { retirerLignes } from "./cloche-regles";
 import s from "./coquille.module.css";
 
 const CLE = "jules-cloche";
@@ -47,13 +47,26 @@ export default function Cloche() {
     return () => { document.removeEventListener("mousedown", clic); document.removeEventListener("keydown", touche); };
   }, [ouvert]);
 
-  /** D-425 : masque (« C'est fait », RG-GTA-150) une ligne ou toutes ; l'état affiché suit le serveur, le cache de l'onglet est relu. */
-  async function agir(f: () => Promise<{ statut: string }>) {
+  function memoriser(l: LigneCloche[]) { try { sessionStorage.setItem(CLE, JSON.stringify({ t: Date.now(), l })); } catch { /* sans effet */ } }
+
+  /**
+   * D-425 : masque une ligne ou toutes (« C'est fait », RG-GTA-150). Le calcul serveur de la carte prend plusieurs secondes : les lignes
+   * disparaissent TOUT DE SUITE à l'écran (mise à jour immédiate) ; si le serveur refuse, la liste réelle est relue et l'erreur affichée.
+   */
+  async function masquer(ids: string[] | "toutes") {
+    if (!lignes) return;
+    const avant = lignes;
+    const restantes = retirerLignes(avant, ids);
+    setErreur(false); setLignes(restantes); setMasquees((m) => m + (avant.length - restantes.length)); memoriser(restantes);
+    let ok = false;
+    try { ok = (ids === "toutes" ? await actionMasquerNotifications() : await actionMasquerTache(ids[0])).statut === "ok"; } catch { ok = false; }
+    if (!ok) { setErreur(true); await charger(true); }
+  }
+  async function reafficher() {
     setErreur(false); setEnCours(true);
     try {
-      const r = await f();
-      if (r.statut !== "ok") setErreur(true);
-      else { try { sessionStorage.removeItem(CLE); } catch { /* sans effet */ } await charger(true); }
+      if ((await actionReafficherTaches()).statut !== "ok") setErreur(true);
+      else await charger(true);
     } catch { setErreur(true); }
     setEnCours(false);
   }
@@ -64,7 +77,7 @@ export default function Cloche() {
   const ligne = (l: LigneCloche) => (
     <li key={l.id} className={s.clocheLigne}>
       <Link href={l.href} onClick={() => setOuvert(false)}>{l.texte}</Link>
-      <button type="button" className={s.clocheMasquer} disabled={enCours} aria-label={FAIRE.cloche.masquer(l.texte)} title="Masquer (c'est fait)" onClick={() => void agir(() => actionMasquerTache(l.id))}>
+      <button type="button" className={s.clocheMasquer} aria-label={FAIRE.cloche.masquer(l.texte)} title={FAIRE.cloche.aide} onClick={() => void masquer([l.id])}>
         <Icone nom="croix" taille={16} />
       </button>
     </li>
@@ -87,9 +100,8 @@ export default function Cloche() {
           {erreur && <p role="alert" className="legende">{FAIRE.cloche.erreur}</p>}
           {(lignes.length > 0 || masquees > 0) && (
             <div className={s.clochePied}>
-              {lignes.length > 0 && <Bouton variante="secondaire" compact enCours={enCours} onClick={() => void agir(actionMasquerNotifications)}>{FAIRE.cloche.toutMasquer}</Bouton>}
-              {masquees > 0 && <Bouton variante="discret" compact enCours={enCours} onClick={() => void agir(actionReafficherTaches)}>{FAIRE.cloche.reafficher(masquees)}</Bouton>}
-              {lignes.length > 0 && <p className="legende">{FAIRE.cloche.aide}</p>}
+              {lignes.length > 0 && <button type="button" className={s.clocheLien} title={FAIRE.cloche.aide} onClick={() => void masquer("toutes")}>{FAIRE.cloche.toutMasquer}</button>}
+              {masquees > 0 && <button type="button" className={s.clocheLien} disabled={enCours} title={FAIRE.cloche.aide} onClick={() => void reafficher()}>{FAIRE.cloche.reafficher(masquees)}</button>}
             </div>
           )}
         </div>
