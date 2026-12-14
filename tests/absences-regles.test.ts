@@ -48,19 +48,19 @@ describe("Saisie d'un congé : scénario 5.5 (RG-GTA-55, 65, 69)", () => {
 });
 
 describe("Alerte de solde insuffisant (RG-GTA-69, QA-04)", () => {
-  it("RG-GTA-69 : 1009 (CP 1,7 j) pose 2 jours : alerte non bloquante (1,7 j pour 2 j)", () => {
+  it("RG-GTA-184 : 1009 (CP 1,7 j) pose 2 jours : refus dès la saisie, avec la piste « Congé annuel N+1 »", () => {
     const r = controlerEnvoi(demande({ debut: "2027-01-04", fin: "2027-01-05" }), contexteControle(1009, J));
-    expect(r).toMatchObject({ ok: true, duree: 2, alerte: { soldePrevisionnel: 1.7, duree: 2 } });
+    expect(r).toMatchObject({ ok: false, code: "solde_insuffisant", message: expect.stringContaining("Congé annuel N+1") });
   });
   it("RG-GTA-69 : durée = solde, pas d'alerte (le solde tombera à 0,0)", () => {
     const r = controlerEnvoi(demande({ debut: "2027-01-04", fin: "2027-01-04" }), contexteControle(1009, J, { soldes: { cp: 1, rtt: 0 } }));
     expect(r).toMatchObject({ ok: true, duree: 1, alerte: null });
   });
-  it("RG-GTA-69 : deux demandes en attente de 1 j pour un solde de 1,7 : pas d'alerte pour la 1re, alerte pour la 2e (0,7 j)", () => {
+  it("RG-GTA-69 : deux demandes en attente de 1 j pour un solde de 1,7 : la 1re passe, la 2e est refusée (0,7 j)", () => {
     const premiere: AbsenceExistante = { debut: "2027-01-04", fin: "2027-01-04", debutApresMidi: false, finAMidi: false, statut: "en_attente", type: "CP", duree: 1 };
     expect(controlerEnvoi(demande({ debut: "2027-01-04", fin: "2027-01-04" }), contexteControle(1009, J))).toMatchObject({ ok: true, alerte: null });
     const r = controlerEnvoi(demande({ debut: "2027-01-05", fin: "2027-01-05" }), contexteControle(1009, J, { existantes: [premiere] }));
-    expect(r).toMatchObject({ ok: true, alerte: { soldePrevisionnel: 0.7, duree: 1 } });
+    expect(r).toMatchObject({ ok: false, code: "solde_insuffisant" });
   });
   it("RG-GTA-69 : le solde prévisionnel ne tient compte que des demandes EN ATTENTE du même type", () => {
     const existantes: AbsenceExistante[] = [
@@ -71,9 +71,9 @@ describe("Alerte de solde insuffisant (RG-GTA-69, QA-04)", () => {
     expect(soldePrevisionnel(13.4, existantes, "CP")).toBe(11.4);
     expect(soldePrevisionnel(2, existantes, "RTT")).toBe(1);
   });
-  it("RG-GTA-69 : un solde négatif importé (D-017) déclenche l'alerte pour toute demande de CP", () => {
+  it("RG-GTA-184 : un solde négatif importé (D-017) bloque toute demande de CP", () => {
     const r = controlerEnvoi(demande(), contexteControle(1004, J, { soldes: { cp: -2, rtt: 2 } }));
-    expect(r).toMatchObject({ ok: true, alerte: { soldePrevisionnel: -2 } });
+    expect(r).toMatchObject({ ok: false, code: "solde_insuffisant" });
   });
   it("RG-GTA-63 : une Absence non rémunérée de 10 jours (1010) ne déclenche aucune alerte de solde", () => {
     const r = controlerEnvoi(demande({ type: "ANR", debut: "2027-01-11", fin: "2027-01-22" }), contexteControle(1010, J));
@@ -115,8 +115,8 @@ describe("Ordre des contrôles bloquants (RG-GTA-65)", () => {
     expect(controlerEnvoi(demande({ type: "Autre" }), cs)).toMatchObject({ ok: true });
   });
   it("RG-GTA-60 : types proposés selon le contrat", () => {
-    expect(typesAutorises("CDI")).toHaveLength(19); // 5 courants + 14 situations particulières hors alternance (RG-GTA-162, 163, 176, 179, 180)
-    expect(typesAutorises("Alternance")).toHaveLength(21);
+    expect(typesAutorises("CDI")).toHaveLength(20); // 5 courants + 15 situations particulières hors alternance (RG-GTA-162, 163, 176, 179, 180)
+    expect(typesAutorises("Alternance")).toHaveLength(22);
     expect(typesAutorises("Freelance")).toEqual(["Autre"]);
     expect(typesAutorises("Stage")).toEqual(["TELETRAVAIL", "Autre"]); // télétravail ouvert à tous les contrats sauf freelance (RG-GTA-176)
   });

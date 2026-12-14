@@ -27,8 +27,8 @@ describe("retours de recette GTA du 01/12/2026", () => {
     expect(typesAutorises("CDI")).not.toContain("JOURNEE_ECOLE");
     expect(typesAutorises("CDD")).not.toContain("REVISION");
     expect(typesAutorises("Alternance")).toEqual(expect.arrayContaining(["JOURNEE_ECOLE", "REVISION"]));
-    expect(typesAutorises("CDI")).toHaveLength(19);
-    expect(typesAutorises("Alternance")).toHaveLength(21);
+    expect(typesAutorises("CDI")).toHaveLength(20);
+    expect(typesAutorises("Alternance")).toHaveLength(22);
   });
   it("RG-GTA-163 : aucun des dix nouveaux types ne touche un solde", () => {
     for (const t of TYPES_AUTRES_MOTIFS) expect(typeDeduitSolde(t)).toBeNull();
@@ -39,7 +39,7 @@ describe("retours de recette GTA du 01/12/2026", () => {
     expect(new Set(particuliers).size).toBe(particuliers.length);
     for (const t of particuliers) expect(TYPES_FREQUENTS).not.toContain(t);
     expect([...TYPES_FREQUENTS, ...particuliers, "Autre"].sort()).toEqual([...TYPES].sort());
-    expect(FAMILLES_PARTICULIERES.map((f) => f.libelle)).toEqual(["Famille", "Santé et accident", "Engagement", "Représentation du personnel", "Alternance"]);
+    expect(FAMILLES_PARTICULIERES.map((f) => f.libelle)).toEqual(["Congés", "Famille", "Santé et accident", "Engagement", "Représentation du personnel", "Alternance"]);
   });
   it("RG-GTA-179 : le congé pathologique suit le circuit RH (jamais refusé) ; les autres nouveaux types suivent le circuit manager", () => {
     expect(circuitRh("CONGE_PATHOLOGIQUE")).toBe(true);

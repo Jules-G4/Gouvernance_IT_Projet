@@ -5,7 +5,7 @@
  */
 import Link from "next/link";
 import { Icone } from "@/components/ui/Icone";
-import { LienBouton, LienRetour } from "@/components/ui/base";
+import { EnTetePage, LienBouton } from "@/components/ui/base";
 import { ajouterJours, DATE_MAX, DATE_MIN, estFerie, estWeekEnd } from "@/lib/absences/calendrier";
 import { dateFr, nomDuJour } from "@/lib/recrutement/regles";
 import { etatDuJour, joursDe } from "@/lib/tableau-de-bord/planning-vue";
@@ -29,8 +29,7 @@ export default function PlanningEquipe({ vue, reference, aujourdhui, planning }:
   const colonnes = `minmax(150px, 220px) repeat(${jours.length}, minmax(${vue === "mois" ? 26 : 56}px, 1fr))`;
   return (
     <div className={p.page}>
-      <LienRetour href="/">Retour à l&apos;accueil</LienRetour>
-      <h1>Planning de l&apos;équipe</h1>
+      <EnTetePage retour={{ href: "/", libelle: "Retour à l'accueil" }} titre="Planning de l'équipe" />
 
       {focus && (
         <section className={p.focus} aria-label={`Absences de ${nom(focus)}`}>

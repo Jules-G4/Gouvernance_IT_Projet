@@ -9,7 +9,7 @@ import {
   envoyerDemande, journalDemande, mesAbsences, mesDecisions, preparerPose, remplacementsEnCours, revoquerDelegation, supprimerBrouillon,
   type ContexteAbs, type SaisieNavigateur,
 } from "@/lib/absences/services";
-import { contexteAbs, fabriquerDepotAbs, fiche, avecArret } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, fiche, avecArret, envoyerSoldeRetabli } from "./aides-absences";
 
 const J = "2026-12-15";
 const saisie = (partiel: Partial<SaisieNavigateur> = {}): SaisieNavigateur => avecArret({
@@ -70,9 +70,9 @@ describe("Scénario 5.5 du CDC, de bout en bout (RG-GTA-75, 87)", () => {
   });
 
   it("RG-GTA-86 : 1002 voit la demande de 1004, 1094 voit celle de 1001 et pas celle de 1004 (CT-ABS-22)", async () => {
-    const { ctx } = monde();
+    const { etat, ctx } = monde();
     ok(await envoyerDemande(ctx(1004), saisie(), "envoyer"));
-    ok(await envoyerDemande(ctx(1001), saisie({ debut: "2026-12-28", fin: "2026-12-29" }), "envoyer"));
+    ok(await envoyerSoldeRetabli(etat, 1001, () => envoyerDemande(ctx(1001), saisie({ debut: "2026-12-28", fin: "2026-12-29" }), "envoyer")));
     const l1002 = ok(await demandesAValider(ctx(1002)));
     const l1094 = ok(await demandesAValider(ctx(1094)));
     expect(l1002.cartes.map((c) => c.demandeur.id)).toEqual([1004]);
@@ -106,10 +106,10 @@ describe("Scénario 5.5 du CDC, de bout en bout (RG-GTA-75, 87)", () => {
 });
 
 describe("Refus motivé et solde insuffisant (RG-GTA-69, 75, 76)", () => {
-  it("1009 (CP 1,7) : alerte à la saisie mais envoi permis ; la validation est refusée ; 1002 refuse avec « Solde insuffisant »", async () => {
+  it("1009 (CP 1,7) : (demande créée avec solde rétabli) la validation est refusée ; 1002 refuse avec « Solde insuffisant »", async () => {
     const { ctx, etat } = monde();
-    const e = ok(await envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer"));
-    expect(e).toMatchObject({ alerte: true, duree: 2 });
+    const e = ok(await envoyerSoldeRetabli(etat, 1009, () => envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer")));
+    expect(e).toMatchObject({ duree: 2 });
     const carte = ok(await demandesAValider(ctx(1002))).cartes[0];
     expect(carte.solde).toMatchObject({ actuel: 1.7, insuffisant: true });
     const v = await decider(ctx(1002), { id: e.id, action: "valider" });
@@ -455,9 +455,9 @@ describe("Délégation du RH_ADMIN désigné (RG-GTA-80, CT-ABS-23, 27 à 30)", 
     expect(ok(await demandesAValider(ctx(1093, "2027-01-04"))).cartes).toHaveLength(0);
   });
   it("RG-GTA-80 : la délégation couvre aussi les CP des services de 1091 ; mention « par délégation » et bannière « Tu remplaces »", async () => {
-    const { ctx } = await deleguer();
+    const { etat, ctx } = await deleguer();
     ok(await envoyerDemande(ctx(1031, "2026-12-22"), saisie({ debut: "2026-12-28", fin: "2026-12-28" }), "envoyer")); // 1031 COMPTA → 1094 (manager inactif)
-    ok(await envoyerDemande(ctx(1091, "2026-12-22", "collaborateur"), saisie({ debut: "2026-12-28", fin: "2026-12-28" }), "envoyer")); // 1091 → 1014
+    ok(await envoyerSoldeRetabli(etat, 1091, () => envoyerDemande(ctx(1091, "2026-12-22", "collaborateur"), saisie({ debut: "2026-12-28", fin: "2026-12-28" }), "envoyer"))); // 1091 → 1014
     const l = ok(await demandesAValider(ctx(1014, "2026-12-22")));
     expect(l.cartes.map((c) => c.demandeur.id)).toEqual([1091]);
     const rem = await remplacementsEnCours(ctx(1093, "2026-12-22"));
@@ -616,8 +616,8 @@ describe("Consultation : mes absences, décisions, agenda (RG-GTA-84, 85 ; QR-20
     expect(ok(await mesAbsences(ctx(1004, "2027-01-07"))).historique).toHaveLength(0);
   });
   it("RG-GTA-84, ABS-17 : le RH_ADMIN voit type, statut et motifs sur la fiche ; l'intéressé voit ses propres absences avec le type", async () => {
-    const { ctx } = monde();
-    const e = ok(await envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer"));
+    const { etat, ctx } = monde();
+    const e = ok(await envoyerSoldeRetabli(etat, 1009, () => envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer")));
     ok(await decider(ctx(1002), { id: e.id, action: "refuser", motif: "Solde insuffisant", commentaire: "désolé" }));
     const rh = await absencesDeLaFiche(ctx(1091), 1009, { cp: 1.7, rtt: 6.1 });
     expect(rh).toMatchObject({ genre: "complet", moi: false });
@@ -714,9 +714,9 @@ describe("Recette lots A et B : nom du valideur (L-01, L-02)", () => {
 
 describe("D-147, RG-GTA-159 : collègues déjà absents sur les dates d'une demande", () => {
   it("aucun absent : liste vide ; Jean ROUSSEL validé sur un jour commun : nommé, sans type ; absence hors dates : ignorée", async () => {
-    const { ctx } = monde();
+    const { etat, ctx } = monde();
     // 1009 (Julie FONTAINE) demande du 21 au 23/12 ; rien d'autre dans l'équipe de 1002
-    ok(await envoyerDemande(ctx(1009), saisie(), "envoyer"));
+    ok(await envoyerSoldeRetabli(etat, 1009, () => envoyerDemande(ctx(1009), saisie(), "envoyer")));
     let carte = ok(await demandesAValider(ctx(1002))).cartes[0];
     expect(carte.absentsMemesDates).toEqual([]);
     // 1010 (Jean ROUSSEL) validé le 23/12 (un jour commun), 1004 validé en janvier (hors dates)

@@ -81,7 +81,7 @@ import AFaireMaintenant from "@/components/accueil/AFaireMaintenant";
 import { decider, envoyerDemande, type SaisieNavigateur } from "@/lib/absences/services";
 import { sourceDemandesManager, sourceDemandesRh, sourcePanne, type SourceFaire } from "@/lib/accueil-faire-maintenant";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
-import { contexteAbs, fabriquerDepotAbs, avecArret } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, avecArret, envoyerSoldeRetabli } from "./aides-absences";
 
 const J = "2026-12-15";
 const ok = <T extends { statut: string }>(r: T) => { expect(r.statut).toBe("ok"); return r as Extract<T, { statut: "ok" }>; };
@@ -243,7 +243,7 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
 const demandesDuTableau = async (id: number, vue: Vue = "manager"): Promise<SourceFaire> => sourceDemandesManager((await tableauDeBord(ctxDe(id, vue))) as never);
 const envoyer = async (id: number, debut: string, fin: string, date = J, type = "CP", vue?: Vue) => {
   m.etat.maintenant = `${date}T10:00:00.000Z`; // l'horloge du dépôt donne la date d'envoi
-  return ok(await envoyerDemande(ctxDe(id, vue, date), saisie({ debut, fin, type: type as never }), "envoyer"));
+  return ok(await envoyerSoldeRetabli(m.etat, id, () => envoyerDemande(ctxDe(id, vue, date), saisie({ debut, fin, type: type as never }), "envoyer")));
 };
 
 describe("Carte « À faire maintenant » : manager (1002) en vue manager", () => {

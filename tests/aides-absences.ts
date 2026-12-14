@@ -47,6 +47,7 @@ export interface EtatAbs {
   journal: (LigneJournal & { demandeId: string | null })[];
   soldes: Map<number, { cp: number | null; rtt: number | null }>;
   traces: { auteur: number; idDemande: string | null; raison: string }[];
+  regularisationsRh: import("@/lib/absences/services").LigneRegularisationRh[];
   lectures: string[];
   /** Pièces jointes des arrêts (RG-GTA-166), par identifiant de demande. */
   arrets: Map<string, { nom: string | null; octets: Uint8Array; mime: string; deposeLe: string | null; verifieLe: string | null; verifiePar: number | null }>;
@@ -60,7 +61,7 @@ const nouvelId = () => `00000000-0000-4000-8000-${String(++compteurId).padStart(
 export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> = {}): { depot: DepotAbsences; etat: EtatAbs } {
   const liste = [...personnes(modifs).values()];
   const etat: EtatAbs = {
-    demandes: [], delegations: [], journal: [], traces: [], lectures: [], arrets: new Map(), maintenant: "2026-12-15T10:41:00.000Z",
+    demandes: [], delegations: [], journal: [], traces: [], regularisationsRh: [], lectures: [], arrets: new Map(), maintenant: "2026-12-15T10:41:00.000Z",
     soldes: new Map(base.map((c) => [c.id_collaborateur, { cp: c.solde_cp, rtt: c.solde_rtt }])),
   };
   const periode = (d: DemandeLigne) => ({ debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi });
@@ -273,6 +274,12 @@ export function fabriquerDepotAbs(modifs: Record<number, Partial<PersonneAbs>> =
       jr({ evenement: "delegation_revoquee", auteurLibelle: a.auteurLibelle, delegationId: d.id }, null);
       return { ok: true };
     },
+    async enregistrerRegularisationRh(a) {
+      const id = `rr-${etat.regularisationsRh.length + 1}`;
+      etat.regularisationsRh.push({ id, idCollaborateur: a.idCollaborateur, code: a.code, dateEffet: a.dateEffet, valeur: a.valeur, unite: a.unite, motif: a.motif, auteurLibelle: a.auteurLibelle, creeLe: etat.maintenant });
+      return { id };
+    },
+    async regularisationsRh(limite) { return [...etat.regularisationsRh].reverse().slice(0, limite); },
     async tracer(auteur, _l, idDemande, raison) { etat.traces.push({ auteur, idDemande, raison }); },
   };
   return { depot, etat };
@@ -296,3 +303,13 @@ export const avecArret = <T extends { type?: unknown; debut?: unknown; arretProl
   s.type === "Maladie" && s.arretProlongation === undefined
     ? { ...s, arretProlongation: "non", arretDateEffet: String(s.debut), arretSortieAutorisee: "oui" }
     : s;
+
+/**
+ * RG-GTA-184 : le serveur refuse désormais d'envoyer une demande dépassant le solde. Pour tester ce qui arrive APRÈS (validation refusée
+ * par solde insuffisant, cartes, comptes), on crée la demande avec un solde confortable puis on rétablit le solde d'origine.
+ */
+export async function envoyerSoldeRetabli<T>(etat: { soldes: Map<number, { cp: number | null; rtt: number | null }> }, id: number, envoi: () => Promise<T>): Promise<T> {
+  const avant = etat.soldes.get(id);
+  if (avant) etat.soldes.set(id, { cp: 99, rtt: 99 });
+  try { return await envoi(); } finally { if (avant) etat.soldes.set(id, avant); }
+}

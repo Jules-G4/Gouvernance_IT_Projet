@@ -9,8 +9,8 @@
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { reponseErreur } from "@/lib/erreurs-base";
 import {
-  adresseArretMaladie, regulariserAbsence, annulerMaDemande, annulerParRh, creerDelegation, decider, deposerArretMaladie, envoyerDemande, revoquerDelegation, supprimerBrouillon, verifierArretMaladie,
-  type ReponseAnnulation, type ReponseAnnulationRh, type ReponseRegularisation, type SaisieRegularisation, type ReponseDecision, type ReponseEnvoi, type SaisieNavigateur,
+  adresseArretMaladie, enregistrerRegularisationRh, regulariserAbsence, annulerMaDemande, annulerParRh, creerDelegation, decider, deposerArretMaladie, envoyerDemande, revoquerDelegation, supprimerBrouillon, verifierArretMaladie,
+  type ReponseRegularisationRh, type SaisieRegularisationRh, type ReponseAnnulation, type ReponseAnnulationRh, type ReponseRegularisation, type SaisieRegularisation, type ReponseDecision, type ReponseEnvoi, type SaisieNavigateur,
 } from "@/lib/absences/services";
 
 export type ReponseAction<T> = T | { statut: "session" } | { statut: "erreur"; base?: true };
@@ -74,6 +74,11 @@ export async function actionVerifierArret(idDemande: string) {
 
 // Régularisation d'une absence passée par le RH (RG-GTA-167) : le navigateur n'envoie que ses choix (la personne, le type, les dates,
 // le motif) ; le rôle, la vue, la durée et le solde sont relus ou recalculés ici, à chaque appel.
+/** RG-GTA-186 : régularisation saisie par le RH (enregistrement tracé, aucun solde touché) ; rôle et vue relus ici. */
+export async function actionRegularisationRh(saisie: SaisieRegularisationRh): Promise<ReponseAction<ReponseRegularisationRh>> {
+  return avecContexte((ctx) => enregistrerRegularisationRh(ctx, saisie));
+}
+
 export async function actionRegulariser(saisie: SaisieRegularisation): Promise<ReponseAction<ReponseRegularisation>> {
   return avecContexte((ctx) => regulariserAbsence(ctx, saisie));
 }
