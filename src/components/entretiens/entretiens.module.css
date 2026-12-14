@@ -144,7 +144,7 @@
 .pastilleModeleDouce { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); }
 
 /* E-02a : mesure d'un objectif sur toute la largeur de la carte */
-.mesureObjectif { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.mesureObjectif { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-3); }
 .etapesObjectif { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-2); }
 
 /* E-02a : barre d'avancement (le pourcentage est écrit : l'information ne dépend pas de la couleur) */
@@ -189,3 +189,28 @@
 /* Le menu ⋯ ouvert passe devant les boutons des lignes suivantes (il était coupé par « Ouvrir ») */
 .actionsTableau:has([role="menu"]) { position: relative; z-index: 30; }
 .actionsTableau [role="menu"] { background: var(--jules-blanc); }
+
+/* Objectif en cours de saisie : une carte, des étiquettes visibles, le mode de suivi en boutons */
+.carteObjectif { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); background: var(--jules-blanc); }
+.enteteObjectif { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+.numeroObjectif { font-size: var(--jules-t-md); color: var(--jules-action-doux-texte); background: var(--jules-action-doux); padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); }
+.grilleObjectif { display: grid; gap: var(--jules-esp-3); grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grilleObjectif { grid-template-columns: 3fr 2fr 1fr; align-items: start; } }
+.questionMesure { margin: 0; font-weight: var(--jules-poids-action); }
+.choixMesure { display: inline-flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.choixMesureBouton { min-height: var(--jules-hauteur-bouton-dense); padding: 0 var(--jules-esp-4); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); cursor: pointer; font: inherit; }
+.choixMesureBouton[aria-pressed="true"] { background: var(--jules-action); color: var(--jules-blanc); border-color: var(--jules-action); font-weight: var(--jules-poids-action); }
+.choixMesureBouton:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.mesureChiffre { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.grilleChiffre { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: flex-start; }
+.champIndicateur { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.exemplesIndicateur { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+
+/* En-tête de l'entretien : ruban + une seule rangée de trois tuiles compactes, centrés */
+.enteteEntretien { gap: var(--jules-esp-2); margin-top: var(--jules-esp-1); width: 100%; max-width: 44rem; }
+.enteteEntretien .tuiles, .enteteGrand .tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--jules-esp-2); }
+.enteteEntretien .tuile { padding: var(--jules-esp-1) var(--jules-esp-2); }
+.enteteEntretien .tuile dd { font-size: var(--jules-t-sm); }
+.enteteGrand .tuile { padding: var(--jules-esp-2) var(--jules-esp-3); }
+.enteteGrand .tuile dd { font-size: var(--jules-t-md); }
+@media (max-width: 520px) { .enteteEntretien .tuiles { grid-template-columns: 1fr; } }

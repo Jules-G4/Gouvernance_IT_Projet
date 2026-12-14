@@ -1,6 +1,6 @@
 /** Entretiens annuels SIGNÉS (RG-ENT-15, 16, 17, 19) : seuls les annuels comptent ; mi-année et parcours n'ont aucun effet. */
 import { admin } from "./contexte";
-import type { ModeMesure, StatutObjectif } from "./regles";
+import type { ModeMesure, SensMesure, StatutObjectif } from "./regles";
 
 export interface Signe { id: string; campagneId: string; campagne: string; idEvalue: number; idEvaluateur: number; evaluation: number | null; signeLe: string }
 
@@ -23,15 +23,18 @@ export async function annuelsSignes(): Promise<Map<number, Signe[]>> {
   return par;
 }
 
-export interface MesureLigne { mode: ModeMesure; cible: number | null; unite: string | null; realise: number | null; pct: number; commentaireAvancement: string | null }
+export interface MesureLigne { mode: ModeMesure; cible: number | null; unite: string | null; sens: SensMesure; depart: number | null; realise: number | null; pct: number; commentaireAvancement: string | null }
 export interface ObjectifLigne { id: string; entretienId: string; rang: number; intitule: string; indicateur: string | null; echeance: string | null; poids: number; statut: StatutObjectif; commentaire: string | null; majLe: string | null; mesure: MesureLigne }
 
-const MESURE_PAR_DEFAUT: MesureLigne = { mode: "qualitatif", cible: null, unite: null, realise: null, pct: 0, commentaireAvancement: null };
+const MESURE_PAR_DEFAUT: MesureLigne = { mode: "qualitatif", cible: null, unite: null, sens: "augmenter", depart: null, realise: null, pct: 0, commentaireAvancement: null };
 
 export async function objectifsDes(entretienIds: string[]): Promise<ObjectifLigne[]> {
   if (!entretienIds.length) return [];
   const base = "id, entretien_id, rang, intitule, indicateur, echeance, poids, statut_suivi, commentaire_suivi, maj_le";
-  let r = await admin().from("entretien_objectifs").select(`${base}, mode_mesure, cible, unite, realise_valide, pct_valide, commentaire_avancement`).in("entretien_id", entretienIds).limit(20000);
+  const mesure = `${base}, mode_mesure, cible, unite, realise_valide, pct_valide, commentaire_avancement`;
+  let r = await admin().from("entretien_objectifs").select(`${mesure}, sens, depart`).in("entretien_id", entretienIds).limit(20000);
+  // Migration « objectifs à réduire » pas encore appliquée : tout est « à atteindre »
+  if (r.error) r = (await admin().from("entretien_objectifs").select(mesure).in("entretien_id", entretienIds).limit(20000)) as typeof r;
   // Migration E-02a pas encore appliquée : objectifs qualitatifs à 0 %, le reste fonctionne comme avant
   if (r.error) r = (await admin().from("entretien_objectifs").select(base).in("entretien_id", entretienIds).limit(20000)) as typeof r;
   if (r.error) throw new Error("objectifs");
@@ -40,6 +43,7 @@ export async function objectifsDes(entretienIds: string[]): Promise<ObjectifLign
     statut: x.statut_suivi as StatutObjectif, commentaire: x.commentaire_suivi as string | null, majLe: x.maj_le as string | null,
     mesure: x.mode_mesure === undefined ? MESURE_PAR_DEFAUT : {
       mode: x.mode_mesure as ModeMesure, cible: x.cible === null ? null : Number(x.cible), unite: x.unite as string | null,
+      sens: (x.sens as SensMesure | undefined) ?? "augmenter", depart: x.depart === null || x.depart === undefined ? null : Number(x.depart),
       realise: x.realise_valide === null ? null : Number(x.realise_valide), pct: Number(x.pct_valide ?? 0), commentaireAvancement: x.commentaire_avancement as string | null,
     },
   })).sort((p, q) => p.rang - q.rang);

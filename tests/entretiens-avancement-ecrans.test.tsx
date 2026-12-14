@@ -8,7 +8,7 @@ import type { ObjectifSuivi } from "@/lib/entretiens/objectifs";
 
 const base: ObjectifSuivi = {
   id: "o1", intitule: "Chiffre d'affaires", indicateur: "CA", echeance: "2027-12-31", poids: 40, statut: "en_cours", statutLibelle: "En cours", commentaire: null, majLe: null, enRetard: false, historique: [],
-  mesure: { mode: "chiffre", modeLibelle: "Chiffré", cible: 100000, unite: "€", realise: 120000, pct: 120, depasse: true, commentaire: null },
+  mesure: { mode: "chiffre", modeLibelle: "Chiffré", cible: 100000, unite: "€", sens: "augmenter" as const, depart: null, realise: 120000, pct: 120, depasse: true, commentaire: null },
   etapes: [], proposition: null, repereRh: false, historiqueAvancement: [],
 };
 const rendu = (o: Partial<ObjectifSuivi>, role: "evalue" | "evaluateur" | "lecture", peut: boolean) =>

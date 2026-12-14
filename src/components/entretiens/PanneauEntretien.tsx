@@ -12,13 +12,13 @@ import { PanneauLateral } from "@/components/ui/interactifs";
 import ui from "@/components/ui/ui.module.css";
 import type { EntretienVue } from "@/lib/entretiens/entretien";
 import { elementsManquants, type SaisieEvaluateur } from "@/lib/entretiens/completude";
-import { dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, LIBELLE_MODE, MODES_MESURE, NIVEAUX, TYPES_SOUHAIT, UNITES_MESURE, type ModeMesure, type SouhaitsStructures } from "@/lib/entretiens/regles";
+import { dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, LIBELLE_MODE, LIBELLE_SENS, MODES_MESURE, NIVEAUX, SENS_MESURE, TYPES_SOUHAIT, UNITES_MESURE, type ModeMesure, type SensMesure, type SouhaitsStructures } from "@/lib/entretiens/regles";
 import { dateHeure } from "@/lib/format";
 import PastilleStatut from "./PastilleStatut";
 import s from "./entretiens.module.css";
 
-interface Ligne { intitule: string; indicateur: string; echeance: string; poids: string; mode: ModeMesure; cible: string; unite: string; etapes: string[] }
-const LIGNE_VIDE: Ligne = { intitule: "", indicateur: "", echeance: "", poids: "", mode: "qualitatif", cible: "", unite: "€", etapes: [] };
+interface Ligne { intitule: string; indicateur: string; echeance: string; poids: string; mode: ModeMesure; cible: string; unite: string; etapes: string[]; sens: SensMesure; depart: string }
+const LIGNE_VIDE: Ligne = { intitule: "", indicateur: "", echeance: "", poids: "", mode: "qualitatif", cible: "", unite: "€", etapes: [], sens: "augmenter", depart: "" };
 /** Texte en lecture seule : même libellé que le champ qu'il remplace, valeur dans un cadre. */
 function Lecture({ libelle, children }: { libelle: string; children: ReactNode }) {
   return <div className={s.champLecture}><span className={s.libelleLecture}>{libelle}</span><p className={s.note}>{children}</p></div>;
@@ -40,8 +40,15 @@ function SouhaitsLecture({ s: x }: { s: SouhaitsStructures | null }) {
 
 export const MENTION_SOUHAITS = "Ce souhait n'est pas une promesse : il sert à préparer la discussion. N'écris rien sur ta santé, ta famille ou tes opinions.";
 
-const libelleMesure = (m: { mode: ModeMesure; cible: number | null; unite: string | null; etapes: string[] }) =>
-  m.mode === "chiffre" ? `Chiffré : ${m.cible ?? "—"} ${m.unite ?? ""}`.trim() : m.mode === "etapes" ? `${m.etapes.length} étapes` : LIBELLE_MODE[m.mode];
+const libelleMesure = (m: { mode: ModeMesure; cible: number | null; unite: string | null; etapes: string[]; sens: SensMesure; depart: number | null }) =>
+  m.mode === "chiffre" ? (m.sens === "reduire" ? `Réduire de ${m.depart ?? "—"} à ${m.cible ?? "—"} ${m.unite ?? ""}` : `Chiffré : ${m.cible ?? "—"} ${m.unite ?? ""}`).trim() : m.mode === "etapes" ? `${m.etapes.length} étapes` : LIBELLE_MODE[m.mode];
+
+/** Exemples d'indicateurs proposés d'un clic selon le mode de suivi choisi (l'indicateur dit « avec quoi on mesure »). */
+const EXEMPLES_INDICATEUR: Record<ModeMesure, string[]> = {
+  chiffre: ["Chiffre d'affaires de l'année", "Nombre de nouveaux clients", "Taux d'absentéisme de l'équipe", "Délai moyen de traitement (en jours)", "Taux de satisfaction client"],
+  etapes: ["Étapes terminées / étapes prévues", "Livrables remis dans les délais"],
+  qualitatif: ["Retour du manager ou des clients internes", "Qualité du travail constatée en revue"],
+};
 
 const MSG_ERREUR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
 
@@ -74,7 +81,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
       setSouhaits({ mobilite: x.souhaitMobilite ?? "", formation: x.souhaitFormation ?? "", evolution: x.souhaitEvolution ?? "" });
       setActions(x.actionsFormation ?? ""); setGlobale(x.evaluationGlobale ? String(x.evaluationGlobale) : "");
       setNotes(Object.fromEntries(x.competences.map((k) => [k.rang, { note: k.note ? String(k.note) : "", commentaire: k.commentaire ?? "" }])));
-      setObjectifs(x.objectifs.map((o) => ({ intitule: o.intitule, indicateur: o.indicateur ?? "", echeance: o.echeance ?? "", poids: String(o.poids), mode: o.mesure.mode, cible: o.mesure.cible === null ? "" : String(o.mesure.cible), unite: o.mesure.unite ?? "€", etapes: o.mesure.etapes })));
+      setObjectifs(x.objectifs.map((o) => ({ intitule: o.intitule, indicateur: o.indicateur ?? "", echeance: o.echeance ?? "", poids: String(o.poids), mode: o.mesure.mode, cible: o.mesure.cible === null ? "" : String(o.mesure.cible), unite: o.mesure.unite ?? "€", etapes: o.mesure.etapes, sens: o.mesure.sens, depart: o.mesure.depart === null ? "" : String(o.mesure.depart) })));
       setSh({ type: x.souhaits?.type ?? "", horizon: x.souhaits?.horizon ?? "", poste: x.souhaits?.poste ?? "", competences: x.souhaits?.competences ?? "", commentaire: x.souhaits?.commentaire ?? "" });
       setCommentaire(x.commentaireEvalue ?? ""); setAccord(x.accordEvalue ?? "");
     } catch { setErreur(MSG_ERREUR); }
@@ -93,7 +100,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
           ? {
               evaluation_globale: globale === "" ? null : Number(globale),
               competences: e.competences.map((k) => ({ rang: k.rang, note: notes[k.rang]?.note === "" ? null : Number(notes[k.rang]?.note), commentaire: notes[k.rang]?.commentaire ?? "" })),
-              objectifs: objectifs.filter((o) => o.intitule.trim() !== "").map((o) => ({ intitule: o.intitule, indicateur: o.indicateur, echeance: o.echeance, poids: o.poids === "" ? 0 : Number(o.poids), mode: o.mode, cible: o.mode === "chiffre" ? o.cible : null, unite: o.mode === "chiffre" ? o.unite : null, etapes: o.mode === "etapes" ? o.etapes : [] })),
+              objectifs: objectifs.filter((o) => o.intitule.trim() !== "").map((o) => ({ intitule: o.intitule, indicateur: o.indicateur, echeance: o.echeance, poids: o.poids === "" ? 0 : Number(o.poids), mode: o.mode, cible: o.mode === "chiffre" ? o.cible : null, unite: o.mode === "chiffre" ? o.unite : null, sens: o.mode === "chiffre" ? o.sens : "augmenter", depart: o.mode === "chiffre" && o.sens === "reduire" ? o.depart : null, etapes: o.mode === "etapes" ? o.etapes : [] })),
             }
           : { actions_formation: actions }),
       };
@@ -140,7 +147,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   ) : undefined;
 
   return (
-    <PanneauLateral titre={e ? `Entretien de ${e.evalue.nom}` : "Entretien"} sousTitre={enTete} libelleFermer="Fermer" onFermer={onFermer} large={!grand} centre={grand} tresLarge={grand} fermerSurVoile actionsEntete={<Bouton variante="secondaire" compact aria-pressed={grand} onClick={() => setGrand((v) => !v)}>{grand ? "Réduire" : "Agrandir"}</Bouton>}>
+    <PanneauLateral titre={e ? `Entretien de ${e.evalue.nom}` : "Entretien"} sousTitre={enTete} libelleFermer="Fermer" onFermer={onFermer} large={!grand} centre={grand} tresLarge={grand} enteteCentree fermerSurVoile actionsEntete={<Bouton variante="secondaire" compact aria-pressed={grand} onClick={() => setGrand((v) => !v)}>{grand ? "Réduire" : "Agrandir"}</Bouton>}>
       <div className={grand ? s.pileGrand : s.pile}>
         <div aria-live="polite">
           {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
@@ -197,28 +204,54 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                   <>
                     <p className="legende">3 à 5 objectifs ; la somme des poids doit faire exactement 100 % au moment de soumettre. Total actuel : <strong>{total} %</strong></p>
                     {objectifs.map((o, i) => (
-                      <div key={i} className={s.ligneObjectif}>
-                        <Champ id={`obj-${i}-intitule`} libelle={`Objectif ${i + 1} : intitulé`} libelleMasque placeholder="Intitulé" maxLength={200} value={o.intitule} onChange={(x) => majObjectif(i, "intitule", x.target.value)} />
-                        <Champ id={`obj-${i}-indicateur`} libelle={`Objectif ${i + 1} : indicateur`} libelleMasque placeholder="Indicateur" maxLength={200} value={o.indicateur} onChange={(x) => majObjectif(i, "indicateur", x.target.value)} />
-                        <Champ id={`obj-${i}-echeance`} libelle={`Objectif ${i + 1} : échéance`} libelleMasque aide="" type="date" value={o.echeance} onChange={(x) => majObjectif(i, "echeance", x.target.value)} />
-                        <Champ id={`obj-${i}-poids`} libelle={`Objectif ${i + 1} : poids en %`} libelleMasque type="number" min={0} max={100} step={1} value={o.poids} onChange={(x) => majObjectif(i, "poids", x.target.value)} />
-                        <Bouton variante="discret" compact onClick={() => setObjectifs((l) => l.filter((_, j) => j !== i))}>Retirer l&apos;objectif {i + 1}</Bouton>
+                      <div key={i} className={s.carteObjectif}>
+                        <div className={s.enteteObjectif}>
+                          <strong className={s.numeroObjectif}>{`Objectif ${i + 1}`}</strong>
+                          <Bouton variante="discret" compact onClick={() => setObjectifs((l) => l.filter((_, j) => j !== i))}>{`Retirer l'objectif ${i + 1}`}</Bouton>
+                        </div>
+                        <Champ id={`obj-${i}-intitule`} libelle="Que faut-il réaliser ?" placeholder="Ex. : Développer le chiffre d'affaires" maxLength={200} value={o.intitule} onChange={(x) => majObjectif(i, "intitule", x.target.value)} />
+                        <div className={s.grilleObjectif}>
+                          <div className={s.champIndicateur}>
+                            <Champ id={`obj-${i}-indicateur`} libelle="Indicateur de réussite" aide="C'est ce qu'on regarde pour savoir si l'objectif est atteint." maxLength={200} value={o.indicateur} onChange={(x) => majObjectif(i, "indicateur", x.target.value)} />
+                            {!o.indicateur.trim() && (
+                              <div className={s.exemplesIndicateur} role="group" aria-label={`Objectif ${i + 1} : exemples d'indicateurs`}>
+                                <span className="legende">Exemples :</span>
+                                {EXEMPLES_INDICATEUR[o.mode].map((ex) => <button key={ex} type="button" className={s.choixMesureBouton} onClick={() => majObjectif(i, "indicateur", ex)}>{ex}</button>)}
+                              </div>
+                            )}
+                          </div>
+                          <Champ id={`obj-${i}-echeance`} libelle="Échéance" aide="" type="date" value={o.echeance} onChange={(x) => majObjectif(i, "echeance", x.target.value)} />
+                          <Champ id={`obj-${i}-poids`} libelle="Poids (%)" type="number" min={0} max={100} step={1} value={o.poids} onChange={(x) => majObjectif(i, "poids", x.target.value)} />
+                        </div>
                         <div className={s.mesureObjectif}>
-                          <Selecteur id={`obj-${i}-mode`} libelle={`Objectif ${i + 1} : mode de mesure`} largeur="auto" value={o.mode} onChange={(x) => majObjectif(i, "mode", x.target.value)}>
-                            {MODES_MESURE.map((m) => <option key={m} value={m}>{LIBELLE_MODE[m]}</option>)}
-                          </Selecteur>
+                          <p className={s.questionMesure} id={`obj-${i}-mode-titre`}>Comment suivre l&apos;avancement ?</p>
+                          <div role="group" aria-labelledby={`obj-${i}-mode-titre`} className={s.choixMesure}>
+                            {MODES_MESURE.map((m) => (
+                              <button key={m} type="button" aria-pressed={o.mode === m} className={s.choixMesureBouton} onClick={() => majObjectif(i, "mode", m)}>{LIBELLE_MODE[m]}</button>
+                            ))}
+                          </div>
+                          {o.mode === "qualitatif" && <p className="legende">Le manager choisit un niveau (0, 25, 50, 75 ou 100 %) avec un commentaire.</p>}
                           {o.mode === "chiffre" && (
-                            <>
-                              <Champ id={`obj-${i}-cible`} libelle={`Objectif ${i + 1} : cible`} type="number" min={0} step="any" value={o.cible} onChange={(x) => majObjectif(i, "cible", x.target.value)} />
-                              <Selecteur id={`obj-${i}-unite`} libelle={`Objectif ${i + 1} : unité`} largeur="auto" value={o.unite} onChange={(x) => majObjectif(i, "unite", x.target.value)}>
-                                {UNITES_MESURE.map((u) => <option key={u} value={u}>{u}</option>)}
-                              </Selecteur>
-                            </>
+                            <div className={s.mesureChiffre}>
+                              <div role="group" aria-label={`Objectif ${i + 1} : sens`} className={s.choixMesure}>
+                                {SENS_MESURE.map((sn) => (
+                                  <button key={sn} type="button" aria-pressed={o.sens === sn} className={s.choixMesureBouton} onClick={() => majObjectif(i, "sens", sn)}>{LIBELLE_SENS[sn]}</button>
+                                ))}
+                              </div>
+                              <div className={s.grilleChiffre}>
+                                {o.sens === "reduire" && <Champ id={`obj-${i}-depart`} libelle="Point de départ" aide="" type="number" min={0} step="any" value={o.depart} onChange={(x) => majObjectif(i, "depart", x.target.value)} />}
+                                <Champ id={`obj-${i}-cible`} libelle={o.sens === "reduire" ? "Cible à atteindre" : "Cible"} aide="" placeholder={o.sens === "reduire" ? "Ex. : 4" : "Ex. : 90000"} type="number" min={0} step="any" value={o.cible} onChange={(x) => majObjectif(i, "cible", x.target.value)} />
+                                <Selecteur id={`obj-${i}-unite`} libelle="Unité" largeur="auto" value={o.unite} onChange={(x) => majObjectif(i, "unite", x.target.value)}>
+                                  {UNITES_MESURE.map((u) => <option key={u} value={u}>{u}</option>)}
+                                </Selecteur>
+                              </div>
+                              {o.sens === "reduire" && <p className="legende">Exemple : absentéisme de 6 % à 4 % — départ 6, cible 4, unité %.</p>}
+                            </div>
                           )}
                           {o.mode === "etapes" && (
                             <div className={s.etapesObjectif}>
                               {Array.from({ length: Math.max(o.etapes.length, 3) }, (_, k) => (
-                                <Champ key={k} id={`obj-${i}-etape-${k}`} libelle={`Objectif ${i + 1} : étape ${k + 1}`} maxLength={100} value={o.etapes[k] ?? ""} onChange={(x) => setObjectifs((l) => l.map((y, j) => (j === i ? { ...y, etapes: Array.from({ length: Math.max(y.etapes.length, 3) }, (_, n) => (n === k ? x.target.value : y.etapes[n] ?? "")) } : y)))} />
+                                <Champ key={k} id={`obj-${i}-etape-${k}`} libelle={`Étape ${k + 1}`} maxLength={100} value={o.etapes[k] ?? ""} onChange={(x) => setObjectifs((l) => l.map((y, j) => (j === i ? { ...y, etapes: Array.from({ length: Math.max(y.etapes.length, 3) }, (_, n) => (n === k ? x.target.value : y.etapes[n] ?? "")) } : y)))} />
                               ))}
                               {o.etapes.length < 5 && <Bouton variante="discret" compact onClick={() => setObjectifs((l) => l.map((y, j) => (j === i ? { ...y, etapes: [...Array.from({ length: Math.max(y.etapes.length, 3) }, (_, n) => y.etapes[n] ?? ""), ""] } : y)))}>Ajouter une étape</Bouton>}
                             </div>
@@ -238,7 +271,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                           return (
                             <div key={i} className={s.actions}>
                               <span>{`${t.intitule}${t.indicateur ? ` — ${t.indicateur}` : ""}`}</span>
-                              <Bouton variante="discret" compact disabled={deja || objectifs.length >= 5} onClick={() => setObjectifs((l) => [...l, { ...LIGNE_VIDE, intitule: t.intitule, indicateur: t.indicateur }])}>{deja ? `Déjà ajouté : ${t.intitule}` : `Ajouter : ${t.intitule}`}</Bouton>
+                              <Bouton variante="discret" compact disabled={deja || objectifs.length >= 5} onClick={() => setObjectifs((l) => [...l, { ...LIGNE_VIDE, intitule: t.intitule, indicateur: t.indicateur, ...(t.mode === "chiffre" ? { mode: "chiffre" as const, unite: t.unite ?? "€", sens: t.sens ?? "augmenter" } : {}) }])}>{deja ? `Déjà ajouté : ${t.intitule}` : `Ajouter : ${t.intitule}`}</Bouton>
                             </div>
                           );
                         })}

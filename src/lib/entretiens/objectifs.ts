@@ -7,7 +7,7 @@ import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, trac
 import { droitEntretien } from "./entretien";
 import { annuelsSignes, objectifsDes } from "./signes";
 import {
-  evolution, LIBELLE_MODE, LIMITES_MESURE, LIBELLE_OBJECTIF, libelleNiveau, objectifDepasse, objectifEnRetard, pourcentAvancement, STATUTS_OBJECTIF, validerAvancement, type AvancementSaisi, type Evolution, type ModeMesure, type StatutObjectif,
+  evolution, LIBELLE_MODE, LIMITES_MESURE, LIBELLE_OBJECTIF, libelleNiveau, objectifDepasse, objectifEnRetard, pourcentAvancement, STATUTS_OBJECTIF, validerAvancement, type AvancementSaisi, type Evolution, type ModeMesure, type SensMesure, type StatutObjectif,
 } from "./regles";
 
 export interface HistoriqueMaj { date: string; auteur: string; ancien: string; nouveau: string; commentaire: string | null }
@@ -18,7 +18,7 @@ export interface ObjectifSuivi {
   id: string; intitule: string; indicateur: string | null; echeance: string | null; poids: number; statut: StatutObjectif; statutLibelle: string;
   commentaire: string | null; majLe: string | null; enRetard: boolean; historique: HistoriqueMaj[];
   /** E-02a (RG-ENT-40, 41) : mesure, % VALIDÉ, étapes, proposition en attente. `repereRh` : jamais vrai pour la personne évaluée (RG-ENT-43). */
-  mesure: { mode: ModeMesure; modeLibelle: string; cible: number | null; unite: string | null; realise: number | null; pct: number; depasse: boolean; commentaire: string | null };
+  mesure: { mode: ModeMesure; modeLibelle: string; cible: number | null; unite: string | null; sens: SensMesure; depart: number | null; realise: number | null; pct: number; depasse: boolean; commentaire: string | null };
   etapes: EtapeSuivi[]; proposition: PropositionSuivi | null; repereRh: boolean; historiqueAvancement: HistoriqueAvancement[];
 }
 export interface LigneHistorique { entretienId: string; campagne: string; signeLe: string; evaluation: string | null; evolution: Evolution }
@@ -65,7 +65,7 @@ export async function blocEntretiensFiche(ctx: CtxRec, collabId: number): Promis
       liste: lignes.map((l) => ({
         id: l.id, intitule: l.intitule, indicateur: l.indicateur, echeance: l.echeance, poids: l.poids, statut: l.statut, statutLibelle: LIBELLE_OBJECTIF[l.statut],
         commentaire: l.commentaire, majLe: l.majLe, enRetard: objectifEnRetard(l, ctx.dateRef), historique: hist.get(l.id) ?? [],
-        mesure: { mode: l.mesure.mode, modeLibelle: LIBELLE_MODE[l.mesure.mode], cible: l.mesure.cible, unite: l.mesure.unite, realise: l.mesure.realise, pct: l.mesure.pct, depasse: objectifDepasse(l.mesure.mode, l.mesure.pct), commentaire: l.mesure.commentaireAvancement },
+        mesure: { mode: l.mesure.mode, modeLibelle: LIBELLE_MODE[l.mesure.mode], cible: l.mesure.cible, unite: l.mesure.unite, sens: l.mesure.sens, depart: l.mesure.depart, realise: l.mesure.realise, pct: l.mesure.pct, depasse: objectifDepasse(l.mesure.mode, l.mesure.pct), commentaire: l.mesure.commentaireAvancement },
         etapes: av.etapes.get(l.id) ?? [], proposition: av.propositions.get(l.id) ?? null,
         repereRh: voitRepere && objectifDepasse(l.mesure.mode, l.mesure.pct), historiqueAvancement: av.historique.get(l.id) ?? [],
       })),
@@ -82,14 +82,15 @@ async function avancementDes(ids: string[], o: Awaited<ReturnType<typeof organis
   if (e.error) return { etapes, propositions, historique };
   for (const x of e.data ?? []) etapes.set(x.objectif_id, [...(etapes.get(x.objectif_id) ?? []), { rang: x.rang, intitule: x.intitule, faite: x.faite }]);
   const p = await a.from("objectif_propositions").select("objectif_id, auteur_id, propose_le, realise, etapes_faites, commentaire").in("objectif_id", ids).limit(5000);
-  const modes = await a.from("entretien_objectifs").select("id, mode_mesure, cible").in("id", ids).limit(5000);
+  let modes = await a.from("entretien_objectifs").select("id, mode_mesure, cible, sens, depart").in("id", ids).limit(5000);
+  if (modes.error) modes = (await a.from("entretien_objectifs").select("id, mode_mesure, cible").in("id", ids).limit(5000)) as typeof modes;
   const mode = new Map((modes.data ?? []).map((m) => [m.id as string, m]));
   for (const x of p.data ?? []) {
     const m = mode.get(x.objectif_id); const nb = etapes.get(x.objectif_id)?.length ?? 0;
     const realise = x.realise === null ? null : Number(x.realise);
     propositions.set(x.objectif_id, {
       realise, etapesFaites: (x.etapes_faites as number[] | null) ?? [], commentaire: x.commentaire, le: x.propose_le, auteur: nomDe(o, x.auteur_id),
-      pct: m ? pourcentAvancement(m.mode_mesure as ModeMesure, { cible: m.cible === null ? null : Number(m.cible), realise, faites: ((x.etapes_faites as number[] | null) ?? []).length, total: nb }) : null,
+      pct: m ? pourcentAvancement(m.mode_mesure as ModeMesure, { cible: m.cible === null ? null : Number(m.cible), sens: ((m as Record<string, unknown>).sens as SensMesure | undefined) ?? "augmenter", depart: (m as Record<string, unknown>).depart == null ? null : Number((m as Record<string, unknown>).depart), realise, faites: ((x.etapes_faites as number[] | null) ?? []).length, total: nb }) : null,
     });
   }
   const h = await a.from("historique_avancement").select("objectif_id, cree_le, auteur_libelle, action, ancien_pct, nouveau_pct, motif").in("objectif_id", ids).order("id", { ascending: true }).limit(5000);

@@ -72,6 +72,8 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_MESURE_CIBLE: "La cible doit être supérieure à 0 pour un objectif chiffré. Corrige la cible ou choisis un autre mode de mesure.",
   ENT_MESURE_UNITE: "Choisis l'unité de la cible : €, %, nombre ou jours.",
   ENT_MESURE_ETAPES: "Un objectif par étapes a 3 à 5 étapes, chacune avec un nom de 100 caractères au plus.",
+  ENT_MESURE_SENS: "Choisis le sens de l'objectif : à atteindre ou à réduire.",
+  ENT_MESURE_DEPART: "Pour un objectif à réduire, indique un point de départ supérieur à la cible (par exemple 6 % aujourd'hui pour une cible de 4 %).",
   ENT_AVANCEMENT_REALISE: "Saisis la valeur réalisée : un nombre supérieur ou égal à 0.",
   ENT_AVANCEMENT_ETAPES: "Une des étapes cochées n'existe pas. Recharge la page puis réessaie.",
   ENT_AVANCEMENT_NIVEAU: "Choisis un niveau d'avancement : 0, 25, 50, 75 ou 100 %.",

@@ -852,3 +852,26 @@ Aucune donnée n'est écrite : le kit est une lecture.
 - **Étant donné** un évalué avec un potentiel saisi, **quand** son manager ouvre la fiche, **alors** le potentiel n'apparaît pas.
 - **Étant donné** 1046 sans lien avec 1042, **quand** il demande la fiche de 1042, **alors** c'est refusé côté serveur.
 **Simplification assumée** : questions fixes, non paramétrables ; PDF sans mise en page personnalisable.
+
+### RG-ENT-45 — Objectif chiffré « à réduire »
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-440, accord d'Éloïse SCHMIT : « oui vas-y pour le 1 et le 2 »)
+**Source** : prompt du 14/12/2026 ; RG-ENT-40.
+**Règle** : un objectif **Chiffré** a un **sens** : « à atteindre ou dépasser » (défaut, RG-ENT-40 inchangée) ou « à réduire » (absentéisme, délai, taux d'erreurs). Un objectif à réduire porte un **point de départ** strictement supérieur à la **cible** (cible > 0). % d'avancement = (départ − réalisé) ÷ (départ − cible) × 100, arrondi à l'entier, **borné à 0 en bas**, **sans plafond en haut** (réalisé sous la cible = « Objectif dépassé », RG-ENT-43). Sens, départ et cible sont figés comme le mode (RG-ENT-40).
+**Rôles concernés** : MANAGER évaluateur (règle la mesure) ; COLLABORATEUR (propose la valeur actuelle) ; RH_ADMIN (lecture).
+**Cas limites** : départ ≤ cible ou départ absent : refusé (code ENT_MESURE_DEPART) ; réalisé au-dessus du départ : 0 % (jamais négatif) ; cible 0 non permise (utiliser 1).
+**Critères d'acceptation** :
+- **Étant donné** un objectif d'absentéisme de 6 % (départ) à 4 % (cible), **quand** la valeur validée est 5 %, **alors** l'avancement est 50 % ; à 4 % : 100 % ; à 3 % : 150 % « Objectif dépassé » ; à 7 % : 0 %.
+- **Étant donné** un objectif à réduire avec départ 4 et cible 4, **quand** le manager enregistre, **alors** c'est refusé avec un message qui demande un départ supérieur à la cible.
+**Simplification assumée** : pas de cible à 0 pour un objectif à réduire.
+
+### RG-ENT-46 — Objectifs types préremplis par le modèle
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-440)
+**Source** : prompt du 14/12/2026 ; RG-ENT-35, 37.
+**Règle** : un objectif type d'un modèle peut proposer une **mesure** : mode Chiffré, unité (€, %, nombre, jours) et sens. Quand le manager ajoute cet objectif type, ces trois réglages sont préremplis ; **la cible et le point de départ restent saisis par le manager** (ils dépendent de la personne). Le RH règle la mesure proposée dans l'éditeur du modèle tant qu'il n'est pas utilisé (RG-ENT-34). Modèles de départ : Ventes « Chiffre d'affaires réalisé » en € ; Comptabilité « Délai de clôture mensuelle » en jours à réduire ; etc. Un objectif type sans mesure proposée reste Qualitatif.
+**Rôles concernés** : RH_ADMIN (règle), MANAGER évaluateur (utilise).
+**Cas limites** : modèle déjà utilisé : mesure non modifiable ; copie d'un modèle : la mesure est copiée.
+**Critères d'acceptation** :
+- **Étant donné** un évalué des Ventes, **quand** 1046 choisit « Chiffre d'affaires réalisé », **alors** mode Chiffré et unité € sont préremplis, la cible est vide.
+**Simplification assumée** : seul le mode Chiffré est proposable (pas d'étapes préremplies).

@@ -5209,3 +5209,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 115 : Objectifs à réduire et objectifs types préremplis (E-02a suite)
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5)
+
+**Objectif** : Permettre de saisir un montant cible pour un objectif chiffré, gérer les objectifs à réduire et préremplir la mesure des objectifs types, puis rendre la saisie d'un objectif plus lisible.
+
+**Prompt initial** : « faudrais réfléchir si dans les objectifs selon le type on puisse mettre un montant genre 90k de vente sur l'année c'est quantitatif donc je peux taper un montant (en manager), ect tu vois ? a réfléchir pour d'autre chose et pour le quantitatif » · « oui vas-y pour le 1 et le 2 » · « c'est pas clair a revoie le visuel pour une utilisation plus fluide » · « indicateurs exemples je sais pas quoi mettre »
+
+**Résultat brut** : migration 20261214000110 (colonnes sens et départ, ent_pct avec sens, mesure proposée des objectifs types, ent_modele_mesures_enregistrer, dupliquer), RG-ENT-45 et 46, D-440 ; saisie d'un objectif refaite (carte, étiquettes visibles, trois boutons de suivi, exemples d'indicateurs cliquables) ; 8 tests ajoutés.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

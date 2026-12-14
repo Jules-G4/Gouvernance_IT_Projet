@@ -45,7 +45,7 @@ function Avancement({ o, role, modifiable }: { o: ObjectifSuivi; role: "evalue" 
       else setMsg({ ok: false, t: "message" in r && r.message ? r.message : MSG });
     } catch { setMsg({ ok: false, t: MSG }); }
   }
-  const detail = m.mode === "chiffre" ? `${m.realise ?? 0} sur ${m.cible ?? "—"} ${m.unite ?? ""}`.trim()
+  const detail = m.mode === "chiffre" ? (m.sens === "reduire" ? `${m.realise ?? m.depart ?? 0} (de ${m.depart ?? "—"} vers ${m.cible ?? "—"}) ${m.unite ?? ""}` : `${m.realise ?? 0} sur ${m.cible ?? "—"} ${m.unite ?? ""}`).trim()
     : m.mode === "etapes" ? `${o.etapes.filter((e) => e.faite).length} étape${o.etapes.filter((e) => e.faite).length > 1 ? "s" : ""} sur ${o.etapes.length}`
     : m.commentaire ? m.commentaire : "Avancement estimé par ton manager";
   return (
@@ -78,7 +78,7 @@ function Avancement({ o, role, modifiable }: { o: ObjectifSuivi; role: "evalue" 
       )}
       {peutSaisir && (ouvert ? (
         <div className={s.pile}>
-          {m.mode === "chiffre" && <Champ id={`realise-${o.id}`} libelle={`Réalisé (${m.unite ?? ""}) sur ${m.cible ?? "—"}`} type="number" min={0} step="any" value={realise} onChange={(x) => setRealise(x.target.value)} />}
+          {m.mode === "chiffre" && <Champ id={`realise-${o.id}`} libelle={m.sens === "reduire" ? `Valeur actuelle (${m.unite ?? ""}), de ${m.depart ?? "—"} vers ${m.cible ?? "—"}` : `Réalisé (${m.unite ?? ""}) sur ${m.cible ?? "—"}`} type="number" min={0} step="any" value={realise} onChange={(x) => setRealise(x.target.value)} />}
           {m.mode === "etapes" && (
             <fieldset className={s.pile}><legend>Étapes réalisées</legend>
               {o.etapes.map((e) => (

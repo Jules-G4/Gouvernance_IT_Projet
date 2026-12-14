@@ -15,6 +15,7 @@ let db: PGlite;
 const q = async (sql: string, p: unknown[] = []) => (await db.query(sql, p)).rows as Record<string, unknown>[];
 // La migration des modèles (E-01a) reprend la fonction de suppression et la contrainte du journal : on la rejoue après, comme en production (ordre des noms)
 const MIGRATION_MODELES = readFileSync(path.join(RACINE, "supabase", "migrations", "20261214000070_entretiens_modeles.sql"), "utf8");
+const MIGRATION_REDUIRE = readFileSync(path.join(RACINE, "supabase", "migrations", "20261214000110_entretiens_objectifs_reduire.sql"), "utf8");
 const MIGRATION = readFileSync(path.join(RACINE, "supabase", "migrations", "20261124000001_campagnes_modifiables_lots.sql"), "utf8");
 
 async function empreinte() {
@@ -44,6 +45,7 @@ describe("Migration 20261124000001 : double application (ANO-D097-01)", () => {
     await db.exec(MIGRATION);
     await db.exec(MIGRATION);
     await db.exec(MIGRATION_MODELES);
+    await db.exec(MIGRATION_REDUIRE);   // rejouée après les modèles (elle redéfinit ent_modele_dupliquer) : 110 est aussi rejouable
 
     expect(await empreinte()).toEqual(avant);
     expect({ camp: await q("select * from campagnes_entretien order by id"), ent: await q("select id, statut, statut_avant_annulation from entretiens order by id"), lots: await q("select jeton, nb_lignes from lots_potentiel") }).toEqual(donneesAvant);

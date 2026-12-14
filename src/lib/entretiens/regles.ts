@@ -263,11 +263,14 @@ export const MODES_MESURE = ["chiffre", "etapes", "qualitatif"] as const;
 export type ModeMesure = (typeof MODES_MESURE)[number];
 export const LIBELLE_MODE: Record<ModeMesure, string> = { chiffre: "Chiffré", etapes: "Par étapes", qualitatif: "Qualitatif" };
 export const UNITES_MESURE = ["€", "%", "nombre", "jours"] as const;
+export const SENS_MESURE = ["augmenter", "reduire"] as const;
+export type SensMesure = (typeof SENS_MESURE)[number];
+export const LIBELLE_SENS: Record<SensMesure, string> = { augmenter: "À atteindre ou dépasser", reduire: "À réduire" };
 export const NIVEAUX_QUALITATIF = [0, 25, 50, 75, 100] as const;
 export const LIMITES_MESURE = { etapesMin: 3, etapesMax: 5, intituleEtape: 100, valeurMax: 1_000_000_000, commentaire: 500 } as const;
 
-export interface MesureSaisie { mode: ModeMesure; cible: number | null; unite: string | null; etapes: string[] }
-export type ControleMesure = { ok: true } | { ok: false; code: "ENT_MESURE_MODE" | "ENT_MESURE_CIBLE" | "ENT_MESURE_UNITE" | "ENT_MESURE_ETAPES" };
+export interface MesureSaisie { mode: ModeMesure; cible: number | null; unite: string | null; etapes: string[]; sens?: SensMesure; depart?: number | null }
+export type ControleMesure = { ok: true } | { ok: false; code: "ENT_MESURE_MODE" | "ENT_MESURE_CIBLE" | "ENT_MESURE_UNITE" | "ENT_MESURE_ETAPES" | "ENT_MESURE_SENS" | "ENT_MESURE_DEPART" };
 
 /** Mêmes contrôles que la base (ent_mesures_enregistrer) : cible > 0 et unité connue (chiffré) ; 3 à 5 étapes nommées (par étapes). */
 export function validerMesure(m: MesureSaisie): ControleMesure {
@@ -275,6 +278,9 @@ export function validerMesure(m: MesureSaisie): ControleMesure {
   if (m.mode === "chiffre") {
     if (m.cible === null || !Number.isFinite(m.cible) || m.cible <= 0 || m.cible > LIMITES_MESURE.valeurMax) return { ok: false, code: "ENT_MESURE_CIBLE" };
     if (!(UNITES_MESURE as readonly string[]).includes(m.unite ?? "")) return { ok: false, code: "ENT_MESURE_UNITE" };
+    if (!(SENS_MESURE as readonly string[]).includes(m.sens ?? "augmenter")) return { ok: false, code: "ENT_MESURE_SENS" };
+    // RG-ENT-45 : objectif à réduire = un point de départ strictement supérieur à la cible
+    if (m.sens === "reduire" && (m.depart === null || m.depart === undefined || !Number.isFinite(m.depart) || m.depart <= m.cible || m.depart > LIMITES_MESURE.valeurMax)) return { ok: false, code: "ENT_MESURE_DEPART" };
   }
   if (m.mode === "etapes") {
     const e = m.etapes.map((x) => x.trim());
@@ -285,8 +291,13 @@ export function validerMesure(m: MesureSaisie): ControleMesure {
 
 /** % d'avancement (RG-ENT-40) : réalisé ÷ cible (sans plafond), étapes faites ÷ prévues, ou niveau qualitatif. Arrondi à l'entier ; null si la donnée manque. */
 export function pourcentAvancement(
-  mode: ModeMesure, d: { cible?: number | null; realise?: number | null; faites?: number; total?: number; niveau?: number | null },
+  mode: ModeMesure, d: { cible?: number | null; realise?: number | null; faites?: number; total?: number; niveau?: number | null; sens?: SensMesure; depart?: number | null },
 ): number | null {
+  if (mode === "chiffre" && d.sens === "reduire") {
+    // RG-ENT-45 : (départ − réalisé) ÷ (départ − cible), borné à 0 en bas, sans plafond en haut
+    return d.cible && d.cible > 0 && d.depart !== null && d.depart !== undefined && d.depart > d.cible && d.realise !== null && d.realise !== undefined && d.realise >= 0
+      ? Math.max(0, Math.round(((d.depart - d.realise) * 100) / (d.depart - d.cible))) : null;
+  }
   if (mode === "chiffre") return d.cible && d.cible > 0 && d.realise !== null && d.realise !== undefined && d.realise >= 0 ? Math.round((d.realise * 100) / d.cible) : null;
   if (mode === "etapes") return d.total && d.total > 0 ? Math.round(((d.faites ?? 0) * 100) / d.total) : null;
   return d.niveau !== null && d.niveau !== undefined && (NIVEAUX_QUALITATIF as readonly number[]).includes(d.niveau) ? d.niveau : null;
