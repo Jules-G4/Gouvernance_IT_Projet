@@ -10,7 +10,7 @@ import DemandesClient from "@/components/recrutement/DemandesClient";
 import OngletsRecrutement from "@/components/recrutement/OngletsRecrutement";
 import type { DemandeVue } from "@/lib/recrutement/demandes";
 
-const demande = (id: string, statut: DemandeVue["statut"]): DemandeVue => ({ id, intitule: `Poste ${id}`, codeService: "IT", nbPostes: 1, typeContrat: "CDI", justification: "Charge accrue sur le projet.", statut, motifDecision: null, creeLe: "2026-12-04T10:00:00Z", offreId: null, offreStatut: null, managerNom: "A F" });
+const demande = (id: string, statut: DemandeVue["statut"]): DemandeVue => ({ id, intitule: `Poste ${id}`, codeService: "IT", nbPostes: 1, typeContrat: "CDI", justification: "Charge accrue sur le projet.", statut, motifDecision: null, creeLe: "2026-12-04T10:00:00Z", offreId: null, offreStatut: null, managerNom: "A F", proposition: null });
 
 describe("D-253 menu « ⋯ Plus d'actions »", () => {
   it("fermé au départ : un seul bouton avec nom accessible ; rien si aucune entrée", () => {

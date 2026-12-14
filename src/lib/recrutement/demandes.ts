@@ -7,6 +7,7 @@
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { CODES_SERVICE, TYPES_CONTRAT } from "./regles";
 import { lireSaisieCdd, motifCdd, validerCdd, type ValeursCdd } from "./cdd-regles";
+import { validerProposition, type PropositionOffre } from "./demande-proposition-regles";
 
 import type { StatutDemande } from "./libelles-demandes";
 export { LIBELLE_STATUT_DEMANDE, type StatutDemande } from "./libelles-demandes";
@@ -17,6 +18,7 @@ export interface DemandeVue {
   /** D-327 : motif légal, dates et précision du CDD (manager auteur et RH seulement), sinon absent. */ cdd?: CddVue | null;
   /** D-249 : offre (brouillon) créée à l'acceptation, à compléter par le RH. */ offreId: string | null; offreStatut: string | null;
   /** RH seulement : le manager qui a déposé la demande. */ managerNom: string | null;
+  /** D-424 : offre rédigée par le manager (profil, compétences, questions), visible du manager auteur et du RH. */ proposition: PropositionOffre | null;
 }
 export interface CddVue { motif: string; dateDebut: string; dateFin: string | null; precision: string | null }
 export interface SaisieDemande { intitule: string; codeService: string; nbPostes: string; typeContrat: string; justification: string }
@@ -48,16 +50,24 @@ export async function creerDemande(ctx: CtxRec, brut: unknown): Promise<{ statut
   if (!estManager(ctx)) { await tracerRefus(ctx, "demande_creer:reserve_manager", null, null); return refuse; }
   const r = validerDemande(brut && typeof brut === "object" ? (brut as Record<string, unknown>) : {});
   if (!r.ok) return echec("REC_DEMANDE_VALEUR", { champs: r.champs, message: "Corrige les champs signalés." });
+  // D-424 : proposition d'offre du manager (facultative), contrôlée avant toute écriture
+  const prop = validerProposition((brut as Record<string, unknown> | null)?.proposition);
+  if (!prop.ok) return echec("REC_DEMANDE_VALEUR", { champs: prop.champs, message: "Corrige les champs signalés." });
   const res = r.cdd
     ? await rpc("rec_demande_creer_cdd", { p_manager: ctx.moi.id, p_libelle: ctx.libelle, p_v: r.v, p_cdd: r.cdd })
     : await rpc("rec_demande_creer", { p_manager: ctx.moi.id, p_libelle: ctx.libelle, p_v: r.v });
-  return res.ok ? { statut: "ok", id: String(res.id) } : echec(String(res.code));
+  if (!res.ok) return echec(String(res.code));
+  if (prop.v) {
+    const p = await rpc("rec_demande_proposer", { p_id: String(res.id), p_manager: ctx.moi.id, p_prop: prop.v });
+    if (!p.ok) return echec(String(p.code));
+  }
+  return { statut: "ok", id: String(res.id) };
 }
 
 export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: boolean; demandes: DemandeVue[] } | Refus> {
   if (!ctx.estRh && !estManager(ctx)) { await tracerRefus(ctx, "demande_liste", null, null); return refuse; }
   const a = admin();
-  let q = a.from("demandes_recrutement").select("id, id_manager, intitule, code_service, nb_postes, type_contrat, justification, statut, motif_decision, cree_le, offre_id").order("cree_le", { ascending: false }).limit(300);
+  let q = a.from("demandes_recrutement").select("id, id_manager, intitule, code_service, nb_postes, type_contrat, justification, statut, motif_decision, cree_le, offre_id, proposition").order("cree_le", { ascending: false }).limit(300);
   if (!ctx.estRh) q = q.eq("id_manager", ctx.moi.id); // le périmètre du manager vient de la session, jamais du navigateur
   // D-269 : le RH voit les demandes à traiter et celles qu'il a lui-même décidées ; celles décidées par une autre personne RH n'apparaissent pas.
   else q = q.or(`statut.eq.en_attente,decide_par.eq.${Number(ctx.moi.id)}`);
@@ -86,7 +96,7 @@ export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: bo
   return {
     statut: "ok", rh: ctx.estRh,
     demandes: lignes.map((x) => ({
-      cdd: cdds.get(x.id as string) ?? null,
+      cdd: cdds.get(x.id as string) ?? null, proposition: (x.proposition as PropositionOffre | null) ?? null,
       id: x.id, intitule: x.intitule, codeService: x.code_service, nbPostes: x.nb_postes, typeContrat: x.type_contrat, justification: x.justification,
       statut: x.statut as StatutDemande, motifDecision: x.motif_decision, creeLe: x.cree_le, offreId: x.offre_id ?? null, offreStatut: x.offre_id ? offres.get(x.offre_id) ?? null : null, managerNom: ctx.estRh ? noms.get(x.id_manager) ?? null : null,
     })),

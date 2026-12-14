@@ -1321,6 +1321,16 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** une demande acceptée par 1091, **quand** un autre RH_ADMIN ouvre l'onglet Demandes, **alors** elle n'y figure pas ; **quand** 1091 l'ouvre, **alors** elle y figure.
 **Simplification assumée** : aucune.
 
+### RG-REC-DEM-05 — Le manager rédige l'offre dans sa demande ; le RH relit et valide
+**Statut** : Validée (demande d'Elsa PAYAN du 14/12/2026, D-424)
+**Source** : écart au CDC §7.1 (D-244) ; gain de temps pour le service RH (plus de ressaisie)
+**Règle** : (1) Dans sa demande, le manager peut, **facultativement**, renseigner la description du poste, le profil recherché, les compétences et jusqu'à 5 questions aux candidats (mêmes bornes que le formulaire d'offre). (2) La « réponse indispensable » d'une question (aide au tri) reste réservée au RH. (3) À l'acceptation, l'offre est créée **en brouillon** avec ces éléments ; le RH relit, garde, modifie ou retire chaque élément (dont chaque question) puis publie : rien n'est publié sans le RH. (4) Le manager auteur et le RH voient la proposition dans la demande ; elle n'est modifiable qu'à la création (annuler et redéposer sinon). (5) La justification interne n'est toujours pas recopiée dans l'offre publique.
+**Rôles concernés** : MANAGER (rédaction), RH_ADMIN (relecture, décision, publication)
+**Cas limites** : proposition vide = aucune ; demande refusée ou annulée = proposition conservée sans effet ; contenu hors bornes refusé avant toute écriture.
+**Critères d'acceptation** :
+- **Étant donné** une demande avec 2 questions, **quand** le RH l'accepte, **alors** l'offre brouillon contient description, profil, compétences et les 2 questions, que le RH peut retirer.
+**Simplification assumée** : pas de modification de la proposition après dépôt.
+
 ### RG-REC-116 — Ancienneté dans l'étape sur les cartes du Kanban
 **Statut** : Validée
 **Validation** : 05/12/2026 (D-275, plan de l'audit validé par Elsa PAYAN, D-273)
