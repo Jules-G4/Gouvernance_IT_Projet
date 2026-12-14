@@ -510,7 +510,7 @@ button.onglet { font-family: inherit; cursor: pointer; }
 
 /* En-tête centré et collé en haut (fiche d'entretien) : un bloc commun séparé du formulaire */
 .fenetreEnteteCentree { position: sticky; justify-content: center; border-bottom: 1px solid var(--jules-bordure-douce); padding-bottom: var(--jules-esp-3); }
-.fenetreEnteteCentree .fenetreTitres { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; padding: 0 9rem; }
+.fenetreEnteteCentree .fenetreTitres { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; box-sizing: border-box; padding: 0 9rem; min-width: 0; }
 .fenetreEnteteCentree .fenetreTitres h2 { margin: 0; }
 .fenetreEnteteCentree .fenetreActionsEntete { position: absolute; top: var(--jules-esp-6); right: 0; }
 @media (max-width: 700px) { .fenetreEnteteCentree .fenetreTitres { padding: 0 6rem 0 0; align-items: flex-start; text-align: left; } }

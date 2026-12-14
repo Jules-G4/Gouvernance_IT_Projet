@@ -69,8 +69,15 @@ export interface CompetenceVue { rang: number; competence: string; note: number 
 /** Compétences du modèle utilisé pour la famille de la personne (minuscules) ; null si la campagne n'a pas de modèle (ou migration E-01a non appliquée). */
 async function competencesDuPoste(a: ReturnType<typeof admin>, campagneId: string, famille: string): Promise<Set<string> | null> {
   const m = await a.from("campagne_modeles").select("modele_id").eq("campagne_id", campagneId).eq("famille", famille).maybeSingle();
-  if (m.error || !m.data) return null;
-  const c = await a.from("modele_competences").select("libelle").eq("modele_id", m.data.modele_id).limit(20);
+  if (m.error) return null;
+  let modeleId = m.data?.modele_id as string | undefined;
+  if (!modeleId) {
+    // Campagne lancée avant les modèles : repère d'affichage seulement = le modèle annuel actif de la famille (rien n'est ajouté à l'entretien)
+    const f = await a.from("modeles_formulaire").select("id").eq("famille", famille).eq("type_campagne", "annuel").eq("actif", true).order("nom", { ascending: true }).limit(1);
+    modeleId = (f.data ?? [])[0]?.id as string | undefined;
+  }
+  if (!modeleId) return null;
+  const c = await a.from("modele_competences").select("libelle").eq("modele_id", modeleId).limit(20);
   if (c.error) return null;
   return new Set((c.data ?? []).map((x) => String(x.libelle).trim().toLowerCase()));
 }
@@ -234,6 +241,16 @@ export function nettoyerSaisie(brut: Record<string, unknown>): { v: Record<strin
     });
   } else if ("objectifs" in brut) v.objectifs = "invalide";
   return { v, champs, mesures };
+}
+
+/** RG-ENT-47 : l'évaluateur ajoute une compétence à l'entretien (Brouillon ou En cours). Droit relu sur le serveur, contrôles refaits en base. */
+export async function ajouterCompetence(ctx: CtxRec, id: unknown, competence: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitEntretien(ctx, id, "entretien_ecriture");
+  if (!d || d.role !== "evaluateur") { if (d) await tracerRefus(ctx, "competence_ajout", d.e.id); return refuse; }
+  if (typeof competence !== "string") return echec("ENT_COMPETENCE_LIBELLE");
+  const r = await rpc("ent_competence_ajouter", { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_competence: competence });
+  if (!r.ok) return echec(r.code);
+  return { statut: "ok" };
 }
 
 export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Record<string, unknown>): Promise<{ statut: "ok"; etat: string } | Refus | Echec> {

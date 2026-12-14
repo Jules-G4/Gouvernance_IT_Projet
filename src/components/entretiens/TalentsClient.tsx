@@ -123,8 +123,12 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
   for (const p of grille.nonPositionnes) noms[p.id] = `${p.prenom} ${p.nom}`;
   return (
     <div className={c.pile}>
-      <div className={c.entete}>
-        <h2>Grille 9-box</h2>
+      <div className={c.enteteTalents}>
+        <div className={c.titreTalents}>
+          <h2>Grille 9-box</h2>
+          <p className={c.sousTitreTalents}>Performance et potentiel, en un coup d&apos;œil</p>
+        </div>
+        <p className={c.totalTalents} aria-hidden="true"><strong>{positionnes}</strong><span>{`sur ${total}`}</span><small>positionnés</small></p>
         <form onSubmit={(e) => e.preventDefault()}>
           <Selecteur id="filtre-service" libelle="Service" largeur="auto" defaultValue={grille.filtre ?? ""} onChange={(x) => routeur.push(x.target.value ? `/entretiens?onglet=talents&service=${x.target.value}` : "/entretiens?onglet=talents")}>
             <option value="">Tous les services</option>
@@ -133,7 +137,10 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
         </form>
       </div>
       <section className={c.introTalent} aria-label="Avancement de la grille">
-        <p className={c.avancementTalent} role="status"><strong>{positionnes} {positionnes > 1 ? "collaborateurs positionnés" : "collaborateur positionné"} sur {total}</strong> · page confidentielle</p>
+        <div className={c.avancementBloc}>
+          <p className={c.avancementTalent} role="status"><strong>{positionnes} {positionnes > 1 ? "collaborateurs positionnés" : "collaborateur positionné"} sur {total}</strong> · page confidentielle</p>
+          <div className={c.barreTalent} aria-hidden="true"><span style={{ width: `${total > 0 ? Math.round((positionnes * 100) / total) : 0}%` }} /></div>
+        </div>
         <details className={c.aideTalent}>
           <summary>Comment ça marche ?</summary>
           <p>Un entretien annuel signé donne la performance ; le service RH saisit le potentiel (1 faible, 2 moyen, 3 fort). La personne apparaît alors dans la grille 9-box. Sans l&apos;un des deux, elle reste dans « Non positionnés ».</p>

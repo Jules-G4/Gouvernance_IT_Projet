@@ -204,8 +204,6 @@
 .choixMesureBouton:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .mesureChiffre { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .grilleChiffre { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: flex-start; }
-.champIndicateur { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
-.exemplesIndicateur { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
 
 /* En-tête de l'entretien : ruban + une seule rangée de trois tuiles compactes, centrés */
 .enteteEntretien { gap: var(--jules-esp-2); margin-top: var(--jules-esp-1); width: 100%; max-width: 44rem; }
@@ -263,3 +261,37 @@
 .parcoursDus > p, .parcoursDus > table { margin: 0 var(--jules-esp-4) var(--jules-esp-3); width: calc(100% - 2 * var(--jules-esp-4)); }
 .tableParcours { background: var(--jules-blanc); border-radius: var(--jules-radius-champ); overflow: hidden; }
 .motifParcours { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); font-size: var(--jules-t-sm); white-space: nowrap; }
+
+.ajoutCompetence { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--jules-esp-3); }
+
+/* Vue agrandie : tout est centré, chaque section est une carte au contenu aligné au milieu */
+.pileGrand section > h3, .pileGrand section > h4, .pileGrand section > p.legende { text-align: center; }
+.pileGrand .sousTitreCompetences { text-align: center; }
+.pileGrand .actions, .pileGrand .ajoutCompetence { justify-content: center; }
+.pileGrand .carteObjectif { align-items: stretch; }
+.pileGrand .enteteObjectif { justify-content: center; position: relative; }
+.pileGrand .enteteObjectif > :last-child { position: absolute; right: 0; }
+.pileGrand .mesureObjectif { align-items: center; width: 100%; }
+.pileGrand .choixMesure { justify-content: center; }
+.pileGrand .mesureChiffre { align-items: center; }
+.pileGrand .grilleChiffre, .pileGrand .etapesObjectif { justify-content: center; }
+.pileGrand .carteCompetence { margin-inline: auto; width: 100%; max-width: 56rem; }
+
+/* Page Talents : bandeau de titre coloré et avancement en barre */
+.enteteTalents { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3) var(--jules-esp-4); padding: var(--jules-esp-4) var(--jules-esp-5); background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); border-left: 6px solid var(--jules-action); }
+.titreTalents { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.titreTalents h2 { margin: 0; color: var(--jules-action-doux-texte); }
+.sousTitreTalents { margin: 0; color: var(--jules-texte-2); font-size: var(--jules-t-md); }
+.avancementBloc { display: flex; flex-direction: column; gap: var(--jules-esp-2); flex: 1 1 18rem; min-width: 0; }
+.barreTalent { height: 8px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); overflow: hidden; max-width: 28rem; }
+.barreTalent span { display: block; height: 100%; background: var(--jules-action); border-radius: var(--jules-radius-pilule); }
+
+/* Bandeau Talents en couleur franche, avec le total en grand */
+.enteteTalents { background: var(--jules-action); border-left: 0; color: var(--jules-blanc); box-shadow: none; }
+.titreTalents h2 { color: var(--jules-blanc); font-size: var(--jules-t-xl, 1.75rem); font-weight: 800; letter-spacing: -0.01em; }
+.sousTitreTalents { color: var(--jules-blanc); opacity: 0.9; }
+.totalTalents { margin: 0 auto 0 0; display: flex; align-items: baseline; gap: var(--jules-esp-2); padding: var(--jules-esp-2) var(--jules-esp-4); background: var(--jules-blanc); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-carte); }
+.totalTalents strong { font-size: 2rem; line-height: 1; font-weight: 800; color: var(--jules-action); }
+.totalTalents span { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
+.totalTalents small { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.enteteTalents label { color: var(--jules-blanc); }

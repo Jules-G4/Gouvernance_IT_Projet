@@ -5,7 +5,7 @@
  */
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
-import { enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
+import { ajouterCompetence, enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
 import { basculerModele, dupliquerModele, enregistrerModele, listeModeles, ouvrirModele, type SaisieModele } from "@/lib/entretiens/formulaires";
 import { deciderAvancement, majAvancement, majObjectif } from "@/lib/entretiens/objectifs";
 import { confirmerLotPotentiel, preparerLotPotentiel } from "@/lib/entretiens/lot-potentiel";
@@ -26,6 +26,7 @@ export async function actionSuivi(id: string) { return avecCtx((ctx) => suiviCam
 export async function actionListe(mode: Mode) { return avecCtx((ctx) => listeEntretiens(ctx, mode === "equipe" || mode === "mes" ? mode : "a_realiser")); }
 export async function actionEntretien(id: string) { return avecCtx((ctx) => ficheEntretien(ctx, id)); }
 export async function actionEnregistrer(id: string, saisie: Record<string, unknown>) { return avecCtx((ctx) => enregistrerEntretien(ctx, id, obj(saisie))); }
+export async function actionAjouterCompetence(id: string, competence: string) { return avecCtx((ctx) => ajouterCompetence(ctx, id, competence)); }
 export async function actionSoumettre(id: string) { return avecCtx((ctx) => soumettreEntretien(ctx, id)); }
 export async function actionVu(id: string) { return avecCtx((ctx) => prendreConnaissance(ctx, id)); }
 export async function actionFinaliser(id: string) { return avecCtx((ctx) => finaliserEntretien(ctx, id)); }

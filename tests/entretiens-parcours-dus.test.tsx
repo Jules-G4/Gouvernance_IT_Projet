@@ -35,7 +35,10 @@ describe("Écran des parcours dus", () => {
   });
   it("compteur et retard dans le titre", () => {
     const h = renderToString(<ParcoursDus lignes={[{ id: 1, nom: "A B", service: "IT", motif: "jamais_fait", echeance: "2025-01-01", enRetard: true, dernierParcours: null }]} />);
-    expect(h).toContain("(1) · 1 en retard");
+    // bandeau : titre, compteur (1) et pastille « 1 en retard » (le texte reste lisible sans la couleur)
+    expect(h).toContain("Entretiens de parcours à prévoir");
+    expect(h).toMatch(/>1<\/span>/);
+    expect(h).toContain("1 en retard");
     expect(h).toContain("/collaborateurs/1");
   });
 });

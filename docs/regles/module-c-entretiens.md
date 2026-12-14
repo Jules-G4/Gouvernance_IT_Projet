@@ -875,3 +875,15 @@ Aucune donnée n'est écrite : le kit est une lecture.
 **Critères d'acceptation** :
 - **Étant donné** un évalué des Ventes, **quand** 1046 choisit « Chiffre d'affaires réalisé », **alors** mode Chiffré et unité € sont préremplis, la cible est vide.
 **Simplification assumée** : seul le mode Chiffré est proposable (pas d'étapes préremplies).
+
+### RG-ENT-47 — Ajouter une compétence à l'entretien
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-441, demande d'Éloïse SCHMIT : « et je peux pas rajouter des compétences en plus ? »)
+**Source** : prompt du 14/12/2026 ; RG-ENT-36 ; CDC §8.
+**Règle** : l'**évaluateur désigné** peut ajouter une compétence (1 à 100 caractères) à l'entretien tant qu'il est **Brouillon ou En cours**. 20 compétences au plus, sans doublon (casse ignorée). La compétence ajoutée est rangée parmi les compétences « de la personne » et se note comme les autres (1 à 5, commentaire facultatif). Elle est tracée au journal. Elle ne modifie pas le modèle de formulaire.
+**Rôles concernés** : MANAGER évaluateur (ajoute) ; COLLABORATEUR et RH_ADMIN (lecture).
+**Cas limites** : entretien Soumis, Signé ou annulé : refusé ; 21e compétence : refusée ; la personne évaluée ne peut pas en ajouter.
+**Critères d'acceptation** :
+- **Étant donné** 1046 évaluateur de 1042 en Brouillon, **quand** il ajoute « Gestion de la relation client », **alors** elle apparaît non notée à la fin de la liste.
+- **Étant donné** 1042 ou 1004, **quand** ils appellent l'ajout, **alors** c'est refusé côté serveur.
+**Simplification assumée** : pas de suppression d'une compétence ajoutée (elle peut rester non notée tant que la note n'est pas exigée).
