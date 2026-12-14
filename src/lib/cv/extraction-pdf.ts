@@ -20,6 +20,53 @@ async function inflater(octets: Uint8Array): Promise<Uint8Array | null> {
   }
 }
 
+/** D-416 : ASCII85 (réservé aux PDF générés par ReportLab, fréquents dans les CV de test et ceux de certains générateurs) ; null si le flux est invalide. */
+function ascii85(brut: Uint8Array): Uint8Array | null {
+  let t = dec.decode(brut).replace(/\s+/g, "");
+  if (t.startsWith("<~")) t = t.slice(2);
+  const fin = t.indexOf("~>");
+  if (fin !== -1) t = t.slice(0, fin);
+  const sortie: number[] = [];
+  let groupe: number[] = [];
+  const vider = (n: number) => {
+    let v = 0;
+    for (let i = 0; i < 5; i++) v = v * 85 + (groupe[i] ?? 84);
+    for (let i = 0; i < n; i++) sortie.push(Math.floor(v / 256 ** (3 - i)) % 256);
+  };
+  for (const ch of t) {
+    if (ch === "z" && groupe.length === 0) { sortie.push(0, 0, 0, 0); continue; }
+    const c = ch.charCodeAt(0) - 33;
+    if (c < 0 || c > 84) return null;
+    groupe.push(c);
+    if (groupe.length === 5) { vider(4); groupe = []; }
+  }
+  if (groupe.length > 1) vider(groupe.length - 1);
+  return new Uint8Array(sortie);
+}
+
+function asciiHex(brut: Uint8Array): Uint8Array | null {
+  const h = dec.decode(brut).replace(/>.*$/s, "").replace(/\s+/g, "");
+  if (/[^0-9A-Fa-f]/.test(h)) return null;
+  const sortie = new Uint8Array(Math.ceil(h.length / 2));
+  for (let i = 0; i < sortie.length; i++) sortie[i] = parseInt(h.slice(2 * i, 2 * i + 2).padEnd(2, "0"), 16);
+  return sortie;
+}
+
+/** D-416 : applique la chaîne de filtres du dictionnaire dans l'ordre (ex. [/ASCII85Decode /FlateDecode]). null si un filtre n'est pas pris en charge. */
+async function decoderFiltres(dict: string, brut: Uint8Array): Promise<Uint8Array | null> {
+  const m = /\/Filter\s*(\[[^\]]*\]|\/[A-Za-z0-9]+)/.exec(dict);
+  if (!m) return brut;
+  let cur: Uint8Array | null = brut;
+  for (const f of m[1].match(/\/[A-Za-z0-9]+/g) ?? []) {
+    if (!cur) return null;
+    if (f === "/FlateDecode" || f === "/Fl") cur = await inflater(cur);
+    else if (f === "/ASCII85Decode" || f === "/A85") cur = ascii85(cur);
+    else if (f === "/ASCIIHexDecode" || f === "/AHx") cur = asciiHex(cur);
+    else return null;
+  }
+  return cur;
+}
+
 interface Objet { dict: string; flux: Uint8Array | null }
 
 async function lireObjets(octets: Uint8Array): Promise<Map<number, Objet>> {
@@ -47,8 +94,7 @@ async function lireObjets(octets: Uint8Array): Promise<Map<number, Objet>> {
       const longueur = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dict);
       let brut = longueur && debut + Number(longueur[1]) <= finFlux ? octets.slice(debut, debut + Number(longueur[1])) : octets.slice(debut, finFlux);
       if (!longueur) { let n = brut.length; while (n > 0 && (brut[n - 1] === 10 || brut[n - 1] === 13)) n--; brut = brut.slice(0, n); }
-      if (/\/FlateDecode|\/Fl\b/.test(dict)) flux = await inflater(brut);
-      else flux = brut;
+      flux = await decoderFiltres(dict, brut);
     }
     objets.set(num, { dict, flux });
   }
