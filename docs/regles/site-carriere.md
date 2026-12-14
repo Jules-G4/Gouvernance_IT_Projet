@@ -647,3 +647,9 @@ Argument pour A : aucune fuite d'information sur l'effectif ; la voie interne re
 
 ### Amendement du 01/12/2026 (D-160) — Conditions générales regroupées
 **Statut** : Validée par Elsa PAYAN ; écart à RG-CAR-08 (texte à plat) assumé, à confirmer côté RGPD. Le texte d'information reste complet et identique ; il est présenté dans des « Conditions générales de candidature » repliables, avec **une seule case** « J'ai lu et j'accepte… » (obligatoire, date et version enregistrées comme avant). La phrase « Vous êtes salarié ? … » est supprimée ; les compétences d'une offre s'affichent en petites cases.
+
+### RG-CAR-22 — Compétences détectées confirmées par le candidat (D-417)
+1. Après le choix du PDF, le navigateur lit le fichier **sur l'appareil du candidat** et affiche « Compétences détectées » (référentiel + compétences de l'offre) ; rien n'est transmis avant l'envoi de la candidature.
+2. Le candidat peut **retirer** une compétence ou **en ajouter** (2 à 40 caractères, lettres, chiffres et + # . & ' / ( ) -, pas de mot sensible RG-FIL-16, 40 au plus, sans doublon).
+3. Le serveur **relit et assainit** la liste ; seule la liste confirmée est enregistrée (même vide : le serveur n'en ajoute pas). Sans liste reçue, le serveur analyse le PDF (RG-REC-80 à 83).
+4. CV illisible (scan, protégé) : message clair, saisie manuelle possible. Aucune donnée de santé, d'origine ou d'opinion n'est cherchée.
