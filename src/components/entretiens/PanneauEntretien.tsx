@@ -12,7 +12,7 @@ import { PanneauLateral } from "@/components/ui/interactifs";
 import ui from "@/components/ui/ui.module.css";
 import type { EntretienVue } from "@/lib/entretiens/entretien";
 import { elementsManquants, type SaisieEvaluateur } from "@/lib/entretiens/completude";
-import { champsSouhaitVisibles, dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, LIBELLE_MODE, LIBELLE_SENS, MODES_MESURE, NIVEAUX, SENS_MESURE, TYPES_SOUHAIT, UNITES_MESURE, type ModeMesure, type SensMesure, type SouhaitsStructures } from "@/lib/entretiens/regles";
+import { champsSouhaitVisibles, dateFr, leviersPourSouhait, FICTIF_BANDEAU, HORIZONS_SOUHAIT, LIBELLE_MODE, LIBELLE_SENS, MODES_MESURE, NIVEAUX, SENS_MESURE, TYPES_SOUHAIT, UNITES_MESURE, type ModeMesure, type SensMesure, type SouhaitsStructures } from "@/lib/entretiens/regles";
 import { dateHeure } from "@/lib/format";
 import PastilleStatut from "./PastilleStatut";
 import s from "./entretiens.module.css";
@@ -298,6 +298,12 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                     </Selecteur>
                   )}
                   {champsSouhaitVisibles(sh.type).competences && <Champ id="souhait-competences" libelle="Compétences à développer" maxLength={300} value={sh.competences} onChange={(x) => setSh((p) => ({ ...p, competences: x.target.value }))} />}
+                  {leviersPourSouhait(sh.type).length > 0 && (
+                    <div className="legende" aria-label="Pistes pour y arriver">
+                      <strong>Pistes pour y arriver, à discuter avec ton manager :</strong>
+                      <ul>{leviersPourSouhait(sh.type).map((l) => <li key={l}>{l}</li>)}</ul>
+                    </div>
+                  )}
                   <ZoneTexte id="souhait-commentaire" libelle="Commentaire libre" maxLength={1000} value={sh.commentaire} onChange={(x) => setSh((p) => ({ ...p, commentaire: x.target.value }))} />
                   <p className="legende">{MENTION_SOUHAITS}</p>
                 </>

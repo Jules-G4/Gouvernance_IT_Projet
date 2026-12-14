@@ -898,3 +898,13 @@ Aucune donnée n'est écrite : le kit est une lecture.
 **Critères d'acceptation** :
 - **Étant donné** « Mobilité géographique » choisi, **quand** la personne enregistre, **alors** seuls le type, l'horizon et le commentaire sont conservés.
 **Simplification assumée** : le filtrage des postes selon les compétences est une question ouverte (non traité).
+
+### RG-ENT-49 — Leviers de développement proposés selon le souhait
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-443, Éloïse SCHMIT : « il y a plein d'autres outils qu'une formation simple pour monter en compétences… transfert de compétences »)
+**Source** : GEPP (entreprise apprenante) ; RG-ENT-39, RG-ENT-48.
+**Règle** : sous le souhait choisi, l'entretien affiche 3 à 4 **pistes** à discuter (tutorat, transfert de compétences, mission transverse, immersion, mobilité temporaire, mentorat, VAE ou bilan de compétences, formation…). La liste est fixe par type de souhait ; la formation n'est qu'un levier parmi d'autres. Une piste n'est pas un engagement et n'est pas enregistrée.
+**Rôles concernés** : COLLABORATEUR (voit en saisie), MANAGER (voit en lecture).
+**Critères d'acceptation** :
+- **Étant donné** 1004 qui choisit « Changer de métier », **quand** la section 4 s'affiche, **alors** la piste « Immersion de quelques jours dans l'équipe visée » est proposée.
+**Simplification assumée** : pas de catalogue de formations (module A hors périmètre, D-001).

@@ -179,3 +179,9 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 1. Vue RH et vue manager : encart « Événements » = entretiens de recrutement **planifiés** d'aujourd'hui à + 6 jours, triés par date puis heure, en stories : heure, jour (« Aujourd'hui » ou « mar. 15/12 »), candidat, poste ; un clic ouvre le calendrier du jour. Aucun encart s'il n'y en a pas. Collaborateur : jamais.
 2. Périmètre = celui de la lecture serveur existante (RH : ses offres de tâches, D-214 ; manager : les offres qui lui sont rattachées) : un manager ne voit jamais les entretiens d'une autre offre.
 3. Ces entretiens ne sont plus une ligne de « À faire » (RG-GTA-151 point 5 remplacé, y compris « aucun nom » : le nom est affiché, comme dans le calendrier). Les grilles à finaliser (RG-REC-138) restent dans « À faire ».
+
+
+### RG-SUG-06 — Les souhaits structurés alimentent le matching (D-443)
+**Statut** : Validée (Éloïse SCHMIT, 14/12/2026 : « on va essayer de lui proposer des offres qui correspondent aux compétences qu'il a »)
+**Règle** : en plus de RG-SUG-01, deux raisons lisibles sont ajoutées à partir des souhaits structurés de SON dernier entretien (RG-ENT-39) : (d) **poste visé** : l'offre a le même intitulé que le poste visé ou partage un mot significatif (4 lettres et plus), seulement pour « Évoluer dans mon métier », « Changer de métier » et « Prendre des responsabilités managériales » ; (e) **compétence à développer** : une compétence de l'offre est égale à une des compétences à développer (début de mot accepté), pour tous les souhaits sauf « Mobilité géographique ». Les raisons restent affichées ; 3 offres au plus ; confidentialité inchangée (RG-SUG-04).
+**Critère d'acceptation** : **Étant donné** un souhait « Changer de métier » avec poste visé « Gestionnaire de paie », **quand** l'accueil du collaborateur s'affiche et qu'une offre publiée « Gestionnaire de paie » existe, **alors** elle est suggérée avec la raison « le poste que tu vises ».

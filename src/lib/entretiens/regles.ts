@@ -244,6 +244,16 @@ export function champsSouhaitVisibles(type: string): { horizon: boolean; poste: 
     competences: type !== "mobilite_geographique",
   };
 }
+/** Leviers de développement des compétences (GEPP, entreprise apprenante) proposés selon le souhait : pistes à discuter, jamais un engagement (RG-ENT-49). La formation n'est qu'un levier parmi d'autres. */
+export const LEVIERS_SOUHAIT: Record<TypeSouhait, readonly string[]> = {
+  monter_competences: ["Tutorat ou binôme avec un collègue expert", "Transfert de compétences sur un dossier réel", "Mission ou projet complémentaire", "Auto-formation (e-learning, lectures)"],
+  evoluer_metier: ["Mission transverse ou projet hors de ton périmètre habituel", "Transfert de compétences avec un collègue du poste visé", "Mentorat par une personne plus expérimentée", "Formation ciblée"],
+  changer_metier: ["Immersion de quelques jours dans l'équipe visée", "Mobilité temporaire ou échange de poste", "Bilan de compétences ou validation des acquis de l'expérience (VAE)", "Formation certifiante"],
+  responsabilites_manageriales: ["Mentorat par un manager", "Coordination d'un projet ou d'une petite équipe", "Tutorat d'une personne qui arrive", "Formation au management"],
+  mobilite_geographique: ["Immersion sur le site visé", "Mobilité temporaire", "Échange avec un collègue déjà sur place"],
+  me_former: ["Formation interne ou externe", "Communauté de pratique ou partage entre pairs", "Auto-formation (e-learning)", "Participation à un événement ou un atelier"],
+};
+export function leviersPourSouhait(type: string): readonly string[] { return type in LEVIERS_SOUHAIT ? LEVIERS_SOUHAIT[type as TypeSouhait] : []; }
 export const LIMITES_SOUHAIT = { poste: 100, competences: 300, commentaire: 1000 } as const;
 
 /** Contrôle pur d'une saisie de souhaits : listes fermées, longueurs, poste dans la liste des postes de l'entreprise. Retourne la saisie nettoyée ou des messages par champ. */

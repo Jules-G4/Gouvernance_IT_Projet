@@ -92,3 +92,12 @@ describe("Souhaits : champs proposés selon le choix (RG-ENT-48)", () => {
     expect(champsSouhaitVisibles("mobilite_geographique")).toEqual({ horizon: true, poste: false, competences: false });
   });
 });
+
+describe("Leviers de développement selon le souhait (RG-ENT-49)", () => {
+  it("chaque souhait propose des pistes, la formation n'étant qu'un levier parmi d'autres", async () => {
+    const { leviersPourSouhait, TYPES_SOUHAIT } = await import("@/lib/entretiens/regles");
+    for (const t of Object.keys(TYPES_SOUHAIT)) expect(leviersPourSouhait(t).length).toBeGreaterThanOrEqual(3);
+    expect(leviersPourSouhait("changer_metier").some((l) => /Immersion/.test(l))).toBe(true);
+    expect(leviersPourSouhait("")).toEqual([]);
+  });
+});
