@@ -103,7 +103,7 @@ export default function FormulaireEditeur({ modele }: { modele: ModeleDetail | n
       </section>
 
       <section aria-labelledby="bloc-competences" className={s.pile}>
-        <h3 id="bloc-competences">Compétences métier (8 au plus)</h3>
+        <h3 id="bloc-competences">Compétences métier</h3>
         {champs.competences && <Banniere statut="erreur"><p>{champs.competences}</p></Banniere>}
         {competences.map((c, i) => (
           <div key={i} className={s.ligneModele}>
@@ -115,7 +115,7 @@ export default function FormulaireEditeur({ modele }: { modele: ModeleDetail | n
       </section>
 
       <section aria-labelledby="bloc-objectifs" className={s.pile}>
-        <h3 id="bloc-objectifs">Objectifs types (12 au plus)</h3>
+        <h3 id="bloc-objectifs">Objectifs types</h3>
         {champs.objectifs && <Banniere statut="erreur"><p>{champs.objectifs}</p></Banniere>}
         {objectifs.map((o, i) => (
           <div key={i} className={`${s.ligneModele} ${s.ligneModeleDouble}`}>
