@@ -25,7 +25,7 @@ const ctx = (profil: CtxRec["moi"]["profil"], vue: CtxRec["vue"]): CtxRec => ({ 
 
 describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
   it("RG-ENT-28 : RH : Campagnes, À réaliser, Talents ; manager : sans Campagnes, avec Mon équipe ; « Mes entretiens » seulement en vue Collaborateur", () => {
-    expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "formulaires", "a_realiser", "talents"]);
+    expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "formulaires", "a_realiser", "talents", "succession"]);
     expect(ongletsDisponibles(ctx("MANAGER", "manager"))).toEqual(["equipe", "talents"]);
     expect(ongletsDisponibles(ctx("COLLABORATEUR", "collaborateur"))).toEqual(["mes"]);
     expect(ongletsDisponibles(ctx("RH_ADMIN", "collaborateur"))).toEqual(["mes"]);
@@ -134,5 +134,13 @@ describe("Page Talents : introduction et avancement (retour d'Elsa, D-099)", () 
     const h = renderToString(<TalentsClient grille={{ ...g, maLigne: { ...p(1004, "Moi", "MEME"), manque: "entretien manquant", propreLigne: true } as never }} />);
     expect(h).toContain("Non communiqué");
     expect(h).toContain("Tu ne vois jamais ta propre case ni ton propre potentiel.");
+  });
+});
+
+describe("Succession : réservée à la RH (RG-ENT-54)", () => {
+  it("l'onglet n'existe ni pour le manager ni pour le collaborateur", () => {
+    expect(ongletsDisponibles(ctx("MANAGER", "manager"))).not.toContain("succession");
+    expect(ongletsDisponibles(ctx("COLLABORATEUR", "collaborateur"))).not.toContain("succession");
+    expect(ongletsDisponibles(ctx("RH_ADMIN", "manager"))).not.toContain("succession");
   });
 });

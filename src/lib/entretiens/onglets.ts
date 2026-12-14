@@ -3,7 +3,7 @@ import type { OngletId } from "@/components/entretiens/OngletsEntretiens";
 import { vueDeGestion, type CtxRec } from "./contexte";
 
 export function ongletsDisponibles(ctx: CtxRec): OngletId[] {
-  if (ctx.estRh) return ["campagnes", "formulaires", "a_realiser", "talents"];
+  if (ctx.estRh) return ["campagnes", "formulaires", "a_realiser", "talents", "succession"];
   if (ctx.vue === "manager" && vueDeGestion(ctx)) return ["equipe", "talents"]; // D-439 : « À réaliser » fusionné dans « Mon équipe » (filtre « À faire »)
   return ["mes"];
 }

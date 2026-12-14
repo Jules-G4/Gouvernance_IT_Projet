@@ -27,6 +27,8 @@ import { relancesRecues } from "@/lib/entretiens/relances";
 import { listeModeles, ouvrirModele } from "@/lib/entretiens/formulaires";
 import { listeParcoursDus } from "@/lib/entretiens/parcours-dus";
 import { grille9box } from "@/lib/entretiens/talents";
+import { vueSuccession } from "@/lib/entretiens/succession-service";
+import SuccessionClient from "@/components/entretiens/SuccessionClient";
 import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
 import s from "@/components/entretiens/entretiens.module.css";
 
@@ -75,6 +77,10 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const r = await grille9box(ctx, service);
       if (r.statut !== "ok") return <AccesRefuse />;
       contenu = <TalentsClient grille={r.grille} />;
+    } else if (onglet === "succession") {
+      const r = await vueSuccession(ctx);
+      if (r.statut !== "ok") return <AccesRefuse />;
+      contenu = <SuccessionClient vue={r.vue} />;
     } else if (onglet === "a_realiser") {
       const r = await listeEntretiens(ctx, "a_realiser");
       if (r.statut !== "ok") return <AccesRefuse />;

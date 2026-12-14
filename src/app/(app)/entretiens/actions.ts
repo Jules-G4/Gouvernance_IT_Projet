@@ -9,6 +9,7 @@ import { ajouterCompetence, enregistrerEntretien, ficheEntretien, finaliserEntre
 import { basculerModele, dupliquerModele, enregistrerModele, listeModeles, ouvrirModele, type SaisieModele } from "@/lib/entretiens/formulaires";
 import { deciderAvancement, majAvancement, majObjectif } from "@/lib/entretiens/objectifs";
 import { confirmerLotPotentiel, preparerLotPotentiel } from "@/lib/entretiens/lot-potentiel";
+import { deciderSuccesseur, marquerPosteCle } from "@/lib/entretiens/succession-service";
 import { grille9box, saisirPotentiel, type OptionsTableau } from "@/lib/entretiens/talents";
 
 export type { ReponseAction };
@@ -44,3 +45,6 @@ export async function actionOuvrirModele(id: string) { return avecCtx((ctx) => o
 export async function actionEnregistrerModele(id: string | null, saisie: SaisieModele) { return avecCtx((ctx) => enregistrerModele(ctx, id, obj(saisie))); }
 export async function actionDupliquerModele(id: string) { return avecCtx((ctx) => dupliquerModele(ctx, id)); }
 export async function actionBasculerModele(id: string, actif: boolean) { return avecCtx((ctx) => basculerModele(ctx, id, actif)); }
+
+export async function actionMarquerPosteCle(intitule: string, actif: boolean) { return avecCtx((ctx) => marquerPosteCle(ctx, intitule, actif)); }
+export async function actionDeciderSuccesseur(intitule: string, collab: number, decision: string, horizon: string | null) { return avecCtx((ctx) => deciderSuccesseur(ctx, intitule, collab, decision, horizon)); }

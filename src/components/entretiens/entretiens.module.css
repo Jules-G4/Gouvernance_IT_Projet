@@ -295,3 +295,16 @@
 .totalTalents span { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
 .totalTalents small { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .enteteTalents label { color: var(--jules-blanc); }
+
+/* Plan de succession (RH seule) : cartes de poste clé à bande d'état */
+.pileSuccession { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.statsSuccession { display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.marquerPoste { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.cartePosteCle { position: relative; padding-left: var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-3); overflow: hidden; }
+.cartePosteCle::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--jules-bordure-douce); }
+.posteRisque::before { background: var(--jules-erreur-texte); }
+.posteCouvert::before { background: var(--jules-action); }
+.entetePosteCle { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--jules-esp-3); align-items: flex-start; }
+.entetePosteCle h3 { margin: 0; }
+.actionsPosteCle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+.actionsProposition { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); margin-top: var(--jules-esp-2); }
