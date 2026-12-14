@@ -40,7 +40,7 @@ describe("Fiche 2 : Où retrouver un entretien ? (D-084)", () => {
     expect(col.texte).toBe("Ouvre Entretiens : tu y retrouves ton entretien.");
     expect(col.lignes).toEqual([]);
     const mgr = await demander("manager", "Où retrouver un entretien ?");
-    expect(mgr.lignes.join("|")).toContain("« À réaliser »");
+    expect(mgr.lignes.join("|")).toContain("« À faire »");
     expect(mgr.lignes.join("|")).toContain("« Mon équipe »");
     expect(mgr.lignes.join("|")).not.toContain("Campagnes");
     const rh = await demander("rh", "Où retrouver un entretien ?");

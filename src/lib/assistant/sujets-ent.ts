@@ -36,7 +36,7 @@ export const SUJETS_ENT: Sujet[] = [
   definir({
     id: "J-ENT-06", exemple: "Comment remplir le formulaire de l'évaluateur ?", droits: RH_MANAGER, sources: ["RG-ENT-05", "RG-ENT-06", "RG-ENT-07", "RG-ENT-08", "RG-ENT-13"], ...S, lien: ENTRETIENS,
     plus: ["évaluer mon collaborateur", "soumettre l'évaluation", "les sections du formulaire d'entretien côté manager", "côté évaluateur que dois-je remplir"],
-    texte: "Va dans Entretiens, onglet À réaliser, ouvre l'entretien dont tu es l'évaluateur, remplis les sections puis clique sur Soumettre. Tu peux enregistrer à tout moment ; à la soumission, l'application vérifie les objectifs et leurs poids, toutes les compétences notées et l'évaluation globale, et le statut ne change pas si un contrôle échoue. Tu ne remplis que ta partie, et la personne évaluée ne peut pas modifier ton évaluation.",
+    texte: "Va dans Entretiens, onglet Mon équipe (filtre À faire), ouvre l'entretien dont tu es l'évaluateur, remplis les sections puis clique sur Soumettre. Tu peux enregistrer à tout moment ; à la soumission, l'application vérifie les objectifs et leurs poids, toutes les compétences notées et l'évaluation globale, et le statut ne change pas si un contrôle échoue. Tu ne remplis que ta partie, et la personne évaluée ne peut pas modifier ton évaluation.",
   }),
   definir({
     id: "J-ENT-07", exemple: "Que veulent dire les statuts d'un entretien ?", droits: T6, sources: ["RG-ENT-05", "RG-ENT-14", "RG-ENT-22"], ...S, lien: lienC,
@@ -46,7 +46,7 @@ export const SUJETS_ENT: Sujet[] = [
   definir({
     id: "J-ENT-08", exemple: "Comment finaliser un entretien ?", droits: RH_MANAGER, sources: ["RG-ENT-09", "RG-ENT-14"], ...S, lien: ENTRETIENS,
     plus: ["signer côté manager", "clôturer l'entretien", "signature de l'évaluateur", "finaliser l'évaluation"],
-    texte: "Quand la personne évaluée a fait Vu et pris connaissance, ouvre l'entretien dans À réaliser et clique sur Finaliser. Sans cette prise de connaissance, l'action est refusée, pour que la personne ait bien lu avant la clôture. L'entretien devient Signé, les deux dates sont enregistrées et plus personne ne le modifie.",
+    texte: "Quand la personne évaluée a fait Vu et pris connaissance, ouvre l'entretien dans Mon équipe (filtre À faire) et clique sur Finaliser. Sans cette prise de connaissance, l'action est refusée, pour que la personne ait bien lu avant la clôture. L'entretien devient Signé, les deux dates sont enregistrées et plus personne ne le modifie.",
   }),
   definir({
     id: "J-ENT-09", exemple: "Peut-on modifier un entretien signé ?", droits: T6, sources: ["RG-ENT-10", "RG-ENT-15"], ...S, lien: lienC,
@@ -81,7 +81,7 @@ export const SUJETS_ENT: Sujet[] = [
   definir({
     id: "J-ENT-15", exemple: "Où voir la liste des entretiens que je conduis ?", droits: RH_MANAGER, sources: ["RG-ENT-04", "RG-ENT-12", "RG-ENT-14"], ...S, lien: ENTRETIENS,
     plus: ["entretiens en attente de réalisation", "ma liste d'entretiens en attente", "onglet à réaliser", "mes évaluations à réaliser"],
-    texte: "Va dans Entretiens, onglet À réaliser : c'est la liste de ceux dont tu es l'évaluateur et qui ne sont pas signés, avec un repère En retard après la clôture. Elle est recalculée si un collaborateur change de manager. Tu n'y vois pas les entretiens d'autres évaluateurs, car tu n'as pas à les voir. Pour savoir qui précisément, demande-moi « Quels collaborateurs ont un entretien à réaliser ? ».",
+    texte: "Va dans Entretiens, onglet Mon équipe (filtre À faire) : c'est la liste de ceux dont tu es l'évaluateur et qui ne sont pas signés, avec un repère En retard après la clôture. Elle est recalculée si un collaborateur change de manager. Tu n'y vois pas les entretiens d'autres évaluateurs, car tu n'as pas à les voir. Pour savoir qui précisément, demande-moi « Quels collaborateurs ont un entretien à réaliser ? ».",
   }),
   definir({
     id: "J-ENT-16", exemple: "Où suivre l'avancement des entretiens de mon équipe ?", droits: MANAGER_SEUL, sources: ["RG-ENT-13", "RG-ENT-15"], ...S, lien: ENTRETIENS,
@@ -128,7 +128,7 @@ export const SUJETS_ENT: Sujet[] = [
   definir({
     id: "J-ENT-24", exemple: "Comment relancer un collaborateur qui n'a rien rempli ?", droits: RH_MANAGER, sources: ["RG-ENT-12", "RG-ENT-24"], ...S, lien: ENTRETIENS,
     plus: ["mon collaborateur n'a rien rempli", "relancer une personne", "bilan pas commencé", "relance d'un bilan"],
-    texte: "Dans À réaliser, tu vois l'état de chacun, sans le contenu d'un brouillon. Il n'existe pas de relance automatique pour une personne qui n'a rien rempli, et Jules comme l'application n'envoient aucun message à ta place : relance la personne toi-même. Seul le service RH peut relancer les évaluateurs en retard après la clôture.",
+    texte: "Dans Mon équipe, filtre À faire, tu vois l'état de chacun, sans le contenu d'un brouillon. Il n'existe pas de relance automatique pour une personne qui n'a rien rempli, et Jules comme l'application n'envoient aucun message à ta place : relance la personne toi-même. Seul le service RH peut relancer les évaluateurs en retard après la clôture.",
   }),
 ];
 

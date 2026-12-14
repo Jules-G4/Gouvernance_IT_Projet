@@ -167,3 +167,21 @@
 .tuile dt { font-size: var(--jules-t-xs); color: var(--jules-texte-2); text-transform: uppercase; letter-spacing: 0.04em; }
 .tuile dd { margin: 0; font-weight: var(--jules-poids-action); display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
 .sousTitreCompetences { margin: 0; font-size: var(--jules-t-md); color: var(--jules-action-doux-texte); }
+
+.filtreEquipe { display: flex; gap: var(--jules-esp-2); }
+.filtreEquipe a { padding: var(--jules-esp-2) var(--jules-esp-4); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-sm); }
+.filtreEquipe a[aria-current="page"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); }
+
+/* En-tête centré (ruban + tuiles) */
+.enteteEntretien { align-items: center; text-align: center; }
+.enteteEntretien .ruban { align-self: center; }
+.tuiles { justify-content: center; width: 100%; }
+.tuile { align-items: center; text-align: center; }
+.tuile dd { justify-content: center; }
+.enteteGrand .tuiles { grid-template-columns: repeat(3, minmax(10rem, 14rem)); justify-content: center; }
+.enteteGrand .ruban { font-size: var(--jules-t-md); padding: var(--jules-esp-1) var(--jules-esp-4); }
+
+/* Mode agrandi : chaque section devient une carte pleine largeur, avec plus d'air */
+.pileGrand { display: flex; flex-direction: column; gap: var(--jules-esp-5); max-width: 72rem; margin: 0 auto; width: 100%; }
+.pileGrand section { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-5); gap: var(--jules-esp-4); }
+.pileGrand section h3 { font-size: var(--jules-t-md); }

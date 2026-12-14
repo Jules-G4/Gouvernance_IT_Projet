@@ -11,7 +11,7 @@ import { Banniere, Bouton, Champ, Choix, GroupeChoix, Selecteur, Tableau, ZoneTe
 import { PanneauLateral } from "@/components/ui/interactifs";
 import ui from "@/components/ui/ui.module.css";
 import type { EntretienVue } from "@/lib/entretiens/entretien";
-import { elementsManquants, sommaire, type SaisieEvaluateur } from "@/lib/entretiens/completude";
+import { elementsManquants, type SaisieEvaluateur } from "@/lib/entretiens/completude";
 import { dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, LIBELLE_MODE, MODES_MESURE, NIVEAUX, TYPES_SOUHAIT, UNITES_MESURE, type ModeMesure, type SouhaitsStructures } from "@/lib/entretiens/regles";
 import { dateHeure } from "@/lib/format";
 import PastilleStatut from "./PastilleStatut";
@@ -129,7 +129,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   const manques = aide ? elementsManquants(aide) : [];
 
   const enTete = e ? (
-    <div className={s.enteteEntretien}>
+    <div className={`${s.enteteEntretien} ${grand ? s.enteteGrand : ""}`}>
       <p className={s.ruban}>{`${e.campagne.typeLibelle} · ${e.campagne.nom}`}</p>
       <dl className={s.tuiles}>
         <div className={s.tuile}><dt>Statut</dt><dd><PastilleStatut statut={e.statut} libelle={e.statutLibelle} />{e.enRetard ? <span className={s.retard}> En retard</span> : null}</dd></div>
@@ -141,7 +141,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
 
   return (
     <PanneauLateral titre={e ? `Entretien de ${e.evalue.nom}` : "Entretien"} sousTitre={enTete} libelleFermer="Fermer" onFermer={onFermer} large={!grand} centre={grand} tresLarge={grand} fermerSurVoile actionsEntete={<Bouton variante="secondaire" compact aria-pressed={grand} onClick={() => setGrand((v) => !v)}>{grand ? "Réduire" : "Agrandir"}</Bouton>}>
-      <div className={s.pile}>
+      <div className={grand ? s.pileGrand : s.pile}>
         <div aria-live="polite">
           {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
           {info && <Banniere statut="succes"><p>{info}</p></Banniere>}
@@ -152,16 +152,6 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
             {e.statut === "annule" && <Banniere statut="info"><p>Cet entretien est annulé : la campagne a été annulée. Il reste en lecture seule.</p></Banniere>}
             {e.droits.vu && <Banniere statut="attention"><p>Ton entretien est prêt à lire. Lis-le, ajoute si tu veux un commentaire, puis coche « Vu et pris connaissance » (cela ne vaut pas accord).</p></Banniere>}
             {e.masque && <p className="legende">Les évaluations de ton manager seront visibles dès qu&apos;il aura soumis l&apos;entretien. Tu peux déjà remplir ton bilan et tes souhaits.</p>}
-
-            {aide && (
-              <nav aria-label="Sections de l'entretien" className={s.pile}>
-                <ol className={s.sommaire}>
-                  {sommaire(aide).map((x) => (
-                    <li key={x.id}><a href={`#${x.id}`}>{x.titre}</a>{x.complete === null ? "" : x.complete ? " — complète" : " — à compléter"}</li>
-                  ))}
-                </ol>
-              </nav>
-            )}
 
             <section aria-labelledby="s1" className={s.pile}><h3 id="s1">{sansParcours ? "1 — Bilan de l'année" : "1 — Bilan du parcours"}</h3>
               {lectureEvaluateur && (

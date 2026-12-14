@@ -4,6 +4,6 @@ import { vueDeGestion, type CtxRec } from "./contexte";
 
 export function ongletsDisponibles(ctx: CtxRec): OngletId[] {
   if (ctx.estRh) return ["campagnes", "formulaires", "a_realiser", "talents"];
-  if (ctx.vue === "manager" && vueDeGestion(ctx)) return ["a_realiser", "equipe", "talents"];
+  if (ctx.vue === "manager" && vueDeGestion(ctx)) return ["equipe", "talents"]; // D-435 : « À réaliser » fusionné dans « Mon équipe » (filtre « À faire »)
   return ["mes"];
 }

@@ -1,6 +1,6 @@
 /**
  * « Entretiens » : UNE entrée de menu, des onglets selon le rôle et la vue active (relus sur le serveur).
- * RH : Campagnes · À réaliser · Talents. Manager : À réaliser · Mon équipe · Talents. Collaborateur : Mes entretiens (RG-ENT-28 : seulement en vue Collaborateur).
+ * RH : Campagnes · À réaliser · Talents. Manager : Mon équipe (filtre « À faire ») · Talents. Collaborateur : Mes entretiens (RG-ENT-28 : seulement en vue Collaborateur).
  * Chaque onglet recontrôle le droit côté serveur avant toute lecture ; une adresse modifiée à la main donne la page « refusée » habituelle.
  */
 import type { Metadata } from "next";
@@ -38,7 +38,12 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
   const ctx = g.ctx;
   const params = await searchParams;
   const dispo = ongletsDisponibles(ctx);
-  const brut = Array.isArray(params.onglet) ? params.onglet[0] : params.onglet;
+  let brut = Array.isArray(params.onglet) ? params.onglet[0] : params.onglet;
+  const filtreBrut = Array.isArray(params.filtre) ? params.filtre[0] : params.filtre;
+  // D-435 : en vue manager, l'ancien lien « À réaliser » ouvre « Mon équipe » filtré sur « À faire »
+  const managerSansARealiser = !dispo.includes("a_realiser" as OngletId) && dispo.includes("equipe");
+  const aFaire = (managerSansARealiser && brut === "a_realiser") || (brut === "equipe" && filtreBrut === "a_faire");
+  if (managerSansARealiser && brut === "a_realiser") brut = "equipe";
   if (brut && !(dispo as string[]).includes(brut)) {
     // RG-ENT-28 : « Mes entretiens » n'existe pas en vue de gestion ; message clair, refus tracé, aucune donnée lue
     const propre = brut === "mes" && vueDeGestion(ctx);
@@ -88,14 +93,26 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
         </div>
       );
     } else if (onglet === "equipe") {
-      const r = await listeEntretiens(ctx, "equipe");
+      const r = await listeEntretiens(ctx, aFaire ? "a_realiser" : "equipe");
       if (r.statut !== "ok") return <AccesRefuse />;
       const syn = await syntheseObjectifs(ctx);
+      const n = await compteursEntretiens(ctx);
+      const relances = aFaire ? await relancesRecues(ctx) : [];
       contenu = (
         <div className={s.pile}>
           <h2>Entretiens de mon équipe</h2>
-          <p className="legende">Toute ta ligne hiérarchique, en lecture. Seul l&apos;évaluateur désigné remplit et finalise un entretien.</p>
-          <ListeEntretiens lignes={r.lignes} vide="Aucun entretien dans ton équipe pour l'instant." montrerEvaluateur />
+          <nav aria-label="Filtre des entretiens" className={s.filtreEquipe}>
+            <a href="/entretiens?onglet=equipe" aria-current={aFaire ? undefined : "page"}>Toute mon équipe</a>
+            <a href="/entretiens?onglet=equipe&filtre=a_faire" aria-current={aFaire ? "page" : undefined}>À faire{n.aTraiter > 0 ? ` (${n.aTraiter})` : ""}</a>
+          </nav>
+          {relances.map((x) => (
+            <Banniere key={x.campagne} statut="attention" titre={`Le service RH te relance : ${x.nombre} entretien${x.nombre > 1 ? "s" : ""} en retard`}>
+              <p>Campagne « {x.campagne} » : la date de clôture est dépassée. Relance du {dateFr(x.jour)}.</p>
+            </Banniere>
+          ))}
+          {aFaire
+            ? <ListeEntretiens lignes={r.lignes} vide="Aucun entretien à faire pour l'instant." />
+            : <ListeEntretiens lignes={r.lignes} vide="Aucun entretien dans ton équipe pour l'instant." montrerEvaluateur />}
           <ExportEquipe lignes={r.lignes} />
           <h3>Objectifs de l&apos;équipe</h3>
           {!syn || syn.total === 0 ? <EtatVide titre="Aucun objectif fixé." /> : (
