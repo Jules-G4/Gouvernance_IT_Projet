@@ -767,3 +767,88 @@ Aucune compétence ne vise une caractéristique personnelle (créativité, espri
 - **rgpd-securite** : finalité nouvelle de E-03 et E-04 sur les souhaits ; indicateur « accidents du travail » (donnée de santé indirecte).
 - **ux-ui** : les deux phrases de rappel sous la section Souhaits.
 - **qa-e2e** : après correction LOG, le modèle LOG affiche le nouvel objectif type.
+
+## E-02 / E-08 — Objectifs mesurables et kit de préparation (14/12/2026) — RG-ENT-40 à 44 **Proposées**
+
+> Challenge produit : `docs/produit/module-c-e02-e08-objectifs-preparation.md` (40/50, Go). Une règle passe « Validée » seulement après l'accord explicite de l'équipe (CLAUDE.md §7).
+
+### RG-ENT-40 — Mode de mesure d'un objectif et calcul du %
+**Statut** : Proposée
+**Validation** : non validée (en attente de l'équipe)
+**Source** : CDC §8.2 (objectifs mesurables), §8.4 ; prompt du 14/12/2026 (E-02) ; RG-ENT-15.
+**Règle** : chaque objectif a un **mode de mesure** choisi **à la création**, avant la signature de l'entretien, et figé ensuite avec l'intitulé, le poids et la cible (RG-ENT-10, 15).
+- **Chiffré** : une **cible** (nombre strictement supérieur à 0) et une **unité** (€, %, nombre, jours). % = réalisé ÷ cible × 100, arrondi à l'entier le plus proche. **Pas de plafond** : 120 % reste 120 %. Un réalisé négatif est refusé ; un réalisé de 0 donne 0 %.
+- **Par étapes** : 3 à 5 étapes nommées, à cocher. % = étapes faites ÷ étapes prévues × 100, arrondi à l'entier le plus proche.
+- **Qualitatif** : l'évaluateur choisit 0, 25, 50, 75 ou 100 % et écrit un **commentaire obligatoire**.
+Les objectifs déjà signés avant cette règle sont en mode **Qualitatif** à 0 % (aucune valeur inventée).
+**Rôles concernés** : MANAGER (évaluateur : choix du mode à la création), COLLABORATEUR (lecture), RH_ADMIN (lecture).
+**Cas limites** :
+- Cible 0 ou négative, ou unité absente : objectif refusé.
+- Étape sans intitulé, 2 ou 6 étapes : refusé.
+- Réalisé supérieur à la cible : % > 100, mention « Objectif dépassé ».
+- Qualitatif sans commentaire : refusé.
+**Critères d'acceptation** :
+- **Étant donné** un objectif chiffré de cible 100 000 €, **quand** le réalisé validé est 80 000 €, **alors** l'avancement affiché est 80 %.
+- **Étant donné** la même cible, **quand** le réalisé validé est 120 000 €, **alors** l'avancement est 120 % et la mention « Objectif dépassé » apparaît.
+- **Étant donné** un objectif de 4 étapes dont 3 cochées et validées, **alors** l'avancement est 75 %.
+- **Étant donné** une cible de 0, **quand** l'évaluateur enregistre l'objectif, **alors** il est refusé avec un message qui dit quoi corriger.
+**Simplification assumée** : aucune.
+
+### RG-ENT-41 — Mise à jour par l'évalué et validation par l'évaluateur
+**Statut** : Proposée
+**Validation** : non validée (en attente de l'équipe)
+**Source** : prompt du 14/12/2026 (E-02) ; RG-ENT-15.
+**Règle** : l'**évalué** saisit une mise à jour (réalisé, étapes cochées, commentaire) sur ses objectifs de l'entretien annuel Signé le plus récent. Tant que l'**évaluateur** ne l'a pas validée, le % **validé** reste l'ancien ; la valeur proposée s'affiche « En attente de validation par ton manager ». Le **refus** d'une mise à jour exige un motif et conserve l'ancien %. L'évaluateur peut aussi saisir directement une mise à jour : elle est validée d'office. Les autres managers de la ligne **voient** sans valider. **100 % ne passe pas le statut à « Atteint »** : l'évaluateur confirme le statut final (RG-ENT-15). Chaque mise à jour, validation ou refus est historisé (date, auteur, ancienne et nouvelle valeur, motif). Une nouvelle mise à jour remplace la proposition en attente.
+**Rôles concernés** : COLLABORATEUR (propose), MANAGER évaluateur (valide ou refuse), RH_ADMIN (lecture).
+**Cas limites** :
+- Évaluateur remplacé (RG-ENT-14) : le nouvel évaluateur valide les mises à jour en attente.
+- Personne sortie ou entretien clos par un nouvel annuel Signé : plus de mise à jour (dernier % figé).
+- Évalué qui valide sa propre mise à jour : refusé côté serveur.
+**Critères d'acceptation** :
+- **Étant donné** 1042 avec un objectif chiffré (validé à 40 %), **quand** il propose un réalisé de 60 %, **alors** l'écran affiche 40 % et « en attente de validation » ; **quand** son évaluateur valide, **alors** l'écran affiche 60 % et l'historique garde auteur et date.
+- **Étant donné** une mise à jour en attente, **quand** 1042 appelle directement le service pour la valider lui-même, **alors** c'est refusé.
+- **Étant donné** un objectif à 100 % validé, **alors** son statut reste inchangé tant que l'évaluateur ne le confirme pas.
+**Simplification assumée** : aucune.
+
+### RG-ENT-42 — Vues d'équipe et alertes sur les objectifs
+**Statut** : Proposée
+**Validation** : non validée (en attente de l'équipe)
+**Source** : prompt du 14/12/2026 (E-02) ; RG-ENT-15, 12.
+**Règle** : le manager voit, pour **sa ligne hiérarchique** (D-006), les objectifs par statut et l'**avancement moyen pondéré** = Σ (% validé × poids) ÷ Σ poids (arrondi à l'entier ; objectifs sans poids exclus). Un objectif est **en retard** si l'échéance est dans les 30 jours ou dépassée et que le % validé est inférieur à 50 % (seuils fixes). Les objectifs en retard sont affichés en tête. L'accueil du manager affiche « N mises à jour d'objectifs à valider » pour ses évalués. La fiche collaborateur (RH, manager de la ligne) affiche le % à côté de chaque objectif.
+**Rôles concernés** : MANAGER (sa ligne), RH_ADMIN (toute l'entreprise, en vue RH).
+**Cas limites** :
+- Équipe sans objectif : message « Aucun objectif fixé » et pas de graphique.
+- Poids tous nuls : avancement moyen non calculé (« — »).
+- Échéance dépassée avec objectif à 100 % validé : pas de retard.
+**Critères d'acceptation** :
+- **Étant donné** deux objectifs de poids 60 et 40, à 50 % et 100 %, **alors** l'avancement moyen pondéré est 70 %.
+- **Étant donné** un objectif à 30 % avec échéance le 15/01/2027, **le** 20/12/2026, **alors** il est « en retard ».
+- **Étant donné** 1046 hors de la ligne de 1094, **quand** 1094 appelle directement le service pour ses objectifs, **alors** c'est refusé.
+**Simplification assumée** : seuils de retard fixes, non paramétrables.
+
+### RG-ENT-43 — Signal de dépassement
+**Statut** : Proposée
+**Validation** : non validée (arbitrage 1 du challenge produit, en attente de l'équipe)
+**Source** : prompt du 14/12/2026 (E-02) ; CDC §2.1 (modules E hors périmètre).
+**Règle** : un objectif **Chiffré** validé au-dessus de 100 % affiche « Objectif dépassé » à tous ses lecteurs, et, **au manager évaluateur et à la RH seulement**, le repère « Objectif dépassé : à reconnaître lors de la revue RH ». Aucun montant, aucune prime, aucune augmentation n'est calculé ni proposé. Le collaborateur ne voit pas le repère.
+**Cas limites** : objectif par étapes ou qualitatif : pas de dépassement possible (max 100 %).
+**Critères d'acceptation** :
+- **Étant donné** un objectif à 120 % validé, **quand** le collaborateur concerné ouvre sa carte, **alors** il voit « Objectif dépassé » et **pas** le repère de revue RH ; **quand** son manager l'ouvre, **alors** il voit les deux.
+**Simplification assumée** : S-ENT-02 (pas de lien avec la paie).
+
+### RG-ENT-44 — Kit de préparation de l'entretien (E-08)
+**Statut** : Proposée
+**Validation** : non validée (en attente de l'équipe)
+**Source** : prompt du 14/12/2026 (E-08) ; RG-ENT-13, 17, 18, 19.
+**Règle** : 
+- **Collaborateur** : encart « Prépare ton entretien » sur l'entretien en cours : ses objectifs de l'entretien annuel Signé précédent avec leur %, son dernier entretien Signé (évaluation globale, souhaits exprimés) et **4 questions** fixes : (1) Qu'est-ce qui a le mieux fonctionné cette année ? (2) Quelles difficultés as-tu rencontrées, et qu'est-ce qui t'aurait aidé ? (3) Quelles compétences as-tu développées, lesquelles veux-tu travailler ? (4) Que souhaites-tu pour la suite de ton parcours ?
+- **Manager** (évaluateur ou ligne, RG-ENT-13) : fiche repliable en tête du panneau : objectifs et %, dernier entretien Signé, souhaits exprimés, compétences du poste. **Jamais** le potentiel, la 9-box ni l'évaluation des autres.
+- **Récapitulatif PDF « Préparer mes entretiens »** (manager, onglet « À réaliser ») : une page par personne, mêmes contenus que la fiche, mention « Document fictif ».
+Aucune donnée n'est écrite : le kit est une lecture.
+**Rôles concernés** : COLLABORATEUR (le sien), MANAGER (sa ligne), RH_ADMIN (lecture en vue RH).
+**Cas limites** : première année (aucun entretien Signé) : message « Pas encore d'entretien précédent » et seules les questions s'affichent ; personne sans objectif : « Aucun objectif fixé ».
+**Critères d'acceptation** :
+- **Étant donné** 1042 sans entretien précédent, **quand** il ouvre son encart, **alors** il voit les 4 questions et « Pas encore d'entretien précédent ».
+- **Étant donné** un évalué avec un potentiel saisi, **quand** son manager ouvre la fiche, **alors** le potentiel n'apparaît pas.
+- **Étant donné** 1046 sans lien avec 1042, **quand** il demande la fiche de 1042, **alors** c'est refusé côté serveur.
+**Simplification assumée** : questions fixes, non paramétrables ; PDF sans mise en page personnalisable.

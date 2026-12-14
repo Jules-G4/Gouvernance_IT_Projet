@@ -318,3 +318,11 @@ D-270 (04/12) disait : « le RH en vue Manager reçoit la réponse du manager »
 - **Journalisation** (CT-ENT-36 à 40) : création, modification, duplication, désactivation, refus (qui, quand, quoi, id du modèle).
 - **Contournements pour qa-e2e** : (1) 1002 et 1004 ouvrent `/entretiens?onglet=formulaires` → message d'onglet indisponible ; (2) appel direct de chaque action de modèle par 1002, 1004 et 1091 en vue Manager → refus identique ; (3) modification d'un modèle utilisé → refus ; (4) souhait hors liste → refus.
 - **Question ouverte** : aucune pour le moment.
+
+## E-02 / E-08 — Objectifs mesurables et kit de préparation (14/12/2026)
+- **Droits** : les % d'avancement suivent les droits des objectifs (RG-ENT-15) : évalué (les siens), évaluateur et ligne hiérarchique (lecture ; validation par l'évaluateur seulement), RH_ADMIN en vue RH (lecture). Le repère « à reconnaître lors de la revue RH » (RG-ENT-43) n'est jamais lu par l'évalué.
+- **Écriture** : une fonction SQL `security definer` unique par action (proposer, valider, refuser), clé de service uniquement ; l'identité et le rôle sont relus sur le serveur ; l'évalué ne peut pas valider sa propre mise à jour.
+- **Journalisation** : date, auteur, ancienne et nouvelle valeur, motif de refus ; immuable (même principe que `historique_objectifs`). Aucun contenu de commentaire dans le journal général.
+- **Données sensibles** : le commentaire libre peut contenir de la santé ou de l'opinion : mention « n'écris rien sur ta santé, ta famille ou tes opinions » à côté du champ (comme RG-ENT-39).
+- **Kit de préparation** : lecture seule ; ne contient jamais potentiel, 9-box ni évaluation d'une autre personne ; le PDF est généré côté serveur avec les mêmes contrôles de périmètre.
+- **Contournements à tester** : évalué qui valide lui-même ; manager hors ligne qui lit un % ; collaborateur qui lit le repère de revue RH ; mise à jour après signature d'un nouvel annuel ; modification de la cible ou du mode après signature.
