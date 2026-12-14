@@ -12,7 +12,6 @@ import { nbCooptations } from "@/lib/recrutement/cooptation";
 import { nbDemandesRhATraiter } from "@/lib/assistant/demandes-rh";
 import { mesArriveesAPreparer } from "@/lib/recrutement/arrivees-manager";
 import { texteArrivee } from "@/lib/recrutement/arrivees-manager-regles";
-import { approbationsAValider } from "@/lib/recrutement/approbation";
 import { liensExpiresRh } from "@/lib/recrutement/liens-creneaux";
 import { nbGrillesEnRetard } from "@/lib/recrutement/grilles-en-retard";
 import { mesFilleuls } from "@/lib/recrutement/parrain";
@@ -36,7 +35,7 @@ import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
-  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, lignesArrivees, ligneAlertesPa, ligneMaterielEnRetard, ligneCooptations, ligneDemandesJules, ligneQuestionnaireIntegration, ligneParrainage, ligneApprobations, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
+  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, lignesArrivees, ligneAlertesPa, ligneMaterielEnRetard, ligneCooptations, ligneDemandesJules, ligneQuestionnaireIntegration, ligneParrainage, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
   lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
   type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
@@ -156,18 +155,12 @@ const sourceParrainage = () => proteger(async () => {
   return sourceOk([ligneParrainage(f.reduce((n, x) => n + tachesParrainAFaire(x.arrivee, x.taches.filter((t) => t.faite).map((t) => t.numero), c.ctx.dateRef), 0))]);
 });
 
-/** D-303 (RG-REC-131) : approbations de salaire en attente sur les offres du manager. */
 // D-382 : profils marqués favoris par un manager sur MES offres (7 jours) : cloche seulement
 const sourceFavorisManager = () => proteger(async () => {
   const c = await contexteRec();
   if (c.etat !== "actif") return sourcePanne;
   const n = await nbFavorisRecents(c.ctx);
   return sourceOk([n > 0 ? { id: "favoris-manager", ordre: 4, information: true, notifSeulement: true, texte: n > 1 ? `${n} profils ont été marqués favoris par un manager sur tes offres.` : "1 profil a été marqué favori par un manager sur tes offres.", lien: { href: "/recrutement", libelle: "Voir mes offres" } } : null]);
-});
-const sourceApprobations = () => proteger(async () => {
-  const c = await contexteRec();
-  if (c.etat !== "actif") return sourcePanne;
-  return sourceOk([ligneApprobations(await approbationsAValider(c.ctx))]);
 });
 
 /** D-303 (RG-REC-137) : liens de créneaux expirés que j'ai envoyés (vue RH). */
@@ -207,7 +200,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return r.statut === "ok" ? sourceDemandesManager(r) : sourcePanne;
     });
     // Ordre : absences à valider (1), entretiens annuels à conduire (2), candidatures (3), entretiens de recrutement (4), onboardings (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceEntretiensRecrutement(4), sourceArrivees(5), sourceDecisionsDemandes(), sourceParrainage(), sourceApprobations(), sourceGrillesEnRetard()]) }; // D-248 : plus de ligne d'onboarding pour le manager
+    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceEntretiensRecrutement(4), sourceArrivees(5), sourceDecisionsDemandes(), sourceParrainage(), sourceGrillesEnRetard()]) }; // D-248 : plus de ligne d'onboarding pour le manager
   }
   if (vue === "rh" && profil === "RH_ADMIN") {
     const d = demandes ?? await proteger(async () => {

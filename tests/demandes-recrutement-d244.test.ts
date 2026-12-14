@@ -46,3 +46,15 @@ describe("D-244 affichage", () => {
     expect(tachesRecrutement([], "2026-12-04", 2)[0].texte).toBe("2 demandes de recrutement à traiter");
   });
 });
+
+describe("D-421 : CDD, un seul champ (Précision du motif tient lieu de « Pourquoi ce besoin ? »)", () => {
+  const cdd = { intitule: "Développeur web", codeService: "IT", nbPostes: "1", typeContrat: "CDD", cddMotif: "REMPL_ABSENCE", cddDateDebut: "2027-02-01", cddDateFin: "2027-06-30", cddPrecision: "Remplacement de Jeanne Martin, développeuse confirmée" };
+  it("sans justification, la précision du motif est reprise", () => {
+    const r = validerDemande(cdd);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.v.justification).toContain("Jeanne Martin");
+  });
+  it("hors CDD, la justification reste obligatoire", () => {
+    expect(validerDemande({ ...cdd, typeContrat: "CDI" }).ok).toBe(false);
+  });
+});

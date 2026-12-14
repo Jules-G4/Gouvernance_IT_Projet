@@ -13,7 +13,7 @@ import s from "./recrutement.module.css";
 
 export default function CreationCollaborateurClient({ f }: { f: FormulaireCreation }) {
   const [v, setV] = useState({
-    nom: f.nom, prenom: f.prenom, email: "" /* jamais l'adresse personnelle du candidat : adresse pro automatique (D-190, D-299) */, dateNaissance: "", salaire: "", modeSalaire: "mois", taux: "1,0", soldeCp: "0,0", soldeRtt: "0,0", niveau: f.niveau,
+    nom: f.nom, prenom: f.prenom, email: "" /* jamais l'adresse personnelle du candidat : adresse pro automatique (D-190, D-299) */, dateNaissance: "", salaire: f.salaireSuggere ?? "", /* D-420 : repris de la grille (négociation de salaire), modifiable */ modeSalaire: "mois", taux: "1,0", soldeCp: "0,0", soldeRtt: "0,0", niveau: f.niveau,
     intitule: f.intitule, competences: f.competences.replaceAll("|", ", "), niveauFormation: "", dateFinContrat: "", idManager: "", sansManager: false,
   });
   const [confirmer, setConfirmer] = useState(false);
@@ -97,7 +97,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
         <Selecteur id="f-modeSalaire" libelle="Saisir le salaire" value={v.modeSalaire} onChange={(e) => setV((x) => ({ ...x, modeSalaire: e.target.value, salaire: saisieApresBascule(x.salaire, x.modeSalaire, e.target.value, x.taux) }))}>
           <option value="mois">Par mois</option><option value="heure">Par heure</option>
         </Selecteur>
-        {champ("salaire", v.modeSalaire === "heure" ? "Taux horaire brut (euros)" : "Salaire brut mensuel (euros)", { obligatoire: true, aide: conversion ? conversion.phrase : "Deux décimales au plus." })}
+        {champ("salaire", v.modeSalaire === "heure" ? "Taux horaire brut (euros)" : "Salaire brut mensuel (euros)", { obligatoire: true, aide: conversion ? conversion.phrase : f.salaireSuggere && v.salaire === f.salaireSuggere ? "Pré-rempli avec le montant noté dans la grille d'entretien (négociation de salaire) : vérifie-le et corrige-le si besoin." : "Deux décimales au plus." })}
         {champ("taux", "Taux de temps de travail", { aide: "Entre 0 et 1, par exemple 0,8." })}
         {champ("dateFinContrat", "Date de fin de contrat (facultatif)", { type: "date" })}
         {champ("soldeCp", f.soldesForces ? `Solde CP (non applicable, ${f.contrat === "Stage" ? "stagiaire" : "freelance"})` : "Solde CP de départ (jours)", { lecture: f.soldesForces })}

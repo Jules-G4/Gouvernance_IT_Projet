@@ -31,17 +31,11 @@ describe("RG-REC-131 décision et envoi", () => {
 
 describe("RG-REC-133 et droits", () => {
   const sql = readFileSync("supabase/migrations/20261205000031_approbation_offre.sql", "utf8");
-  const svc = readFileSync("src/lib/recrutement/approbation.ts", "utf8");
-  const dep = readFileSync("src/lib/recrutement/candidats.ts", "utf8");
   it("un nouveau salaire remet en attente ; journal sans salaire ni motif", () => {
     expect(sql).toContain("statut = 'en_attente'");
     expect(sql).toMatch(/rec_journaliser\('approbation_demandee', p_auteur, p_libelle, c\.offre_id, c\.id\)/);
   });
-  it("le passage en « Offre envoyée » est contrôlé côté serveur", () => {
-    expect(dep).toContain('return echec("REC_APPROBATION_REQUISE")');
-  });
-  it("décision refusée tracée pour qui n'a pas le droit ; aucune valeur individuelle de salaire renvoyée", () => {
-    expect(svc).toContain('await tracerRefus(ctx, "approbation_decision"');
-    expect(svc).toContain("seule la médiane sort de ce service");
+  it("D-420 : l'approbation de salaire n'est plus exigée avant « Offre envoyée » (fonctionnalité retirée de l'écran)", () => {
+    expect(readFileSync("src/lib/recrutement/candidats.ts", "utf8")).not.toContain("REC_APPROBATION_REQUISE");
   });
 });

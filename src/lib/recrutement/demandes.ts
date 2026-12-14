@@ -6,7 +6,7 @@
  */
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { CODES_SERVICE, TYPES_CONTRAT } from "./regles";
-import { lireSaisieCdd, validerCdd, type ValeursCdd } from "./cdd-regles";
+import { lireSaisieCdd, motifCdd, validerCdd, type ValeursCdd } from "./cdd-regles";
 
 import type { StatutDemande } from "./libelles-demandes";
 export { LIBELLE_STATUT_DEMANDE, type StatutDemande } from "./libelles-demandes";
@@ -27,16 +27,19 @@ const estManager = (ctx: CtxRec) => ctx.moi.profil === "MANAGER" && ctx.vue === 
 export function validerDemande(brut: Record<string, unknown>): { ok: true; v: { intitule: string; code_service: string; nb_postes: number; type_contrat: string; justification: string }; cdd: ValeursCdd | null } | { ok: false; champs: Record<string, string> } {
   const t = (k: string) => (typeof brut[k] === "string" ? (brut[k] as string).trim() : "");
   const champs: Record<string, string> = {};
-  const intitule = t("intitule"), justification = t("justification"), codeService = t("codeService"), typeContrat = t("typeContrat");
+  let justification = t("justification");
+  const intitule = t("intitule"), codeService = t("codeService"), typeContrat = t("typeContrat");
   const nb = Number(t("nbPostes") || "1");
   if (intitule.length < 3 || intitule.length > 100) champs.intitule = "Indique l'intitulé du poste (3 à 100 caractères).";
-  if (justification.length < 10 || justification.length > 1000) champs.justification = "Explique le besoin en 10 à 1 000 caractères.";
   if (!Number.isInteger(nb) || nb < 1 || nb > 20) champs.nbPostes = "Indique un nombre de postes entre 1 et 20.";
   if (codeService && !(CODES_SERVICE as readonly string[]).includes(codeService)) champs.codeService = "Choisis un service de la liste.";
   if (typeContrat && !(TYPES_CONTRAT as readonly string[]).includes(typeContrat)) champs.typeContrat = "Choisis un type de contrat de la liste.";
   // D-327 : pour un CDD, motif légal et dates sont obligatoires (ils sont repris dans l'offre puis le contrat)
   let cdd: ValeursCdd | null = null;
   if (typeContrat === "CDD") { const c = validerCdd(lireSaisieCdd(brut)); if (c.valeurs) cdd = c.valeurs; else Object.assign(champs, c.erreurs); }
+  // D-421 (Elsa PAYAN, 14/12) : pour un CDD, « Précision du motif » remplace « Pourquoi ce besoin ? » (un seul champ) : la justification enregistrée en est reprise
+  if (cdd && justification.length < 10) justification = [motifCdd(cdd.motif)?.libelle, cdd.precision].filter(Boolean).join(" : ").slice(0, 1000);
+  if (justification.length < 10 || justification.length > 1000) champs.justification = "Explique le besoin en 10 à 1 000 caractères.";
   if (Object.keys(champs).length) return { ok: false, champs };
   return { ok: true, v: { intitule, code_service: codeService, nb_postes: nb, type_contrat: typeContrat, justification }, cdd };
 }
