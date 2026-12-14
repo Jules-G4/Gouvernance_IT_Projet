@@ -39,7 +39,7 @@ export default async function PagePostuler({ params }: Props) {
   const resume = [o.service, o.contrat].filter(Boolean).join(" · ") + (o.dateCloture ? ` · Candidature possible jusqu'au ${dateFr(o.dateCloture)} inclus` : "");
   return (
     <div className={s.etroit} style={{ width: "100%" }}>
-      <FormulaireCandidature questions={await questionsParReference(o.reference)} jeton={jeton} intitule={o.intitule} reference={o.reference} emailRh={cfg.emailRh} demo={cfg.demo} resume={resume}
+      <FormulaireCandidature competencesOffre={o.competences} questions={await questionsParReference(o.reference)} jeton={jeton} intitule={o.intitule} reference={o.reference} emailRh={cfg.emailRh} demo={cfg.demo} resume={resume}
         texteInformation={<TexteInformation config={cfg} />} />
     </div>
   );

@@ -7,6 +7,7 @@
 import { headers } from "next/headers";
 import { deciderSignature, envoyerCodeSignature } from "@/lib/recrutement/signature";
 import { deposer, type ResultatDepot } from "@/lib/carriere/service";
+import { lireCompetencesConfirmees } from "@/lib/carriere/competences-depot";
 import { LIMITES } from "@/lib/carriere/regles";
 import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-regles";
 
@@ -43,7 +44,9 @@ export async function actionDeposer(formData: FormData): Promise<ReponseDepot> {
       const d = formData.get(CHAMP_DOCUMENT[genre]);
       if (d instanceof File && d.size > 0) documents.push({ genre, fichier: { nom: d.name, type: d.type, octets: d.size > LIMITES.cvOctets ? new Uint8Array(0) : new Uint8Array(await d.arrayBuffer()), taille: d.size } });
     }
-    return await deposer({ jeton: formData.get("jeton"), piege: formData.get("site_web"), saisie, fichier, documents, ip: await adresseVisiteur() });
+    // D-417 : compétences vérifiées par le candidat (null = champ absent : le serveur analyse le PDF lui-même)
+    const competences = lireCompetencesConfirmees(formData.get("competences"));
+    return await deposer({ jeton: formData.get("jeton"), piege: formData.get("site_web"), saisie, fichier, documents, competences, ip: await adresseVisiteur() });
   } catch {
     return { statut: "probleme" };
   }
