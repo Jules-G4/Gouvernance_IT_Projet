@@ -105,3 +105,10 @@
 /* Contact RH près de « CV manquant » (M-CAR-80) : l'adresse passe à la ligne, jamais de défilement horizontal */
 .contactCv { margin: 0; overflow-wrap: anywhere; }
 .contactCv a { display: inline-block; min-height: 44px; line-height: 44px; }
+/* D-417 : compétences détectées dans le CV, modifiables avant l'envoi (mêmes jetons que .puces) */
+.competencesDetectees { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+.competencesDetectees h3 { margin: 0; }
+.competencesDetectees .puces li { padding-right: var(--jules-esp-1); gap: var(--jules-esp-2); }
+.retirerPuce { min-width: 28px; min-height: 28px; border: 0; border-radius: var(--jules-radius-petit); background: transparent; color: var(--jules-texte-2); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.retirerPuce:hover, .retirerPuce:focus-visible { background: var(--jules-surface-2); color: var(--jules-erreur-texte); }
+.ajoutCompetence { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: flex-end; }

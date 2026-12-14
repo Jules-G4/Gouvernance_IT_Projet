@@ -68,7 +68,7 @@ export async function offrePublique(reference: unknown, jour: string = dateDuJou
 // ---------------------------------------------------------------------------
 /** `taille` : taille réelle du contenu reçu ; `octets` peut être vide si le fichier dépasse la limite (il n'est alors pas lu). */
 export interface FichierDepose { nom: string; type: string; octets: Uint8Array; taille?: number }
-export interface EntreeDepot { jeton: unknown; piege: unknown; saisie: Record<string, unknown>; fichier: FichierDepose | null; /** D-208 : documents complémentaires facultatifs. */ documents?: { genre: GenreDocument; fichier: FichierDepose }[]; ip: string }
+export interface EntreeDepot { jeton: unknown; piege: unknown; saisie: Record<string, unknown>; fichier: FichierDepose | null; /** D-208 : documents complémentaires facultatifs. */ documents?: { genre: GenreDocument; fichier: FichierDepose }[]; /** D-417 : compétences confirmées par le candidat (déjà assainies) ; null/absent = analyse serveur du PDF. */ competences?: string[] | null; ip: string }
 export type ResultatDepot =
   | { statut: "recu"; intitule: string; quand: { date: string; heure: string }; reference: string }
   | { statut: "champs"; erreurs: ErreursDepot & { cv?: string } & Record<string, string | undefined>; retireCv: boolean }
@@ -187,7 +187,11 @@ async function traiter(e: EntreeDepot, secret: string, o: OptionsDepot): Promise
       }
     }
     // D-185 : compétences repérées dans le CV déposé (au mieux : un échec n'empêche jamais le dépôt)
-    if (res.id) await analyserCvCarte(String(res.id), null, "Système (analyse du CV déposé)");
+    // D-417 : si le candidat a vérifié la liste, seule cette liste est enregistrée (même vide : jamais d'ajout par le serveur)
+    if (res.id && e.competences) {
+      const rc = await a.rpc("rec_enregistrer_analyse_cv", { p_carte: res.id, p_statut: e.competences.length > 0 ? "lu" : "aucune", p_competences: e.competences, p_auteur: null, p_libelle: "Candidat (compétences confirmées au dépôt)" });
+      if (rc.error || (rc.data as { ok?: boolean } | null)?.ok !== true) await analyserCvCarte(String(res.id), null, "Système (analyse du CV déposé)"); // repli : jamais de candidature sans analyse
+    } else if (res.id) await analyserCvCarte(String(res.id), null, "Système (analyse du CV déposé)");
     return { statut: "recu", intitule: String(res.intitule), quand: utcVersParis(String(res.enregistre_le ?? new Date(maintenant).toISOString())), reference };
   } catch {
     return { statut: "probleme" };
