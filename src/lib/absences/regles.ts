@@ -18,7 +18,9 @@ export type TypeAbsence =
   // RG-GTA-176 (D-186) : télétravail, double accord (manager puis RH), aucun solde touché
   | "TELETRAVAIL"
   // RG-GTA-179 (D-187) : six types « situations particulières », sans solde ; paternité supplémentaire → PATERNITE, délai de route → NAISSANCE_ADOPTION
-  | "CONGE_PATHOLOGIQUE" | "MECENAT" | "ASSOCIATION" | "CONGE_EXCEPTIONNEL" | "INSTANCES_REPRESENTATIVES" | "DELEGATION";
+  | "CONGE_PATHOLOGIQUE" | "MECENAT" | "ASSOCIATION" | "CONGE_EXCEPTIONNEL" | "INSTANCES_REPRESENTATIVES" | "DELEGATION"
+  // RG-GTA-184 (retour Marie-Lou 14/12) : demande spéciale quand le solde de CP est insuffisant ; aucun solde touché, le valideur apprécie
+  | "CONGE_N1";
 
 /**
  * Circuit « RH » (RG-GTA-61, D-168) : Maladie et Accident du travail ou de trajet sont PRIS EN COMPTE par le RH désigné, jamais refusés
@@ -32,6 +34,7 @@ export const circuitRh = (t: TypeAbsence | "" | null | undefined): boolean =>
 export const TYPES_FREQUENTS: readonly TypeAbsence[] = ["CP", "RTT", "Maladie", "TELETRAVAIL", "ANR"];
 /** Onglet « Situations particulières » (RG-GTA-180) : les situations rares, regroupées par famille métier. */
 export const FAMILLES_PARTICULIERES: readonly { code: string; libelle: string; types: readonly TypeAbsence[] }[] = [
+  { code: "conges", libelle: "Congés", types: ["CONGE_N1"] },
   { code: "famille", libelle: "Famille", types: ["NAISSANCE_ADOPTION", "PATERNITE", "EVENEMENT_FAMILIAL", "PROCHE_AIDANT", "DEUIL_ENFANT", "CONGE_PATHOLOGIQUE"] },
   { code: "sante", libelle: "Santé et accident", types: ["ACCIDENT_TRAVAIL"] },
   { code: "engagement", libelle: "Engagement", types: ["RESERVE", "MECENAT", "ASSOCIATION", "CONGE_EXCEPTIONNEL"] },
@@ -138,7 +141,7 @@ export const periodeDe = (e: Pick<EntreeDemande, "debut" | "fin" | "debutApresMi
 /**
  * Contrôles BLOQUANTS d'un envoi, dans l'ordre de RG-GTA-65 ; on renvoie le premier message rencontré.
  * (a) champs obligatoires ; (b) fin ≥ début ; (c) bornes 2026-2027 ; (d) type autorisé ; (e) période du contrat ;
- * (f) passé ; (g) durée > 0 ; (h) chevauchement. Puis l'alerte NON bloquante de solde (RG-GTA-69).
+ * (f) passé ; (g) durée > 0 ; (h) chevauchement. Puis le solde prévisionnel, BLOQUANT (RG-GTA-184).
  * Le commentaire (255 caractères) est contrôlé juste après les champs obligatoires.
  */
 export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatControle {
@@ -185,13 +188,15 @@ export function controlerEnvoi(e: EntreeDemande, c: ContexteControle): ResultatC
   }
   // Alerte de la réserve, non bloquante (RG-GTA-174)
   const alerteReserve = type === "RESERVE" ? alerteReserveCumul(e, c.existantes) : null;
-  // Alerte de solde, non bloquante (CP et RTT seulement)
+  // Solde (CP et RTT seulement) : BLOQUANT dès la saisie (RG-GTA-184, retour Marie-Lou du 14/12/2026 ; remplace l'alerte de RG-GTA-69).
+  // Le solde prévisionnel tient compte des demandes déjà En attente du même type. Un brouillon n'est pas contrôlé.
   const sType = typeDeduitSolde(type);
   if (sType) {
     const solde = sType === "cp" ? c.soldes.cp : c.soldes.rtt;
     if (solde !== null) {
       const prev = soldePrevisionnel(solde, c.existantes, type as "CP" | "RTT");
-      return { ok: true, duree, soldePrevisionnel: prev, alerte: duree > prev ? { type: type as "CP" | "RTT", soldePrevisionnel: prev, duree } : null, alerteReserve };
+      if (duree > prev) return erreur("solde_insuffisant", M.soldeInsuffisantSaisie(type, prev, duree));
+      return { ok: true, duree, soldePrevisionnel: prev, alerte: null, alerteReserve };
     }
   }
   return { ok: true, duree, alerte: null, soldePrevisionnel: null, alerteReserve };

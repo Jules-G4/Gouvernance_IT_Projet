@@ -19,7 +19,7 @@ import CarteFaireMaintenant from "@/components/accueil/CarteFaireMaintenant";
 import { composerCarte, sourceDemandesManager } from "@/lib/accueil-faire-maintenant";
 import { envoyerDemande, type ContexteAbs, type DemandeLigne } from "@/lib/absences/services";
 import { tableauDeBord, type TableauDeBord, type TableauDeBordVide } from "@/lib/tableau-de-bord/services";
-import { contexteAbs, fabriquerDepotAbs, type EtatAbs, avecArret } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, type EtatAbs, avecArret, envoyerSoldeRetabli } from "./aides-absences";
 
 const J = "2026-12-15";
 const monde = (modifs = {}) => {
@@ -61,7 +61,7 @@ describe("TB-01 en mode intégré à l'accueil (D-094) : mêmes chiffres, le bon
     etat.maintenant = "2026-12-14T10:00:00.000Z";
     await envoyerDemande(ctx(1004, "2026-12-14"), saisie(), "envoyer");
     etat.maintenant = "2026-12-15T10:00:00.000Z";
-    await envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer");
+    await envoyerSoldeRetabli(etat, 1009, () => envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer"));
     poser(etat, 1010, "2026-12-18", "2026-12-18", { type: "RTT" });
     const complet = await page(ctx(1002), "Adrien");
     const integre = await pageIntegree(ctx(1002));
@@ -92,7 +92,7 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     etat.maintenant = "2026-12-14T10:00:00.000Z";
     await envoyerDemande(ctx(1004, "2026-12-14"), saisie(), "envoyer");
     etat.maintenant = "2026-12-15T10:00:00.000Z";
-    await envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer");
+    await envoyerSoldeRetabli(etat, 1009, () => envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer"));
     poser(etat, 1010, "2026-12-18", "2026-12-18", { type: "RTT" });
     const html = await page(ctx(1002), "Adrien");
     expect(html).toContain("Salut Adrien !");

@@ -296,3 +296,13 @@ export const avecArret = <T extends { type?: unknown; debut?: unknown; arretProl
   s.type === "Maladie" && s.arretProlongation === undefined
     ? { ...s, arretProlongation: "non", arretDateEffet: String(s.debut), arretSortieAutorisee: "oui" }
     : s;
+
+/**
+ * RG-GTA-184 : le serveur refuse désormais d'envoyer une demande dépassant le solde. Pour tester ce qui arrive APRÈS (validation refusée
+ * par solde insuffisant, cartes, comptes), on crée la demande avec un solde confortable puis on rétablit le solde d'origine.
+ */
+export async function envoyerSoldeRetabli<T>(etat: { soldes: Map<number, { cp: number | null; rtt: number | null }> }, id: number, envoi: () => Promise<T>): Promise<T> {
+  const avant = etat.soldes.get(id);
+  if (avant) etat.soldes.set(id, { cp: 99, rtt: 99 });
+  try { return await envoi(); } finally { if (avant) etat.soldes.set(id, avant); }
+}

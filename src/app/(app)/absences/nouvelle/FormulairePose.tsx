@@ -347,14 +347,15 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       {controle && controle.ok && controle.alerteReserve && (
         <Banniere statut="attention" icone="attention">{M.alerteReserve(controle.alerteReserve.annee, controle.alerteReserve.total)}</Banniere>
       )}
-      {alerte && (
-        <Banniere statut="attention" icone="attention">{M.alerteSolde(type, alerte.soldePrevisionnel, alerte.duree)}</Banniere>
+      {/* RG-GTA-184 : solde insuffisant = blocage dès la saisie (le serveur contrôle de nouveau à l'envoi) */}
+      {controle && !controle.ok && controle.code === "solde_insuffisant" && (
+        <Banniere statut="erreur"><p>{controle.message}</p></Banniere>
       )}
       {sansValideur && !indispo && <Banniere statut="attention"><p>{M.aucunValideur}</p></Banniere>}
       {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
 
       <div className={s.barreEnvoi}>
-        <Bouton type="submit" pleineLargeur disabled={enCours || !debut || !fin || sansValideur && !indispo}>{libelleBouton}</Bouton>
+        <Bouton type="submit" pleineLargeur disabled={enCours || !debut || !fin || (sansValideur && !indispo) || (controle !== null && !controle.ok && controle.code === "solde_insuffisant")}>{libelleBouton}</Bouton>
         <Bouton type="button" variante="discret" pleineLargeur disabled={enCours || !debut || !fin} onClick={() => void soumettre("brouillon")}>{ECRAN.brouillonBouton}</Bouton>
       </div>
 

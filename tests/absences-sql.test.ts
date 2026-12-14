@@ -45,12 +45,12 @@ beforeAll(async () => {
 afterAll(async () => { await db.close(); });
 
 describe("Migration des absences : référentiels fixes (RG-GTA-52, 59, 73)", () => {
-  it("RG-GTA-59, 163 : 22 types (5 d'origine, 10 de D-150, le télétravail de D-186 et 6 situations particulières de D-187), seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
+  it("RG-GTA-59, 163 : 23 types (CONGE_N1 de RG-GTA-184, 5 d'origine, 10 de D-150, le télétravail de D-186 et 6 situations particulières de D-187), seuls CP et RTT touchent un solde, la Maladie n'est pas refusable", async () => {
     const t = await q("select code, solde_deduit, refusable from types_absence order by code");
-    expect(t).toHaveLength(22);
+    expect(t).toHaveLength(23);
     expect(t.find((x) => x.code === "CP")?.solde_deduit).toBe("cp");
     expect(t.find((x) => x.code === "RTT")?.solde_deduit).toBe("rtt");
-    expect(t.filter((x) => x.solde_deduit === null).map((x) => x.code).sort()).toEqual(["ACCIDENT_TRAVAIL", "ANR", "ASSOCIATION", "Autre", "CONGE_EXCEPTIONNEL", "CONGE_PATHOLOGIQUE", "DELEGATION", "DEUIL_ENFANT", "EVENEMENT_FAMILIAL", "HEURES_SYNDICALES", "INSTANCES_REPRESENTATIVES", "JOURNEE_ECOLE", "MECENAT", "Maladie", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "RESERVE", "REVISION", "TELETRAVAIL"]);
+    expect(t.filter((x) => x.solde_deduit === null).map((x) => x.code).sort()).toEqual(["ACCIDENT_TRAVAIL", "ANR", "ASSOCIATION", "Autre", "CONGE_EXCEPTIONNEL", "CONGE_N1", "CONGE_PATHOLOGIQUE", "DELEGATION", "DEUIL_ENFANT", "EVENEMENT_FAMILIAL", "HEURES_SYNDICALES", "INSTANCES_REPRESENTATIVES", "JOURNEE_ECOLE", "MECENAT", "Maladie", "NAISSANCE_ADOPTION", "PATERNITE", "PROCHE_AIDANT", "RESERVE", "REVISION", "TELETRAVAIL"]);
     expect(t.find((x) => x.code === "Maladie")?.refusable).toBe(false);
   });
   it("RG-GTA-52, 53 : 22 jours fériés dont les lundis de Pentecôte 2026 et 2027", async () => {
