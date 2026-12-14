@@ -1033,9 +1033,6 @@ export const FAIRE = {
   importRejets: (n: number) => `Le dernier import a rejeté ${n} ${pluriel(n, "ligne", "lignes")}.`,
   lienRapport: "Voir le rapport",
   // D-141 : tâches propres au RH et au manager, case « C'est fait » (RG-GTA-150 à 153)
-  entretiensRecrutement: (n: number, prochain: string) =>
-    `${n} ${pluriel(n, "entretien", "entretiens")} de recrutement dans les 7 prochains jours (prochain : ${prochain}).`,
-  lienCalendrier: "Ouvrir le calendrier",
   onboardings: (n: number) => (n > 1 ? `${n} onboardings sont à clôturer.` : "1 onboarding est à clôturer."),
   lienOnboarding: "Voir les onboardings",
   cocher: (texte: string) => `C'est fait : masquer « ${texte} »`,

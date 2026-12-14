@@ -25,7 +25,7 @@ import { rappelsCollaborateur, resumeAccueil } from "@/lib/absences/services";
 import { listeEntretiens } from "@/lib/entretiens/entretien";
 import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { donneesBannieres } from "@/lib/donnees-import";
-import { nbNouvellesCandidatures, offresAvecNouveaux, rappelEntretiens } from "@/lib/recrutement/entretiens";
+import { nbNouvellesCandidatures, offresAvecNouveaux } from "@/lib/recrutement/entretiens";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { listeOffres } from "@/lib/recrutement/offres";
 import { decisionsRecentesDemandes, nbDemandesEnAttente } from "@/lib/recrutement/demandes";
@@ -35,7 +35,7 @@ import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
-  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEntretiensRecrutement, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, lignesArrivees, ligneAlertesPa, ligneMaterielEnRetard, ligneCooptations, ligneDemandesJules, ligneQuestionnaireIntegration, ligneParrainage, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
+  aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, lignesArrivees, ligneAlertesPa, ligneMaterielEnRetard, ligneCooptations, ligneDemandesJules, ligneQuestionnaireIntegration, ligneParrainage, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
   lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
   type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
@@ -88,8 +88,6 @@ const sourceRecrutementRh = (ordre: number) => proteger(async () => {
   }
   return sourceOk(lignes);
 });
-/** RG-GTA-151 : entretiens de recrutement des 7 prochains jours (RH : tous ; manager : ses offres). */
-const sourceEntretiensRecrutement = (ordre: number) => proteger(async () => sourceOk([ligneEntretiensRecrutement(await rappelEntretiens(await ctxRec()), ordre)]));
 /** RG-GTA-152 : onboardings à clôturer (mêmes droits que la liste des onboardings). */
 const sourceOnboardings = (ordre: number) => proteger(async () => {
   const ctx = await ctxRec();
@@ -200,7 +198,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return r.statut === "ok" ? sourceDemandesManager(r) : sourcePanne;
     });
     // Ordre : absences à valider (1), entretiens annuels à conduire (2), candidatures (3), entretiens de recrutement (4), onboardings (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceEntretiensRecrutement(4), sourceArrivees(5), sourceDecisionsDemandes(), sourceParrainage(), sourceGrillesEnRetard()]) }; // D-248 : plus de ligne d'onboarding pour le manager
+    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceArrivees(5), sourceDecisionsDemandes(), sourceParrainage(), sourceGrillesEnRetard()]) }; // D-248 : plus de ligne d'onboarding pour le manager
   }
   if (vue === "rh" && profil === "RH_ADMIN") {
     const d = demandes ?? await proteger(async () => {
@@ -208,7 +206,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceEntretiensRecrutement(4), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard(), sourceFavorisManager()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard(), sourceFavorisManager()]) };
   }
   return { etat: "aucune" };
 }
