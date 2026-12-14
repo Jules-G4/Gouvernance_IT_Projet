@@ -186,9 +186,6 @@
 .pileGrand section { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-5); gap: var(--jules-esp-4); }
 .pileGrand section h3 { font-size: var(--jules-t-md); }
 
-/* Le menu ⋯ ouvert passe devant les boutons des lignes suivantes (il était coupé par « Ouvrir ») */
-.actionsTableau:has([role="menu"]) { position: relative; z-index: 30; }
-.actionsTableau [role="menu"] { background: var(--jules-blanc); }
 
 /* Objectif en cours de saisie : une carte, des étiquettes visibles, le mode de suivi en boutons */
 .carteObjectif { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); background: var(--jules-blanc); }
@@ -214,3 +211,11 @@
 .enteteGrand .tuile { padding: var(--jules-esp-2) var(--jules-esp-3); }
 .enteteGrand .tuile dd { font-size: var(--jules-t-md); }
 @media (max-width: 520px) { .enteteEntretien .tuiles { grid-template-columns: 1fr; } }
+
+/* Menu ⋯ en portail : au-dessus de tout, jamais coupé par le tableau */
+.menuPortailRacine { display: inline-flex; }
+.menuPortailListe { position: fixed; z-index: 1000; min-width: 200px; margin: 0; padding: var(--jules-esp-2); list-style: none; display: flex; flex-direction: column; gap: var(--jules-esp-1); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); }
+.menuPortailEntree { display: flex; align-items: center; width: 100%; min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: none; border: 0; border-radius: var(--jules-radius-champ); color: var(--jules-brun); font: inherit; font-weight: var(--jules-poids-action); text-align: left; cursor: pointer; }
+.menuPortailEntree:hover:not(:disabled) { background: var(--jules-surface-2); }
+.menuPortailEntree:disabled { color: var(--jules-texte-2); cursor: not-allowed; }
+.menuPortailDanger { color: var(--jules-erreur-texte); }
