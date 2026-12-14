@@ -258,6 +258,18 @@ function creerDepot(): DepotAbsences {
     creerDelegation: (a) =>
       rpc("creer_delegation", { p_delegant: a.delegant, p_delegataire: a.delegataire, p_debut: a.debut, p_fin: a.fin, p_auteur_libelle: a.auteurLibelle }),
     revoquerDelegation: (a) => rpc("revoquer_delegation", { p_id: a.id, p_auteur: a.auteur, p_auteur_libelle: a.auteurLibelle }),
+    async enregistrerRegularisationRh(a) {
+      const { data, error } = await admin().from("regularisations_rh").insert({
+        id_collaborateur: a.idCollaborateur, code: a.code, date_effet: a.dateEffet, valeur: a.valeur, unite: a.unite, motif: a.motif, auteur_id: a.auteur, auteur_libelle: a.auteurLibelle,
+      }).select("id").single();
+      if (error || !data) throw erreurService(error, "regularisations_rh");
+      return { id: String(data.id) };
+    },
+    async regularisationsRh(limite) {
+      const { data, error } = await admin().from("regularisations_rh").select("id, id_collaborateur, code, date_effet, valeur, unite, motif, auteur_libelle, cree_le").order("cree_le", { ascending: false }).limit(limite);
+      if (error) throw erreurService(error, "regularisations_rh");
+      return (data ?? []).map((r) => ({ id: String(r.id), idCollaborateur: Number(r.id_collaborateur), code: String(r.code), dateEffet: String(r.date_effet), valeur: r.valeur === null ? null : Number(r.valeur), unite: String(r.unite), motif: String(r.motif), auteurLibelle: String(r.auteur_libelle), creeLe: String(r.cree_le) }));
+    },
     async tracer(auteur, auteurLibelle, idDemande, raison) {
       // Une trace manquée ne doit jamais bloquer ni faire échouer le refus (aucun texte libre n'y est écrit)
       try {

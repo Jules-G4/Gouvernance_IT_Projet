@@ -22,7 +22,7 @@ import FicheClient from "@/app/(app)/collaborateurs/[id]/FicheClient";
 import { lireFiche } from "@/lib/collaborateurs/services";
 import { absencesDeLaFiche, creerDelegation, decider, demandesAValider, ecranDelegation, envoyerDemande, mesAbsences, preparerPose } from "@/lib/absences/services";
 import { baseDepuisCsv, contexteDe } from "./aides-collaborateurs";
-import { contexteAbs, fabriquerDepotAbs, avecArret } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, avecArret, envoyerSoldeRetabli } from "./aides-absences";
 
 const ok = <T extends { statut: string }>(r: T) => { expect(r.statut).toBe("ok"); return r as Extract<T, { statut: "ok" }>; };
 const saisie = (p = {}) => avecArret({ type: "CP", debut: "2026-12-21", fin: "2026-12-23", debutApresMidi: false, finAMidi: false, commentaire: "", ...p });
@@ -58,7 +58,7 @@ describe("Écrans des absences", () => {
   });
   it("A-07 : 1009 (CP 1,7) : alerte de solde insuffisant visible par le valideur", async () => {
     const m = fabriquerDepotAbs();
-    ok(await envoyerDemande(contexteAbs(m.depot, 1009, "2026-12-15"), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer"));
+    ok(await envoyerSoldeRetabli(m.etat, 1009, () => envoyerDemande(contexteAbs(m.depot, 1009, "2026-12-15"), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer")));
     const r = ok(await demandesAValider(contexteAbs(m.depot, 1002, "2026-12-15")));
     const html = renderToString(<AValiderClient cartes={r.cartes} remplacements={[]} repli={[]} rh={false} />);
     expect(html).toContain("Solde insuffisant (1,7 j pour 2 j)");

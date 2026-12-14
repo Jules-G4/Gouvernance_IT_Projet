@@ -1,0 +1,26 @@
+// RG-GTA-185 : panneau latéral de demande
+import { vi, describe, expect, it } from "vitest";
+vi.mock("@/app/(app)/absences/actions", () => ({ actionEnvoyer: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/" }));
+import { renderToString } from "react-dom/server";
+import PanneauDemande, { soldeInsuffisantPour } from "@/components/absences/PanneauDemande";
+
+const d = { contrat: "CDI", cp: 1.7, rtt: 2, enAttente: [] };
+describe("RG-GTA-185 panneau de demande", () => {
+  it("grise CP quand le solde prévisionnel est insuffisant, pas RTT ni Télétravail", () => {
+    expect(soldeInsuffisantPour("CP", 2, d)).toBe(true);
+    expect(soldeInsuffisantPour("RTT", 2, d)).toBe(false);
+    expect(soldeInsuffisantPour("TELETRAVAIL", 5, d)).toBe(false);
+  });
+  it("tient compte des demandes déjà en attente", () => {
+    const e = { ...d, cp: 3, enAttente: [{ type: "CP" as const, debut: "2026-12-14", fin: "2026-12-15", debutApresMidi: false, finAMidi: false }] };
+    expect(soldeInsuffisantPour("CP", 2, e)).toBe(true);
+  });
+  it("affiche les types fréquents, jamais Maladie, et le lien vers le formulaire complet", () => {
+    const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-17" as never} donnees={d} onFait={() => {}} />).replaceAll("<!-- -->", "");
+    expect(h).toContain("Solde insuffisant");
+    expect(h).toContain("Télétravail");
+    expect(h).not.toContain("Maladie");
+    expect(h).toContain("/absences/nouvelle?debut=2026-12-16&amp;fin=2026-12-17");
+  });
+});

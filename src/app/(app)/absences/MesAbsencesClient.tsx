@@ -14,6 +14,7 @@ import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
 import { circuitRh } from "@/lib/absences/regles";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
 import { ALT_JULES, BASE_PAS_A_JOUR } from "@/lib/libelles";
+import SoldeALaDate from "@/components/absences/SoldeALaDate";
 import CalendrierMesAbsences, { type MarqueAbsence } from "@/components/absences/CalendrierMesAbsences";
 import SectionRepliable from "./SectionRepliable";
 import { actionAnnuler, actionSupprimerBrouillon } from "./actions";
@@ -114,12 +115,21 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
             <CarteCompteur titre="RTT" chiffre={soldeTexte(d.soldes.rtt ?? 0)} note={(d.soldes.rtt ?? 0) < 0 ? ECRAN.soldeNegatif : ECRAN.joursOuvres} statut={(d.soldes.rtt ?? 0) < 0 ? "erreur" : undefined} icone={(d.soldes.rtt ?? 0) < 0 ? "attention" : undefined} />
           </div>
           <p className={s.soldeInfo}>{ECRAN.soldesNote}</p>
+          {aujourdhui && (
+            <SoldeALaDate
+              cp={d.soldes.cp ?? 0} rtt={d.soldes.rtt ?? 0} aujourdhui={aujourdhui as never}
+              enAttente={d.aVenir.filter((l) => l.statut === "en_attente").map((l) => ({ type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi }))}
+            />
+          )}
         </div>
       ) : (
         <div id="solde"><Carte><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></Carte></div>
       )}
 
-      {aujourdhui && <CalendrierMesAbsences marques={marques} aujourdhui={aujourdhui as never} peutPoser={peutPoser} />}
+      {aujourdhui && <CalendrierMesAbsences
+        marques={marques} aujourdhui={aujourdhui as never} peutPoser={peutPoser}
+        panneau={salarie ? { contrat: d.contrat, cp: d.soldes.cp, rtt: d.soldes.rtt, enAttente: d.aVenir.filter((l) => l.statut === "en_attente").map((l) => ({ type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi })) } : undefined}
+      />}
 
       {vide && (
         <JulesState

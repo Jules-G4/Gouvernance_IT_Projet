@@ -139,7 +139,8 @@ describe("RG-GTA-62 : écran sans dépôt de fichier, avec le message de rappel"
   it("le formulaire « Faire une demande d'absence » n'a aucun champ fichier et le rappel de l'arrêt de travail est écrit dans les libellés", () => {
     const racine = path.resolve(__dirname, "..", "src");
     const formulaire = readFileSync(path.join(racine, "app/(app)/absences/nouvelle/FormulairePose.tsx"), "utf8");
-    expect(formulaire).not.toMatch(/type="file"|type=\{"file"\}|FormData|ZoneDepot/);
+    // RG-GTA-181 : le justificatif se joint dès la saisie via le composant commun ChampFichier (déposé par le même service, RG-GTA-166)
+    expect(formulaire).not.toMatch(/type="file"|type=\{"file"\}|ZoneDepot/);
     const libelles = readFileSync(path.join(racine, "lib/absences/ecrans.ts"), "utf8") + readFileSync(path.join(racine, "lib/absences/messages.ts"), "utf8");
     expect(libelles).toContain("arrêt de travail");
     expect(libelles).toContain("48 heures");

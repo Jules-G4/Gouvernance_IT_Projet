@@ -13,7 +13,7 @@ test("RH : le registre des droits est dans la fiche d'une candidature (Kanban, o
   const offre = page.locator('a[href^="/recrutement/offres/"]:visible').first(); // D-405 : le bloc « À faire » est replié, ses liens sont masqués
   test.skip(!(await offre.count()), "aucune offre");
   await offre.click();
-  const carte = page.getByText(/Reçue le/).first();
+  const carte = page.locator('button[class*="carteNom"]').first(); // le nom ouvre la fiche
   test.skip(!(await carte.count()), "aucune carte");
   await carte.click();
   await expect(page.getByRole("tab", { name: "Dossier" })).toBeVisible({ timeout: 20000 });
@@ -23,7 +23,7 @@ test("RH : le registre des droits est dans la fiche d'une candidature (Kanban, o
 test("RH : sur la fiche Onboarding, les onglets sont au-dessus du bloc d'informations", async ({ page }) => {
   await seConnecter(page, "rh");
   await page.goto("/onboarding");
-  const lien = page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /départs/i }).first();
+  const lien = page.locator('a[href^="/onboarding/"]:not([href*="/departs"])').first();
   test.skip(!(await lien.count()), "aucun onboarding");
   await lien.click();
   const onglet = page.getByRole("tab", { name: "Checklist" });

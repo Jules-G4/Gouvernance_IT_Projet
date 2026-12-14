@@ -10,7 +10,7 @@ import {
   blocAbsents, blocAlertes, blocDemandes, blocEffectif, blocJours, blocSolde, preparerExportTableau, tableauDeBord, PAGE_JOURS,
   type TableauDeBord,
 } from "@/lib/tableau-de-bord/services";
-import { contexteAbs, fabriquerDepotAbs, type EtatAbs, avecArret } from "./aides-absences";
+import { contexteAbs, fabriquerDepotAbs, type EtatAbs, avecArret, envoyerSoldeRetabli } from "./aides-absences";
 
 const J = "2026-12-15";
 const monde = (modifs = {}) => {
@@ -147,7 +147,7 @@ describe("RG-GTA-118 : alertes visibles dès la connexion", () => {
     etat.maintenant = "2026-12-14T10:00:00.000Z";
     await envoyerDemande(ctx(1004, "2026-12-14"), saisie(), "envoyer");
     etat.maintenant = "2026-12-15T10:00:00.000Z";
-    await envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer");
+    await envoyerSoldeRetabli(etat, 1009, () => envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer"));
     const r = await tdb(ctx(1002));
     expect(r.alertes!.enAttente).toEqual({ nombre: 2, plusAncienneLe: "2026-12-14" });
     const c1009 = r.demandes!.find((c) => c.demandeur.id === 1009)!;
@@ -155,9 +155,9 @@ describe("RG-GTA-118 : alertes visibles dès la connexion", () => {
     expect(r.demandes).toHaveLength(2);
   });
   it("RG-GTA-126 point 3 : le compteur de l'alerte, la liste et le compteur du menu sont le même nombre", async () => {
-    const { ctx } = monde();
+    const { ctx, etat } = monde();
     await envoyerDemande(ctx(1004), saisie(), "envoyer");
-    await envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer");
+    await envoyerSoldeRetabli(etat, 1009, () => envoyerDemande(ctx(1009), saisie({ debut: "2027-01-04", fin: "2027-01-05" }), "envoyer"));
     const r = await tdb(ctx(1002));
     expect(r.alertes!.enAttente!.nombre).toBe(r.demandes!.length);
   });
@@ -192,9 +192,9 @@ describe("RG-GTA-118 : alertes visibles dès la connexion", () => {
 
 describe("RG-GTA-119 : demandes à valider", () => {
   it("1094 voit la carte de 1001 et pas celle de 1004 ; 1002 l'inverse (périmètre de valideur, indépendant du filtre)", async () => {
-    const { ctx } = monde();
+    const { ctx, etat } = monde();
     await envoyerDemande(ctx(1004), saisie(), "envoyer");
-    await envoyerDemande(ctx(1001), saisie({ debut: "2026-12-22", fin: "2026-12-22" }), "envoyer");
+    await envoyerSoldeRetabli(etat, 1001, () => envoyerDemande(ctx(1001), saisie({ debut: "2026-12-22", fin: "2026-12-22" }), "envoyer"));
     for (const perimetre of ["equipes", "ligne"]) {
       const a = (await tdb(ctx(1094), { perimetre })).demandes!.map((c) => c.demandeur.id);
       expect(a).toEqual([1001]);

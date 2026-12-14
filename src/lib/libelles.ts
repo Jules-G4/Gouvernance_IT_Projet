@@ -1022,6 +1022,7 @@ export const FAIRE = {
   arretsAnomalie: (n: number) => (n > 1 ? `${n} arrêts maladie dépassent 184 jours continus : anomalie à traiter.` : "1 arrêt maladie dépasse 184 jours continus : anomalie à traiter."), // D-153
   paternitesNonAccolees: (n: number) => (n > 1 ? `${n} congés de paternité ne sont pas accolés au congé de naissance : anomalie à traiter.` : "1 congé de paternité n'est pas accolé au congé de naissance : anomalie à traiter."), // RG-GTA-175
   demandesATraiter: (n: number) => (n > 1 ? `${n} demandes d'absence attendent ta décision.` : "1 demande d'absence attend ta décision."),
+  demandesEnRetard: (n: number) => (n > 1 ? `${n} demandes d'absence attendent ta décision depuis plus d'une semaine.` : "1 demande d'absence attend ta décision depuis plus d'une semaine."),
   lienDemandes: "Voir les demandes",
   candidatures: (n: number) => (n > 1 ? `${n} candidatures attendent dans « Nouveau ».` : "1 candidature attend dans « Nouveau »."),
   lienTableau: "Voir le tableau",

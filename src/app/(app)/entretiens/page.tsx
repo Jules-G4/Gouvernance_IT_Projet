@@ -5,7 +5,7 @@
  */
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Banniere, EtatVide } from "@/components/ui/base";
+import { Banniere, EnTetePage, EtatVide } from "@/components/ui/base";
 import CampagnesClient from "@/components/entretiens/CampagnesClient";
 import ExportEquipe from "@/components/entretiens/ExportEquipe";
 import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
@@ -98,7 +98,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
         </div>
       );
     }
-    return <><div className={s.entete}><h1>Entretiens</h1></div><OngletsEntretiens actif={onglet} disponibles={dispo} />{contenu}</>;
+    return <><EnTetePage titre="Entretiens" /><OngletsEntretiens actif={onglet} disponibles={dispo} />{contenu}</>;
   } catch {
     return pageErreurRec();
   }

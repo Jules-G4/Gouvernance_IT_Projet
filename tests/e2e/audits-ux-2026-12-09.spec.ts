@@ -40,7 +40,7 @@ test.describe("Onboarding (D-355)", () => {
   test("RH : une fiche d'onboarding a son sommaire d'ancres", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/onboarding");
-    const lien = page.locator('a[href^="/onboarding/"]').filter({ hasNotText: /départs/i }).first();
+    const lien = page.locator('a[href^="/onboarding/"]:not([href*="/departs"])').first();
     test.skip(!(await lien.count()), "aucun onboarding dans la base de démo");
     await lien.click();
     // D-388 : les ancres sont remplacées par des onglets

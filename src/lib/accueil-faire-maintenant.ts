@@ -263,13 +263,15 @@ export function sourceDemandesManager(d: { vide: boolean; alertes?: { enAttente:
 }
 
 /** RH : demandes à valider (RH désigné, délégataire ou repli), comptées sans nommer personne ni le type (la Maladie y est comptée, pour lui seul). */
-export function sourceDemandesRh(r: { aValider: number | null; arretsAVerifier?: number | null; arretAVerifierId?: string | null; arretsEnAnomalie?: number | null; paternitesNonAccolees?: number | null } | null): SourceFaire {
+export function sourceDemandesRh(r: { aValider: number | null; enRetard?: number | null; arretsAVerifier?: number | null; arretAVerifierId?: string | null; arretsEnAnomalie?: number | null; paternitesNonAccolees?: number | null } | null): SourceFaire {
   if (r === null) return sourcePanne;
   const n = r.aValider;
   const arrets = r.arretsAVerifier;
   const anomalies = r.arretsEnAnomalie;
   const paternites = r.paternitesNonAccolees;
   return sourceOk([
+    // RG-GTA-183 : relance du valideur au bout d'une semaine ; un nombre, jamais un nom
+    r.enRetard && r.enRetard > 0 ? { id: "demandes-en-retard", ordre: 1, nombre: r.enRetard, texte: FAIRE.demandesEnRetard(r.enRetard), lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes } } : null,
     n && n > 0 ? { id: "demandes-a-valider", ordre: 2, nombre: n, texte: FAIRE.demandesATraiter(n), lien: { href: "/absences/a-valider", libelle: FAIRE.lienDemandes } } : null,
     // RG-GTA-166 : sans nom ni type ; le détail s'ouvre depuis la liste. Jamais dans l'accueil du manager.
     arrets && arrets > 0 ? { id: "arrets-a-verifier", ordre: 2, nombre: arrets, texte: FAIRE.arretsAVerifier(arrets), lien: { href: r.arretAVerifierId && arrets === 1 ? `/absences/demande/${r.arretAVerifierId}` : "/absences/a-valider", libelle: FAIRE.lienDemandes } } : null,

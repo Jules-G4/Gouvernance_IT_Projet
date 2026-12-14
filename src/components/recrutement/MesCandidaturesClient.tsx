@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionRetirerCandidature } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, EtatVide, LienBouton, type Statut } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, EnTetePage, EtatVide, LienBouton, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import type { NomIcone } from "@/components/ui/Icone";
 import type { EtatInterne, LigneMaCandidature } from "@/lib/recrutement/interne";
@@ -43,7 +43,7 @@ export default function MesCandidaturesClient({ lignes, aujourdhui }: { lignes: 
 
   return (
     <div className={s.pile}>
-      <div className={s.entete}><h1>Mes candidatures</h1><div className={s.actions}><LienBouton href="/recrutement" variante="secondaire">Voir les offres ouvertes</LienBouton></div></div>
+      <EnTetePage titre="Mes candidatures" actions={<LienBouton href="/recrutement" variante="secondaire">Voir les offres ouvertes</LienBouton>} />
       {toast && <Toast type="succes" onFermer={() => setToast(null)}>{toast}</Toast>}
       {lignes.length === 0 ? (
         <EtatVide icone="info" titre="Tu n'as encore postulé à aucune offre."><Link href="/recrutement">Voir les offres ouvertes</Link></EtatVide>

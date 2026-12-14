@@ -14,6 +14,12 @@ describe("RG-REC-80 : PDF réels", () => {
     expect(t).toContain("Léa DUPONT");
     expect(detecterCompetences(t, OFFRE)).toEqual(expect.arrayContaining(["Excel", "SIRH", "Paie", "Python"]));
   });
+  // D-416 : PDF générés par ReportLab (filtres [/ASCII85Decode /FlateDecode]), CV de test « illisibles » en production avant correction
+  it.each(["cv-reportlab-ascii85.pdf", "cv-reportlab-ttf.pdf"])("%s : filtres chaînés ASCII85 + Flate lus", async (f) => {
+    const t = await extraireTextePdf(lire(f));
+    expect(t).toContain("Noé DUPONT");
+    expect(detecterCompetences(t, OFFRE)).toEqual(expect.arrayContaining(["Excel", "SIRH", "Paie", "Python"]));
+  });
   it("PDF sans texte ou fichier non PDF : texte vide, sans exception", async () => {
     expect(await extraireTextePdf(new TextEncoder().encode("%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF"))).toBe("");
     expect(await extraireTextePdf(new TextEncoder().encode("pas un pdf"))).toBe("");
