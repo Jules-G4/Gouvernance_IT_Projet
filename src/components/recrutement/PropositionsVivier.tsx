@@ -1,5 +1,6 @@
 "use client";
 /**
+ * D-423 : le nom ouvre la fiche vivier de la personne (fiche minimale : jamais de motif de refus, de note ni d'historique ; actions et droits du vivier inchangés).
  * D-221 : propositions du vivier dans une offre (80 % de correspondance ou plus, personnes jamais vues dans l'offre). « Ajouter à l'offre » = réactivation habituelle :
  * case « intérêt confirmé » obligatoire, contrôles refaits par le serveur et la base. Le pourcentage est une aide à la lecture, il ne décide de rien.
  */
@@ -8,6 +9,7 @@ import { useState } from "react";
 import { actionReactiverVivier } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Choix } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
+import PanneauVivier from "./PanneauVivier";
 import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
 import s from "./recrutement.module.css";
 
@@ -17,6 +19,7 @@ export default function PropositionsVivier({ offreId, propositions }: { offreId:
   const [interet, setInteret] = useState(false);
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [ouverte, setOuverte] = useState<string | null>(null); // D-423 : fiche vivier de la personne proposée (fiche minimale, RG-VIV-05)
   if (propositions.length === 0) return null;
 
   async function ajouter() {
@@ -40,13 +43,14 @@ export default function PropositionsVivier({ offreId, propositions }: { offreId:
       <ul className={s.listePropositions}>
         {propositions.map((p) => (
           <li key={p.id} className={s.ligneProposition}>
-            <span className={s.cellulePrincipale}><strong>{p.prenom} {p.nom}</strong><span className={s.meta}>{p.couvertes.join(", ")}</span></span>
+            <span className={s.cellulePrincipale}><Bouton variante="discret" compact onClick={() => setOuverte(p.id)} aria-label={`Voir la fiche de ${p.prenom} ${p.nom}`}><strong>{p.prenom} {p.nom}</strong></Bouton><span className={s.meta}>{p.couvertes.join(", ")}</span></span>
             <Badge statut="succes">{p.pourcentage} %</Badge>
             <Bouton variante="secondaire" compact onClick={() => { setErreur(null); setInteret(false); setChoisie(p); }}>Ajouter à l&apos;offre</Bouton>
           </li>
         ))}
       </ul>
       </details>
+      {ouverte && <PanneauVivier ficheId={ouverte} onFermer={() => setOuverte(null)} onMessage={() => {}} onChange={() => routeur.refresh()} />}
       {choisie && (
         <FenetreConfirmation titre={`Ajouter ${choisie.prenom} ${choisie.nom} à cette offre ?`} libelleConfirmer="Créer la candidature" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={() => setChoisie(null)} onConfirmer={ajouter}>
           {erreur && <Banniere statut="erreur" role="alert"><p>{erreur}</p></Banniere>}
