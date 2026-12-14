@@ -372,6 +372,10 @@ export interface LigneListe {
   prochaineEtape: string | null; joursSansAction: number | null;
   /** E-05 (RG-ENT-62) : créneau choisi (« AAAA-MM-JJ HH:MM »), vide tant que l'entretien n'est pas planifié ; jamais de contenu d'entretien. */
   dateEntretien?: string | null;
+  /** C-15 : date de clôture de la campagne (AAAA-MM-JJ), pour la carte d'action de la personne évaluée. */
+  dateCloture?: string;
+  /** E-03 (RG-ENT-56) : noms des pistes retenues, seulement pour les entretiens dont la personne connectée est l'évaluateur ou l'évalué ; jamais pour un tiers de la ligne. */
+  pistes?: string[];
 }
 export type Mode = "a_realiser" | "equipe" | "mes";
 
@@ -394,6 +398,9 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
   const cp = new Map((campagnes.data ?? []).map((c) => [c.id as string, c]));
   const choisis = await a.from("entretien_creneaux").select("entretien_id, jour, heure").eq("statut", "choisi").limit(5000);
   const dateDe = new Map((choisis.error ? [] : choisis.data ?? []).map((x) => [x.entretien_id as string, `${x.jour} ${x.heure}`]));
+  const pistesDe = new Map<string, string[]>();
+  const px = await a.from("entretien_pistes").select("entretien_id, piste").limit(5000);
+  if (!px.error) for (const x of px.data ?? []) { const d = dispositifPar(x.piste as string); if (d) pistesDe.set(x.entretien_id as string, [...(pistesDe.get(x.entretien_id as string) ?? []), d.nom]); }
   const lignes = (r.data ?? [])
     .filter((x) => (ids === null || ids.includes(x.id_evalue)) && x.statut !== "non_realise_depart" && (mode === "mes" || x.id_evalue !== ctx.moi.id))  // RG-ENT-28
     .map((x): LigneListe => {
@@ -403,7 +410,8 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
         id: x.id, evalue: nomDe(o, x.id_evalue), evalueId: x.id_evalue, service: o.identites.get(x.id_evalue)?.service ?? "", evaluateur: nomDe(o, x.id_evaluateur), campagne: c.nom, campagneId: x.campagne_id as string, type: LIBELLE_TYPE[c.type_campagne as TypeCampagne],
         statut: x.statut, statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, c.date_cloture, ctx.dateRef), notification,
         prochaineEtape: prochaineEtape(x.statut, !!x.vu_le, o.personnes.get(x.id_evaluateur)?.profil === "MANAGER"),
-        joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef), dateEntretien: dateDe.get(x.id) ?? null,
+        joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef), dateEntretien: dateDe.get(x.id) ?? null, dateCloture: c.date_cloture as string,
+        ...((x.id_evaluateur === ctx.moi.id || x.id_evalue === ctx.moi.id) && pistesDe.has(x.id) ? { pistes: pistesDe.get(x.id) } : {}),
       };
     })
     .sort((p, q2) => Number(p.statut === "signe" || p.statut === "annule") - Number(q2.statut === "signe" || q2.statut === "annule") || p.evalue.localeCompare(q2.evalue, "fr"));

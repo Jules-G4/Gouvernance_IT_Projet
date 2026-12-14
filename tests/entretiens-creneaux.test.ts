@@ -88,4 +88,11 @@ describe("Créneaux : droits et SQL (RG-ENT-62)", () => {
     const apres = await listeEntretiens(m, "a_realiser");
     expect(apres.statut === "ok" && apres.lignes.find((l) => l.id === entretien.id)?.dateEntretien).toBe(`${dans(40)} 10:30`);
   });
+  it("les pistes retenues apparaissent dans la liste pour l'évaluateur et l'évalué seulement (RG-ENT-56)", async () => {
+    await q("insert into entretien_pistes (entretien_id, piste, retenue_par) values ($1, 'bilan', $2)", [entretien.id, entretien.evalue]);
+    const m = await listeEntretiens(ctx(entretien.evaluateur, "MANAGER", "manager"), "a_realiser");
+    expect(m.statut === "ok" && m.lignes.find((l) => l.id === entretien.id)?.pistes?.length).toBeGreaterThan(0);
+    const e = await listeEntretiens(ctx(entretien.evalue, "COLLABORATEUR", "collaborateur"), "mes");
+    expect(e.statut === "ok" && e.lignes.find((l) => l.id === entretien.id)?.pistes?.length).toBeGreaterThan(0);
+  });
 });
