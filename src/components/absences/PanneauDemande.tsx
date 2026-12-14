@@ -67,6 +67,8 @@ export default function PanneauDemande({ debut, fin, donnees, onFait }: { debut:
                   </li>
                 ))}
               </ul>
+              {/* RG-GTA-192 (D-436) : « Autre motif, demi-journée, commentaire… » placé AVANT la rubrique « Solde insuffisant » */}
+              <LienBouton href={lien} variante="discret">{ECRAN.panneauAutreMotif}</LienBouton>
               {/* RG-GTA-191 : les motifs grisés (solde insuffisant) sont rangés sous leur propre rubrique */}
               {bloques.length > 0 && (
                 <div className={s.pileSerree}>
@@ -79,7 +81,6 @@ export default function PanneauDemande({ debut, fin, donnees, onFait }: { debut:
             </>
           )}
           {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p role="status">{message.texte}</p></Banniere>}
-          <LienBouton href={lien} variante="discret">{ECRAN.panneauAutreMotif}</LienBouton>
         </div>
       </Carte>
     </aside>

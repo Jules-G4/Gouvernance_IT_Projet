@@ -29,13 +29,13 @@ const page = (p: Partial<React.ComponentProps<typeof MesAbsencesClient>> = {}) =
   renderToString(<MesAbsencesClient donnees={donnees()} brouillonEnregistre={false} aujourdhui="2026-12-15" {...p} />);
 
 describe("Calendrier de « Mes absences »", () => {
-  it("est placé juste après le bloc des soldes, avant la section « Brouillons » ; plus de section « Historique » (RG-GTA-188)", () => {
+  it("est placé juste après le bloc des soldes, avant la section « Brouillons » ; l'historique 12 mois (CDC §5.3) revient en section repliée sous les brouillons (RG-GTA-188, D-436)", () => {
     const h = page();
     const i = h.indexOf('id="calendrier"');
     expect(i).toBeGreaterThan(h.indexOf("Mes soldes"));
     expect(i).toBeLessThan(h.indexOf('id="brouillons"'));
-    expect(h).not.toContain('id="historique"');
-    expect(h).not.toContain("Historique (12 derniers mois)");
+    expect(h.indexOf('id="historique"')).toBeGreaterThan(h.indexOf('id="brouillons"'));
+    expect(h).toContain("Historique (12 derniers mois)");
   });
   it("RG-GTA-188 : un seul bloc de soldes, « Voir le détail » ouvre la date et les demandes ; les phrases retirées n'apparaissent plus", () => {
     const h = page();
