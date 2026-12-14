@@ -14,6 +14,7 @@ import type { EntretienVue } from "@/lib/entretiens/entretien";
 import { elementsManquants, sommaire, type SaisieEvaluateur } from "@/lib/entretiens/completude";
 import { dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, LIBELLE_MODE, MODES_MESURE, NIVEAUX, TYPES_SOUHAIT, UNITES_MESURE, type ModeMesure, type SouhaitsStructures } from "@/lib/entretiens/regles";
 import { dateHeure } from "@/lib/format";
+import PastilleStatut from "./PastilleStatut";
 import s from "./entretiens.module.css";
 
 interface Ligne { intitule: string; indicateur: string; echeance: string; poids: string; mode: ModeMesure; cible: string; unite: string; etapes: string[] }
@@ -128,10 +129,14 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   const manques = aide ? elementsManquants(aide) : [];
 
   const enTete = e ? (
-    <>
-      <p className={s.meta}>{e.campagne.typeLibelle} — {e.campagne.nom} · Statut : <strong>{e.statutLibelle}</strong>{e.enRetard ? <span className={s.retard}> · En retard</span> : null}</p>
-      <p className={s.meta}>Évaluateur : {e.evaluateur.nom}{e.managerInactif ? ` · Manager : ${e.managerInactif} — inactif` : ""} · Clôture : {dateFr(e.campagne.dateCloture)}</p>
-    </>
+    <div className={s.enteteEntretien}>
+      <p className={s.ruban}>{`${e.campagne.typeLibelle} · ${e.campagne.nom}`}</p>
+      <dl className={s.tuiles}>
+        <div className={s.tuile}><dt>Statut</dt><dd><PastilleStatut statut={e.statut} libelle={e.statutLibelle} />{e.enRetard ? <span className={s.retard}> En retard</span> : null}</dd></div>
+        <div className={s.tuile}><dt>Évaluateur</dt><dd>{e.evaluateur.nom}{e.managerInactif ? <span className={s.meta}>{` · Manager : ${e.managerInactif} — inactif`}</span> : null}</dd></div>
+        <div className={s.tuile}><dt>Clôture</dt><dd>{dateFr(e.campagne.dateCloture)}</dd></div>
+      </dl>
+    </div>
   ) : undefined;
 
   return (

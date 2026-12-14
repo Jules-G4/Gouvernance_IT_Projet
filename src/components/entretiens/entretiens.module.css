@@ -158,3 +158,11 @@
 /* Section « Compétences » du panneau : une carte par compétence, nom et note sur la même ligne que le commentaire */
 .carteCompetence { display: grid; gap: var(--jules-esp-2); grid-template-columns: 1fr; padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
 @media (min-width: 640px) { .carteCompetence { grid-template-columns: minmax(12rem, 1fr) 2fr; align-items: end; } }
+
+/* En-tête du panneau d'entretien : ruban (type et campagne) puis trois tuiles Statut, Évaluateur, Clôture */
+.enteteEntretien { display: flex; flex-direction: column; gap: var(--jules-esp-3); margin-top: var(--jules-esp-2); }
+.ruban { margin: 0; align-self: flex-start; padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
+.tuiles { margin: 0; display: grid; gap: var(--jules-esp-2); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.tuile { padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); display: flex; flex-direction: column; gap: 2px; }
+.tuile dt { font-size: var(--jules-t-xs); color: var(--jules-texte-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.tuile dd { margin: 0; font-weight: var(--jules-poids-action); display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
