@@ -11,6 +11,7 @@ import { Icone } from "@/components/ui/Icone";
 import SuiviLignes from "./SuiviLignes";
 import ActionsCampagne from "./ActionsCampagne";
 import RelancerEvaluateurs from "./RelancerEvaluateurs";
+import EvaluateursEnRetard from "./EvaluateursEnRetard";
 import type { SuiviVue } from "@/lib/entretiens/campagnes";
 import { dateFr } from "@/lib/entretiens/regles";
 import s from "./entretiens.module.css";
@@ -66,22 +67,7 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
       {suivi.managersIncomplets.length > 0 && (
         <details className={s.groupeSuivi}>
           <summary><Icone nom="attention" taille={18} /><span>Évaluateurs en retard</span><span className={s.compteur}>{suivi.managersIncomplets.length}</span></summary>
-          <ul className={s.listeCompacte}>
-            {suivi.managersIncomplets.map((m) => {
-              const faits = Math.max(0, m.total - m.restants);
-              const pc = m.total > 0 ? Math.round((faits / m.total) * 100) : 0;
-              return (
-                <li key={m.id} className={s.ligneRetard}>
-                  <strong>{m.nom}</strong>
-                  <Badge statut="attention">{m.restants} sur {m.total} à terminer</Badge>
-                  <span className={s.piste} role="progressbar" aria-label={`Avancement de ${m.nom}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc}>
-                    <span className={s.remplissage} style={{ width: `${pc}%` }} />
-                  </span>
-                  <span className={s.meta}>{faits} terminé{pluriel(faits)} sur {m.total}</span>
-                </li>
-              );
-            })}
-          </ul>
+          <EvaluateursEnRetard campagneId={c.id} evaluateurs={suivi.managersIncomplets} peutRelancer={relance} />
         </details>
       )}
 

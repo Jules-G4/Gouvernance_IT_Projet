@@ -20,7 +20,7 @@ export async function actionCreerCampagne(saisie: SaisieCampagne) { return avecC
 export async function actionModifierCampagne(id: string, saisie: SaisieCampagne) { return avecCtx((ctx) => modifierCampagne(ctx, id, obj(saisie))); }
 export async function actionSupprimerCampagne(id: string, confirmation: unknown) { return avecCtx((ctx) => supprimerCampagne(ctx, id, confirmation)); }
 export async function actionAnnulerCampagne(id: string, saisie: unknown) { return avecCtx((ctx) => annulerCampagne(ctx, id, obj(saisie))); }
-export async function actionRelancerEvaluateurs(id: string) { return avecCtx((ctx) => relancerEvaluateurs(ctx, id)); }
+export async function actionRelancerEvaluateurs(id: string, evaluateurs?: number[]) { return avecCtx((ctx) => relancerEvaluateurs(ctx, id, evaluateurs)); }
 export async function actionLancerCampagne(id: string) { return avecCtx((ctx) => lancerCampagne(ctx, id)); }
 export async function actionSuivi(id: string) { return avecCtx((ctx) => suiviCampagne(ctx, id)); }
 

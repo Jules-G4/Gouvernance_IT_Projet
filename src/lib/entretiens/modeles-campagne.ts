@@ -35,3 +35,18 @@ export function modelesCampagne(jour: string): ModeleCampagne[] {
 }
 
 export const MENTION_DATES_SUGGEREES = "Dates suggérées, à adapter à ton organisation : ce ne sont pas des obligations légales. Rien n'est créé tant que tu ne cliques pas sur « Créer la campagne ».";
+
+/**
+ * Reconduire une campagne (C-06, RG-ENT-59) : préremplit une nouvelle campagne identique décalée d'un an (nom, type, dates, population).
+ * Le décalage du 29/02 donne le 28/02 ; un nom sans année reçoit « (reconduite) ». Aucune donnée n'est créée tant que la RH ne valide pas le formulaire.
+ */
+export function reconduire(k: { nom: string; type: string; dateDebut: string; dateCloture: string; populationType: string; populationValeur: string | null }): { nom: string; type: string; debut: string; cloture: string; population: string; valeur: string } {
+  const an = (d: string) => {
+    const [a, m, j] = d.split("-").map(Number);
+    const jourMax = new Date(Date.UTC(a + 1, m, 0)).getUTCDate();
+    return `${a + 1}-${String(m).padStart(2, "0")}-${String(Math.min(j, jourMax)).padStart(2, "0")}`;
+  };
+  const annee = /\b(20\d{2})\b/.exec(k.nom);
+  const nom = annee ? k.nom.replace(annee[1], String(Number(annee[1]) + 1)) : `${k.nom} (reconduite)`;
+  return { nom, type: k.type, debut: an(k.dateDebut), cloture: an(k.dateCloture), population: k.populationType, valeur: k.populationValeur ?? "" };
+}

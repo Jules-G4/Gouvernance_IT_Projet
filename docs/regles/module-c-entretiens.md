@@ -975,3 +975,19 @@ Aucune donnée n'est écrite : le kit est une lecture.
 - **Étant donné** 1042 avec un annuel 2027 signé de 3 objectifs, **quand** son manager 1046 ouvre le point d'étape de mi-année, **alors** les 3 objectifs s'affichent avec leur % validé, sans note ni évaluation globale, et 1046 peut le soumettre avec un bilan seulement.
 - **Étant donné** ce point d'étape signé le 15/07/2027, **quand** la RH affiche la 9-box, **alors** la case de 1042 est inchangée.
 **Simplification assumée** : le commentaire par objectif n'existe pas : le bilan commun le remplace.
+
+
+---
+
+## C-04 et C-06 — Relance sélective et reconduction des campagnes (D-448)
+
+### RG-ENT-59 — Reconduire une campagne
+**Statut** : Validée (D-448, prompt initial C-06)
+**Règle** : le bouton « Reconduire » d'une campagne préremplit le formulaire de création avec le nom (année + 1, ou « (reconduite) » si le nom n'a pas d'année), le type, les dates décalées d'un an (29/02 → 28/02) et la population. Aucune donnée n'est créée tant que la RH ne valide pas ; les formulaires sont attribués par famille au lancement (RG-ENT-35).
+**Critère** : **Étant donné** « Entretien annuel 2027 » du 04/01/2027 au 26/02/2027 pour VENTES, **quand** la RH clique « Reconduire », **alors** le formulaire propose « Entretien annuel 2028 », du 04/01/2028 au 26/02/2028, population VENTES.
+**Simplification assumée** : le calendrier annuel imposé du prompt (mi-année, annuel, parcours) n'est pas verrouillé : la RH reste libre des dates.
+
+### RG-ENT-60 — Relancer les évaluateurs sélectionnés
+**Statut** : Validée (D-448, prompt initial C-04 et RG-ENT-24)
+**Règle** : dans « Évaluateurs en retard », une carte par évaluateur (barre de progression) ; la RH coche ceux à relancer, « Relancer les évaluateurs sélectionnés ». Mêmes contrôles serveur que RG-ENT-24 : RH seule, campagne clôturée en retard, une relance par évaluateur et par jour ; seuls les évaluateurs de cette campagne ayant des entretiens à terminer sont comptés.
+**Critère** : **Étant donné** 1046 en retard, **quand** la RH le relance deux fois le même jour, **alors** la seconde ne crée aucune relance (« déjà relancé aujourd'hui »).

@@ -6,7 +6,7 @@ import { actionCreerCampagne, actionLancerCampagne } from "@/app/(app)/entretien
 import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
 import type { CampagneVue } from "@/lib/entretiens/campagnes";
 import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE } from "@/lib/entretiens/regles";
-import { MENTION_DATES_SUGGEREES, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
+import { MENTION_DATES_SUGGEREES, reconduire, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
 import ModifierCampagne from "./ModifierCampagne";
 import s from "./entretiens.module.css";
 
@@ -38,6 +38,10 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
   function appliquerModele(m: ModeleCampagne) {
     setF({ nom: m.nom, type: m.type, debut: m.debut, cloture: m.cloture, population: m.population, valeur: "" });
     setChamps({}); setErreur(null); setModele(m.id);
+  }
+  function reconduireCampagne(k: CampagneVue) {
+    setF(reconduire(k)); setChamps({}); setErreur(null); setInfo(null); setModele(null); setCreation(true);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function lancer(id: string) {
     setOccupe(true); setErreur(null); setInfo(null);
@@ -122,6 +126,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
                   <div className={s.actions}>
                     {!k.lancee && <Bouton enCours={occupe} onClick={() => lancer(k.id)}>Lancer la campagne</Bouton>}
                     {k.etat !== "annulee" && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => { setEnModification(k.id); setInfo(null); setErreur(null); }}>Modifier</Bouton>}
+                    <Bouton variante="secondaire" compact onClick={() => reconduireCampagne(k)}>Reconduire</Bouton>
                     <LienBouton variante="secondaire" compact href={`/entretiens/campagnes/${k.id}`}>{k.lancee ? "Voir le suivi" : "Ouvrir la campagne"}</LienBouton>
                   </div>
                 </>

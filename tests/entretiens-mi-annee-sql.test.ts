@@ -27,3 +27,16 @@ describe("Point d'étape de mi-année (RG-ENT-58)", () => {
     expect(await fn("select ent_soumettre($1, 1046, 'P') as r", [id])).toMatchObject({ ok: true });
   });
 });
+
+describe("Relance des évaluateurs sélectionnés (RG-ENT-60)", () => {
+  it("seuls les évaluateurs choisis sont relancés, une fois par jour, RH seule", async () => {
+    const camp = (await q("select campagne_id from entretiens where id=$1", [id]))[0].campagne_id as string;
+    await db.query("update campagnes_entretien set date_cloture = '2027-07-15' where id = $1", [camp]).catch(() => undefined);
+    expect(await fn("select ent_relancer_evaluateurs_selection($1, '2027-08-01', array[1046], 1046, 'P') as r", [camp])).toMatchObject({ ok: false, code: "ENT_RESERVE_RH" });
+    const r1 = await fn("select ent_relancer_evaluateurs_selection($1, '2027-08-01', array[1046], 1091, 'RH') as r", [camp]);
+    expect(r1).toMatchObject({ ok: true, envoyees: 1 });
+    expect(await fn("select ent_relancer_evaluateurs_selection($1, '2027-08-01', array[1046], 1091, 'RH') as r", [camp])).toMatchObject({ ok: true, envoyees: 0, deja: 1 });
+    expect(await fn("select ent_relancer_evaluateurs_selection($1, '2027-08-01', array[9999], 1091, 'RH') as r", [camp])).toMatchObject({ ok: false, code: "ENT_PAS_EN_RETARD" });
+    expect(await fn("select ent_relancer_evaluateurs_selection($1, '2027-07-01', array[1046], 1091, 'RH') as r", [camp])).toMatchObject({ ok: false, code: "ENT_PAS_EN_RETARD" });
+  });
+});
