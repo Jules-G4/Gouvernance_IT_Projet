@@ -8,7 +8,7 @@
 import RetourIntelligent, { SuiviNavigation } from "@/components/ui/RetourIntelligent";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useState, type KeyboardEvent as ClavierReact, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type KeyboardEvent as ClavierReact, type ReactNode } from "react";
 import { JulesAvatar } from "@/components/jules/Jules";
 import { Avatar, Bouton, PiedDePage } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -116,7 +116,17 @@ export default function Coquille({
   const lat = entreesLaterales(roleNav ?? profil.role, incoherences, extras);
   const bas = entreesBas(roleNav ?? profil.role, incoherences, extras);
   const enTete = enTetePour(chemin);
-  let groupeCourant: string | undefined;
+  const secondaires = lat.filter((e) => !bas.some((b) => b.href === e.href));
+  const boutonMenu = useRef<HTMLButtonElement>(null);
+  const listeMenu = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (!menuFlottant) return;
+    const large = window.matchMedia("(min-width: 1024px)");
+    const fermer = () => setMenuFlottant(false);
+    large.addEventListener("change", fermer);
+    listeMenu.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+    return () => large.removeEventListener("change", fermer);
+  }, [menuFlottant]);
 
   return (
     <FournisseurJules config={jules}>
@@ -132,19 +142,18 @@ export default function Coquille({
           jules<span className={s.point}>.</span>
           <span className="sr-only"> — {NAVIGATION.accueil}</span>
         </Link>
-        <p className={s.espace}>{NAVIGATION.espace[profil.role]}</p>
+        <p className={s.espace}>{NAVIGATION.espace[roleNav ?? profil.role]}</p>
         {vue && vues && vues.length >= 2 && <SelecteurVue vue={vue} vues={vues} variante="laterale" />}
         <ul className={s.liens}>
-          {lat.map((e) => {
-            const titreGroupe = e.groupe && e.groupe !== groupeCourant ? e.groupe : null;
-            groupeCourant = e.groupe;
+          {lat.map((e, index) => {
+            const titreGroupe = e.groupe !== lat[index - 1]?.groupe ? e.groupe : null;
             const actif = estActive(e.href, chemin, lat.map((x) => x.href));
             return (
               <li key={e.href}>
-                {titreGroupe && <p className={s.groupe} aria-hidden="true">{titreGroupe}</p>}
+                {titreGroupe && <h2 className={s.groupe}>{titreGroupe}</h2>}
                 <Link href={e.href} className={s.lien} title={e.libelle} aria-current={actif ? "page" : undefined}>
                   <span className={s.iconeLien} aria-hidden="true"><Icone nom={e.icone} taille={20} /></span>
-                  <span className={s.texteLien}>{e.libelle}</span>
+                  <span className={barre === "compact" ? "sr-only" : s.texteLien}>{e.libelle}</span>
                   {e.compteur !== undefined && e.compteur > 0 && (
                     <span className={s.compteur}>
                       <span aria-hidden="true">({e.compteur})</span>
@@ -194,7 +203,7 @@ export default function Coquille({
               <JulesAvatar alt={ALT_JULES.joie} taille={48} />
               <span className={s.enTeteMarque}>
                 <span className={s.logo}>jules<span className={s.point}>.</span></span>
-                <span className={s.sousTitre}>{NAVIGATION.espace[profil.role]}</span>
+                <span className={s.sousTitre}>{NAVIGATION.espace[roleNav ?? profil.role]}</span>
               </span>
             </>
           )}
@@ -222,14 +231,33 @@ export default function Coquille({
       {vue && vues && vues.length >= 2 && <SelecteurVue vue={vue} vues={vues} variante="bande" />}
       {/* D-166 : plus de barre en bas ; un bouton flottant « menu » déploie les entrées en boutons flottants (< 1024 px) */}
       {menuFlottant && <div className={s.flottantsVoile} onClick={() => setMenuFlottant(false)} aria-hidden="true" />}
-      <nav className={s.flottants} aria-label={NAVIGATION.etiquetteBas} data-bande={vue && vues && vues.length >= 2 ? "oui" : undefined}>
+      <nav
+        className={s.flottants}
+        aria-label={NAVIGATION.etiquetteBas}
+        onKeyDown={(event) => {
+          if (event.key === "Tab" && menuFlottant) {
+            const premier = listeMenu.current?.querySelector<HTMLAnchorElement>("a");
+            if (event.shiftKey && event.target === premier) {
+              event.preventDefault();
+              boutonMenu.current?.focus();
+            } else if (!event.shiftKey && event.target === boutonMenu.current) {
+              event.preventDefault();
+              premier?.focus();
+            }
+          }
+          if (event.key === "Escape" && menuFlottant) {
+            event.preventDefault();
+            boutonMenu.current?.focus();
+            setMenuFlottant(false);
+          }
+        }} data-bande={vue && vues && vues.length >= 2 ? "oui" : undefined}>
         {menuFlottant && (
-          <ul id="menu-flottant" className={s.flottantsListe}>
+          <ul ref={listeMenu} id="menu-flottant" className={s.flottantsListe}>
             {bas.map((e) => {
-              const actif = estActive(e.href, chemin, bas.map((x) => x.href));
+              const actif = estActive(e.href, chemin, lat.map((x) => x.href));
               return (
                 <li key={e.href}>
-                  <Link href={e.href} className={s.flottantLien} aria-current={actif ? "page" : undefined}>
+                  <Link href={e.href} className={s.flottantLien} onClick={() => setMenuFlottant(false)} aria-current={actif ? "page" : undefined}>
                     <span className={s.flottantLibelle}>{e.libelle}</span>
                     <span className={s.flottantRond}>
                       <Icone nom={e.icone} taille={22} />
@@ -244,10 +272,23 @@ export default function Coquille({
                 </li>
               );
             })}
+            {secondaires.length > 0 && (
+              <li>
+                <details className={s.autres} open={secondaires.some((e) => estActive(e.href, chemin, lat.map((x) => x.href)))}>
+                  <summary>{NAVIGATION.autresRubriques}</summary>
+                  {secondaires.map((e) => (
+                    <Link key={e.href} href={e.href} onClick={() => setMenuFlottant(false)}
+                      aria-current={estActive(e.href, chemin, lat.map((x) => x.href)) ? "page" : undefined}>
+                      {e.libelle}
+                    </Link>
+                  ))}
+                </details>
+              </li>
+            )}
           </ul>
         )}
         <button
-          type="button" className={s.flottantPrincipal} aria-expanded={menuFlottant} aria-controls="menu-flottant"
+          ref={boutonMenu} type="button" className={s.flottantPrincipal} aria-expanded={menuFlottant} aria-controls={menuFlottant ? "menu-flottant" : undefined}
           aria-label={menuFlottant ? NAVIGATION.fermerNavigation : NAVIGATION.ouvrirNavigation} onClick={() => setMenuFlottant((o) => !o)}
         >
           <Icone nom={menuFlottant ? "croix" : "menu"} taille={26} />
