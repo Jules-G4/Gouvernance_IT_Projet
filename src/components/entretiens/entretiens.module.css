@@ -166,3 +166,4 @@
 .tuile { padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); display: flex; flex-direction: column; gap: 2px; }
 .tuile dt { font-size: var(--jules-t-xs); color: var(--jules-texte-2); text-transform: uppercase; letter-spacing: 0.04em; }
 .tuile dd { margin: 0; font-weight: var(--jules-poids-action); display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+.sousTitreCompetences { margin: 0; font-size: var(--jules-t-md); color: var(--jules-action-doux-texte); }

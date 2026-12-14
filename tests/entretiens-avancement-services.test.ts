@@ -45,6 +45,14 @@ describe("Avancement des objectifs : droits et repère RH", () => {
     const f = await ficheEntretien(mgr, id);
     expect(f.statut === "ok" && f.entretien.objectifs[0].mesure).toMatchObject({ mode: "chiffre", cible: 100000, unite: "€" });
   });
+  it("RG-ENT-36 : la fiche distingue les compétences du poste (modèle Ventes) de celles de la personne (CSV), sans doublon", async () => {
+    const f = await ficheEntretien(mgr, id);
+    const l = f.statut === "ok" ? f.entretien.competences : [];
+    const modele = (await q("select lower(btrim(libelle)) l from modele_competences mc join modeles_formulaire m on m.id = mc.modele_id where m.nom = 'Modèle Ventes' and m.type_campagne = 'annuel'")).map((x) => x.l);
+    expect(l.filter((k) => k.origine === "poste").map((k) => k.competence.toLowerCase()).sort()).toEqual([...modele].sort());
+    expect(l.some((k) => k.origine === "personne")).toBe(true);
+    expect(new Set(l.map((k) => k.competence.toLowerCase())).size).toBe(l.length);
+  });
   it("l'évalué propose 120 000 € : en attente ; il ne voit pas le repère RH ; l'évaluateur et le RH le voient après validation", async () => {
     expect(await majAvancement(moi, obj, { realise: 120000, commentaire: "Gros trimestre" })).toMatchObject({ statut: "ok", enAttente: true });
     const b1 = await blocEntretiensFiche(moi, evalue);

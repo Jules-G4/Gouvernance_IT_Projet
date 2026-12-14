@@ -4,6 +4,7 @@
  * plafonne les droits (RG-GTA-98). Le potentiel et la case 9-box n'apparaissent JAMAIS ici (C3).
  */
 import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
+import { familleDe } from "./familles";
 import {
   estRetardataire, joursSansAction, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, validerMesure, validerSouhaits, type MesureSaisie, type ModeMesure, type SouhaitsStructures, type StatutEntretien, type StatutObjectif, type TypeCampagne,
 } from "./regles";
@@ -63,7 +64,16 @@ export async function droitEntretien(ctx: CtxRec, id: unknown, action: string, o
   return null;
 }
 
-export interface CompetenceVue { rang: number; competence: string; note: number | null; commentaire: string | null }
+/** `origine` (RG-ENT-36) : « poste » = compétence du modèle de la famille ; « personne » = compétence du CSV ; null si aucun modèle n'est rattaché (ancienne campagne). */
+export interface CompetenceVue { rang: number; competence: string; note: number | null; commentaire: string | null; origine: "poste" | "personne" | null }
+/** Compétences du modèle utilisé pour la famille de la personne (minuscules) ; null si la campagne n'a pas de modèle (ou migration E-01a non appliquée). */
+async function competencesDuPoste(a: ReturnType<typeof admin>, campagneId: string, famille: string): Promise<Set<string> | null> {
+  const m = await a.from("campagne_modeles").select("modele_id").eq("campagne_id", campagneId).eq("famille", famille).maybeSingle();
+  if (m.error || !m.data) return null;
+  const c = await a.from("modele_competences").select("libelle").eq("modele_id", m.data.modele_id).limit(20);
+  if (c.error) return null;
+  return new Set((c.data ?? []).map((x) => String(x.libelle).trim().toLowerCase()));
+}
 export interface MesureVue { mode: ModeMesure; cible: number | null; unite: string | null; etapes: string[] }
 export interface ObjectifVue { id: string; rang: number; intitule: string; indicateur: string | null; echeance: string | null; poids: number; statut: StatutObjectif; commentaire: string | null; majLe: string | null; mesure: MesureVue }
 export interface EntretienVue {
@@ -105,7 +115,8 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       const er = await a.from("objectif_etapes").select("objectif_id, rang, intitule").in("objectif_id", (ob.data ?? []).map((x: Record<string, unknown>) => x.id as string)).order("rang", { ascending: true }).limit(200);
       for (const x of er.data ?? []) et.set(x.objectif_id, [...(et.get(x.objectif_id) ?? []), x.intitule]);
     }
-    competences = (c.data ?? []).map((x) => ({ rang: x.rang, competence: x.competence, note: x.note, commentaire: x.commentaire }));
+    const duPoste = await competencesDuPoste(a, e.campagne_id, familleDe((await organisation()).identites.get(e.id_evalue)?.service ?? ""));
+    competences = (c.data ?? []).map((x) => ({ rang: x.rang, competence: x.competence, note: x.note, commentaire: x.commentaire, origine: duPoste ? (duPoste.has(String(x.competence).trim().toLowerCase()) ? "poste" : "personne") : null }));
     objectifs = (ob.data ?? []).map((x: Record<string, unknown>) => ({
       id: x.id as string, rang: x.rang as number, intitule: x.intitule as string, indicateur: x.indicateur as string | null, echeance: x.echeance as string | null, poids: x.poids as number,
       statut: x.statut_suivi as StatutObjectif, commentaire: x.commentaire_suivi as string | null, majLe: x.maj_le as string | null,

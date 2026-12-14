@@ -691,7 +691,7 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 **Statut** : Validée
 **Validation** : 14/12/2026 (D-430, Éloïse SCHMIT : « oui aux 4, lance E-01a »)
 **Source** : E-01, CDC §8.2 (section 2)
-**Règle** : la section 2 d'un entretien annuel liste les compétences de `competences_cles` du CSV **puis** les compétences métier copiées du modèle (sans doublon, ordre conservé). Chacune est notée de 1 à 5 avec son libellé de niveau (RG-ENT-07). Toutes doivent être notées pour soumettre (RG-ENT-08 inchangée).
+**Règle** : la section 2 d'un entretien annuel liste les compétences de `competences_cles` du CSV **puis** les compétences métier copiées du modèle (sans doublon, ordre conservé). Chacune est notée de 1 à 5 avec son libellé de niveau (RG-ENT-07). **Affichage (D-434)** : deux groupes, « Compétences du poste » (celles du modèle de la famille) puis « Compétences de la personne » (celles du CSV qui ne sont pas dans le modèle) ; aucune case « acquise » en plus, la note dit le niveau acquis. Toutes doivent être notées pour soumettre (RG-ENT-08 inchangée).
 **Rôles concernés** : évaluateur (note), évalué (lecture après soumission).
 **Cas limites** : compétence du CSV identique à une compétence du modèle : une seule ligne ; aucune compétence : section vide, comme aujourd'hui.
 **Critères d'acceptation** :

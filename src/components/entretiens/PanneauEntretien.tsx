@@ -178,7 +178,8 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
               <section aria-labelledby="s2" className={s.pile}><h3 id="s2">2 — Compétences</h3>
                 {e.competences.length === 0 && <p className="legende">Aucune compétence renseignée.</p>}
                 {e.droits.editerEvaluateur && e.competences.length > 0 && <p className="legende">Note chaque compétence de la personne de 1 (Insuffisant) à 5 (Exceptionnel). À côté de la note, écris en une phrase le fait observé qui la justifie : un exemple concret de l&apos;année. Ce commentaire est facultatif.</p>}
-                {e.competences.map((k) => (
+                {(() => {
+                  const rendre = (k: EntretienVue["competences"][number]) => (
                   e.droits.editerEvaluateur ? (
                     <div key={k.rang} className={s.carteCompetence}>
                       <Selecteur id={`note-${k.rang}`} libelle={k.competence} largeur="auto" value={notes[k.rang]?.note ?? ""} onChange={(x) => setNotes((n) => ({ ...n, [k.rang]: { ...n[k.rang], note: x.target.value } }))}>
@@ -190,7 +191,13 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                   ) : (
                     <Lecture key={k.rang} libelle={k.competence}>{k.note ? `${k.note} / 5` : "Non noté"}{k.commentaire ? ` — ${k.commentaire}` : ""}</Lecture>
                   )
-                ))}
+                  );
+                  if (!e.competences.some((k) => k.origine)) return e.competences.map(rendre);
+                  return (["poste", "personne"] as const).map((o) => {
+                    const l = e.competences.filter((k) => k.origine === o);
+                    return l.length ? <div key={o} className={s.pile}><h4 className={s.sousTitreCompetences}>{o === "poste" ? "Compétences du poste" : "Compétences de la personne"}</h4>{l.map(rendre)}</div> : null;
+                  });
+                })()}
               </section>
             )}
 
