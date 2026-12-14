@@ -183,3 +183,43 @@ export function populationCible(personnes: Iterable<PersonneAbs>, type: "tous" |
 }
 
 export const dateFr = (iso: string | null | undefined) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "");
+
+// ---------------------------------------------------------------------------
+// Entretien de parcours « dû » (RG-ENT-27, E-06, CDC §8.1 ; C. trav. L6315-1, simplifié)
+// ---------------------------------------------------------------------------
+/** Périodicité de l'entretien de parcours, en années (paramètre unique, A2 : 4 ans du CDC, à confirmer sur Légifrance avant le jury). */
+export const PERIODICITE_PARCOURS_ANS = 4;
+/** Alerte dès ce nombre de mois d'ancienneté pour la 1re année (A3) ; échéance à 12 mois. */
+export const ALERTE_PREMIERE_ANNEE_MOIS = 9;
+
+export type MotifParcoursDu = "premiere_annee" | "quatre_ans" | "jamais_fait";
+export interface ParcoursDu { motif: MotifParcoursDu; echeance: string; enRetard: boolean }
+
+const ajouterMois = (iso: string, n: number): string => {
+  const [y, m, d] = iso.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + n, 1));
+  const dernier = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  t.setUTCDate(Math.min(d, dernier));
+  return t.toISOString().slice(0, 10);
+};
+
+/**
+ * RG-ENT-27 : une personne est « due » si, actif, ni freelance ni stagiaire (A5) :
+ * - 1re année (A3) : aucun entretien de parcours signé, ancienneté ≥ 9 mois ; échéance embauche + 12 mois ; en retard au-delà ;
+ * - sinon (A4) : dernier entretien de parcours signé il y a plus de 4 ans, ou aucun entretien signé et plus de 4 ans d'ancienneté.
+ * Un entretien non signé ne compte pas comme fait (A6) ; l'exclusion des personnes déjà dans une campagne parcours ouverte est faite par l'appelant.
+ */
+export function parcoursDu(
+  p: Pick<PersonneAbs, "dateEmbauche" | "dateFin" | "typeContrat">, dernierParcoursSigne: string | null, jour: string,
+): ParcoursDu | null {
+  if (!estActifLe(p, jour) || p.typeContrat === "Freelance" || p.typeContrat === "Stage") return null;
+  if (dernierParcoursSigne === null && jour <= ajouterMois(p.dateEmbauche, 12 * PERIODICITE_PARCOURS_ANS)) {
+    if (jour < ajouterMois(p.dateEmbauche, ALERTE_PREMIERE_ANNEE_MOIS)) return null;
+    const echeance = ajouterMois(p.dateEmbauche, 12);
+    return { motif: "premiere_annee", echeance, enRetard: jour > echeance };
+  }
+  const base = dernierParcoursSigne ?? p.dateEmbauche;
+  const echeance = ajouterMois(base, 12 * PERIODICITE_PARCOURS_ANS);
+  if (jour <= echeance) return null;
+  return { motif: dernierParcoursSigne === null ? "jamais_fait" : "quatre_ans", echeance, enRetard: true };
+}

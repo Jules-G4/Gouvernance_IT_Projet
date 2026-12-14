@@ -10,6 +10,7 @@ import CampagnesClient from "@/components/entretiens/CampagnesClient";
 import ExportEquipe from "@/components/entretiens/ExportEquipe";
 import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
 import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
+import ParcoursDus from "@/components/entretiens/ParcoursDus";
 import OngletIndisponible from "@/components/entretiens/OngletIndisponible";
 import OngletsEntretiens, { type OngletId } from "@/components/entretiens/OngletsEntretiens";
 import TalentsClient from "@/components/entretiens/TalentsClient";
@@ -21,6 +22,7 @@ import { compteursEntretiens, listeEntretiens } from "@/lib/entretiens/entretien
 import { blocEntretiensFiche, syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { LIBELLE_OBJECTIF, dateFr } from "@/lib/entretiens/regles";
 import { relancesRecues } from "@/lib/entretiens/relances";
+import { listeParcoursDus } from "@/lib/entretiens/parcours-dus";
 import { grille9box } from "@/lib/entretiens/talents";
 import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
 import s from "@/components/entretiens/entretiens.module.css";
@@ -46,7 +48,8 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
     if (onglet === "campagnes") {
       const r = await listeCampagnes(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
-      contenu = <CampagnesClient campagnes={r.campagnes} modeles={modelesCampagne(ctx.dateRef)} />;
+      const du = await listeParcoursDus(ctx);
+      contenu = <>{du.statut === "ok" && <ParcoursDus lignes={du.lignes} />}<CampagnesClient campagnes={r.campagnes} modeles={modelesCampagne(ctx.dateRef)} /></>;
     } else if (onglet === "talents") {
       const service = Array.isArray(params.service) ? params.service[0] : params.service;
       const r = await grille9box(ctx, service);

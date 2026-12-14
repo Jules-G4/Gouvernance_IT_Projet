@@ -110,3 +110,8 @@
 .voirCase:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .caseActive { border-width: 3px; border-style: solid; }
 .personnesCase { border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-3); background: var(--jules-blanc); }
+
+.parcoursDus { margin: 0 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: 8px 12px; }
+.parcoursDus summary { cursor: pointer; font-weight: 600; }
+.parcoursDus table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.parcoursDus th, .parcoursDus td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--jules-bordure-douce); }

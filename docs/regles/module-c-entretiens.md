@@ -617,3 +617,25 @@ Aucun contenu d'entretien (notes, bilans, potentiel) dans ces données.
 - **Étant donné** le jeu chargé, **quand** 1091 lance « Entretien annuel 2027 » pour VENTES, **alors** 13 entretiens sont créés.
 - **Étant donné** 1004 (collaborateur), **quand** il appelle Talents par URL, **alors** il est refusé.
 **Simplification assumée** : aucune.
+
+## Lot 1 du 14/12/2026 : entretien de parcours « dû »
+
+### RG-ENT-27 — Entretien de parcours « dû »
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-428, Éloïse SCHMIT : « lot 1 et règles OK », arbitrages A1 à A7 de `docs/produit/parcours-du-challenge.md`)
+**Source** : CDC §8.1 (bonus) ; C. trav., art. L6315-1 (simplifié) ; QC-05 et S-ENT-01
+**Règle** : une personne est « due » à `jour` si elle est active, ni freelance ni stagiaire (A5), qu'elle n'est pas dans une campagne « parcours » lancée dont son entretien est encore ouvert (A6), et que :
+- **1re année (A3)** : aucun entretien de parcours signé ; alerte dès 9 mois d'ancienneté ; échéance = embauche + 12 mois ; « en retard » après l'échéance, tant que l'ancienneté ne dépasse pas 4 ans ;
+- **ensuite (A4)** : dernier entretien de parcours **signé** vieux de plus de 4 ans (échéance = signature + 4 ans), ou aucun parcours signé et plus de 4 ans d'ancienneté (« jamais fait »).
+La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), à confirmer sur Légifrance avant le jury (A2). Un entretien non signé ne compte pas comme fait. Le bilan des 8 ans reste hors périmètre (A7).
+**Rôles concernés** : RH_ADMIN en vue RH seulement (A1) ; refus serveur tracé pour tout autre profil ou vue.
+**Cas limites** :
+- Embauche le 14/03/2026, jour 14/12/2026 : alerte (9 mois), échéance 14/03/2027, pas en retard.
+- Embauche le 15/03/2026 : pas encore d'alerte (8 mois et 29 jours).
+- Embauche le 14/12/2022 sans parcours : encore « 1re année, en retard » (4 ans pile) ; « jamais fait » dès le lendemain.
+- Dernier parcours signé le 14/12/2022 : échéance le jour même, pas encore dû ; le 13/12/2022 : dû, en retard.
+**Critères d'acceptation** :
+- **Étant donné** une personne CDI embauchée le 02/01/2018 sans parcours signé, **quand** le RH ouvre l'onglet Campagnes le 14/12/2026, **alors** elle figure dans « Entretiens de parcours à prévoir » avec le motif « Aucun parcours depuis l'embauche (plus de 4 ans) ».
+- **Étant donné** 1002 (manager) ou 1004 (collaborateur), **quand** ils appellent la liste, **alors** la réponse est un refus et la tentative est tracée.
+**Simplification assumée** : périodicité de 4 ans du CDC, non vérifiée sur Légifrance (A2).
+**Livré le 14/12/2026 / non livré** : bloc replié « Entretiens de parcours à prévoir (N) » dans l'onglet Campagnes. **Non livrés** : la ligne dans « À faire » de l'accueil RH (module accueil, hors périmètre par consigne d'Éloïse) et la population « Entretien dû » à la création de campagne (exige de modifier la fonction SQL de lancement ; à décider).

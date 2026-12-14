@@ -12,6 +12,7 @@ vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => (globalThis as unkn
 import type { CtxRec } from "@/lib/entretiens/contexte";
 import { creerCampagne, lancerCampagne, suiviCampagne } from "@/lib/entretiens/campagnes";
 import { grille9box } from "@/lib/entretiens/talents";
+import { listeParcoursDus } from "@/lib/entretiens/parcours-dus";
 
 let db: PGlite;
 const J = dateDuJourParis();
@@ -61,3 +62,21 @@ describe("Jeu de démonstration de la 9-box (RG-ENT-31)", () => {
     expect((await q("select count(*)::int n from entretiens"))[0].n).toBe(avant);
   });
 });
+
+describe("Entretiens de parcours dus (RG-ENT-27, A1)", () => {
+  it("le RH en vue RH reçoit la liste triée par échéance ; aucune donnée de contenu", async () => {
+    const r = await listeParcoursDus(ctx(1091, "RH_ADMIN", "rh"));
+    expect(r.statut).toBe("ok");
+    if (r.statut !== "ok") return;
+    expect(r.lignes.length).toBeGreaterThan(0);
+    const dates = r.lignes.map((l) => l.echeance);
+    expect(dates).toEqual([...dates].sort());
+    expect(Object.keys(r.lignes[0]).sort()).toEqual(["dernierParcours", "echeance", "enRetard", "id", "motif", "nom", "service"]);
+  });
+  it("refus pour le manager, le collaborateur et le RH en vue Manager ou Collaborateur (URL ou appel direct)", async () => {
+    for (const c of [ctx(1002, "MANAGER", "manager"), ctx(1004, "COLLABORATEUR", "collaborateur"), ctx(1091, "RH_ADMIN", "manager"), ctx(1091, "RH_ADMIN", "collaborateur")]) {
+      expect(await listeParcoursDus(c)).toEqual({ statut: "refuse" });
+    }
+  });
+});
+
