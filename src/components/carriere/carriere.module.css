@@ -27,7 +27,8 @@
 .rechercheActions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; padding-top: var(--jules-esp-3); }
 .information { display: flex; gap: var(--jules-esp-2); color: var(--jules-information-texte); background: var(--jules-information-fond); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3) var(--jules-esp-4); }
 .liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-4); }
-.offre { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.offre { display: flex; flex-direction: column; gap: var(--jules-esp-2); transition: box-shadow var(--jules-duree), background-color var(--jules-duree); }
+.offre:hover { box-shadow: var(--jules-ombre-menu); }
 .offre h2 { font-family: var(--jules-font-texte); font-size: var(--jules-t-lg); }
 .offre h2 a { text-decoration: none; color: var(--jules-brun); }
 .offre h2 a:hover { text-decoration: underline; }
@@ -62,7 +63,10 @@
 
 /* Formulaire */
 .formulaire { display: flex; flex-direction: column; gap: var(--jules-esp-5); }
-.section { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+/* D-418 : chaque section du formulaire est une carte (mêmes jetons que les cartes du produit) */
+.section { min-width: 0; margin: 0; display: flex; flex-direction: column; gap: var(--jules-esp-4); padding: var(--jules-esp-5); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); box-shadow: var(--jules-ombre-carte); }
+.section > legend { padding: 0; }
+.formulaire .section .section { padding: 0; border: 0; box-shadow: none; background: transparent; }
 .section h2 { font-size: var(--jules-t-lg); }
 .grille2 { display: grid; gap: var(--jules-esp-4); grid-template-columns: 1fr; }
 @media (min-width: 600px) { .grille2 { grid-template-columns: 1fr 1fr; } }
@@ -106,7 +110,7 @@
 .contactCv { margin: 0; overflow-wrap: anywhere; }
 .contactCv a { display: inline-block; min-height: 44px; line-height: 44px; }
 /* D-417 : compétences détectées dans le CV, modifiables avant l'envoi (mêmes jetons que .puces) */
-.competencesDetectees { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+.competencesDetectees { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); }
 .competencesDetectees h3 { margin: 0; }
 .competencesDetectees .puces li { padding-right: var(--jules-esp-1); gap: var(--jules-esp-2); }
 .retirerPuce { min-width: 28px; min-height: 28px; border: 0; border-radius: var(--jules-radius-petit); background: transparent; color: var(--jules-texte-2); font-size: 1.1rem; line-height: 1; cursor: pointer; }

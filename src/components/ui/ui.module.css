@@ -482,3 +482,16 @@ button.onglet { font-family: inherit; cursor: pointer; }
   .fenetreTitres { flex: 1 1 100%; min-width: 0; }
   .fenetreActionsEntete { flex-shrink: 1; width: 100%; justify-content: flex-start; }
 }
+
+/* ---------- D-418 : zone de dépôt de fichier (remplace le « Choose file » natif) ---------- */
+.zoneDepotGroupe { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.zoneDepot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--jules-esp-1); min-height: 112px; padding: var(--jules-esp-4); text-align: center; cursor: pointer; color: var(--jules-brun); background: var(--jules-surface-2); border: 2px dashed var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); transition: background-color var(--jules-duree), border-color var(--jules-duree); }
+.zoneDepot:hover, .zoneDepotSurvol { background: var(--jules-action-doux); border-color: var(--jules-action); }
+.zoneDepotGroupe input:focus-visible ~ .zoneDepot { outline: 2px solid var(--jules-action); outline-offset: 2px; border-color: var(--jules-action); }
+.zoneDepot[aria-disabled="true"] { cursor: not-allowed; opacity: 0.6; }
+.zoneDepotInvite { font-weight: var(--jules-poids-action); color: var(--jules-action); }
+.zoneDepotAide { font-size: var(--jules-t-md); color: var(--jules-texte-2); }
+.fichierCarte { display: flex; align-items: center; gap: var(--jules-esp-3); flex-wrap: wrap; padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); }
+.fichierIcone { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--jules-radius-champ); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); flex: none; }
+.fichierTexte { display: flex; flex-direction: column; min-width: 0; flex: 1 1 160px; overflow-wrap: anywhere; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
+.fichierTexte strong { color: var(--jules-brun); }
