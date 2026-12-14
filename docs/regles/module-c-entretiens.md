@@ -544,3 +544,76 @@ Les autres questions du registre (QC-03, 05, 06, 07, 08, 09, 11) sont **traitée
 | N° | Question | Options | Recommandation |
 |---|---|---|---|
 | **QC-04** | Formulaire « mi-année » | A. Identique à l'annuel, sans effet sur historique ni 9-box. B. Allégé, sans note | **A** : aucun formulaire de plus à développer. |
+
+---
+
+## Lot 0 du 14/12/2026 (corrections C-01, C-02, C-03, C-05, C-11, C-14)
+
+> **RG-ENT-27 est réservé** à « Entretien de parcours dû » (lot 1, `docs/produit/parcours-du-challenge.md`). Règles du lot 0 : RG-ENT-28 à 31, toutes **Proposées**. Périmètre : module C seulement.
+
+### RG-ENT-28 — Mon entretien : seulement en vue Collaborateur
+**Statut** : Proposée
+**Validation** : non validée (demande d'Éloïse du 14/12/2026, C-01 et C-14, Q2 validée)
+**Source** : RG-GTA-95 à 98 (la vue active plafonne les droits) ; RG-ENT-26 ; CDC §5.1.
+**Règle** : un entretien dont la personne est **l'évaluée** ne se voit, ne s'ouvre et ne se remplit **qu'en vue Collaborateur**. En vue RH et en vue Manager : (1) l'onglet « Mes entretiens » n'existe pas ; (2) cet entretien est absent des listes « À réaliser » et « Mon équipe » ; (3) toute ouverture ou écriture, **même par appel direct**, est refusée par le serveur avec le message « Ton propre entretien se consulte en vue Collaborateur. Change de vue avec le sélecteur en haut à gauche. » ; (4) dans le **suivi de campagne** (RH), la ligne de la personne reste affichée **avec son statut seulement, sans lien**, pour que les comptages restent exacts (choix à confirmer). Un accès à l'onglet par URL (`?onglet=mes`) en vue de gestion est refusé de la même façon.
+**Rôles concernés** : RH_ADMIN, MANAGER (en vue de gestion) ; COLLABORATEUR inchangé.
+**Cas limites** :
+- RH_ADMIN évaluateur d'un autre : il ouvre cet entretien normalement en vue RH, jamais le sien.
+- Personne sans vue Collaborateur (une seule vue) : pas de sélecteur ; son entretien reste dans « Mes entretiens » (COLLABORATEUR seul).
+- Entretien annulé ou « Non réalisé » : même règle.
+**Critères d'acceptation** :
+- **Étant donné** la campagne « tous » lancée et 1091 en vue RH, **quand** elle ouvre `/entretiens`, **alors** les onglets sont Campagnes · À réaliser · Talents, **et** son entretien n'est dans aucune liste.
+- **Étant donné** 1091 en vue RH, **quand** elle appelle directement l'ouverture de son entretien, **alors** elle est refusée **et** le refus est tracé.
+- **Étant donné** 1091 en vue Collaborateur, **quand** elle ouvre `/entretiens`, **alors** « Mes entretiens » s'affiche avec son entretien.
+- **Étant donné** 1002 en vue Manager, **quand** il ouvre « Mon équipe », **alors** son propre entretien n'y figure pas.
+**Simplification assumée** : aucune.
+
+### RG-ENT-29 — Prochaine étape, frise des étapes, inactivité
+**Statut** : Proposée
+**Validation** : non validée (C-03 et C-11)
+**Source** : CDC §8.1 (suivi), §8.3 ; RG-ENT-05, 09, 12 ; RG-REC-116 (logique « depuis N jours »).
+**Règle** : pour chaque entretien d'une liste du module (suivi de campagne, À réaliser, Mon équipe), le serveur calcule :
+1. **Prochaine étape** d'après le statut : Brouillon → « Le manager doit commencer » ; En cours → « Le manager remplit » ; Soumis sans « Vu » → « Le collaborateur doit prendre connaissance » ; Soumis avec « Vu » → « Le manager doit finaliser » ; Signé → « Terminé ». Annulé et « Non réalisé — départ » : « — ». Quand l'évaluateur n'est pas MANAGER (RG-ENT-04) : « L'évaluateur » à la place de « Le manager ».
+2. **Frise** Brouillon → En cours → Soumis → Vu → Signé, avec la **date de chaque passage** : création, premier enregistrement (journal `entretien_enregistre`), `soumis_le`, `vu_le`, `finalise_le`. Étape non atteinte : sans date.
+3. **Sans action depuis N jours** : N = jours entre la dernière modification de l'entretien et la date du jour ; affiché si l'entretien n'est ni Signé, ni Annulé, ni « Non réalisé » et si N ≥ **7** (seuil proposé).
+4. **Pastilles de statut** identiques dans tout le module : Brouillon gris, En cours orange, Soumis bleu, Signé vert ; Annulé et Non réalisé gris avec leur libellé ; « En retard » reste rouge. L'état est dit en mots, jamais par la couleur seule.
+5. Le suivi de campagne montre des **compteurs en cartes cliquables** (Brouillon, En cours, Soumis, Signé, En retard) qui filtrent le tableau, plus les colonnes Service, Dernière action et Prochaine étape, filtrable (pour savoir **qui relancer**).
+Aucun contenu d'entretien (notes, bilans, potentiel) dans ces données.
+**Rôles concernés** : RH_ADMIN (suivi), MANAGER évaluateur (À réaliser, Mon équipe).
+**Cas limites** :
+- Entretien Soumis dont l'évalué a donné son accord ou son désaccord : « Vu » compte dans les deux cas.
+- Évaluateur remplacé (RG-ENT-14) : la prochaine étape suit le nouvel évaluateur.
+- Campagne annulée : prochaine étape « — », ligne en lecture seule.
+**Critères d'acceptation** :
+- **Étant donné** un entretien Soumis de 1056 non vu par la personne, **quand** le RH ouvre le suivi, **alors** la prochaine étape est « Le collaborateur doit prendre connaissance ».
+- **Étant donné** un entretien En cours inchangé depuis 9 jours au 21/12/2026, **quand** le RH ouvre le suivi, **alors** « Sans action depuis 9 jours » est affiché.
+- **Étant donné** le suivi d'une campagne, **quand** le RH clique sur la carte « En cours », **alors** le tableau ne montre que les entretiens En cours.
+- **Étant donné** un entretien Signé, **quand** on le consulte, **alors** la prochaine étape est « Terminé » et aucun « sans action » n'apparaît.
+**Simplification assumée** : seuil de 7 jours unique, non paramétrable.
+
+### RG-ENT-30 — Recherche d'une personne dans les entretiens
+**Statut** : Proposée
+**Validation** : non validée (C-02, Q1 option B retenue par défaut)
+**Source** : RG-FIL (même règle de recherche que la liste des collaborateurs) ; RG-ENT-12.
+**Règle** : une **barre de recherche** s'affiche dans le suivi de campagne (RH) et reste dans « À réaliser » et « Mon équipe ». Elle cherche sur le **début de mot**, sans casse ni accents, dans : nom, prénom, matricule, service, évaluateur. Les **inactifs** sont inclus avec la mention « inactif ». Le filtrage porte sur les lignes déjà autorisées pour la personne qui cherche ; il n'élargit jamais le périmètre. Aucune recherche dans le contenu d'un entretien.
+**Rôles concernés** : RH_ADMIN (suivi de campagne), MANAGER (sa ligne).
+**Cas limites** : aucun résultat → « Aucun résultat. Essaie le début d'un nom, d'un prénom, d'un matricule ou d'un service. » ; moins de 2 lignes → pas de barre.
+**Critères d'acceptation** :
+- **Étant donné** le suivi d'une campagne VENTES, **quand** le RH tape « 1042 », **alors** seule la ligne de 1042 reste.
+- **Étant donné** le suivi d'une campagne, **quand** le RH tape le début du nom d'un évaluateur, **alors** les entretiens qu'il évalue restent.
+**Simplification assumée** : pas de recherche transversale à toutes les campagnes (Q1 option B).
+
+### RG-ENT-31 — Page Talents : lisible dès l'ouverture
+**Statut** : Proposée
+**Validation** : non validée (C-05)
+**Source** : CDC §8.5 ; RG-ENT-23, 25, 26.
+**Règle** : (1) la liste des **non positionnés** est **repliée** par défaut avec son compteur et se filtre par raison (« entretien annuel signé manquant », « potentiel manquant », « les deux ») ; (2) un **clic sur une case** de la grille affiche, sous la grille, les personnes de cette case avec un lien vers leur fiche (droits de la fiche inchangés) ; (3) la saisie du potentiel en lot (RG-ENT-23) se confirme par un bouton « Valider tout » ; (4) les droits de RG-ENT-26 sont inchangés : jamais d'accès du collaborateur, jamais sa propre case.
+**Rôles concernés** : RH_ADMIN, MANAGER (sa ligne).
+**Données de démonstration (fictives)** : un jeu complémentaire de **25 à 30 personnes** de **4 services hors VENTES** (dont l'équipe RH de 1002) avec un entretien annuel 2026 **Signé** et un potentiel, réparti sur **les 9 cases (au moins 2 par case)**. Il ne crée **aucun** entretien dans VENTES : la campagne « Entretien annuel 2027 » de VENTES se lance en direct avec **13 entretiens**, comme au scénario du CDC §8.
+**Cas limites** : une case vide reste cliquable (« Personne dans cette case ») ; un manager ne voit que sa ligne dans la case.
+**Critères d'acceptation** :
+- **Étant donné** le jeu de démonstration chargé, **quand** 1091 ouvre Talents, **alors** les 9 cases contiennent au moins 2 personnes **et** les non positionnés sont repliés.
+- **Étant donné** 1002 en vue Manager, **quand** il ouvre Talents, **alors** sa ligne hiérarchique compte au moins 5 personnes positionnées.
+- **Étant donné** le jeu chargé, **quand** 1091 lance « Entretien annuel 2027 » pour VENTES, **alors** 13 entretiens sont créés.
+- **Étant donné** 1004 (collaborateur), **quand** il appelle Talents par URL, **alors** il est refusé.
+**Simplification assumée** : aucune.

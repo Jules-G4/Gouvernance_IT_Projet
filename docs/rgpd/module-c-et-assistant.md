@@ -258,3 +258,49 @@ D-270 (04/12) disait : « le RH en vue Manager reçoit la réponse du manager »
 | CT-AST-32 | RH_ADMIN en vue Manager pose la question | Réponse neutre |
 | CT-AST-33 | Appel direct de l'action serveur du tiroir avec le code `RECRUTEMENT_A_FAIRE` (rejeu) | Réponse neutre, rien de conservé |
 
+
+---
+
+## Lot 0 du 14/12/2026 (rgpd-securite, avant code)
+
+> **Statut : Proposée.** Aucune donnée personnelle nouvelle : le lot 0 réorganise l'affichage et ajoute des **dérivés du statut** (prochaine étape, jours sans action). Règles : RG-ENT-28 à 31.
+
+### Droits (vue active = plafond, RG-GTA-98)
+
+| Ressource / action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur attendu | Règle |
+|---|---|---|---|---|---|
+| Onglet et entretien « Mes entretiens » | Vue Collaborateur seulement | Vue Collaborateur seulement | Oui | Refus + trace si vue de gestion, y compris `?onglet=mes` et appel direct de l'ouverture | RG-ENT-28 |
+| Ligne de sa propre personne dans le suivi de campagne | Statut seul, sans lien | — | — | Pas d'ouverture ; comptage conservé | RG-ENT-28 |
+| Prochaine étape, frise, « sans action » | Toutes les campagnes | Sa ligne, en tant qu'évaluateur ou en lecture | Ses propres entretiens (étape seulement) | Calcul serveur à partir du statut et des dates ; aucun texte d'entretien | RG-ENT-29 |
+| Recherche dans le suivi | Oui | Sa ligne | Non | Le filtre s'applique **après** le périmètre serveur | RG-ENT-30 |
+| Clic sur une case 9-box | Toutes les cases | Sa ligne | **Jamais** ; jamais sa propre case | Refus de la page entière, pas de lien grisé | RG-ENT-31 |
+
+### Données sensibles
+
+- **Aucune nouvelle** : pas de note, pas de potentiel dans les listes ni dans la recherche.
+- Le **matricule** affiché dans le suivi reste réservé au RH (écran déjà réservé au RH_ADMIN en vue RH).
+- La recherche ne porte **jamais** sur un texte d'entretien (RG-ENT-30).
+- **Données de démonstration** : fictives, ajoutées par une fonction SQL propre au module C, idempotente, sans toucher aux tables des autres modules ; avertissement : elles créent des évaluations et des potentiels **fictifs** visibles du RH et des managers ; aucune donnée réelle.
+
+### Journalisation
+
+- Refus RG-ENT-28 : `acces_refuse` du `journal_entretiens` (auteur, vue, action ; pas d'identifiant d'une autre personne dans le texte).
+- Chargement du jeu de démonstration : une ligne de journal « Pré-chargement (système) ».
+
+### Contournements à tester (qa-e2e)
+
+| N° | Cas | Résultat attendu |
+|---|---|---|
+| CT-ENT-28 | 1091 en vue RH, `/entretiens?onglet=mes` | Refus, message de changement de vue |
+| CT-ENT-29 | 1091 en vue RH, appel direct de l'ouverture de son entretien | Refus + trace |
+| CT-ENT-30 | 1002 en vue Manager, même tentative | Refus + trace |
+| CT-ENT-31 | 1002 en vue Manager, « Mon équipe » | Son entretien absent |
+| CT-ENT-32 | 1004 (collab.) appelle le suivi de campagne par URL | Refus, aucune donnée |
+| CT-ENT-33 | 1004 appelle Talents et le détail d'une case | Refus |
+| CT-ENT-34 | 1002 modifie l'URL du suivi d'une campagne | Refus (RH seul) |
+| CT-ENT-35 | Recherche « 1091 » par 1002 hors de sa ligne | Aucun résultat |
+
+### Questions
+
+1. Le RH voit-il sa propre ligne (statut seul) dans le suivi ? **Recommandation : oui**, sans lien (comptage exact).
+2. Le jeu de démonstration doit-il être **purgé** après la soutenance ? **Recommandation : oui**, rien de réel ; à noter dans le README.
