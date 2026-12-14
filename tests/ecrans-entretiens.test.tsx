@@ -24,9 +24,9 @@ import type { Grille } from "@/lib/entretiens/talents";
 const ctx = (profil: CtxRec["moi"]["profil"], vue: CtxRec["vue"]): CtxRec => ({ moi: { id: 1, profil, prenom: "P", nom: "N" }, vue, dateRef: "2027-01-04", libelle: "P N", estRh: profil === "RH_ADMIN" && vue === "rh" });
 
 describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
-  it("RH : Campagnes, À réaliser, Talents, Mes entretiens ; manager : sans Campagnes, avec Mon équipe ; collaborateur : Mes entretiens seulement", () => {
-    expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "a_realiser", "talents", "mes"]);
-    expect(ongletsDisponibles(ctx("MANAGER", "manager"))).toEqual(["a_realiser", "equipe", "talents", "mes"]);
+  it("RG-ENT-28 : RH : Campagnes, À réaliser, Talents ; manager : sans Campagnes, avec Mon équipe ; « Mes entretiens » seulement en vue Collaborateur", () => {
+    expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "a_realiser", "talents"]);
+    expect(ongletsDisponibles(ctx("MANAGER", "manager"))).toEqual(["a_realiser", "equipe", "talents"]);
     expect(ongletsDisponibles(ctx("COLLABORATEUR", "collaborateur"))).toEqual(["mes"]);
     expect(ongletsDisponibles(ctx("RH_ADMIN", "collaborateur"))).toEqual(["mes"]);
     expect(ongletsDisponibles(ctx("MANAGER", "collaborateur"))).toEqual(["mes"]);
@@ -46,7 +46,7 @@ describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
 
 describe("Listes et campagnes", () => {
   it("liste : statut, retard, notification de la personne évaluée", () => {
-    const h = renderToString(<ListeEntretiens lignes={[{ id: "a", evalue: "Julie MORIN", evalueId: 1042, service: "VENTES", evaluateur: "Olivier BERTRAND", campagne: "Entretien annuel 2027", type: "Annuel d'évaluation", statut: "soumis", statutLibelle: "Soumis", enRetard: true, notification: "Ton entretien est prêt à lire" }]} vide="Rien" montrerEvaluateur />);
+    const h = renderToString(<ListeEntretiens lignes={[{ id: "a", evalue: "Julie MORIN", evalueId: 1042, service: "VENTES", evaluateur: "Olivier BERTRAND", campagne: "Entretien annuel 2027", type: "Annuel d'évaluation", statut: "soumis", statutLibelle: "Soumis", enRetard: true, prochaineEtape: "Le manager doit finaliser", joursSansAction: 9, notification: "Ton entretien est prêt à lire" }]} vide="Rien" montrerEvaluateur />);
     for (const t of ["Julie MORIN", "Olivier BERTRAND", "Soumis", "En retard", "Ton entretien est prêt à lire"]) expect(h).toContain(t);
     expect(renderToString(<ListeEntretiens lignes={[]} vide="Aucun entretien à réaliser pour l'instant." />)).toContain("Aucun entretien à réaliser");
   });
@@ -94,6 +94,12 @@ describe("9-box et objectifs", () => {
 import SuiviCampagne from "@/components/entretiens/SuiviCampagne";
 import type { SuiviVue } from "@/lib/entretiens/campagnes";
 
+// Ligne de suivi complète (RG-ENT-29) : les champs calculés par le serveur ont une valeur neutre par défaut
+type LS = import("@/lib/entretiens/campagnes").LigneSuivi;
+const ligneSuivi = (o: Pick<LS, "id" | "evalue" | "evaluateur" | "evaluateurId" | "statut" | "statutLibelle" | "enRetard"> & Partial<LS>): LS => ({
+  evalueId: 1042, service: "VENTES", inactif: false, estMoi: false, prochaineEtape: null, joursSansAction: null, derniereAction: null, frise: [], ...o,
+});
+
 describe("Suivi d'une campagne : page à part, lecture seule", () => {
   const suivi: SuiviVue = {
     campagne: { id: "c1", nom: "Annuel 2027", type: "annuel", typeLibelle: "Annuel", dateDebut: "2027-01-01", dateCloture: "2027-03-01", population: "Tous les collaborateurs", lancee: true, etat: "ouverte", etatLibelle: "Ouverte", populationType: "tous", populationValeur: null, annules: 0, total: 3, signes: 1, pourcent: 33, repartition: {}, retardataires: 0 },
@@ -101,14 +107,14 @@ describe("Suivi d'une campagne : page à part, lecture seule", () => {
     // lecture seule du RH : aucune action de campagne proposée (les actions ont leurs propres tests, ecrans-campagnes-lots)
     comptage: { total: 3, commences: 2, signes: 1 }, peutSupprimer: false, peutAnnuler: false, annulation: null,
     lignes: [
-      { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "brouillon", statutLibelle: "Brouillon", enRetard: false },
-      { id: "b", evalue: "Bob B", evaluateur: "Marc M", evaluateurId: 1, statut: "soumis", statutLibelle: "Soumis", enRetard: false },
-      { id: "c", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false },
+      ligneSuivi({ id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "brouillon", statutLibelle: "Brouillon", enRetard: false }),
+      ligneSuivi({ id: "b", evalue: "Bob B", evaluateur: "Marc M", evaluateurId: 1, statut: "soumis", statutLibelle: "Soumis", enRetard: false }),
+      ligneSuivi({ id: "c", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false }),
     ],
   };
-  it("titre, avancement, phrase de lecture seule, groupes par statut, retour vers les campagnes, aucun bouton", () => {
+  it("titre, avancement, phrase de lecture seule, cartes de compteurs par statut, retour vers les campagnes, aucun bouton de modification", () => {
     const h = renderToString(<SuiviCampagne suivi={suivi} />);
-    for (const t of ["Annuel 2027", "33 %", "tu ne les modifies pas", "À faire", "En cours", "Signés", "Synthèse de la campagne", "Collaborateur", "Évaluateur", "Alice A", "Signé", "Retour aux campagnes", "/entretiens?onglet=campagnes"]) expect(h).toContain(t);
+    for (const t of ["Annuel 2027", "33 %", "tu ne les modifies pas", "Brouillon", "En cours", "Soumis", "Synthèse de la campagne", "Collaborateur", "Évaluateur", "Prochaine étape", "Alice A", "Signé", "Retour aux campagnes", "/entretiens?onglet=campagnes"]) expect(h).toContain(t);
     // Le tableau commun apporte ses boutons de lecture (colonnes, filtres, tri) : aucun bouton de modification des entretiens.
     expect(h.replace(/Enregistrer ces filtres par défaut/g, "")).not.toMatch(/Modifier|Supprimer|Enregistrer|Signer|Valider/);
     expect(h).not.toMatch(/potentiel|9-box/i);

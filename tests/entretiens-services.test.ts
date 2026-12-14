@@ -13,7 +13,7 @@ vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => (globalThis as unkn
 
 import type { CtxRec } from "@/lib/entretiens/contexte";
 import { creerCampagne, lancerCampagne, listeCampagnes, suiviCampagne } from "@/lib/entretiens/campagnes";
-import { compteursEntretiens, enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien } from "@/lib/entretiens/entretien";
+import { compteursEntretiens, enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, MESSAGE_PROPRE_ENTRETIEN, prendreConnaissance, soumettreEntretien } from "@/lib/entretiens/entretien";
 import { blocEntretiensFiche, majObjectif, syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { donneesPdf, genererPdfEntretien } from "@/lib/entretiens/pdf";
 import { grille9box, saisirPotentiel } from "@/lib/entretiens/talents";
@@ -26,6 +26,8 @@ const RH = ctx(1091, "RH_ADMIN", "rh");
 const RH2 = ctx(1095, "RH_ADMIN", "rh");
 const M1046 = ctx(1046, "MANAGER", "manager");
 const M1043 = ctx(1043, "MANAGER", "manager");
+const C1043 = ctx(1043, "MANAGER", "collaborateur"); // RG-ENT-28 : la même personne, en vue Collaborateur
+const RH_COLLAB = ctx(1091, "RH_ADMIN", "collaborateur");
 const M1094 = ctx(1094, "MANAGER", "manager");
 const C1042 = ctx(1042, "COLLABORATEUR", "collaborateur");
 const C1047 = ctx(1047, "COLLABORATEUR", "collaborateur");
@@ -203,8 +205,11 @@ describe("Contournements de droits (CT-ENT-01 à 25)", () => {
     expect(await creerCampagne(M1043, { nom: "X", type: "annuel", debut: "2027-01-01", cloture: "2027-02-01" })).toEqual({ statut: "refuse" });
     expect(await lancerCampagne(M1043, campagne)).toEqual({ statut: "refuse" });
     const e1043 = await idEntretien(1043);
-    expect(await ficheEntretien(M1043, e1043)).toMatchObject({ entretien: { role: "evalue" } });
-    expect(await soumettreEntretien(M1043, e1043)).toMatchObject({ statut: "echec" });
+    // RG-ENT-28 : en vue Manager, son propre entretien est refusé avec le message de changement de vue ; en vue Collaborateur il s'ouvre
+    expect(await ficheEntretien(M1043, e1043)).toEqual({ statut: "refuse", message: MESSAGE_PROPRE_ENTRETIEN });
+    expect(await ficheEntretien(C1043, e1043)).toMatchObject({ entretien: { role: "evalue" } });
+    expect(await soumettreEntretien(M1043, e1043)).toEqual({ statut: "refuse" });
+    expect(await soumettreEntretien(C1043, e1043)).toMatchObject({ statut: "echec" });
     expect(await ficheEntretien(M1094, e1043)).toMatchObject({ entretien: { role: "evaluateur" } });
   });
   it("RG-ENT-01 : clôture avant le début refusée avec message ; rien n'est enregistré", async () => {
@@ -238,5 +243,28 @@ describe("Contournements de droits (CT-ENT-01 à 25)", () => {
     for (const secret of ["Très bonne année", "Merci pour cet échange", "Démarré", "Secret manager", "Solide"]) expect(tout).not.toContain(secret);
     const evts = (await db.query("select distinct evenement from journal_entretiens")).rows.map((r) => (r as { evenement: string }).evenement);
     for (const e of ["campagne_creee", "campagne_lancee", "soumis", "vu", "finalise", "potentiel_saisi", "evaluateur_recalcule", "acces_refuse", "export_pdf"]) expect(evts).toContain(e);
+  });
+  it("RG-ENT-28 / CT-ENT-28 à 31 : « Mes entretiens » refusé en vue RH et manager ; son entretien absent des listes de gestion ; ouvert en vue Collaborateur ; ligne conservée dans le suivi", async () => {
+    // Dernier test du fichier : une campagne DIR (service de 1091) est créée et lancée à part, sans toucher à la campagne VENTES des autres tests
+    const c = (await creerCampagne(RH, { nom: "Test RG-ENT-28", type: "annuel", debut: "2027-01-04", cloture: "2027-03-31", population: "service", valeur: "DIR" })) as { id: string };
+    expect(await lancerCampagne(RH, c.id)).toMatchObject({ statut: "ok" });
+    const eRh = ((await db.query("select id from entretiens where id_evalue=$1 and campagne_id=$2", [1091, c.id])).rows[0] as { id: string }).id;
+    expect(await listeEntretiens(RH, "mes")).toEqual({ statut: "refuse" });
+    expect(await listeEntretiens(M1043, "mes")).toEqual({ statut: "refuse" });
+    expect(await ficheEntretien(RH, eRh)).toEqual({ statut: "refuse", message: MESSAGE_PROPRE_ENTRETIEN });
+    expect(await enregistrerEntretien(RH, eRh, { bilan_evalue: "x" })).toEqual({ statut: "refuse" });
+    const aRealiser = await listeEntretiens(RH, "a_realiser");
+    expect(aRealiser.statut === "ok" && aRealiser.lignes.some((l) => l.evalueId === 1091)).toBe(false);
+    const equipe = await listeEntretiens(M1043, "equipe");
+    expect(equipe.statut === "ok" && equipe.lignes.some((l) => l.evalueId === 1043)).toBe(false);
+    const mes = await listeEntretiens(RH_COLLAB, "mes");
+    expect(mes.statut === "ok" && mes.lignes.map((l) => l.evalueId)).toEqual([1091]);
+    expect(await ficheEntretien(RH_COLLAB, eRh)).toMatchObject({ statut: "ok", entretien: { role: "evalue" } });
+    // le suivi garde la ligne du RH (« estMoi », sans lien) : le comptage reste exact ; 5 étapes datées calculées par le serveur
+    const suivi = await suiviCampagne(RH, c.id);
+    if (suivi.statut !== "ok") throw new Error("suivi refusé");
+    expect(suivi.suivi.lignes.filter((l) => l.estMoi).map((l) => l.evalueId)).toEqual([1091]);
+    expect(suivi.suivi.lignes.every((l) => typeof l.service === "string" && l.frise.length === 5 && /doit commencer$/.test(l.prochaineEtape ?? ""))).toBe(true);
+    expect(suivi.suivi.campagne.total).toBe(suivi.suivi.lignes.length);
   });
 });

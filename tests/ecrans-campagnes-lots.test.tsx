@@ -51,11 +51,17 @@ describe("RG-ENT-21 : modifier une campagne", () => {
   });
 });
 
+// Ligne de suivi complète (RG-ENT-29) : les champs calculés par le serveur ont une valeur neutre par défaut
+type LS = import("@/lib/entretiens/campagnes").LigneSuivi;
+const ligneSuivi = (o: Pick<LS, "id" | "evalue" | "evaluateur" | "evaluateurId" | "statut" | "statutLibelle" | "enRetard"> & Partial<LS>): LS => ({
+  evalueId: 1042, service: "VENTES", inactif: false, estMoi: false, prochaineEtape: null, joursSansAction: null, derniereAction: null, frise: [], ...o,
+});
+
 const suivi = (o: Partial<SuiviVue> = {}, c: Partial<CampagneVue> = {}): SuiviVue => ({
   campagne: { ...base, ...c }, managersIncomplets: [], comptage: { total: 13, commences: 2, signes: 1 }, peutSupprimer: false, peutAnnuler: true, annulation: null,
   lignes: [
-    { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "annule", statutLibelle: "Annulé", enRetard: false },
-    { id: "b", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false },
+    ligneSuivi({ id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "annule", statutLibelle: "Annulé", enRetard: false }),
+    ligneSuivi({ id: "b", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false }),
   ], ...o,
 });
 
@@ -74,9 +80,9 @@ describe("RG-ENT-22 : boutons sur la page de suivi", () => {
     expect(aucun).not.toContain("Supprimer la campagne");
     expect(aucun).not.toContain("Annuler la campagne");
   });
-  it("campagne annulée : bandeau avec le motif (RH seul), bloc « Annulés » et statut « Annulé » dans le tableau", () => {
+  it("campagne annulée : bandeau avec le motif (RH seul) et statut « Annulé » dans le tableau", () => {
     const h = renderToString(<SuiviCampagne suivi={suivi({ peutAnnuler: false, annulation: { le: "2027-02-10T10:00:00Z", motif: "reorganisation", motifLibelle: "Réorganisation", complement: "Fusion de deux équipes" } }, { etat: "annulee", etatLibelle: "Annulée", signes: 1, total: 1 })} />);
-    for (const t of ["Campagne annulée le 10/02/2027", "Motif : Réorganisation. Fusion de deux équipes", "Annulés", "Annulé"]) expect(h).toContain(t);
+    for (const t of ["Campagne annulée le 10/02/2027", "Motif : Réorganisation. Fusion de deux équipes", "Annulé"]) expect(h).toContain(t);
   });
   it("le formulaire d'annulation est fermé au départ ; le bouton « Annuler » est rouge (danger)", () => {
     const h = renderToString(<ActionsCampagne id="c1" nom="Annuel" comptage={{ total: 13, commences: 2, signes: 1 }} peutSupprimer={false} peutAnnuler />);
@@ -147,10 +153,11 @@ describe("RG-ENT-25 : tableau des non positionnés (écran)", () => {
 });
 
 describe("Suivi de campagne simplifié (retour d'Elsa, D-099)", () => {
-  it("un bloc de synthèse avec l'avancement, des groupes repliés avec compteur (aucun « open »), tableau, aucune grosse tuile", () => {
+  it("RG-ENT-29 : un bloc de synthèse avec l'avancement, des cartes de compteurs cliquables (filtres), tableau, aucun « open »", () => {
     const h = renderToString(<SuiviCampagne suivi={suivi()} />);
     expect(h).toContain("Synthèse de la campagne");
-    expect(h).toMatch(/<details[^>]*>(?:(?!<\/details>).)*À faire/s);
+    for (const t of ["Filtrer par statut", "Brouillon", "En cours", "Soumis", "Signé", "En retard"]) expect(h).toContain(t);
+    expect(h.match(/aria-pressed="false"/g)).toHaveLength(5);
     expect(h).not.toMatch(/<details[^>]*\bopen/);
     expect(h).not.toContain("blocChiffre");
   });

@@ -609,11 +609,11 @@ Aucun contenu d'entretien (notes, bilans, potentiel) dans ces données.
 **Source** : CDC §8.5 ; RG-ENT-23, 25, 26.
 **Règle** : (1) la liste des **non positionnés** est **repliée** par défaut avec son compteur et se filtre par raison (« entretien annuel signé manquant », « potentiel manquant », « les deux ») ; (2) un **clic sur une case** de la grille affiche, sous la grille, les personnes de cette case avec un lien vers leur fiche (droits de la fiche inchangés) ; (3) la saisie du potentiel en lot (RG-ENT-23) se confirme par un bouton « Valider tout » ; (4) les droits de RG-ENT-26 sont inchangés : jamais d'accès du collaborateur, jamais sa propre case.
 **Rôles concernés** : RH_ADMIN, MANAGER (sa ligne).
-**Données de démonstration (fictives)** : un jeu complémentaire de **25 à 30 personnes** de **4 services hors VENTES** (dont l'équipe RH de 1002) avec un entretien annuel 2026 **Signé** et un potentiel, réparti sur **les 9 cases (au moins 2 par case)**. Il ne crée **aucun** entretien dans VENTES : la campagne « Entretien annuel 2027 » de VENTES se lance en direct avec **13 entretiens**, comme au scénario du CDC §8.
+**Données de démonstration (fictives)** : un jeu complémentaire de **25 à 30 personnes** de **4 services hors VENTES** (dont la ligne de 1002) avec un entretien annuel 2026 **Signé** et un potentiel, réparti sur **les 9 cases (au moins 2 par case)**. Il ne crée **aucun** entretien dans VENTES : la campagne « Entretien annuel 2027 » de VENTES se lance en direct avec **13 entretiens**, comme au scénario du CDC §8.
 **Cas limites** : une case vide reste cliquable (« Personne dans cette case ») ; un manager ne voit que sa ligne dans la case.
 **Critères d'acceptation** :
 - **Étant donné** le jeu de démonstration chargé, **quand** 1091 ouvre Talents, **alors** les 9 cases contiennent au moins 2 personnes **et** les non positionnés sont repliés.
-- **Étant donné** 1002 en vue Manager, **quand** il ouvre Talents, **alors** sa ligne hiérarchique compte au moins 5 personnes positionnées.
+- **Étant donné** le jeu chargé, **quand** 1002 ouvre Talents en vue Manager, **alors** toute sa ligne évaluable est positionnée (1004, 1009 et 1010 ; 1008 est inactif et 1011 est stagiaire, donc non évalués) **et** « Non positionnés » est vide.
 - **Étant donné** le jeu chargé, **quand** 1091 lance « Entretien annuel 2027 » pour VENTES, **alors** 13 entretiens sont créés.
 - **Étant donné** 1004 (collaborateur), **quand** il appelle Talents par URL, **alors** il est refusé.
 **Simplification assumée** : aucune.

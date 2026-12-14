@@ -89,6 +89,46 @@ export const estRetardataire = (statut: StatutEntretien, dateCloture: string, jo
   jour > dateCloture && statut !== "signe" && statut !== "non_realise_depart" && statut !== "annule";
 
 // ---------------------------------------------------------------------------
+// Prochaine étape, frise, inactivité, pastilles (RG-ENT-29 ; lot 0 du 14/12/2026)
+// ---------------------------------------------------------------------------
+/** Seuil proposé et validé (V2) : « sans action depuis N jours » apparaît à partir de 7 jours. */
+export const SEUIL_SANS_ACTION = 7;
+
+/** Qui doit agir maintenant (RG-ENT-29, V3) : « Le manager » sauf si l'évaluateur n'est pas MANAGER (RG-ENT-04), alors « L'évaluateur ». Null hors parcours normal. */
+export function prochaineEtape(statut: StatutEntretien, vu: boolean, evaluateurEstManager: boolean): string | null {
+  const qui = evaluateurEstManager ? "Le manager" : "L'évaluateur";
+  if (statut === "brouillon") return `${qui} doit commencer`;
+  if (statut === "en_cours") return `${qui} ${evaluateurEstManager ? "remplit" : "remplit l'entretien"}`;
+  if (statut === "soumis") return vu ? `${qui} doit finaliser` : "Le collaborateur doit prendre connaissance";
+  if (statut === "signe") return "Terminé";
+  return null;
+}
+
+/** Jours depuis la dernière modification, pour un entretien encore à faire et inchangé depuis au moins SEUIL_SANS_ACTION jours ; sinon null. */
+export function joursSansAction(statut: StatutEntretien, modifieLe: string | null, jour: string): number | null {
+  if (!modifieLe || statut === "signe" || statut === "annule" || statut === "non_realise_depart") return null;
+  const n = Math.floor((Date.parse(`${jour}T00:00:00Z`) - Date.parse(`${modifieLe.slice(0, 10)}T00:00:00Z`)) / 86_400_000);
+  return Number.isFinite(n) && n >= SEUIL_SANS_ACTION ? n : null;
+}
+
+/** Les 5 étapes du parcours, chacune avec la date de son passage (ou null si non atteinte). */
+export const ETAPES = ["Brouillon", "En cours", "Soumis", "Vu", "Signé"] as const;
+export interface PassageEtape { etape: (typeof ETAPES)[number]; date: string | null }
+export function frise(d: { creeLe: string | null; premierEnregistrement: string | null; soumisLe: string | null; vuLe: string | null; finaliseLe: string | null }): PassageEtape[] {
+  const j = (x: string | null) => (x ? x.slice(0, 10) : null);
+  return [
+    { etape: "Brouillon", date: j(d.creeLe) }, { etape: "En cours", date: j(d.premierEnregistrement) }, { etape: "Soumis", date: j(d.soumisLe) },
+    { etape: "Vu", date: j(d.vuLe) }, { etape: "Signé", date: j(d.finaliseLe) },
+  ];
+}
+
+/** Pastilles communes au module (Brouillon gris, En cours orange, Soumis bleu, Signé vert) ; l'état est aussi dit en mots et en icône. */
+export type PastilleStatut = "inactif" | "attention" | "information" | "succes";
+export const PASTILLE_STATUT: Record<StatutEntretien, PastilleStatut> = {
+  brouillon: "inactif", en_cours: "attention", soumis: "information", signe: "succes", non_realise_depart: "inactif", annule: "inactif",
+};
+
+// ---------------------------------------------------------------------------
 // Historique et 9-box (RG-ENT-17, 19)
 // ---------------------------------------------------------------------------
 export type Evolution = "hausse" | "baisse" | "stable" | null;

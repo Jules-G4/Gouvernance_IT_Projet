@@ -26,7 +26,8 @@ async function principal() {
     id: r.id_collaborateur, idManager: r.id_manager, profil: r.profil_acces, dateEmbauche: r.date_embauche, dateFin: r.date_fin_contrat, codeService: r.code_service, typeContrat: r.type_contrat,
   }]));
   const aujourdhui = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
-  const { data, error } = await admin.rpc("ent_charger_demo", { p_evaluateurs: calculerEvaluateurs(personnes, aujourdhui) });
+  const evaluateurs = calculerEvaluateurs(personnes, aujourdhui);
+  const { data, error } = await admin.rpc("ent_charger_demo", { p_evaluateurs: evaluateurs });
   if (error || !data) {
     console.error("Erreur technique : la migration des entretiens est-elle appliquée ? Rien de secret n'est affiché.");
     process.exit(1);
@@ -34,6 +35,15 @@ async function principal() {
   if (!data.ok) {
     console.error(`Pré-chargement refusé (${data.code}) : lance d'abord « npm run precharger ».`);
     process.exit(1);
+  }
+  // Lot 0 (C-05, RG-ENT-31) : jeu complémentaire pour la 9-box (25 à 30 personnes hors VENTES), idempotent
+  const talents = await admin.rpc("ent_charger_demo_talents", { p_evaluateurs: evaluateurs });
+  if (talents.error || !talents.data) {
+    console.error("Erreur technique : la migration 20261214000060 est-elle appliquée ? Les données de la 9-box ne sont pas chargées.");
+  } else if (!talents.data.ok) {
+    console.error(`Chargement de la 9-box refusé (${talents.data.code}).`);
+  } else {
+    console.log(talents.data.deja ? "Les données de démonstration de la 9-box existent déjà." : `9-box : ${talents.data.entretiens} personnes positionnées dans ${talents.data.campagnes} campagnes fictives.`);
   }
   console.log(data.deja ? "Les données de démonstration des entretiens existent déjà : rien à faire." : `Terminé : ${data.campagnes} campagnes et ${data.entretiens} entretiens fictifs créés.`);
 }

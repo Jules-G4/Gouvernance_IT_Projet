@@ -3,9 +3,10 @@
  * Les évaluateurs sont calculés ici (règle du valideur d'absence, freelance remplacé) puis re-contrôlés par la base.
  */
 import { estDateIso } from "@/lib/absences/calendrier";
+import { estActifLe } from "@/lib/absences/valideur";
 import { admin, echec, limiter, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, idOpaque, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
-  calculerEvaluateurs, COMPLEMENT_MAX, estRetardataire, etatCampagne, LIBELLE_ETAT_CAMPAGNE, LIBELLE_MOTIF, LIBELLE_STATUT, LIBELLE_TYPE, MOTIFS_ANNULATION, pourcentComplete, TYPES_CAMPAGNE,
+  calculerEvaluateurs, COMPLEMENT_MAX, estRetardataire, etatCampagne, frise, joursSansAction, prochaineEtape, type PassageEtape, LIBELLE_ETAT_CAMPAGNE, LIBELLE_MOTIF, LIBELLE_STATUT, LIBELLE_TYPE, MOTIFS_ANNULATION, pourcentComplete, TYPES_CAMPAGNE,
   type EtatCampagne, type MotifAnnulation, type StatutEntretien, type TypeCampagne,
 } from "./regles";
 
@@ -21,7 +22,15 @@ export interface CampagneVue {
   populationType: "tous" | "service" | "contrat"; populationValeur: string | null;
   total: number; signes: number; annules: number; pourcent: number; retardataires: number; repartition: Record<string, number>;
 }
-export interface LigneSuivi { id: string; evalue: string; evaluateur: string; evaluateurId: number; statut: StatutEntretien; statutLibelle: string; enRetard: boolean }
+/**
+ * Ligne du suivi (RG-ENT-28 à 30) : jamais de contenu d'entretien. `estMoi` : la ligne de la personne connectée reste affichée, sans lien (RG-ENT-28).
+ * `prochaineEtape`, `joursSansAction` et `frise` : calculés par le serveur (RG-ENT-29).
+ */
+export interface LigneSuivi {
+  id: string; evalue: string; evalueId: number; service: string; inactif: boolean; estMoi: boolean; evaluateur: string; evaluateurId: number;
+  statut: StatutEntretien; statutLibelle: string; enRetard: boolean; prochaineEtape: string | null; joursSansAction: number | null;
+  derniereAction: string | null; frise: PassageEtape[];
+}
 export interface ManagerIncomplet { id: number; nom: string; restants: number; total: number }
 /** Nombres rappelés par la confirmation (RG-ENT-22) : calculés par la base, jamais crus sur la requête. */
 export interface Comptage { total: number; commences: number; signes: number }
@@ -151,12 +160,25 @@ export async function suiviCampagne(ctx: CtxRec, id: unknown): Promise<{ statut:
   if (c.error) throw new Error("campagne");
   const camp = c.data as LigneCampagne | null;
   if (!camp) { await tracerRefus(ctx, "campagne_suivi", null); return refuse; }
-  const e = await a.from("entretiens").select("id, id_evalue, id_evaluateur, statut").eq("campagne_id", id).limit(5000);
+  const e = await a.from("entretiens").select("id, id_evalue, id_evaluateur, statut, cree_le, modifie_le, soumis_le, vu_le, finalise_le").eq("campagne_id", id).limit(5000);
   if (e.error) throw new Error("entretiens");
-  const lignes: LigneSuivi[] = (e.data ?? []).map((x) => ({
-    id: x.id, evalue: nomDe(o, x.id_evalue), evaluateur: nomDe(o, x.id_evaluateur), evaluateurId: x.id_evaluateur, statut: x.statut,
-    statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, camp.date_cloture, ctx.dateRef),
-  })).sort((p, q) => p.evalue.localeCompare(q.evalue, "fr"));
+  // Passage « En cours » : premier enregistrement du journal (aucune migration)
+  const jn = await a.from("journal_entretiens").select("entretien_id, cree_le").eq("campagne_id", id).eq("evenement", "entretien_enregistre").order("cree_le", { ascending: true }).limit(20000);
+  const premier = new Map<string, string>();
+  for (const x of jn.data ?? []) if (x.entretien_id && !premier.has(x.entretien_id)) premier.set(x.entretien_id, x.cree_le);
+  const lignes: LigneSuivi[] = (e.data ?? []).map((x): LigneSuivi => {
+    const p = o.personnes.get(x.id_evalue);
+    return {
+      id: x.id, evalue: nomDe(o, x.id_evalue), evalueId: x.id_evalue, service: o.identites.get(x.id_evalue)?.service ?? "",
+      inactif: p ? !estActifLe(p, ctx.dateRef) : false, estMoi: x.id_evalue === ctx.moi.id,
+      evaluateur: nomDe(o, x.id_evaluateur), evaluateurId: x.id_evaluateur, statut: x.statut,
+      statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, camp.date_cloture, ctx.dateRef),
+      prochaineEtape: camp.statut === "annulee" ? null : prochaineEtape(x.statut, !!x.vu_le, o.personnes.get(x.id_evaluateur)?.profil === "MANAGER"),
+      joursSansAction: camp.statut === "annulee" ? null : joursSansAction(x.statut, x.modifie_le, ctx.dateRef),
+      derniereAction: x.modifie_le ? String(x.modifie_le).slice(0, 10) : null,
+      frise: frise({ creeLe: x.cree_le, premierEnregistrement: premier.get(x.id) ?? null, soumisLe: x.soumis_le, vuLe: x.vu_le, finaliseLe: x.finalise_le }),
+    };
+  }).sort((p, q) => p.evalue.localeCompare(q.evalue, "fr"));
   const parManager = new Map<number, { restants: number; total: number }>();
   for (const l of lignes) {
     if (l.statut === "non_realise_depart" || l.statut === "annule") continue;

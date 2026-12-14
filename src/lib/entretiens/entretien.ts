@@ -5,7 +5,7 @@
  */
 import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
 import {
-  estRetardataire, LIBELLE_STATUT, LIBELLE_TYPE, libelleNiveau, LIMITES, type StatutEntretien, type StatutObjectif, type TypeCampagne,
+  estRetardataire, joursSansAction, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, type StatutEntretien, type StatutObjectif, type TypeCampagne,
 } from "./regles";
 
 export type RoleEntretien = "evalue" | "evaluateur" | "lecture";
@@ -18,11 +18,21 @@ export interface LigneEntretien {
 }
 const COLONNES = "id, campagne_id, id_evalue, id_evaluateur, statut, bilan_evaluateur, bilan_evalue, souhait_mobilite, souhait_formation, souhait_evolution, actions_formation, evaluation_globale, commentaire_evalue, accord_evalue, soumis_le, vu_le, finalise_le, statut_avant_annulation";
 
+/** Message du refus RG-ENT-28 : dit où trouver son propre entretien. Même refus neutre pour tout autre cas (rien n'est révélé sur l'existence d'un entretien). */
+export const MESSAGE_PROPRE_ENTRETIEN = "Ton propre entretien se consulte en vue Collaborateur. Change de vue avec le sélecteur en haut à gauche.";
+async function refusPour(ctx: CtxRec, id: unknown): Promise<Refus> {
+  if (vueDeGestion(ctx) && idOpaque(id)) {
+    const r = await admin().from("entretiens").select("id_evalue").eq("id", id).maybeSingle();
+    if (!r.error && r.data && r.data.id_evalue === ctx.moi.id) return { statut: "refuse", message: MESSAGE_PROPRE_ENTRETIEN };
+  }
+  return refuse;
+}
+
 export interface DroitEntretien { role: RoleEntretien; e: LigneEntretien; type: TypeCampagne; campagne: { id: string; nom: string; date_debut: string; date_cloture: string } }
 
 /**
  * Droit sur UN entretien, relu en base à chaque appel :
- *  - la personne évaluée voit le sien (toute vue) ; l'évaluateur agit en vue RH ou manager seulement ;
+ *  - la personne évaluée voit le sien EN VUE COLLABORATEUR seulement (RG-ENT-28) ; l'évaluateur agit en vue RH ou manager seulement ;
  *  - le RH_ADMIN (vue RH) lit tout ; le MANAGER (vue manager) lit les entretiens de sa ligne hiérarchique actuelle (D-006), sans écrire.
  * Sinon : refus neutre et tracé (même réponse pour « n'existe pas » et « interdit »).
  */
@@ -37,6 +47,8 @@ export async function droitEntretien(ctx: CtxRec, id: unknown, action: string, o
   if (c.error || !c.data) throw new Error("campagne");
   const base = { e, type: c.data.type_campagne as TypeCampagne, campagne: { id: c.data.id, nom: c.data.nom, date_debut: c.data.date_debut, date_cloture: c.data.date_cloture } };
   const moi = ctx.moi.id;
+  // RG-ENT-28 : son propre entretien ne se voit ni ne s'écrit qu'en vue Collaborateur (la vue active plafonne les droits, RG-GTA-98)
+  if (e.id_evalue === moi && vueDeGestion(ctx)) { await tracerRefus(ctx, `${action}:propre_vue_gestion`, e.id); return null; }
   if (e.id_evalue === moi && e.statut !== "non_realise_depart") return { role: "evalue", ...base };
   if (e.id_evaluateur === moi && vueDeGestion(ctx) && e.statut !== "non_realise_depart") return { role: "evaluateur", ...base };
   if (ctx.estRh) return { role: "lecture", ...base };
@@ -63,7 +75,7 @@ export interface EntretienVue {
 export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; entretien: EntretienVue } | Refus> {
   const o = await organisation();
   const d = await droitEntretien(ctx, id, "entretien_lecture", o);
-  if (!d) return refuse;
+  if (!d) return await refusPour(ctx, id);
   const { e, role, type } = d;
   const a = admin();
   // RG-ENT-06 : avant « Soumis », seulement SES sections ; un entretien annulé avant « Soumis » garde ce masque (RG-ENT-22 : rien de plus n'est révélé)
@@ -186,17 +198,20 @@ export interface LigneListe {
   id: string; evalue: string; evalueId: number; service: string; evaluateur: string; campagne: string; campagneId?: string; type: string; statut: StatutEntretien; statutLibelle: string; enRetard: boolean;
   /** « Ton entretien est prêt à lire » (évalué) ou « À finaliser » (évaluateur). */
   notification: string | null;
+  /** RG-ENT-29 : qui doit agir maintenant, et jours sans action (null sous le seuil ou hors parcours). Jamais de contenu d'entretien. */
+  prochaineEtape: string | null; joursSansAction: number | null;
 }
 export type Mode = "a_realiser" | "equipe" | "mes";
 
 export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut: "ok"; lignes: LigneListe[] } | Refus> {
   if (mode !== "mes" && !vueDeGestion(ctx)) { await tracerRefus(ctx, "entretiens_liste", null); return refuse; }
+  if (mode === "mes" && vueDeGestion(ctx)) { await tracerRefus(ctx, "entretiens_liste_propre_vue_gestion", null); return refuse; }  // RG-ENT-28
   if (mode === "equipe" && ctx.vue !== "manager") { await tracerRefus(ctx, "entretiens_liste", null); return refuse; }
   const o = await organisation();
   await synchroniser(ctx, o);
   const a = admin();
   let ids: number[] | null = null;
-  let q = a.from("entretiens").select("id, campagne_id, id_evalue, id_evaluateur, statut").limit(5000);
+  let q = a.from("entretiens").select("id, campagne_id, id_evalue, id_evaluateur, statut, vu_le, modifie_le").limit(5000);
   if (mode === "mes") q = q.eq("id_evalue", ctx.moi.id);
   else if (mode === "a_realiser") q = q.eq("id_evaluateur", ctx.moi.id);
   else ids = [...ligneDe(o, ctx.moi.id, ctx.dateRef)];
@@ -206,13 +221,15 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
   if (campagnes.error) throw new Error("campagnes");
   const cp = new Map((campagnes.data ?? []).map((c) => [c.id as string, c]));
   const lignes = (r.data ?? [])
-    .filter((x) => (ids === null || ids.includes(x.id_evalue)) && x.statut !== "non_realise_depart")
+    .filter((x) => (ids === null || ids.includes(x.id_evalue)) && x.statut !== "non_realise_depart" && (mode === "mes" || x.id_evalue !== ctx.moi.id))  // RG-ENT-28
     .map((x): LigneListe => {
       const c = cp.get(x.campagne_id)!;
       const notification = mode === "mes" && x.statut === "soumis" ? "Ton entretien est prêt à lire" : mode === "a_realiser" && x.statut === "soumis" ? "À finaliser si la personne a pris connaissance" : null;
       return {
         id: x.id, evalue: nomDe(o, x.id_evalue), evalueId: x.id_evalue, service: o.identites.get(x.id_evalue)?.service ?? "", evaluateur: nomDe(o, x.id_evaluateur), campagne: c.nom, campagneId: x.campagne_id as string, type: LIBELLE_TYPE[c.type_campagne as TypeCampagne],
         statut: x.statut, statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, c.date_cloture, ctx.dateRef), notification,
+        prochaineEtape: prochaineEtape(x.statut, !!x.vu_le, o.personnes.get(x.id_evaluateur)?.profil === "MANAGER"),
+        joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef),
       };
     })
     .sort((p, q2) => Number(p.statut === "signe" || p.statut === "annule") - Number(q2.statut === "signe" || q2.statut === "annule") || p.evalue.localeCompare(q2.evalue, "fr"));

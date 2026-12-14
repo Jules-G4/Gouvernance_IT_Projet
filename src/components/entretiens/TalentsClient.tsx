@@ -4,6 +4,7 @@
  * connectée n'y voit ni sa case ni son potentiel (C2). Le RH saisit le potentiel (1 à 3) dans le tableau sous la grille.
  */
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { actionPotentiel } from "@/app/(app)/entretiens/actions";
 import { Badge, Bouton, Choix, EtatVide, Selecteur, Tableau } from "@/components/ui/base";
@@ -113,6 +114,7 @@ function TableauNonPositionnes({ grille, lot, basculer, panneauInitial }: { gril
 export default function TalentsClient({ grille, panneauInitial }: { grille: Grille; panneauInitial?: "colonnes" | "filtres" }) {
   const routeur = useRouter();
   const [lot, setLot] = useState<Record<number, string>>({});
+  const [caseOuverte, setCaseOuverte] = useState<[number, number] | null>(null);  // RG-ENT-31 : clic sur une case = ses personnes sous la grille
   const basculer = (id: number) => setLot((l) => { if (id in l) { const { [id]: _retire, ...reste } = l; void _retire; return reste; } return Object.keys(l).length >= LOT_MAX ? l : { ...l, [id]: "" }; });
   const positionnes = grille.cases.reduce((n, col) => n + col.reduce((m, cell) => m + cell.length, 0), 0);
   const total = positionnes + grille.nonPositionnes.length;
@@ -150,21 +152,42 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
         {[2, 1, 0].map((pot) => (
           <div key={pot} className={c.rangeeNeuf} role="row">
             <div className={c.axe} role="rowheader">{LIBELLE_POTENTIEL[pot]}</div>
-            {[0, 1, 2].map((perf) => (
-              <div key={perf} role="cell" className={`${c.case} ${perf === 2 && pot === 2 ? c.caseTalent : ""}`} aria-label={`${LIBELLE_PERF[perf]}, ${LIBELLE_POTENTIEL[pot]} : ${grille.cases[perf][pot].length} ${grille.cases[perf][pot].length > 1 ? "personnes" : "personne"}`}>
-                {grille.cases[perf][pot].map((p) => <Jeton key={p.id} p={p} />)}
-              </div>
-            ))}
+            {[0, 1, 2].map((perf) => {
+              const gens = grille.cases[perf][pot];
+              const active = caseOuverte !== null && caseOuverte[0] === perf && caseOuverte[1] === pot;
+              return (
+                <div key={perf} role="cell" className={`${c.case} ${perf === 2 && pot === 2 ? c.caseTalent : ""} ${active ? c.caseActive : ""}`} aria-label={`${LIBELLE_PERF[perf]}, ${LIBELLE_POTENTIEL[pot]} : ${gens.length} ${gens.length > 1 ? "personnes" : "personne"}`}>
+                  {gens.map((p) => <Jeton key={p.id} p={p} />)}
+                  <button type="button" className={c.voirCase} aria-pressed={active} onClick={() => setCaseOuverte(active ? null : [perf, pot])}>
+                    {active ? "Fermer la case" : `Voir la case (${gens.length})`}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         ))}
         <div className={c.axe} />
         {LIBELLE_PERF.map((l) => <div key={l} className={c.axe} role="columnheader">{l}</div>)}
       </div>
+      {caseOuverte !== null && (
+        <section className={c.personnesCase} aria-labelledby="titre-case" aria-live="polite">
+          <h3 id="titre-case">{`Personnes de la case « ${LIBELLE_PERF[caseOuverte[0]]} · ${LIBELLE_POTENTIEL[caseOuverte[1]]} » (${grille.cases[caseOuverte[0]][caseOuverte[1]].length})`}</h3>
+          {grille.cases[caseOuverte[0]][caseOuverte[1]].length === 0 ? <p className="vide">Personne dans cette case.</p> : (
+            <ul className={c.liste}>
+              {grille.cases[caseOuverte[0]][caseOuverte[1]].map((p) => (
+                <li key={p.id}><strong>{p.prenom} {p.nom}</strong> <span className={c.meta}>{p.service}</span> <Link href={`/collaborateurs/${p.id}`}>{`Voir la fiche de ${p.prenom} ${p.nom}`}</Link></li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
       <h3>Talents à fort potentiel</h3>
       {grille.talents.length ? <p className={c.jetons}>{grille.talents.map((p) => <Jeton key={p.id} p={p} />)}</p> : <p className="vide">Personne pour l&apos;instant.</p>}
-      <h3>Non positionnés</h3>
-      <p className="legende">Il manque l&apos;entretien annuel signé ou le potentiel.</p>
-      <TableauNonPositionnes grille={grille} lot={lot} basculer={basculer} panneauInitial={panneauInitial} />
+      <details className={c.groupeSuivi} open={panneauInitial !== undefined}>
+        <summary><span>Non positionnés</span><span className={c.compteur}>{grille.nonPositionnes.length}</span></summary>
+        <p className="legende">Il manque l&apos;entretien annuel signé ou le potentiel. Filtre la colonne « Donnée manquante » pour choisir la raison.</p>
+        <TableauNonPositionnes grille={grille} lot={lot} basculer={basculer} panneauInitial={panneauInitial} />
+      </details>
       {grille.saisie && (
         <>
           <LotPotentiel lot={lot} noms={noms} onChange={setLot} onFini={() => {}} />

@@ -7,41 +7,20 @@
  */
 import Link from "next/link";
 import { Badge, Banniere, Carte, EtatVide, LienRetour } from "@/components/ui/base";
-import { Icone, type NomIcone } from "@/components/ui/Icone";
-import TableauSuiviCampagne from "./TableauSuiviCampagne";
+import { Icone } from "@/components/ui/Icone";
+import SuiviLignes from "./SuiviLignes";
 import ActionsCampagne from "./ActionsCampagne";
 import RelancerEvaluateurs from "./RelancerEvaluateurs";
 import type { SuiviVue } from "@/lib/entretiens/campagnes";
-import { dateFr, type StatutEntretien } from "@/lib/entretiens/regles";
+import { dateFr } from "@/lib/entretiens/regles";
 import s from "./entretiens.module.css";
-
-const GROUPES: { cle: string; titre: string; statuts: StatutEntretien[]; icone: NomIcone }[] = [
-  { cle: "a_faire", titre: "À faire", statuts: ["brouillon"], icone: "attention" },
-  { cle: "en_cours", titre: "En cours", statuts: ["en_cours", "soumis"], icone: "info" },
-  { cle: "signes", titre: "Signés", statuts: ["signe"], icone: "coche" },
-];
 
 const pluriel = (n: number, mot?: string) => (mot ? `${n} ${mot}${n > 1 ? "s" : ""}` : n > 1 ? "s" : "");
 
-function Groupe({ titre, icone, lignes }: { titre: string; icone: NomIcone; lignes: SuiviVue["lignes"] }) {
-  return (
-    <details className={s.groupeSuivi}>
-      <summary><Icone nom={icone} taille={18} /><span>{titre}</span><span className={s.compteur}>{lignes.length}</span></summary>
-      {lignes.length === 0 ? <p className="legende">Aucun entretien.</p> : (
-        <ul className={s.listeCompacte}>
-          {lignes.map((l) => <li key={l.id}><strong>{l.evalue}</strong><span className={s.meta}> · {l.evaluateur}</span></li>)}
-        </ul>
-      )}
-    </details>
-  );
-}
-
 export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
   const c = suivi.campagne;
-  const parStatuts = (statuts: StatutEntretien[]) => suivi.lignes.filter((l) => statuts.includes(l.statut));
-  const departs = parStatuts(["non_realise_depart"]);
-  const annules = parStatuts(["annule"]);
   const libelles = [...new Set(suivi.lignes.map((l) => l.statutLibelle))];
+  const services = [...new Set(suivi.lignes.map((l) => l.service))].filter(Boolean).sort((a, b) => a.localeCompare(b, "fr"));
   const evaluateurs = [...new Set(suivi.lignes.map((l) => l.evaluateur))].sort((a, b) => a.localeCompare(b, "fr"));
   const relance = c.etat === "cloturee" && c.retardataires > 0;
   const actions = suivi.peutSupprimer || suivi.peutAnnuler || relance;
@@ -82,11 +61,6 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
             <span className={s.remplissage} style={{ width: `${c.pourcent}%` }} />
           </span>
         </div>
-        <div className={s.groupesSuivi}>
-          {GROUPES.map((g) => <Groupe key={g.cle} titre={g.titre} icone={g.icone} lignes={parStatuts(g.statuts)} />)}
-          {annules.length > 0 && <Groupe titre="Annulés" icone="cercle" lignes={annules} />}
-          {departs.length > 0 && <Groupe titre="Non réalisés (départ)" icone="cercle" lignes={departs} />}
-        </div>
       </Carte>
 
       {suivi.managersIncomplets.length > 0 && (
@@ -115,7 +89,7 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
       {suivi.lignes.length === 0 ? (
         <EtatVide titre="Aucun entretien dans cette campagne.">Les entretiens apparaîtront ici dès qu&apos;ils seront créés pour les personnes concernées.</EtatVide>
       ) : (
-        <TableauSuiviCampagne campagneId={c.id} nomCampagne={c.nom} lignes={suivi.lignes} libelles={libelles} evaluateurs={evaluateurs} />
+        <SuiviLignes campagneId={c.id} nomCampagne={c.nom} lignes={suivi.lignes} libelles={libelles} evaluateurs={evaluateurs} services={services} />
       )}
     </div>
   );

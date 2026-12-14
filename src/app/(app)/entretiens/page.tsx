@@ -1,6 +1,6 @@
 /**
  * « Entretiens » : UNE entrée de menu, des onglets selon le rôle et la vue active (relus sur le serveur).
- * RH : Campagnes · À réaliser · Talents · Mes entretiens. Manager : À réaliser · Mon équipe · Talents · Mes entretiens. Collaborateur : Mes entretiens.
+ * RH : Campagnes · À réaliser · Talents. Manager : À réaliser · Mon équipe · Talents. Collaborateur : Mes entretiens (RG-ENT-28 : seulement en vue Collaborateur).
  * Chaque onglet recontrôle le droit côté serveur avant toute lecture ; une adresse modifiée à la main donne la page « refusée » habituelle.
  */
 import type { Metadata } from "next";
@@ -10,11 +10,13 @@ import CampagnesClient from "@/components/entretiens/CampagnesClient";
 import ExportEquipe from "@/components/entretiens/ExportEquipe";
 import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
 import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
+import OngletIndisponible from "@/components/entretiens/OngletIndisponible";
 import OngletsEntretiens, { type OngletId } from "@/components/entretiens/OngletsEntretiens";
 import TalentsClient from "@/components/entretiens/TalentsClient";
 import { listeCampagnes } from "@/lib/entretiens/campagnes";
 import { modelesCampagne } from "@/lib/entretiens/modeles-campagne";
 import { ongletsDisponibles } from "@/lib/entretiens/onglets";
+import { vueDeGestion, tracerRefus } from "@/lib/entretiens/contexte";
 import { compteursEntretiens, listeEntretiens } from "@/lib/entretiens/entretien";
 import { blocEntretiensFiche, syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { LIBELLE_OBJECTIF, dateFr } from "@/lib/entretiens/regles";
@@ -32,7 +34,12 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
   const params = await searchParams;
   const dispo = ongletsDisponibles(ctx);
   const brut = Array.isArray(params.onglet) ? params.onglet[0] : params.onglet;
-  if (brut && !(dispo as string[]).includes(brut)) return <AccesRefuse />;
+  if (brut && !(dispo as string[]).includes(brut)) {
+    // RG-ENT-28 : « Mes entretiens » n'existe pas en vue de gestion ; message clair, refus tracé, aucune donnée lue
+    const propre = brut === "mes" && vueDeGestion(ctx);
+    await tracerRefus(ctx, propre ? "onglet_propre_vue_gestion" : "onglet_inconnu", null);
+    return <><EnTetePage titre="Entretiens" /><OngletsEntretiens actif={dispo[0]} disponibles={dispo} /><OngletIndisponible propre={propre} /></>;
+  }
   const onglet = (brut as OngletId | undefined) ?? dispo[0];
   try {
     let contenu;

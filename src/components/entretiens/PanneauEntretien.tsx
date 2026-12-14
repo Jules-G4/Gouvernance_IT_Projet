@@ -42,7 +42,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   const charger = useCallback(async () => {
     try {
       const r = await actionEntretien(id);
-      if (r.statut !== "ok") { setErreur(r.statut === "refuse" ? "Oups, cette page n'est pas pour toi." : MSG_ERREUR); return; }
+      if (r.statut !== "ok") { setErreur(("message" in r && r.message) || (r.statut === "refuse" ? "Oups, cette page n'est pas pour toi." : MSG_ERREUR)); return; }
       const x = r.entretien;
       setE(x); setErreur(null);
       setBilanEvaluateur(x.bilanEvaluateur ?? ""); setBilanEvalue(x.bilanEvalue ?? "");
