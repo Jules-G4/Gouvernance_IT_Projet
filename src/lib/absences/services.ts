@@ -273,7 +273,7 @@ export interface DonneesPose {
   contrat: string;
   /** Types proposés (RG-GTA-60) : calculés par le serveur, jamais lus dans le navigateur. */
   types: TypeAbsence[];
-  soldes: { cp: number | null; rtt: number | null };
+  soldes: { cp: number | null; rtt: number | null; cpN1?: number };
   aujourdhui: DateIso;
   dateEmbauche: DateIso;
   dateFinContrat: DateIso | null;

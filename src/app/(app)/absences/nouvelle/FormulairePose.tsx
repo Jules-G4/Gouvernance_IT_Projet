@@ -124,7 +124,8 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       <BulleJules role="status">
         <p>{ECRAN.calculPeriode(du, au, `**${libelleDuree(dd)}**`).split("**").map((t, i) => (i === 1 ? <strong key={i}>{t}</strong> : t))}</p>
         {reste !== null && <p>{ECRAN.ilEnReste(reste)}</p>}
-        {!sType && !indispo && <p>{ECRAN.sansSolde}</p>}
+        {type === "CONGE_N1" && <p>{ECRAN.impactN1(soldeTexte(Math.round(((d.soldes.cpN1 ?? 0) - dd) * 10) / 10))}</p>}
+        {!sType && !indispo && type !== "CONGE_N1" && <p>{ECRAN.sansSolde}</p>}
         {indispo && <p>{ECRAN.freelanceBulle}</p>}
         <details className={s.detailCalcul}>
           <summary>{ECRAN.voirDetailCalcul}</summary>

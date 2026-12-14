@@ -4895,7 +4895,7 @@ _À compléter par l'équipe_
 
 ## Entrée 112 : GTA, deuxième vague de retours de Marie-Lou
 
-**Date, auteur et outil** : 14/12/2026 · Auteur : _à confirmer par l'équipe (message transmis par Elsa PAYAN, retours de Marie-Lou)_ · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+**Date, auteur et outil** : 14/12/2026 · Marie-Lou SIMON (retours transmis par Elsa PAYAN) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
 
 **Objectif** : Appliquer les nouveaux retours de Marie-Lou sur le GTA (champ de motif unique, bloc de solde, épuration de l'écran, un seul jour, congé N+1, retrait de l'historique collaborateur).
 

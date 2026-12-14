@@ -1,5 +1,5 @@
 "use client";
-/** A-03 et A-04 (cartes) : suivre ses demandes, annuler, reprendre ou supprimer un brouillon. */
+/** A-03 et A-04 (cartes) : suivre ses demandes, annuler, reprendre ou supprimer un brouillon. Historique 12 mois (CDC §5.3) en section repliée sous les brouillons (RG-GTA-188, D-436). */
 import { texteEchecAction } from "@/lib/erreurs-base";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -141,6 +141,26 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
           </section>
           <SectionRepliable id="brouillons" titre={ECRAN.brouillons} nombre={d.brouillons.length} ouvertParDefaut={false}>
             {d.brouillons.length ? <ul className={s.liste}>{d.brouillons.map(carte)}</ul> : <p className="texte-2">{ECRAN.aucunBrouillon}</p>}
+          </SectionRepliable>
+          <SectionRepliable id="historique" titre={ECRAN.historique} nombre={d.historique.length} ouvertParDefaut={false}>
+            {d.historique.length ? (
+              <Tableau
+                legende={ECRAN.historique}
+                colonnes={[
+                  { cle: "type", titre: "Type" }, { cle: "dates", titre: "Dates" }, { cle: "duree", titre: "Durée" }, { cle: "statut", titre: "Statut" }, { cle: "detail", titre: "" },
+                ]}
+                lignes={d.historique.map((l) => ({
+                  cle: l.id,
+                  cellules: {
+                    type: libelleType(l.type),
+                    dates: periodeCourte(l),
+                    duree: l.duree !== null ? dureeCourte(l.duree) : "—",
+                    statut: (<span className={s.statutLigne}><BadgeStatut statut={l.statut} />{mentions(l).map((m) => <span key={m} className={s.meta}>{m}</span>)}</span>),
+                    detail: <Link href={`/absences/demande/${l.id}`}>{ECRAN.voirDetail}</Link>,
+                  },
+                }))}
+              />
+            ) : <p className="texte-2">{ECRAN.aucunHistorique}</p>}
           </SectionRepliable>
         </>
       )}
