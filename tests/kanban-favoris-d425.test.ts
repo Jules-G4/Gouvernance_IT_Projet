@@ -11,3 +11,8 @@ it("D-426 : le filtre est passé à la ligne des filtres et « Agrandir » est u
   expect(f).toContain("boutonsSupplementaires=");
   expect(readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8")).toContain('variante="secondaire" compact onClick={() => setApercuCv(true)}>Agrandir');
 });
+it("D-427 : espacement des repliables en bouton", () => {
+  const css = readFileSync("src/components/ui/ui.module.css", "utf8");
+  expect(css).toContain(".repliableBouton[open] > summary { margin-bottom: var(--jules-esp-4); }");
+  expect(css).toContain(".repliableBouton .repliableBouton { margin-left: var(--jules-esp-4); }");
+});
