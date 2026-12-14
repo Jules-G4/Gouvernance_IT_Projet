@@ -549,11 +549,11 @@ Les autres questions du registre (QC-03, 05, 06, 07, 08, 09, 11) sont **traitée
 
 ## Lot 0 du 14/12/2026 (corrections C-01, C-02, C-03, C-05, C-11, C-14)
 
-> **RG-ENT-27 est réservé** à « Entretien de parcours dû » (lot 1, `docs/produit/parcours-du-challenge.md`). Règles du lot 0 : RG-ENT-28 à 31, toutes **Proposées**. Périmètre : module C seulement.
+> **RG-ENT-27 est réservé** à « Entretien de parcours dû » (lot 1, `docs/produit/parcours-du-challenge.md`). Règles du lot 0 : RG-ENT-28 à 31, toutes **Validées** le 14/12/2026 (D-427). Périmètre : module C seulement.
 
 ### RG-ENT-28 — Mon entretien : seulement en vue Collaborateur
-**Statut** : Proposée
-**Validation** : non validée (demande d'Éloïse du 14/12/2026, C-01 et C-14, Q2 validée)
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-427, Éloïse SCHMIT : Q2 « exacte pas en vue RH et manager »)
 **Source** : RG-GTA-95 à 98 (la vue active plafonne les droits) ; RG-ENT-26 ; CDC §5.1.
 **Règle** : un entretien dont la personne est **l'évaluée** ne se voit, ne s'ouvre et ne se remplit **qu'en vue Collaborateur**. En vue RH et en vue Manager : (1) l'onglet « Mes entretiens » n'existe pas ; (2) cet entretien est absent des listes « À réaliser » et « Mon équipe » ; (3) toute ouverture ou écriture, **même par appel direct**, est refusée par le serveur avec le message « Ton propre entretien se consulte en vue Collaborateur. Change de vue avec le sélecteur en haut à gauche. » ; (4) dans le **suivi de campagne** (RH), la ligne de la personne reste affichée **avec son statut seulement, sans lien**, pour que les comptages restent exacts (choix à confirmer). Un accès à l'onglet par URL (`?onglet=mes`) en vue de gestion est refusé de la même façon.
 **Rôles concernés** : RH_ADMIN, MANAGER (en vue de gestion) ; COLLABORATEUR inchangé.
@@ -569,8 +569,8 @@ Les autres questions du registre (QC-03, 05, 06, 07, 08, 09, 11) sont **traitée
 **Simplification assumée** : aucune.
 
 ### RG-ENT-29 — Prochaine étape, frise des étapes, inactivité
-**Statut** : Proposée
-**Validation** : non validée (C-03 et C-11)
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-427, V2 seuil 7 jours, V3 « L'évaluateur / Le manager »)
 **Source** : CDC §8.1 (suivi), §8.3 ; RG-ENT-05, 09, 12 ; RG-REC-116 (logique « depuis N jours »).
 **Règle** : pour chaque entretien d'une liste du module (suivi de campagne, À réaliser, Mon équipe), le serveur calcule :
 1. **Prochaine étape** d'après le statut : Brouillon → « Le manager doit commencer » ; En cours → « Le manager remplit » ; Soumis sans « Vu » → « Le collaborateur doit prendre connaissance » ; Soumis avec « Vu » → « Le manager doit finaliser » ; Signé → « Terminé ». Annulé et « Non réalisé — départ » : « — ». Quand l'évaluateur n'est pas MANAGER (RG-ENT-04) : « L'évaluateur » à la place de « Le manager ».
@@ -592,8 +592,8 @@ Aucun contenu d'entretien (notes, bilans, potentiel) dans ces données.
 **Simplification assumée** : seuil de 7 jours unique, non paramétrable.
 
 ### RG-ENT-30 — Recherche d'une personne dans les entretiens
-**Statut** : Proposée
-**Validation** : non validée (C-02, Q1 option B retenue par défaut)
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-427, V4, Q1 option B)
 **Source** : RG-FIL (même règle de recherche que la liste des collaborateurs) ; RG-ENT-12.
 **Règle** : une **barre de recherche** s'affiche dans le suivi de campagne (RH) et reste dans « À réaliser » et « Mon équipe ». Elle cherche sur le **début de mot**, sans casse ni accents, dans : nom, prénom, matricule, service, évaluateur. Les **inactifs** sont inclus avec la mention « inactif ». Le filtrage porte sur les lignes déjà autorisées pour la personne qui cherche ; il n'élargit jamais le périmètre. Aucune recherche dans le contenu d'un entretien.
 **Rôles concernés** : RH_ADMIN (suivi de campagne), MANAGER (sa ligne).
@@ -604,8 +604,8 @@ Aucun contenu d'entretien (notes, bilans, potentiel) dans ces données.
 **Simplification assumée** : pas de recherche transversale à toutes les campagnes (Q1 option B).
 
 ### RG-ENT-31 — Page Talents : lisible dès l'ouverture
-**Statut** : Proposée
-**Validation** : non validée (C-05)
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-427, V1 et V5)
 **Source** : CDC §8.5 ; RG-ENT-23, 25, 26.
 **Règle** : (1) la liste des **non positionnés** est **repliée** par défaut avec son compteur et se filtre par raison (« entretien annuel signé manquant », « potentiel manquant », « les deux ») ; (2) un **clic sur une case** de la grille affiche, sous la grille, les personnes de cette case avec un lien vers leur fiche (droits de la fiche inchangés) ; (3) la saisie du potentiel en lot (RG-ENT-23) se confirme par un bouton « Valider tout » ; (4) les droits de RG-ENT-26 sont inchangés : jamais d'accès du collaborateur, jamais sa propre case.
 **Rôles concernés** : RH_ADMIN, MANAGER (sa ligne).

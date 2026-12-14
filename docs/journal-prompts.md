@@ -4892,3 +4892,275 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 112 : Module C « Entretiens et performance » : corrections et évolutions (lot 0)
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Dresser l'état des lieux du module C, planifier les corrections C-01 à C-16 et les évolutions E-01 à E-09 en lots, puis développer le lot 0.
+
+**Prompt initial** :
+
+> # Prompt Claude Code — Module C « Entretiens et performance » : corrections + évolutions
+>
+> > Auteur (journal de prompts) : Éloïse SCHMIT · Date : 14/12/2026 · Outil : Claude Code
+> > ⚠️ Ce prompt sera recopié mot pour mot dans `docs/journal-prompts.md` (repo public) : il ne contient volontairement aucun mot de passe. Utilise les comptes de démo du README et les secrets déjà configurés pour les tests.
+>
+> ---
+>
+> ## 0. Contexte, vision et cadre
+>
+> On attaque le **module C — Entretiens et performance** (CDC §8).
+>
+> **Vision de l'équipe** : le module C n'est pas seulement un formulaire d'entretien. C'est un **module à part entière** qui, à partir des **objectifs** fixés et des **souhaits d'évolution** exprimés, **propose des outils, des solutions et des mécanismes** : formation, dispositifs (CPF, VAE, bilan de compétences…), mobilité interne, **plan de succession**. Le point de départ de tout ça, ce sont les **formulaires d'entretien** : c'est la priorité n°1.
+>
+> Avant toute chose, lis : `CLAUDE.md`, `docs/architecture.md`, `docs/cahier-des-charges.md` §8, `docs/regles/module-c-entretiens.md` (RG-ENT-01 à 26, S-ENT), `docs/rgpd/module-c-et-assistant.md`, `docs/decisions.md` (toutes les lignes « entretien », « campagne », « talent », « 9-box »), et le code `src/lib/entretiens/*`, `src/components/entretiens/*`, `src/app/(app)/entretiens/**`, `src/lib/recrutement/referentiel-competences.ts`.
+>
+> Cadre non négociable :
+> - **Circuit complet de CLAUDE.md §7** pour chaque lot : product-owner → rh-metier → rgpd-securite → ux-ui → ✋ validation → dev → qa-e2e. Une branch par lot, PR vers `develop`.
+> - **Point de suivi demain (mardi 15/12 après-midi)** : rien ne doit casser la prod. **Aucune fusion sur `main` avant ce point** sans mon accord explicite.
+> - **Gel le 10/01/2027 à 23 h 59**. Le **scénario de démo du CDC §8** (étapes 1 à 4 : 1091 lance « Entretien annuel 2027 » pour VENTES, 13 entretiens ; contrôle 100 % des poids ; signature ; 9-box refusée au collaborateur) doit marcher à l'identique à chaque livraison.
+> - **Écarts au CDC et changements de périmètre** : une bonne partie de la partie B va **au-delà** du CDC §8 et modifie des règles existantes (RG-ENT-16 « mi-année = même formulaire », S-ENT-01, « aucun lien avec le module A », D-043). Pour chacun : tu t'arrêtes, tu me présentes un résumé court avec options et recommandation, et tu attends un « oui » explicite. Le silence ne vaut pas accord.
+> - **Aucune IA générative** (D-043) : toute proposition est faite par des **règles explicites et vérifiables**, affiche **pourquoi** elle est proposée, et ne remplace jamais la décision du manager ou de la RH. Jamais de note proposée automatiquement.
+> - Droits **contrôlés côté serveur** pour les 3 rôles et les 3 vues (RG-GTA-98 : la vue plafonne les droits), testés aussi par URL modifiée et appel direct.
+>
+> ---
+>
+> ## 1. Étape 1 — État des lieux et plan (avant de coder quoi que ce soit)
+>
+> J'ai déjà parcouru la prod le 14/12 dans les 3 vues (RH i.lefevre, manager a.francois, collaborateur s.meyer) : constats intégrés ci-dessous. **Vérifie-les** (la prod a pu bouger) et complète avec ce que j'aurais raté.
+>
+> **Données de démo** : chaque lot qui ajoute une fonctionnalité visible ajoute aussi les **données fictives** qui la rendent démontrable (ex. objectifs avec % et mises à jour en attente pour E-02, souhaits structurés et pistes retenues pour E-03, postes clés pour E-04, entretiens professionnels dus pour E-06), sans toucher aux données du scénario CDC §8.
+>
+> Livre-moi un tableau : **ID · Vue · Écran · État constaté (Fait / Partiel / À faire / Bug) · Preuve** pour chaque point des sections 2 et 3. Ne refais pas ce qui marche.
+>
+> Puis propose le **plan en lots** en respectant l'ordre de priorité de la section 4 (ajuste si tu vois une dépendance technique, en me le disant), avec pour chaque lot : contenu, règles touchées ou créées, déclencheurs de validation, risque pour la démo, estimation. **Attends ma validation du plan avant le lot 1.**
+>
+> ---
+>
+> ## 2. Partie A — Corrections
+>
+> ### Vue RH
+> | ID | Écran | Constat | Attendu |
+> |---|---|---|---|
+> | C-01 | Entretiens > onglet « Mes entretiens » | **Bug constaté le 14/12** : en vue RH, l'onglet « Mes entretiens » existe et affiche l'entretien annuel 2027 d'Isabelle LEFEVRE. | **Son propre entretien ne se voit et ne se remplit qu'en vue Collaborateur.** En vue RH : onglet retiré, entretien absent des listes, refus côté serveur avec un message `AccesRefuse` qui invite à passer en vue Collaborateur. Même règle pour le manager en vue Manager. |
+> | C-02 | Entretiens (onglets RH) | Aucune barre de recherche en vue RH, alors qu'elle **existe déjà en vue Manager** (« Chercher une personne »). Réutiliser ce composant. | **Barre de recherche** (nom, prénom, matricule, service, évaluateur), recherche dès le début du mot, comme la recherche collaborateurs ; inactifs inclus avec la mention « inactif ». |
+> | C-03 | Campagnes > « Voir le suivi » | **Partiel** : page dédiée, « Lecture seule », barre de progression, tableau filtrable et exportable. Mais seulement 3 colonnes ; compteurs en lignes grises ; « Brouillon » en orange comme une alerte. | Compteurs en **cartes colorées cliquables** (filtrent le tableau). Colonnes ajoutées : service, date de dernière action, et **« Prochaine étape »** = qui doit agir maintenant, calculé à partir du statut : Brouillon → « Le manager doit commencer » ; En cours → « Le manager remplit » ; Soumis → « Le collaborateur doit prendre connaissance » ; Vu par le collaborateur → « Le manager doit finaliser » ; Signé → « Terminé ». Filtrer sur cette colonne permet de savoir **qui relancer**. **Suivi des avancées** : dans chaque ligne (ou au clic), une **frise des étapes** Brouillon → En cours → Soumis → Vu → Signé avec la **date de chaque passage**, et un indicateur **« sans action depuis N jours »** (même logique que « Depuis N j » du Kanban, RG-REC-116) pour repérer les entretiens bloqués. **Pastilles de statut** identiques dans toute l'application : Brouillon gris, En cours orange, Soumis bleu, Signé vert. |
+> | C-04 | Suivi de campagne | « Évaluateurs en retard » en liste brute. | Cartes ou tableau par évaluateur avec **barre de progression** et action en masse **« Relancer les évaluateurs sélectionnés »** (RG-ENT-24). |
+> | C-05 | Talents / 9-box | **Constaté** : 3 personnes positionnées sur 85, grille presque vide, tableau de 83 lignes ouvert par défaut : le module paraît inutile. | (1) **Données de démo** : entretiens annuels 2026 Signés + potentiel pour 25 à 30 personnes dans plusieurs services, répartis dans toutes les cases (sans toucher au scénario CDC §8 : VENTES 2027 reste à lancer en direct) ; (2) non positionnés **repliés par défaut**, filtre par raison ; (3) potentiel en lot puis **« Valider tout »** ; (4) clic sur une case → les personnes de la case, avec lien vers leur fiche. |
+> | C-06 | Campagnes | Les campagnes sont les mêmes chaque année. | **« Reconduire la campagne de l'an dernier »** qui préremplit tout (nom, type, dates décalées d'un an, population, modèles de formulaire). |
+> | C-07 | Campagnes | Modifier / supprimer une campagne. | Vérifier RG-ENT-21/22 en prod ; « Annuler la campagne » en **rouge** avec confirmation. |
+> | C-08 | Page Entretiens | Un lien de suivi ne fonctionne pas (retour de recette). | Test E2E qui clique **chaque lien** du module ; corriger les liens morts. |
+> | C-09 | Fiche collaborateur > « Compétences et talent » | **Fait** : campagne en cours, dernier entretien, objectifs avec historique, 3 derniers annuels avec PDF. | Ne pas casser. Ajouter la pastille de statut (C-03). |
+> | C-10 | Accueil RH | Tâche « entretiens 0 / 66 » : ce n'est pas à la RH de les faire. | Dans « Mes tâches » de la RH : seulement ses vraies actions (campagne à lancer ou clôturer, potentiels à saisir, retardataires à relancer). |
+>
+> ### Vue Manager (parcourue le 14/12 avec a.francois)
+> Constats : onglets À réaliser · Mon équipe · Talents · Mes entretiens ; **la recherche existe déjà côté manager** (à reprendre pour la RH, C-02) ; « Mon équipe » liste la ligne hiérarchique en lecture avec export ; **9-box du manager : 0 positionné sur 5** (même problème de données que C-05 : inclure son équipe RH dans les données de démo) ; « Objectifs de l'équipe : aucun objectif fixé ».
+>
+> | ID | Écran | Constat | Attendu |
+> |---|---|---|---|
+> | C-11 | À réaliser / Mon équipe | Liste correcte mais statut seul. | Ajouter la **prochaine étape** par ligne (même calcul que C-03) et les pastilles de couleur. Le manager complète un entretien **sans quitter l'interface** (critère qualité CDC §8). |
+> | C-12 | Formulaire (panneau latéral) | **Constaté** : un seul long panneau sans repère ; compétences notées 1 à 5 **sans définition des niveaux** ; ligne d'objectif = intitulé + indicateur en texte libre + date + **une case de poids sans libellé ni « % »** ; « Total actuel : 0 % » affiché, mais pas la liste de ce qui manque. | (1) **Sommaire des 5 sections** en haut du panneau avec une coche par section complète, et navigation entre sections ; (2) **libellé des niveaux** de note au survol ou sous la note (1 = Insuffisant … 5 = Exceptionnel, avec une phrase) ; (3) champ poids libellé « Poids (%) » ; (4) compteur 100 % en couleur (rouge tant que ≠ 100) et **liste de ce qui manque avant de soumettre** (comme la grille de recrutement, D-354) ; (5) la ligne d'objectif accueille ensuite le mode de mesure et la bibliothèque d'objectifs types de E-01/E-02. |
+> | C-14 | Mes entretiens | Le manager voit aussi son propre entretien en vue Manager. | Même règle que C-01 : son entretien uniquement en vue Collaborateur (si cette vue existe pour lui ; sinon, dis-moi comment on gère). |
+>
+> ### Vue Collaborateur (parcourue le 14/12 avec s.meyer)
+> Constats : la 9-box est bien **refusée par URL directe** (« Oups, cette page n'est pas pour toi ») ✅ ; l'évaluateur de remplacement s'affiche correctement (« Manager : Camille MEYER — inactif », évaluateur Francois PERRIN) ✅ ; l'accueil propose déjà des « Offres qui pourraient t'intéresser » (base réutilisable pour E-03), mais avec un **quasi-doublon** (« Chargé(e) de formation » et « Chargée de Formation »).
+>
+> | ID | Écran | Constat | Attendu |
+> |---|---|---|---|
+> | C-13 | Accueil > À faire | « Ton entretien : étape 2 sur 4 (En cours) » : on ne sait pas ce que sont les 4 étapes ni ce qu'on attend de moi. | Phrase d'action : « Ton entretien annuel 2027 : complète ton bilan et tes souhaits avant le JJ/MM » ; les 4 étapes nommées au survol ou en frise. |
+> | C-15 | Mes entretiens | Page très vide : un tableau d'une ligne, puis « Aucun objectif fixé », « Aucun entretien signé ». Le formulaire n'a que 4 champs texte. Aucune aide pour préparer l'entretien. | Carte de l'entretien en cours avec **ce que j'ai à faire, la date limite et ce qui se passe ensuite** ; encart « Prépare ton entretien » (3 questions pour préparer son bilan + rappel de ses objectifs et de son dernier entretien) ; une fois E-01 livré, souhaits structurés. Bouton « Vu et pris connaissance » évident après soumission ; objectifs et leur % visibles depuis l'accueil. |
+> | C-16 | Accueil > Offres | Quasi-doublon d'offres. | Vérifier si ce sont deux offres distinctes ; sinon dédoublonner (même logique que D-373 pour les postes de référence). |
+>
+> ### Transverse
+> - Charte moins terne, couleurs de statut cohérentes, boutons alignés, pas de titres en vert (sauge ou terracotta), rouge pour les actions destructrices.
+> - Moins de pages, moins de clics (onglets classeur D-253).
+> - Jules (sans IA) : questions fréquentes du module (« Comment remplir l'entretien de mon équipe ? », « Comment est calculé le % de mon objectif ? », « C'est quoi la 9-box ? », « Pourquoi je ne peux plus modifier ? ») avec des réponses humaines et courtes, cohérentes avec les RG.
+>
+> ---
+>
+> ## 3. Partie B — Évolutions
+>
+> Pour chaque évolution : product-owner (note /50, verdict, faisable avant le gel ?), puis rh-metier. **Signale chaque écart au CDC.**
+>
+> ### E-01 — Formulaires d'entretien par famille de postes (PRIORITÉ 1, socle de tout le reste)
+>
+> **Principe** : un formulaire = **socle commun obligatoire** (les 5 sections du CDC §8.2, jamais supprimables, contrôle 100 % conservé) + **bloc métier** propre à la famille de postes.
+>
+> - **Familles** : une par service du CSV (RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT) + un modèle « Générique » pour les cas non couverts. Le modèle est choisi automatiquement d'après le service de l'évalué ; la RH peut forcer un autre modèle.
+> - **Bloc métier** = une **bibliothèque d'objectifs types avec indicateurs** propres à la famille, que le manager choisit et ajuste au lieu de partir d'une page blanche. Exemples à faire valider par rh-metier :
+>   - VENTES : chiffre d'affaires réalisé vs objectif par vendeur, nombre de nouveaux clients, taux de transformation.
+>   - RH : taux de postes pourvus, délai moyen de recrutement, taux de période d'essai validée.
+>   - COMPTA : délai de clôture mensuelle, taux d'erreurs de saisie, délai de paiement fournisseurs.
+>   - LOG : taux de livraisons à l'heure, taux d'erreurs de préparation, nombre d'accidents du travail.
+>   - IT : tickets résolus dans les délais, disponibilité des applications, projets livrés à la date prévue.
+>   - MKT, JUR, ACHAT, DIR : à proposer par rh-metier sur le même modèle.
+>   Chaque famille a aussi ses **compétences métier** à noter (section 2), en plus de `competences_cles` du CSV.
+> - **Création et personnalisation par la RH (RH_ADMIN seul)** : créer un nouveau modèle, dupliquer, ajouter/retirer/renommer des questions et des objectifs types du **bloc métier**, activer/désactiver un modèle. Le manager **utilise** les modèles, il ne les crée pas (comparabilité pour la 9-box). Un modèle utilisé par une campagne lancée n'est plus modifiable (on le duplique).
+> - **Mi-année ≠ fin d'année** :
+>   - **Fin d'année (annuel)** = formulaire complet ci-dessus.
+>   - **Mi-année** = **point d'étape** : reprend les objectifs de l'annuel Signé, fait le point sur leur avancement (E-02), permet des ajustements commentés et un échange sur les souhaits ; **pas d'évaluation globale**, aucun effet sur la 9-box. ⚠️ Modifie RG-ENT-16 : à valider.
+> - **Souhaits d'évolution structurés** (section 4) : aujourd'hui 3 champs texte libres, inexploitables. Remplacer par des **choix structurés + commentaire** : type de souhait (rester et monter en compétences / évoluer dans mon métier / changer de métier / mobilité géographique / prendre des responsabilités managériales / me former sur un sujet), **horizon** (moins d'1 an, 1-2 ans, 3 ans et plus), **poste ou famille visés** (liste issue des postes de l'entreprise), compétences à développer. C'est ce qui alimentera E-03 et E-04.
+> - **Campagnes récurrentes** : calendrier annuel imposé (mi-année, annuel, professionnel), même process chaque année : la RH valide et lance, elle ne recrée pas (C-06).
+>
+> **Où et quoi (E-01)** :
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | RH | Entretiens > **nouvel onglet « Formulaires »** (entre Campagnes et À réaliser) | Tableau des modèles : nom, famille, type (annuel / mi-année / professionnel), nb de questions, nb d'objectifs types, utilisé par N campagnes, statut actif/inactif. Boutons : « Nouveau modèle », et par ligne « Ouvrir », « Dupliquer », « Désactiver » (dans « ⋯ »). Filtre par famille et par type. |
+> | RH | Formulaires > ouverture d'un modèle (page dédiée) | Les 5 sections du socle affichées **grisées avec un cadenas** (« Section obligatoire du CDC ») ; en dessous, le **bloc métier** modifiable : liste des compétences métier, liste des objectifs types (intitulé, indicateur, mode de mesure, cible par défaut), questions complémentaires. Ajouter / retirer / renommer / réordonner. Aperçu « Voir comme le manager ». Si le modèle est utilisé par une campagne lancée : bannière « Modèle utilisé, duplique-le pour le modifier ». |
+> | RH | Campagnes > « Nouvelle campagne » / « Reconduire » | Nouvelle étape « Formulaires » : le modèle est attribué **automatiquement par famille** (tableau famille → modèle), la RH peut en changer un ; résumé avant lancement « 13 entretiens : 13 avec le modèle VENTES ». |
+> | Manager | Panneau de l'entretien, section 2 « Compétences » | Compétences du CSV + **compétences métier du modèle**, chaque note avec son libellé de niveau. |
+> | Manager | Panneau de l'entretien, section 3 « Objectifs » | Bouton **« Choisir dans les objectifs types »** : liste des objectifs du modèle de la famille, cochables, qui remplissent la ligne (intitulé, indicateur, mode de mesure, cible) ; le manager ajuste ; « Objectif libre » reste possible. |
+> | Collaborateur | Panneau de l'entretien, section 4 « Souhaits » | Choix structurés (type de souhait, horizon, poste ou famille visés en liste avec recherche, compétences à développer) + un commentaire libre. |
+> | Manager et collaborateur | Entretien de **mi-année** | Panneau différent intitulé « Point d'étape » : objectifs de l'annuel avec leur avancement (E-02), commentaire par objectif, souhaits relus, **pas** de section 5. |
+>
+> ### E-02 — Objectifs avec % d'avancement et suivi du manager (PRIORITÉ 2)
+>
+> Le % doit reposer sur **quelque chose de mesurable**. Chaque objectif est défini avec un **mode de mesure**, choisi à la création :
+> 1. **Quantitatif** : valeur cible + valeur réalisée → **% calculé automatiquement** (réalisé / cible). Ex. : CA 80 000 € réalisé sur 100 000 € visés = 80 %. **Pas de plafond** : 120 % s'affiche 120 % avec une mention « Objectif dépassé ». Un dépassement fait apparaître, pour le manager et la RH seulement, un signal **« Performance à reconnaître (prime, augmentation…) : à étudier »**. C'est un repère pour la décision RH, **jamais un calcul de prime** (module E Paie et bonus hors périmètre : ⚠️ dis-moi si ce signal est un écart).
+> 2. **Par jalons** : 3 à 5 étapes à cocher → % = étapes faites / étapes prévues. Ex. : « Déployer le nouvel outil » : cahier des charges, paramétrage, formation de l'équipe, mise en service.
+> 3. **Qualitatif** : le manager positionne l'avancement sur une échelle 0 / 25 / 50 / 75 / 100 % avec un commentaire obligatoire.
+>
+> Règles attendues (à formaliser par rh-metier) :
+> - Le **collaborateur met à jour** (valeur réalisée, jalons, commentaire) ; le **manager valide** la mise à jour (suivi du manager). Tant qu'elle n'est pas validée, la valeur s'affiche « en attente de validation ».
+> - **100 % ne passe pas automatiquement à « Atteint »** : le manager confirme le statut final.
+> - Tout est historisé (date, auteur, ancienne et nouvelle valeur) ; intitulé, poids et cible restent figés après signature (RG-ENT-15).
+> - Le **point de mi-année** (E-01) affiche l'avancement de chaque objectif à date.
+> - Tableau de bord manager : objectifs de l'équipe par statut + avancement moyen pondéré, en graphique lisible ; alerte sur les objectifs en retard (échéance proche et % faible).
+>
+> **Où et quoi (E-02)** :
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | Manager | Formulaire, ligne d'objectif | Champ **« Mode de mesure »** (Chiffré / Par étapes / Qualitatif) ; si Chiffré : cible + unité (€, %, nb, jours) ; si Par étapes : 3 à 5 étapes à saisir. |
+> | Collaborateur | Entretiens > Mes objectifs **et** accueil (bloc « Mes objectifs ») | Une carte par objectif : intitulé, **barre de progression avec le %**, échéance, statut en pastille. Bouton **« Mettre à jour »** : saisir le réalisé / cocher une étape / commenter. Mention « En attente de validation par ton manager » tant que ce n'est pas validé. |
+> | Manager | Entretiens > Mon équipe > **bloc « Objectifs de l'équipe »** | En haut : graphique des objectifs par statut + avancement moyen ; en dessous, tableau (personne, objectif, %, échéance, statut, mise à jour en attente). Action en masse **« Valider les mises à jour sélectionnées »**. Les objectifs en retard en tête, en orange. |
+> | Manager | Accueil > À faire | Tâche « N mises à jour d'objectifs à valider » avec lien direct. |
+> | RH et manager | Fiche collaborateur > Compétences et talent | Le % s'ajoute à l'affichage actuel des objectifs (qui est déjà bien) ; mention « Objectif dépassé » et signal « Performance à reconnaître : à étudier » si > 100 %. |
+>
+> ### E-03 — Boîte à outils : solutions proposées selon les objectifs et les souhaits (PRIORITÉ 3)
+>
+> À partir des **souhaits structurés** (E-01) et des **objectifs en retard** (E-02), le module **propose des pistes**, par règles explicites :
+> - **Formation et dispositifs** : formation interne, CPF, VAE, bilan de compétences, CEP (conseil en évolution professionnelle), Pro-A, tutorat/mentorat. Catalogue de dispositifs **en dur** (description courte, à qui ça s'adresse, lien d'information officiel), sans plan de formation ni budget (le module A reste hors périmètre : ⚠️ écart à valider).
+> - **Mobilité interne** : offres ouvertes du module B qui correspondent au poste ou à la famille visés (réutiliser le matching de compétences du recrutement).
+> - Chaque piste affiche **« Pourquoi cette piste ? »** (ex. « Tu as indiqué vouloir changer de métier d'ici 1-2 ans → bilan de compétences ») ; le manager et le collaborateur choisissent, le choix est enregistré dans l'entretien.
+>
+> **Où et quoi (E-03)** :
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | Collaborateur et manager | Panneau de l'entretien, **juste sous la section 4** | Bloc **« Pistes pour tes souhaits »** : 2 à 4 cartes (nom du dispositif ou de l'offre, une phrase, « Pourquoi cette piste ? », lien d'info). Bouton « Retenir cette piste » ; les pistes retenues apparaissent dans le PDF signé. |
+> | Collaborateur | Entretiens > Mes entretiens, sous Mes objectifs | Bloc **« Mes pistes retenues »** avec leur suivi (à lancer / en cours / fait). |
+> | Manager | Entretiens > Mon équipe | Colonne « Pistes retenues » dans le tableau de l'équipe ; filtre. |
+> | RH | Entretiens > nouvel onglet **« Dispositifs »** (ou dans Formulaires) | Catalogue modifiable des dispositifs (nom, description, public, lien officiel, mots-clés déclencheurs) ; tableau de synthèse « pistes retenues par dispositif et par service » pour piloter. |
+> | Manager | Objectif en retard (E-02) | Lien « Voir des pistes » qui propose formation interne / tutorat. |
+>
+> ### E-04 — Plan de succession (PRIORITÉ 4, idée de l'équipe à challenger)
+>
+> Objectif : anticiper le remplacement des **postes clés** à partir des souhaits d'évolution, du potentiel et des compétences.
+> - La RH marque des **postes clés** (critiques pour l'entreprise).
+> - Pour chaque poste clé, le module **propose des successeurs potentiels** par règles : souhait d'évolution vers ce poste ou cette famille + potentiel moyen ou fort (9-box) + recouvrement de compétences avec le poste. Affiche le pourquoi.
+> - La RH **valide** et classe chaque successeur : **prêt maintenant / prêt dans 1-2 ans / prêt dans 3 ans et plus**, et peut relier un plan de développement (pistes E-03).
+> - Vue synthèse : postes clés **sans successeur** = risque, mis en évidence.
+> - **Confidentialité** : jamais visible du collaborateur, ni du manager direct concerné ; personne ne doit savoir qu'il est cité comme successeur, ou qu'il ne l'est pas. Par défaut RH_ADMIN seul. **Question ouverte** : le N+2 peut-il voir les successeurs proposés pour les postes clés de son périmètre ? Fais trancher par **rgpd-securite** (minimisation, finalité, risque) et **rh-metier** (pratique RH), présente-moi les options avec ta recommandation. Audit rgpd-securite obligatoire.
+> - product-owner : dis-moi si c'est faisable avant le gel en version légère, ou s'il faut le garder pour une V2 présentée en soutenance comme perspective.
+>
+> **Où et quoi (E-04)** :
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | RH (seule, sauf décision N+2) | Entretiens > nouvel onglet **« Succession »** (à côté de Talents) | En haut, 3 cartes : postes clés, postes **sans successeur** (rouge), successeurs « prêts maintenant ». Tableau des postes clés : poste, titulaire, nb de successeurs par horizon, niveau de risque. Bouton « Marquer un poste clé ». |
+> | RH | Clic sur un poste clé (panneau latéral) | Successeurs **validés** classés par horizon ; en dessous, **successeurs proposés** par les règles avec « Pourquoi » (souhait, potentiel, compétences communes en %) ; boutons « Retenir » (avec horizon) / « Écarter ». |
+> | RH | Fiche collaborateur > Compétences et talent | Mention discrète « Successeur identifié pour : … » visible **uniquement** en vue RH. |
+> | Collaborateur et manager | — | **Rien** : aucune trace, aucun indice, refus serveur sur toute URL de la page. |
+>
+> ### E-05 — Planifier l'entretien avec son manager (créneaux, façon Booking) (PRIORITÉ 5)
+> - Le manager propose des **créneaux** ; le collaborateur en **choisit un** ; l'entretien passe « planifié » tout seul et apparaît dans « Mes tâches » des deux ; invitation **.ics** (réutiliser `src/app/creneaux/[jeton]`, `PlanificationEntretien`, `AbonnementAgenda`, D-293, D-303).
+> - Participants : collaborateur + manager (+ RH en option), pas plus.
+> - API Google Calendar : prévois l'architecture, mais pour l'instant l'invitation .ics suffit ; dis-moi ce qu'il faudrait pour l'API.
+>
+> **Où et quoi (E-05)** :
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | Manager | Entretiens > À réaliser, colonne Actions | Bouton **« Proposer des créneaux »** (en masse possible pour toute l'équipe) : choix de 3 à 6 créneaux dans un mini-calendrier, durée, lieu ou lien visio. |
+> | Collaborateur | Accueil > À faire + Mes entretiens | « Choisis le créneau de ton entretien » → liste des créneaux, un clic pour confirmer → invitation .ics téléchargeable / envoyée. |
+> | Manager et RH | Suivi de campagne et Mon équipe | Colonne **« Date de l'entretien »** (planifié le…, ou « créneaux proposés, pas encore choisi »). |
+>
+> ### Idées complémentaires (E-06 à E-09) — validées sur le principe par l'équipe, **chacune à faire challenger par rh-metier** (et rgpd-securite pour E-07 et E-09)
+>
+> ### E-06 — Signalement des entretiens professionnels dus (bonus CDC §8.1)
+> - Aujourd'hui **non traité** (QC-05 option C, S-ENT-01) : on le fait. Règle du CDC : entretien dû pour une personne en **1re année d'ancienneté** ou dont le **dernier entretien professionnel date de plus de 4 ans**. rh-metier vérifie la réglementation en vigueur (C. trav., art. L6315-1) et les cas limites (retour d'absence longue, arrivée en cours d'année, alternants).
+> - Calcul fait par le serveur à partir de `date_embauche` et de l'historique des entretiens de type « parcours professionnel ».
+>
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | RH | Entretiens > Campagnes, en tête | Encart **« N entretiens professionnels dus »** avec bouton « Voir la liste ». |
+> | RH | Liste des entretiens dus | Tableau : personne, service, motif (« 1re année » / « dernier entretien le JJ/MM/AAAA, il y a N ans »), date limite ; action **« Créer une campagne professionnelle avec ces personnes »** qui préremplit la population. |
+> | RH | Accueil > Mes tâches | Tâche « N entretiens professionnels à organiser ». |
+>
+> ### E-07 — Auto-évaluation du collaborateur
+> - Le collaborateur note **lui-même** ses compétences (même échelle 1 à 5, mêmes libellés) **avant** que le manager soumette. ⚠️ **Écart au CDC** (§8.2 : section 2 rédigée par le manager) : à valider ; la note du manager reste **la seule officielle** (PDF, 9-box, historique).
+> - Les notes du collaborateur ne sont **pas visibles du manager avant** qu'il ait saisi les siennes (pas d'influence), puis les deux s'affichent côte à côte.
+>
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | Collaborateur | Panneau de l'entretien, section 2 | Ses compétences avec « Ma note » (1 à 5) et un commentaire facultatif. |
+> | Manager | Panneau de l'entretien, section 2, **après** sa propre saisie | Deux colonnes « Ma note » / « Auto-évaluation » ; **écart ≥ 2 points mis en évidence** comme sujet à aborder. |
+> | Collaborateur | Après soumission | Les deux notes côte à côte. |
+> | PDF signé | Section 2 | Note du manager + auto-évaluation, clairement distinguées. |
+>
+> ### E-08 — Kit de préparation de l'entretien
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | Collaborateur | Mes entretiens, carte de l'entretien en cours + accueil | Encart **« Prépare ton entretien »** : ses objectifs de l'an dernier avec leur %, son dernier entretien (évaluation globale, souhaits exprimés), 3 à 5 questions pour préparer son bilan (rédigées par rh-metier). |
+> | Manager | Panneau de l'entretien, en tête (repliable) | **Fiche de préparation** de la personne : objectifs et %, dernier entretien, souhaits exprimés et pistes retenues (E-03), compétences du poste ; rien de confidentiel (pas de potentiel ni de 9-box). |
+> | Manager | Entretiens > À réaliser | Bouton « Préparer mes entretiens » : récapitulatif de toute l'équipe sur une page, **exportable en PDF**. |
+>
+> ### E-09 — Équité des évaluations (calibration)
+> - Objectif : repérer un évaluateur trop sévère ou trop généreux **avant** la 9-box. Même esprit que l'équité par source du recrutement (D-318, RG-STA-09) : **agrégats seulement, aucun verdict**.
+>
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | RH | Entretiens > Talents (sous la 9-box) ou People analytics | Graphique de la **répartition des évaluations globales** (5 niveaux) par évaluateur et par service, pour une campagne donnée ; affichage seulement à partir de 5 entretiens Signés par évaluateur (seuil à valider par rgpd-securite) ; note de lecture si un évaluateur s'écarte nettement de la moyenne (seuil à proposer par rh-metier). |
+> | Manager et collaborateur | — | Rien. |
+>
+> ---
+>
+> ## 4. Ordre de priorité
+>
+> 1. **Lot 0 — corrections rapides sans risque** : C-01, C-03 (prochaine étape + pastilles), C-05 (données de démo 9-box), C-02, C-08.
+> 2. **Lot 1 — Formulaires (E-01)**, souhaits structurés, mi-année, correction du formulaire (C-12), **auto-évaluation (E-07)** si validée (elle touche la même section 2).
+> 3. **Lot 2 — Objectifs mesurables et % (E-02)** + **kit de préparation (E-08)**.
+> 4. **Lot 3 — Boîte à outils (E-03)** + **entretiens professionnels dus (E-06)**.
+> 5. **Lot 4 — Plan de succession (E-04)** + **équité des évaluations (E-09)**, selon l'avis product-owner.
+> 6. **Lot 5 — Créneaux (E-05)** et le reste des corrections (C-04, C-06, C-07, C-10, C-11, C-13 à C-16).
+>
+> Si le temps manque avant le gel, dis-moi **ce qu'on coupe** en priorité, en protégeant : le scénario de démo CDC §8, puis E-01, puis E-02, puis E-06 (bonus CDC).
+>
+> ---
+>
+> ## 5. Définition de « terminé » pour chaque lot
+>
+> 1. Critères « Étant donné / Quand / Alors » écrits et couverts (Vitest pour les calculs, notamment le % d'avancement ; Playwright pour les parcours) ; PV dans `docs/recette/`.
+> 2. Testé avec **les 3 rôles et les 3 vues**, y compris URL modifiée et appel direct au service.
+> 3. Déployé, E2E vert **sur l'URL en ligne**, en 13 pouces et tablette.
+> 4. Décisions consignées dans `docs/decisions.md` le jour même ; `npm test` et `npm run lint` verts ; commits en français qui citent les RG.
+> 5. Scénario de démo CDC §8 toujours fonctionnel de bout en bout.
+>
+> ---
+>
+> ## 6. Ce que j'attends en retour à chaque étape
+>
+> - **Compte rendu technique et synthétique** : fait / pas fait et pourquoi, liens vers les PR et les PV, choix faits sans validation.
+> - **Questions à trancher** dans un seul tableau (question, options, recommandation), 5 au maximum à la fois.
+> - **Suivi** : pour chaque ID (C-xx, E-xx), statut À faire / En cours / En test / Terminé, pour que je le reporte dans notre tableau de suivi.
+> - Champs factuels du journal de prompts (auteur : Éloïse SCHMIT).
+>
+> Commence par l'étape 1 (vérification de l'état des lieux + plan en lots) et attends ma validation.
+
+**Résultat brut** : État des lieux et plan en lots (docs/produit/module-c-etat-des-lieux-2026-12-14.md), challenge produit du lot 0 (42/50, aucun écran ajouté), règles RG-ENT-28 à 31, droits CT-ENT-28 à 35, maquette. Code du lot 0 (commits ed3624d et e40dca9, branch locale, non poussés au moment de l'entrée) : « Mes entretiens » réservé à la vue Collaborateur, suivi de campagne (prochaine étape, frise, sans action depuis 7 jours, recherche, cartes de statut), 9-box à cases cliquables, migration de démo 20261214000060, spec E2E tests/e2e/entretiens-lot0.spec.ts écrit mais non exécuté. Erreurs rencontrées : 12 tests à adapter après le changement de droits, un test de suppression bloqué par le journal immuable, un critère de démo irréalisable corrigé, fiche de l'assistant devenue fausse (corrigée après accord). Contrainte donnée en cours de route : ne pas modifier les autres modules.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
