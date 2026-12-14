@@ -838,8 +838,8 @@ Les objectifs déjà signés avant cette règle sont en mode **Qualitatif** à 0
 **Simplification assumée** : S-ENT-02 (pas de lien avec la paie).
 
 ### RG-ENT-44 — Kit de préparation de l'entretien (E-08)
-**Statut** : Proposée
-**Validation** : non validée (en attente de l'équipe)
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-449 ; kit en lecture codé, récapitulatif PDF équipe non codé)
 **Source** : prompt du 14/12/2026 (E-08) ; RG-ENT-13, 17, 18, 19.
 **Règle** : 
 - **Collaborateur** : encart « Prépare ton entretien » sur l'entretien en cours : ses objectifs de l'entretien annuel Signé précédent avec leur %, son dernier entretien Signé (évaluation globale, souhaits exprimés) et **4 questions** fixes : (1) Qu'est-ce qui a le mieux fonctionné cette année ? (2) Quelles difficultés as-tu rencontrées, et qu'est-ce qui t'aurait aidé ? (3) Quelles compétences as-tu développées, lesquelles veux-tu travailler ? (4) Que souhaites-tu pour la suite de ton parcours ?

@@ -332,6 +332,14 @@ export function avancementMoyenPondere(l: { pct: number; poids: number }[]): num
   return s > 0 ? Math.round(p.reduce((n, x) => n + x.pct * x.poids, 0) / s) : null;
 }
 
+/** Questions pour préparer son bilan (kit de préparation, RG-ENT-44) : fixes, non paramétrables. */
+export const QUESTIONS_PREPARATION = [
+  "Qu'est-ce qui a le mieux fonctionné cette année pour toi ?",
+  "Quelles difficultés as-tu rencontrées, et qu'est-ce qui t'aurait aidé ?",
+  "Quelles compétences as-tu développées, et lesquelles voudrais-tu développer ?",
+  "Qu'aimerais-tu faire dans les prochaines années, dans ton poste ou ailleurs dans l'entreprise ?",
+] as const;
+
 /** Alerte de retard (RG-ENT-42) : échéance dans les 30 jours ou dépassée, avancement validé sous 50 %, objectif ni atteint ni non atteint. Seuils fixes. */
 export function objectifAlerte(o: { echeance: string | null; pct: number; statut: StatutObjectif }, jour: string): boolean {
   if (!o.echeance || o.pct >= 50 || o.statut === "atteint" || o.statut === "non_atteint") return false;

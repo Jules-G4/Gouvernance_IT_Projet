@@ -8,7 +8,7 @@ import { familleDe } from "./familles";
 import { dispositifPar, SUIVIS } from "./dispositifs";
 import { annuelsSignes, objectifsDes } from "./signes";
 import {
-  estRetardataire, joursSansAction, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, validerMesure, validerSouhaits, type MesureSaisie, type ModeMesure, type SensMesure, type SouhaitsStructures, type StatutEntretien, type StatutObjectif, type TypeCampagne,
+  estRetardataire, joursSansAction, QUESTIONS_PREPARATION, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, validerMesure, validerSouhaits, type MesureSaisie, type ModeMesure, type SensMesure, type SouhaitsStructures, type StatutEntretien, type StatutObjectif, type TypeCampagne,
 } from "./regles";
 
 /** Postes proposés pour le souhait « poste visé » : les intitulés de poste de l'entreprise, sans doublon (RG-ENT-39). */
@@ -101,6 +101,8 @@ export interface EntretienVue {
   postesProposes?: string[];
   /** E-01c (RG-ENT-58) : point d'étape de mi-année : objectifs de l'annuel SIGNÉ de la personne, avec leur avancement validé (lecture seule). Vide si aucun annuel signé. */
   objectifsAnnuel?: { intitule: string; echeance: string | null; poids: number; pct: number; mode: ModeMesure; cible: number | null; realise: number | null; unite: string | null }[];
+  /** E-08 (RG-ENT-44) : kit de préparation (lecture), seulement tant que l'entretien est ouvert : dernier annuel signé, objectifs et %, souhaits, compétences du poste. Jamais de potentiel ni de 9-box. */
+  kit?: { precedent: { campagne: string; signeLe: string; evaluation: string | null; souhaits: SouhaitsStructures | null } | null; objectifs: { intitule: string; pct: number; echeance: string | null }[]; competencesPoste: string[]; questions: readonly string[] };
   /** E-03 (RG-ENT-56) : pistes retenues (identifiant du catalogue et suivi) ; absent si la migration n'est pas appliquée. */
   pistes?: { piste: string; suivi: "a_lancer" | "en_cours" | "fait" }[];
   soumisLe: string | null; vuLe: string | null; finaliseLe: string | null;
@@ -146,6 +148,19 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
     objectifsAnnuel = dernier ? (await objectifsDes([dernier.id])).map((x) => ({ intitule: x.intitule, echeance: x.echeance, poids: x.poids, pct: x.mesure.pct, mode: x.mesure.mode, cible: x.mesure.cible, realise: x.mesure.realise, unite: x.mesure.unite })) : [];
   }
   const ouvert = e.statut === "brouillon" || e.statut === "en_cours";
+  let kit: EntretienVue["kit"];
+  if (ouvert && (role === "evalue" || role === "evaluateur") && type !== "parcours") {
+    const dernier = (await annuelsSignes()).get(e.id_evalue)?.find((x) => x.id !== e.id);
+    let precedent: NonNullable<EntretienVue["kit"]>["precedent"] = null;
+    let objPrec: NonNullable<EntretienVue["kit"]>["objectifs"] = [];
+    if (dernier) {
+      const sp = await a.from("entretien_souhaits").select("type_souhait, horizon, poste_vise, competences, commentaire").eq("entretien_id", dernier.id).maybeSingle();
+      precedent = { campagne: dernier.campagne, signeLe: dernier.signeLe, evaluation: libelleNiveau(dernier.evaluation), souhaits: !sp.error && sp.data ? { type: sp.data.type_souhait, horizon: sp.data.horizon, poste: sp.data.poste_vise ?? "", competences: sp.data.competences ?? "", commentaire: sp.data.commentaire ?? "" } : null };
+      objPrec = (await objectifsDes([dernier.id])).map((x) => ({ intitule: x.intitule, pct: x.mesure.pct, echeance: x.echeance }));
+    }
+    const duPosteKit = await competencesDuPoste(a, e.campagne_id, familleDe(o.identites.get(e.id_evalue)?.service ?? ""));
+    kit = { precedent, objectifs: objPrec, competencesPoste: duPosteKit ? [...duPosteKit] : [], questions: QUESTIONS_PREPARATION };
+  }
   let objectifsTypes: ObjectifTypeVue[] | undefined;
   if (role === "evaluateur" && ouvert && type === "annuel") {
     const t = await a.from("entretien_objectifs_types").select("rang, intitule, indicateur").eq("entretien_id", e.id).order("rang", { ascending: true }).limit(20);
@@ -188,7 +203,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
       souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
       evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
-      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(pistes ? { pistes } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
       droits: {
         editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
         commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",
