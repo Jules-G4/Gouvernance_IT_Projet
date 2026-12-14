@@ -15,7 +15,7 @@
  * D-151 : le manager reçoit le TYPE de l'absence d'un membre de sa ligne (plus « Absent(e) », PA-05 modifiée), jamais le commentaire, le motif ni la pièce jointe.
  */
 import { ajouterJours, calculerDuree, dansBornes, DATE_MAX, estDateIso, type DateIso, type Periode } from "./calendrier";
-import { MAX_COMMENTAIRE, alerteReserveCumul, paterniteNonAccolee, arretEnAnomalie, circuitRh, joursArretContinu, controlerRegularisation, arretAVerifier, arretRetenu, auteurPeutAnnulerValidee, controlerFichierArret, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type AlerteReserve, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
+import { MAX_COMMENTAIRE, relanceValideurDue, alerteReserveCumul, paterniteNonAccolee, arretEnAnomalie, circuitRh, joursArretContinu, controlerRegularisation, arretAVerifier, arretRetenu, auteurPeutAnnulerValidee, controlerFichierArret, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type AlerteReserve, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
 import { M, MOTIFS_REFUS, libelleVuePartagee, type MotifRefus } from "./messages";
 import {
   calculerValideur, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
@@ -1259,6 +1259,8 @@ export interface ResumeAccueil {
   arretsEnAnomalie: number | null;
   /** RG-GTA-175 : congés de paternité non accolés au congé de naissance, pour le RH seulement ; null ailleurs. */
   paternitesNonAccolees: number | null;
+  /** RG-GTA-183 : demandes à valider en attente depuis 7 jours ou plus (relance du valideur) ; null si la personne ne valide rien. Nombre seul, jamais un nom. */
+  enRetard?: number | null;
 }
 
 export async function resumeAccueil(c: ContexteAbs): Promise<ResumeAccueil | Refus> {
@@ -1267,15 +1269,17 @@ export async function resumeAccueil(c: ContexteAbs): Promise<ResumeAccueil | Ref
   if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
   const soldes = await c.depot.soldes(c.moi.id);
   let aValider: number | null = null;
+  let enRetard: number | null = null;
   let remplacements: BanniereDelegation[] = [];
   if (peutValider(c)) {
     const r = await demandesAValider(c);
     if (r.statut === "ok") {
       aValider = r.cartes.length;
+      enRetard = r.cartes.filter((k) => relanceValideurDue(k.envoyeeLe, c.dateRef)).length;
       remplacements = r.remplacements;
     }
   }
-  return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id), arretsAVerifier: await nombreArretsAVerifier(c), arretAVerifierId: await idArretUniqueAVerifier(c), arretsEnAnomalie: await nombreArretsEnAnomalie(c), paternitesNonAccolees: await nombrePaternitesNonAccolees(c) };
+  return { statut: "ok", contrat: moi.typeContrat, soldes, aValider, remplacements, designe: c.moi.profil === "RH_ADMIN" && c.vue === "rh" && estDesigne(c.moi.id), enRetard, arretsAVerifier: await nombreArretsAVerifier(c), arretAVerifierId: await idArretUniqueAVerifier(c), arretsEnAnomalie: await nombreArretsEnAnomalie(c), paternitesNonAccolees: await nombrePaternitesNonAccolees(c) };
 }
 
 // ---------------------------------------------------------------------------

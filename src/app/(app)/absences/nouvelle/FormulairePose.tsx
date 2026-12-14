@@ -11,7 +11,7 @@ import { JulesState } from "@/components/jules/Jules";
 import BulleJules from "@/components/jules/BulleJules";
 import Calendrier from "@/components/absences/Calendrier";
 import s from "@/components/absences/absences.module.css";
-import { Banniere, Bouton, CarteCompteur, Champ, Choix, GroupeChoix, LienBouton, Carte, EnTetePage, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, CarteCompteur, Champ, ChampFichier, Choix, GroupeChoix, LienBouton, Carte, EnTetePage, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Puces, Toast } from "@/components/ui/interactifs";
 import { calculerDuree, DATE_MIN, joursNonComptes, libelleDuree } from "@/lib/absences/calendrier";
 import { ECRAN, jourComplet, jourCourt } from "@/lib/absences/ecrans";
@@ -19,7 +19,8 @@ import { LIBELLES_TYPES, M, dateFr, nombreJours, soldeTexte } from "@/lib/absenc
 import { circuitRh, controlerEnvoi, typeDeduitSolde, FAMILLES_PARTICULIERES, TYPES_AUTRES_MOTIFS, type TypeAbsence } from "@/lib/absences/regles";
 import type { DonneesPose } from "@/lib/absences/services";
 import { ALT_JULES } from "@/lib/libelles";
-import { actionEnvoyer } from "../actions";
+import { actionDeposerArret, actionEnvoyer } from "../actions";
+import { motifsCorrespondants } from "@/lib/absences/recherche-motif";
 
 type Demi = "journee" | "matin" | "apres_midi";
 
@@ -42,6 +43,11 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   const [arretProlongation, setArretProlongation] = useState<"oui" | "non" | "">(ouiNon(b?.arret?.prolongation));
   const [arretDateEffet, setArretDateEffet] = useState(b?.arret?.dateEffet ?? "");
   const [arretSortie, setArretSortie] = useState<"oui" | "non" | "">(ouiNon(b?.arret?.sortieAutorisee));
+  // RG-GTA-181 : justificatif d'arrêt déposé dès la saisie (même contrôle serveur que le dépôt depuis le détail, RG-GTA-166)
+  const [fichierArret, setFichierArret] = useState<File | null>(null);
+  // RG-GTA-181 : recherche du motif (filtre les seuls types autorisés pour ce contrat)
+  const [recherche, setRecherche] = useState("");
+  const trouves = useMemo(() => motifsCorrespondants(recherche, d.types), [recherche, d.types]);
   const [message, setMessage] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
@@ -148,6 +154,12 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         routeur.push("/absences?brouillon=ok");
         return;
       }
+      if (estMaladie && fichierArret) {
+        const fd = new FormData();
+        fd.set("fichier", fichierArret);
+        const depot = await actionDeposerArret(r.id, fd);
+        if (depot.statut !== "ok") setMessage(ECRAN.arretFichierEchec);
+      }
       const p = `du ${dateFr(debut)} au ${dateFr(fin)}`.replace(/^du (.*) au \1$/, "du $1");
       const dur = libelleDuree(r.duree);
       if (r.etat === "validee") setSucces({ titre: ECRAN.succesIndispoTitre, texte: M.indisponibilite(debut, fin), maladie: false, indispo: true });
@@ -208,7 +220,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
 
       <div className={s.pileSerree}>
         {/* RG-GTA-180 : « Courants » en puces (un CP reste à un clic), « Situations particulières » en liste groupée par famille. */}
-        {particulierDispo && (
+        {particulierDispo && recherche.trim() === "" && (
           <div className={s.vues} role="tablist" aria-label={ECRAN.ongletsTypes}>
             {(["courants", "particuliers"] as const).map((o) => (
               <button
@@ -218,7 +230,19 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
             ))}
           </div>
         )}
-        {onglet === "courants" || !particulierDispo ? (
+        <Champ
+          id="recherche-motif" type="search" libelle={ECRAN.rechercherMotif} value={recherche} autoComplete="off"
+          aide={ECRAN.rechercherAide} onChange={(e) => setRecherche(e.target.value)}
+        />
+        {recherche.trim() !== "" ? (
+          trouves.length === 0 ? <p role="status" className="texte-2">{ECRAN.aucunMotifTrouve}</p> : (
+            <Puces
+              etiquette={ECRAN.typeEtiquette} valeur={type}
+              onChange={(t) => { changerType(t); setRecherche(""); setOnglet(TYPES_AUTRES_MOTIFS.includes(t) ? "particuliers" : "courants"); }}
+              options={trouves.map((t) => ({ valeur: t, libelle: LIBELLES_TYPES[t] }))}
+            />
+          )
+        ) : onglet === "courants" || !particulierDispo ? (
           <Puces
             etiquette={ECRAN.typeEtiquette}
             valeur={type}
@@ -292,6 +316,8 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
             <Choix type="radio" name="arret-sortie" checked={arretSortie === "oui"} onChange={() => setArretSortie("oui")}>{ECRAN.oui}</Choix>
             <Choix type="radio" name="arret-sortie" checked={arretSortie === "non"} onChange={() => setArretSortie("non")}>{ECRAN.non}</Choix>
           </GroupeChoix>
+          <ChampFichier id="arret-fichier-saisie" libelle={fichierArret ? fichierArret.name : ECRAN.arretChoisir} accept=".pdf,.jpg,.jpeg,.png" onChange={(ev) => setFichierArret(ev.target.files?.[0] ?? null)} />
+          <p className="texte-2">{ECRAN.arretFormats}</p>
           <p className="texte-2">{ECRAN.arretAide}</p>
         </fieldset>
       )}

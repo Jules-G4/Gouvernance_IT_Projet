@@ -480,3 +480,16 @@ export function paterniteNonAccolee(demandes: readonly { id: string; type: TypeA
   const accolee = naissances.some((n) => jourOuvreSuivant(n.fin) === premiere.debut || n.fin === ajouterJours(premiere.debut, -1));
   return accolee ? null : premiere.id;
 }
+
+// ---------------------------------------------------------------------------
+// Relance du valideur : demande « En attente » depuis plus d'une semaine (RG-GTA-183, retour de recette GTA du 14/12/2026)
+// ---------------------------------------------------------------------------
+/** Délai (jours calendaires) au bout duquel une demande non traitée relance le valideur. Paramètre d'entreprise, à valider avec l'agent RH. */
+export const DELAI_RELANCE_VALIDEUR_JOURS = 7;
+
+/** Vrai si la demande a été envoyée il y a DELAI jours ou plus (date de Paris, jours calendaires). `envoyeeLe` : horodatage ISO ; absent : pas de relance. */
+export function relanceValideurDue(envoyeeLe: string | null | undefined, aujourdhui: DateIso, delai: number = DELAI_RELANCE_VALIDEUR_JOURS): boolean {
+  if (!envoyeeLe) return false;
+  const jour = envoyeeLe.slice(0, 10);
+  return estDateIso(jour) && ecartJours(jour as DateIso, aujourdhui) >= delai;
+}

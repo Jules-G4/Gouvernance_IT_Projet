@@ -171,6 +171,17 @@ export const ECRAN = {
   ongletCourants: "Courants",
   ongletParticuliers: "Situations particulières",
   ongletsTypes: "Catégorie de motif",
+  // RG-GTA-181 (retour Marie-Lou 14/12) : recherche du motif et justificatif d'arrêt dès la saisie
+  soldeAuTitre: "Mon solde à une date",
+  soldeAuDate: "Solde au",
+  soldeInclureDemandes: "Tenir compte de mes demandes en attente",
+  soldeDateInvalide: "Choisis une date à partir d'aujourd'hui.",
+  soldeSansAcquisition: "Droits acquis après aujourd'hui non inclus.",
+  rechercherMotif: "Rechercher un motif",
+  rechercherAide: "Tape quelques lettres : « deuil », « naissance », « délégation »…",
+  aucunMotifTrouve: "Aucun motif ne correspond. Efface la recherche pour revoir la liste.",
+  effacerRecherche: "Effacer la recherche",
+  arretFichierEchec: "Ta demande est envoyée, mais le fichier n'a pas pu être déposé. Dépose-le depuis le détail de la demande, sous 48 heures.",
   // RG-GTA-165 : arrêt maladie
   arretTitre: "Ton arrêt de travail",
   arretProlongation: "Prolongation",
