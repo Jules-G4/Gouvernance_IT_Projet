@@ -19,7 +19,7 @@ describe("RG-REC-139 : liste des motifs (L1242-2 et L1242-3)", () => {
 });
 
 describe("RG-REC-139 : contrôles du motif et des dates", () => {
-  it("accepte une saisie complète", () => expect(validerCdd(ok).valeurs).toEqual({ motif: "ACCROISSEMENT", date_debut: "2027-02-01", date_fin: "2027-06-30", precision: "Pic d'activité de clôture" }));
+  it("accepte une saisie complète", () => expect(validerCdd(ok).valeurs).toEqual({ motif: "ACCROISSEMENT", date_debut: "2027-02-01", date_fin: "2027-06-30", precision: "Pic d'activité de clôture", salarie_remplace: null }));
   it("refuse un motif inconnu ou absent", () => { expect(validerCdd({ ...ok, motif: "" }).erreurs.cddMotif).toBeDefined(); expect(validerCdd({ ...ok, motif: "X" }).valeurs).toBeNull(); });
   it("refuse une fin avant le début, une date invalide, une date de début absente", () => {
     expect(validerCdd({ ...ok, dateFin: "2027-01-31" }).erreurs.cddDateFin).toBeDefined();
@@ -28,7 +28,7 @@ describe("RG-REC-139 : contrôles du motif et des dates", () => {
   });
   it("L1242-7 : la date de fin est obligatoire sauf motifs à terme imprécis", () => {
     expect(validerCdd({ ...ok, dateFin: "" }).erreurs.cddDateFin).toBeDefined();
-    expect(validerCdd({ motif: "REMPL_ABSENCE", dateDebut: "2027-02-01", dateFin: "", precision: "M. Durand, comptable" }).valeurs).not.toBeNull();
+    expect(validerCdd({ motif: "REMPL_ABSENCE", dateDebut: "2027-02-01", dateFin: "", precision: "M. Durand, comptable", salarie: "1002" }).valeurs).not.toBeNull();
   });
   it("L1242-12 : la précision est obligatoire pour un remplacement", () => expect(validerCdd({ motif: "REMPL_ABSENCE", dateDebut: "2027-02-01", dateFin: "", precision: "" }).erreurs.cddPrecision).toBeDefined());
   it("refuse une précision qui commence par une formule de tableur", () => expect(validerCdd({ ...ok, precision: "=1+1" }).erreurs.cddPrecision).toBeDefined());
@@ -90,7 +90,7 @@ describe("D-327 : fonctions SQL (PGlite, toutes les migrations)", () => {
   }, 120000);
   afterAll(async () => { await db.close(); });
   const V = { intitule: "Développeur web", code_service: "IT", nb_postes: 1, type_contrat: "CDD", justification: "Remplacement d'un congé long." };
-  const CDD = { motif: "REMPL_ABSENCE", date_debut: "2027-02-01", date_fin: "", precision: "M. Durand, développeur" };
+  const CDD = { motif: "REMPL_ABSENCE", date_debut: "2027-02-01", date_fin: "", precision: "M. Durand, développeur", salarie_remplace: 1002 };
   const creer = async () => (await fn("select rec_demande_creer_cdd(1002, 'Manager', $1::jsonb, $2::jsonb) as r", [JSON.stringify(V), JSON.stringify(CDD)])).id as string;
 
   it("RG-REC-139 : la demande CDD enregistre le motif ; l'acceptation le copie sur l'offre (trigger)", async () => {
@@ -111,5 +111,31 @@ describe("D-327 : fonctions SQL (PGlite, toutes les migrations)", () => {
   it("la base refuse un motif hors liste et une fin avant le début", async () => {
     await expect(db.query("insert into cdd_informations (offre_id, motif, date_debut) select id, 'BIDON', '2027-01-01' from offres_emploi limit 1")).rejects.toThrow();
     await expect(db.query("insert into cdd_informations (offre_id, motif, date_debut, date_fin) select id, 'ACCROISSEMENT', '2027-02-01', '2027-01-01' from offres_emploi limit 1")).rejects.toThrow();
+  });
+
+  it("RG-REC-139 bis (D-427) : motif de remplacement sans salarié refusé par la base ; le salarié suit la demande vers l'offre", async () => {
+    const sans = { ...CDD, salarie_remplace: null };
+    expect((await fn("select rec_demande_creer_cdd(1002, 'Manager', $1::jsonb, $2::jsonb) as r", [JSON.stringify(V), JSON.stringify(sans)])).code).toBe("REC_CDD_SALARIE");
+    const id = await creer();
+    const r = await fn("select rec_demande_decider($1, 'acceptee', null, 1091, 'RH') as r", [id]);
+    expect((await db.query("select salarie_remplace from cdd_informations where offre_id=$1", [r.offre_id])).rows[0]).toMatchObject({ salarie_remplace: 1002 });
+    const maj = { motif: "REMPL_SUSPENSION", date_debut: "2027-03-01", date_fin: "", precision: "Poste de développeur", salarie_remplace: null };
+    expect((await fn("select rec_cdd_offre_ecrire($1, 1091, 'RH', $2::jsonb) as r", [r.offre_id, JSON.stringify(maj)])).code).toBe("REC_CDD_SALARIE");
+  });
+});
+
+describe("RG-REC-139 bis (D-427) : salarié remplacé, règle pure", () => {
+  const base = { dateDebut: "2027-02-01", dateFin: "", precision: "Comptable" };
+  it("obligatoire pour les trois motifs de remplacement d'un salarié", () => {
+    for (const motif of ["REMPL_ABSENCE", "REMPL_TEMPS_PARTIEL", "REMPL_SUSPENSION"]) {
+      expect(validerCdd({ ...base, dateFin: "2027-06-30", motif }).erreurs.cddSalarie).toBeDefined();
+      expect(validerCdd({ ...base, dateFin: "2027-06-30", motif, salarie: "1002" }).valeurs?.salarie_remplace).toBe(1002);
+    }
+  });
+  it("refuse un identifiant qui n'est pas un nombre", () => {
+    expect(validerCdd({ ...base, motif: "REMPL_ABSENCE", salarie: "abc" }).erreurs.cddSalarie).toBeDefined();
+  });
+  it("ignoré (null) pour un autre motif", () => {
+    expect(validerCdd({ ...base, dateFin: "2027-06-30", motif: "ACCROISSEMENT", salarie: "1002" }).valeurs?.salarie_remplace).toBeNull();
   });
 });

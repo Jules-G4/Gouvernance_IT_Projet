@@ -34,13 +34,15 @@ interface Props {
   fourchette?: { min: number | null; max: number | null };
   /** D-327, D-422 : motif légal du CDD, saisi dans le formulaire (juste après le type de contrat) et visible pour un CDD seulement. */
   cdd?: CddVue | null;
+  /** D-427 : salariés proposables comme « salarié remplacé » (RH : tous les actifs). */
+  salaries?: { id: number; libelle: string }[];
   /** Date de clôture : seule modification possible hors brouillon avec les autres champs (RG-REC-03 pt 4). */
 }
 
 /** D-349 : date de clôture proposée (aujourd'hui + 30 jours, heure de Paris), modifiable. */
 const cloturePropose = () => ajouterJours(dateDuJourParis(), 30);
 
-export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null, fourchette, cdd = null }: Props) {
+export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null, fourchette, cdd = null, salaries = [] }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
@@ -50,7 +52,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   const [cout, setCout] = useState(""); // D-404 : coût de diffusion saisi à la publication
   const [salMin, setSalMin] = useState(fourchette?.min != null ? String(fourchette.min).replace(".", ",") : ""); // D-420 (RG-REC-151)
   const [salMax, setSalMax] = useState(fourchette?.max != null ? String(fourchette.max).replace(".", ",") : "");
-  const [vCdd, setVCdd] = useState<ValeursChampsCdd>({ cddMotif: cdd?.motif ?? "", cddDateDebut: cdd?.dateDebut ?? "", cddDateFin: cdd?.dateFin ?? "", cddPrecision: cdd?.precision ?? "" });
+  const [vCdd, setVCdd] = useState<ValeursChampsCdd>({ cddMotif: cdd?.motif ?? "", cddDateDebut: cdd?.dateDebut ?? "", cddDateFin: cdd?.dateFin ?? "", cddSalarie: cdd?.salarieId != null ? String(cdd.salarieId) : "", cddPrecision: cdd?.precision ?? "" });
   const [erreurRelu, setErreurRelu] = useState(false);
   const resume = useRef<HTMLDivElement>(null);
   const [v, setV] = useState({
@@ -178,7 +180,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         <section className={s.blocFiche} aria-labelledby="h-cdd">
           <h2 id="h-cdd">Motif du CDD</h2>
           <p className="legende">Information interne, reprise dans l&apos;offre de contrat. Les candidats ne la voient pas.</p>
-          <ChampsCdd v={vCdd} onChange={(k, val) => setVCdd((x) => ({ ...x, [k]: val }))} erreurs={erreurs} prefixe="o-cdd" />
+          <ChampsCdd v={vCdd} onChange={(k, val) => setVCdd((x) => ({ ...x, [k]: val }))} erreurs={erreurs} prefixe="o-cdd" salaries={salaries} />
         </section>
       )}
       {/* D-420 (RG-REC-151) : fourchette interne, jamais affichée aux candidats ; elle cadre l'entretien et la négociation de salaire */}

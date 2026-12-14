@@ -13,7 +13,8 @@ import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 
 export const metadata: Metadata = { title: "Demandes de recrutement" };
 
-export default async function PageDemandes() {
+export default async function PageDemandes({ searchParams }: { searchParams: Promise<{ envoyee?: string }> }) {
+  const { envoyee } = await searchParams;
   const g = await ouvrirRec();
   if (!("ctx" in g)) return g.page;
   let r;
@@ -29,7 +30,7 @@ export default async function PageDemandes() {
   return (
     <>
       <OngletsRecrutement actif="demandes" recherche={aDroit(g.ctx)} rh={g.ctx.estRh} candidats demandes={nbDem} />
-      <DemandesClient rh={r.rh} demandes={r.demandes} offresReliables={reliables} />
+      <DemandesClient rh={r.rh} demandes={r.demandes} offresReliables={reliables} envoyee={envoyee === "1"} />
     </>
   );
 }

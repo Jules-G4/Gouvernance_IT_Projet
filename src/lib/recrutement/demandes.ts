@@ -7,6 +7,7 @@
 import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { CODES_SERVICE, TYPES_CONTRAT } from "./regles";
 import { lireSaisieCdd, motifCdd, validerCdd, type ValeursCdd } from "./cdd-regles";
+import { nomsSalaries, salarieAutorise } from "./salaries-remplacables";
 import { validerProposition, type PropositionOffre } from "./demande-proposition-regles";
 
 import type { StatutDemande } from "./libelles-demandes";
@@ -20,7 +21,7 @@ export interface DemandeVue {
   /** RH seulement : le manager qui a déposé la demande. */ managerNom: string | null;
   /** D-424 : offre rédigée par le manager (profil, compétences, questions), visible du manager auteur et du RH. */ proposition: PropositionOffre | null;
 }
-export interface CddVue { motif: string; dateDebut: string; dateFin: string | null; precision: string | null }
+export interface CddVue { motif: string; dateDebut: string; dateFin: string | null; precision: string | null; /** D-427 : salarié remplacé (identifiant, nom) pour un motif de remplacement. */ salarieId?: number | null; salarieNom?: string | null }
 export interface SaisieDemande { intitule: string; codeService: string; nbPostes: string; typeContrat: string; justification: string }
 
 const estManager = (ctx: CtxRec) => ctx.moi.profil === "MANAGER" && ctx.vue === "manager";
@@ -50,6 +51,8 @@ export async function creerDemande(ctx: CtxRec, brut: unknown): Promise<{ statut
   if (!estManager(ctx)) { await tracerRefus(ctx, "demande_creer:reserve_manager", null, null); return refuse; }
   const r = validerDemande(brut && typeof brut === "object" ? (brut as Record<string, unknown>) : {});
   if (!r.ok) return echec("REC_DEMANDE_VALEUR", { champs: r.champs, message: "Corrige les champs signalés." });
+  // D-427 : le salarié remplacé doit faire partie de l'équipe du manager (relu côté serveur, jamais le seul filtre d'affichage)
+  if (r.cdd?.salarie_remplace != null && !(await salarieAutorise(ctx, r.cdd.salarie_remplace))) { await tracerRefus(ctx, "demande_creer:salarie_hors_equipe", null, null); return echec("REC_DEMANDE_VALEUR", { champs: { cddSalarie: "Choisis un salarié de ton équipe dans la liste." }, message: "Corrige les champs signalés." }); }
   // D-424 : proposition d'offre du manager (facultative), contrôlée avant toute écriture
   const prop = validerProposition((brut as Record<string, unknown> | null)?.proposition);
   if (!prop.ok) return echec("REC_DEMANDE_VALEUR", { champs: prop.champs, message: "Corrige les champs signalés." });
@@ -90,8 +93,11 @@ export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: bo
   // D-327 : lecture tolérante (la table n'existe qu'après la migration 35) ; le périmètre est déjà celui des demandes lues ci-dessus
   const cdds = new Map<string, CddVue>();
   if (lignes.length) {
-    const c = await a.from("cdd_informations").select("demande_id, motif, date_debut, date_fin, precision").in("demande_id", lignes.map((x) => x.id as string));
-    if (!c.error) for (const x of c.data ?? []) cdds.set(x.demande_id as string, { motif: x.motif, dateDebut: x.date_debut, dateFin: x.date_fin ?? null, precision: x.precision ?? null });
+    const c = await a.from("cdd_informations").select("demande_id, motif, date_debut, date_fin, precision, salarie_remplace").in("demande_id", lignes.map((x) => x.id as string));
+    if (!c.error) {
+      const noms = await nomsSalaries([...new Set((c.data ?? []).map((x) => x.salarie_remplace as number | null).filter((x): x is number => x != null))]);
+      for (const x of c.data ?? []) cdds.set(x.demande_id as string, { motif: x.motif, dateDebut: x.date_debut, dateFin: x.date_fin ?? null, precision: x.precision ?? null, salarieId: x.salarie_remplace ?? null, salarieNom: x.salarie_remplace != null ? noms.get(x.salarie_remplace as number) ?? null : null });
+    }
   }
   return {
     statut: "ok", rh: ctx.estRh,
