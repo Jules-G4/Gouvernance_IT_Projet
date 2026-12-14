@@ -450,9 +450,9 @@ export function Definitions({ elements }: { elements: { terme: ReactNode; valeur
   );
 }
 
-export function Repliable({ resume, ouvert, children, id }: { resume: ReactNode; ouvert?: boolean; children: ReactNode; id?: string }) {
+export function Repliable({ resume, ouvert, children, id, bouton }: { resume: ReactNode; ouvert?: boolean; children: ReactNode; id?: string; /** D-426 : l'intitulé a l'apparence d'un bouton secondaire (fiche candidat : toute action est un bouton). */ bouton?: boolean }) {
   return (
-    <details className={s.repliable} open={ouvert} id={id}>
+    <details className={cx(s.repliable, bouton && s.repliableBouton)} open={ouvert} id={id}>
       <summary>{resume}</summary>
       {children}
     </details>
