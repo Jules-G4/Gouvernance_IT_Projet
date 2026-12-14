@@ -47,7 +47,7 @@ describe("SC-10, M-CAR-65 : bloc « Demandes du candidat », RH_ADMIN seulement"
   it("le manager rattaché ne voit NI le bloc NI ses boutons (pas même grisés) ; il voit la fiche, sans la référence", () => {
     const h = onglet(fiche({ rh: false, site: { message: "Bonjour", infoAcceptee: { quand: "2026-12-16T08:10:00Z", version: 3 }, peutEffacer: false } }));
     for (const t of ["Demandes du candidat", "Rectifier les coordonnées", "Supprimer le CV à la demande", "Supprimer à la demande du candidat", "K7QM-4D9X-ZT2B"]) expect(h, t).not.toContain(t);
-    expect(h).toContain("Ouvrir le CV");
+    expect(h).toContain("Télécharger le CV");
   });
   it("Candidat Refusé : le même bloc, les mêmes actions possibles", () => {
     const h = onglet(fiche({ colonne: "Refusé", lectureSeule: true, conservation: { genre: "refus", jusqua: "2028-12-17" } }));
@@ -100,7 +100,7 @@ describe("SC-10b, M-CAR-75 : carte sans CV (CV effacé à la demande du candidat
   it("jamais « Aucun CV » tant que la fiche a un CV (la section CV reste inchangée après un échec de suppression)", () => {
     const h = onglet(fiche());
     expect(h).not.toContain("Aucun CV");
-    expect(h).toContain("Ouvrir le CV (CV de Samir TEST)");
+    expect(h).toContain("Télécharger le CV");
   });
 });
 

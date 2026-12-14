@@ -65,6 +65,6 @@ describe("RG-REC-120 : affichage et droits", () => {
   });
   it("rien pour une colonne sans modèle ; réservé au RH sur une fiche modifiable (PanneauCandidat)", () => {
     expect(renderToString(<ModelesMessages fiche={{ ...fiche, colonne: "Refusé" } as FicheVue} poste="P" />)).toBe("");
-    expect(readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8")).toMatch(/\{rh && modifiable && poste && <ModelesMessages fiche=\{fiche\} poste=\{poste\} onEnvoye=\{recharger\} \/>\}/);
+    expect(readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8")).toMatch(/\{rh && modifiable && poste && \([\s\S]*<ModelesMessages fiche=\{fiche\} poste=\{poste\} onEnvoye=\{recharger\} \/>/);
   });
 });

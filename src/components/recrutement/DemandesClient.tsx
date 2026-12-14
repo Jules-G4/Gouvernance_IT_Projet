@@ -76,7 +76,8 @@ export default function DemandesClient({ rh, demandes, offresReliables = [] }: {
               <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
             </Selecteur>
             {v.typeContrat === "CDD" && <ChampsCdd v={v} onChange={(k, val) => maj(k, val)} erreurs={erreurs} prefixe="d-cdd" />}
-            <ZoneTexte id="d-justification" libelle="Pourquoi ce besoin ?" obligatoire value={v.justification} onChange={(e) => maj("justification", e.target.value)} erreur={erreurs.justification} aide={`${v.justification.length} / 1 000 caractères`} />
+            {/* D-421 : pour un CDD, « Précision du motif » tient lieu de « Pourquoi ce besoin ? » (un seul champ) */}
+            {v.typeContrat !== "CDD" && <ZoneTexte id="d-justification" libelle="Pourquoi ce besoin ?" obligatoire value={v.justification} onChange={(e) => maj("justification", e.target.value)} erreur={erreurs.justification} aide={`${v.justification.length} / 1 000 caractères`} />}
             <div className={s.actions}><Bouton type="submit" enCours={occupe}>Envoyer la demande</Bouton></div>
           </form>
         </Carte>
