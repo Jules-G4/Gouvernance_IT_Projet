@@ -17,7 +17,7 @@
 | C-11 | Prochaine étape et pastilles côté manager | En test | `ListeEntretiens.tsx` |
 | C-12 | Formulaire (sommaire, niveaux 1 à 5, « ce qui manque ») | En test | RG-ENT-32 |
 | C-10, C-13, C-16 | Accueil, phrase d'étape, doublon d'offre | Hors module C | Retirés par consigne d'Éloïse (autres modules), à signaler aux équipes concernées |
-| C-15 | Carte « Mes entretiens » du collaborateur | À faire | Carte d'action et date limite |
+| C-15 | Carte « Mes entretiens » du collaborateur | En test | RG-ENT-63 ; D-454 |
 | — | Jules : 4 questions module C | À faire | Seulement avec un « oui » explicite d'Éloïse (module Jules) |
 | — | Charte (pastilles, rouge destructif) | En cours | Appliquée sur les écrans touchés ce soir ; passe complète à faire |
 
@@ -35,7 +35,7 @@
 | E-05 | Créneaux d'entretien | En test | RG-ENT-62 ; D-452 ; migration 180 | Pas d'API Google Agenda ; pas de proposition en masse |
 | E-06 | Entretiens professionnels dus | En test | RG-ENT-27 ; D-428 | Action « Créer une campagne avec ces personnes » à vérifier en ligne |
 | E-07 | Auto-évaluation | À faire (spec) | — | Écart au CDC §8.2 : réponse d'Éloïse attendue (option A recommandée) |
-| E-08 | Kit de préparation | En test | RG-ENT-44 ; D-449 | Récapitulatif PDF équipe « Préparer mes entretiens » non codé |
+| E-08 | Kit de préparation et récapitulatif PDF | En test | RG-ENT-44, 64 ; D-449, D-455 | |
 | E-09 | Équité des évaluations | En test | RG-ENT-61 ; D-451 | RH seule, seuil 5, écart 0,75 |
 | RG-SUG-06 | Matching offres ↔ souhaits (module B, demandé) | En test | D-443 | |
 
@@ -45,7 +45,7 @@
 
 ## Reste à faire / en spec
 
-E-07 ; C-15 ; onglet « Dispositifs » RH ; colonne « Pistes retenues » (manager) et « Mes pistes retenues » (collaborateur) ; récapitulatif PDF équipe ; calendrier annuel imposé ; postes clés présélectionnés pour la RH ; FAQ Jules ; passe charte ; E2E exécutés sur l'URL publique en 13 pouces et tablette ; PV de recette ; README (URL, comptes, limites) ; audit RGPD formel ; entrées du journal de prompts (prompts mot pour mot, à reprendre de la conversation ; les champs d'analyse restent à compléter par l'équipe).
+E-07 ; onglet « Dispositifs » RH ; calendrier annuel imposé ; postes clés présélectionnés pour la RH ; FAQ Jules ; passe charte ; E2E exécutés sur l'URL publique en 13 pouces et tablette ; PV de recette ; README (URL, comptes, limites) ; audit RGPD formel ; entrées du journal de prompts (prompts mot pour mot, à reprendre de la conversation ; les champs d'analyse restent à compléter par l'équipe).
 
 ## Écart de méthode à connaître
 

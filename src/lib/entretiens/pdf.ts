@@ -6,7 +6,7 @@
 import { dateHeure } from "@/lib/format";
 import { enWinAnsi } from "@/lib/recrutement/pdf";
 import { admin, tracerRefus, type CtxRec } from "./contexte";
-import { droitEntretien, ficheEntretien, type EntretienVue } from "./entretien";
+import { droitEntretien, ficheEntretien, listeEntretiens, type EntretienVue } from "./entretien";
 import { dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, TYPES_SOUHAIT } from "./regles";
 import { dispositifPar, SUIVIS } from "./dispositifs";
 
@@ -169,4 +169,51 @@ export async function donneesPdf(ctx: CtxRec, id: unknown): Promise<{ statut: "o
   try { await admin().rpc("ent_tracer", { p_evenement: "export_pdf", p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_entretien: droit.e.id, p_detail: "pdf" }); } catch { /* la trace ne bloque pas */ }
   const slug = f.entretien.evalue.nom.normalize("NFD").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return { statut: "ok", entretien: f.entretien, nom: `entretien-${slug}-${f.entretien.campagne.dateDebut.slice(0, 4)}.pdf` };
+}
+
+// ---------------------------------------------------------------------------
+// Récapitulatif « Préparer mes entretiens » (E-08, RG-ENT-64, D-455) : un document pour l'ÉVALUATEUR, un bloc par entretien ouvert dont il est l'évaluateur.
+// Reprend le kit de préparation (lecture) et la date de l'entretien ; jamais de potentiel, de 9-box ni d'évaluation du dernier entretien d'un tiers.
+// ---------------------------------------------------------------------------
+export function genererPdfPreparation(fiches: EntretienVue[], edite: Date, entreprise = "Entreprise fictive (projet SIRH M2)"): Uint8Array {
+  const d = new Document();
+  d.texte(40, entreprise, 11, true);
+  d.saut(22); d.texte(40, "Préparer mes entretiens", 18, true);
+  d.saut(15); d.texte(40, FICTIF_BANDEAU, 10, true);
+  d.saut(14); d.texte(40, `Édité le ${dateHeure(edite.toISOString())} · ${fiches.length} entretien${fiches.length > 1 ? "s" : ""}`, 9);
+  d.saut(10); d.ligneH(1);
+  if (fiches.length === 0) { d.saut(20); d.texte(40, "Aucun entretien à préparer pour l'instant.", 10); }
+  for (const e of fiches) {
+    d.titre(`${e.evalue.nom} — ${e.evalue.poste}`);
+    const cx = e.creneaux?.find((c) => c.statut === "choisi");
+    d.champ("Campagne", e.campagne.nom);
+    d.champ("Clôture", dateFr(e.campagne.dateCloture));
+    d.champ("Date de l'entretien", cx ? `${dateFr(cx.jour)} à ${cx.heure.replace(":", " h ")} (${cx.dureeMin} min)` : "à planifier");
+    d.champ("Statut", e.statutLibelle);
+    const k = e.kit;
+    if (!k) continue;
+    if (k.precedent) {
+      d.champ("Dernier entretien annuel signé", `${k.precedent.campagne} (${dateFr(k.precedent.signeLe.slice(0, 10))})`);
+      const s = k.precedent.souhaits;
+      if (s?.type) d.champ("Souhait exprimé", `${TYPES_SOUHAIT[s.type]}${s.horizon ? `, ${HORIZONS_SOUHAIT[s.horizon]}` : ""}`);
+      if (s?.poste) d.champ("Poste visé", s.poste);
+    }
+    d.saut(6); d.place(14); d.saut(14); d.texte(40, "Objectifs de l'année et avancement", 10, true);
+    if (k.objectifs.length === 0) d.paragraphe("Aucun objectif signé.", 52, 95, 9);
+    for (const o of k.objectifs) d.paragraphe(`• ${o.intitule} : ${o.pct} %${o.echeance ? ` (échéance ${dateFr(o.echeance)})` : ""}`, 52, 95, 9);
+    if (k.competencesPoste.length) { d.saut(4); d.place(14); d.saut(14); d.texte(40, "Compétences du poste", 10, true); d.paragraphe(k.competencesPoste.join(" · "), 52, 95, 9); }
+  }
+  return assembler(d.pages);
+}
+
+export async function donneesPreparation(ctx: CtxRec): Promise<{ statut: "ok"; fiches: EntretienVue[] } | { statut: "refuse" }> {
+  const liste = await listeEntretiens(ctx, "a_realiser");
+  if (liste.statut !== "ok") return { statut: "refuse" };
+  const ouverts = liste.lignes.filter((l) => l.statut === "brouillon" || l.statut === "en_cours" || l.statut === "soumis").slice(0, 40);
+  const fiches: EntretienVue[] = [];
+  for (const l of ouverts) {
+    const f = await ficheEntretien(ctx, l.id);
+    if (f.statut === "ok" && f.entretien.role === "evaluateur") fiches.push(f.entretien);
+  }
+  return { statut: "ok", fiches };
 }

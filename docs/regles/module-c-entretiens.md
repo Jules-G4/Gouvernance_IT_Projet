@@ -1036,3 +1036,15 @@ Aucune donnée n'est écrite : le kit est une lecture.
 **Rôles concernés** : COLLABORATEUR (vue Collaborateur seulement, RG-ENT-28).
 **Critères d'acceptation** : **Étant donné** un entretien en cours clôturant le 01/02/2027 et un autre clôturant le 01/03/2027, **quand** la personne ouvre « Mes entretiens », **alors** la carte porte sur celui du 01/02/2027 avec « À faire avant le 1 février 2027 ».
 **Simplification assumée** : une seule carte, même si plusieurs entretiens sont ouverts.
+
+---
+
+## E-08 (suite) — Récapitulatif « Préparer mes entretiens » (D-455)
+
+### RG-ENT-64 — PDF de préparation de l'évaluateur
+**Statut** : Proposée
+**Validation** : non validée (prompt initial E-08 ; D-455)
+**Règle** : en vue Manager, « Mon équipe » propose « Préparer mes entretiens (PDF) » s'il reste des entretiens à traiter. Le PDF, calculé par le serveur et jamais conservé, contient un bloc par entretien ouvert (brouillon, en cours, soumis) **dont la personne connectée est l'évaluateur** : personne évaluée et poste, campagne, clôture, date de l'entretien (créneau choisi, sinon « à planifier »), statut, dernier annuel signé et souhait exprimé, objectifs de l'année avec avancement, compétences du poste. Jamais de potentiel, de 9-box ni d'évaluation chiffrée. Refusé en vue Collaborateur et en vue RH.
+**Rôles concernés** : MANAGER (évaluateur).
+**Critère d'acceptation** : **Étant donné** 1046 évaluateur de 3 entretiens ouverts, **quand** il télécharge le PDF, **alors** 3 blocs apparaissent, aucun mot « potentiel » ; **quand** 1042 (collaborateur) appelle la même adresse, **alors** refus neutre (404).
+**Simplification assumée** : 40 entretiens au plus par document.

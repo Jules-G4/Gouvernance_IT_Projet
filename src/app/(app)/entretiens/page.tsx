@@ -5,7 +5,7 @@
  */
 import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { Banniere, EnTetePage, EtatVide } from "@/components/ui/base";
+import { Banniere, EnTetePage, EtatVide, LienBouton } from "@/components/ui/base";
 import CampagnesClient from "@/components/entretiens/CampagnesClient";
 import FormulaireEditeur from "@/components/entretiens/FormulaireEditeur";
 import FormulairesClient from "@/components/entretiens/FormulairesClient";
@@ -123,6 +123,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
           {aFaire
             ? <ListeEntretiens lignes={r.lignes} vide="Aucun entretien à faire pour l'instant." />
             : <ListeEntretiens lignes={r.lignes} vide="Aucun entretien dans ton équipe pour l'instant." montrerEvaluateur />}
+          {n.aTraiter > 0 && <LienBouton href="/entretiens/preparation" variante="secondaire" compact download>Préparer mes entretiens (PDF)</LienBouton>}
           <ExportEquipe lignes={r.lignes} />
           <ObjectifsEquipe syn={syn} />
         </div>
