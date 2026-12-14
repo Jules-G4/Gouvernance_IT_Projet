@@ -50,8 +50,8 @@ Code du travail L3142-89 : le réserviste a droit à **au moins 10 jours ouvrés
 **Règle** : le formulaire montre les motifs courants en puces, puis **un seul champ « Autre motif »** : on déroule la liste (groupée par famille) **ou** on tape quelques lettres pour la filtrer (accents et casse ignorés). La liste ne contient que les types autorisés pour le contrat (RG-GTA-60, 163) ; le serveur recontrôle à l'envoi. Un brouillon d'un type particulier affiche ce type dans le champ.
 **Critères** : Étant donné un CDI, quand il tape « deces », alors seuls les motifs contenant « décès » sont proposés ; quand il tape « ecole », alors aucun motif ; Étant donné un alternant, alors « Journée école » est proposée.
 
-### RG-GTA-188 — « Mes absences » : un seul bloc Solde, plus d'historique 12 mois
-**Statut** : Proposée. **Écart assumé au CDC §5.3** (« historique des absences par collaborateur, 12 derniers mois ») pour la vue **collaborateur** seulement : retiré à la demande de Marie-Lou (D-433) ; l'historique reste en vue Manager et RH (onglet Historique) et les absences passées validées restent visibles au calendrier.
+### RG-GTA-188 — « Mes absences » : un seul bloc Solde ; historique 12 mois en bouton repliable
+**Statut** : Proposée. **Mise à jour 14/12 (D-436)** : l'historique 12 mois (CDC §5.3) est **remis** dans la vue collaborateur, en section repliée par défaut (bouton « Afficher ») placée sous les brouillons ; l'écart au CDC de D-433 est annulé.
 **Règle** : 1. Un bloc « Mes soldes » réunit CP, RTT et le solde N+1 (s'il est non nul, RG-GTA-190). 2. « Voir le détail » ouvre le choix de la date (31/12 par défaut) et la case « Tenir compte de mes demandes en attente » (RG-GTA-182). 3. Les phrases « Soldes en jours ouvrés… », « Saisis jour, mois et année… » et « Droits acquis après aujourd'hui non inclus. » sont retirées.
 
 ### RG-GTA-189 — Un seul jour sélectionné
@@ -64,3 +64,15 @@ Code du travail L3142-89 : le réserviste a droit à **au moins 10 jours ouvrés
 
 ### RG-GTA-191 — Panneau de demande et calendrier épurés
 **Statut** : Proposée. **Règle** : retrait des phrases « Touche un jour libre… Tu ne vois ici que tes propres absences. » et « 1 jour ouvré. Un clic envoie la demande. » ; les motifs grisés (solde insuffisant, RG-GTA-184) sont rangés sous la rubrique « Solde insuffisant ».
+
+### RG-GTA-192 — Panneau d'absence : « Autre motif » avant « Solde insuffisant »
+**Statut** : Proposée (3e vague, D-436). **Règle** : dans le panneau, l'ordre est : motifs possibles, lien « Autre motif, demi-journée, commentaire… », puis rubrique « Solde insuffisant » (motifs grisés).
+
+### RG-GTA-193 — Télétravail : cas limites (aucune règle nouvelle)
+**Statut** : Proposée. **Règles confirmées par Elsa** : 3 mois d'ancienneté, accord du manager puis du RH, 25 jours ouvrés par trimestre civil. **Cas limites testés** : (a) ancienneté : le jour anniversaire est accepté, la veille refusée ; fin de mois ramenée au dernier jour (31/05 → 31/08, 29/11 → 28/02) ; une période qui commence avant la date d'éligibilité est refusée en entier ; (b) trimestre à cheval : chaque jour compte dans son trimestre (31/12 dans le T4, 01/01 dans le T1, compteur remis à zéro) ; (c) changement de contrat : le droit dépend de la seule date d'embauche et les jours déjà posés comptent quel que soit le contrat (CDD→CDI), seul le freelance est exclu. **Hypothèses à confirmer par l'agent RH** : ancienneté continue lors d'un changement de contrat ; ancienneté appréciée au premier jour de télétravail (et non à la date de la demande). **À fournir par l'agent RH (non codable)** : la confirmation écrite de l'accord collectif (texte, date, signataires).
+
+### RG-GTA-194 — Paramètres réglementaires : 184 jours, 48 heures, 2 ans
+**Statut** : Explication, aucune règle modifiée. Voir D-436.
+- **184 jours** (`PLAFOND_ARRET_JOURS`, regles.ts) : choix de l'entreprise (D-168), pas une règle légale ; un arrêt maladie continu (prolongations enchaînées) de plus de 184 jours est signalé « anomalie » au RH, sans jamais refuser l'arrêt. À confirmer par l'agent RH.
+- **48 heures** (`DELAI_ARRET_HEURES`) : délai d'envoi de l'arrêt à l'employeur, repris du document de suivi de l'équipe (RG-GTA-166, source de l'équipe : CSS R321-2 simplifié) ; au-delà, l'arrêt apparaît « à vérifier » chez le RH. À confirmer par l'agent RH.
+- **2 ans** (`ANNEES_RETROACTIVITE_RH`) : hypothèse (QGR-09), confirmée par l'équipe le 14/12 : seul le RH peut saisir une absence passée, jusqu'à 2 ans en arrière ; le collaborateur ne peut pas poser dans le passé (RG-GTA-67), sauf arrêt maladie.

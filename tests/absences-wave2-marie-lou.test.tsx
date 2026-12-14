@@ -27,3 +27,4 @@ describe("RG-GTA-187 champ « Autre motif »", () => {
     expect(entreesMotifs("journée école", typesAutorises("Alternance")).length).toBe(1);
   });
 });
+

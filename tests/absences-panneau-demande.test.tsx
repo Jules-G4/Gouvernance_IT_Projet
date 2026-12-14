@@ -26,3 +26,12 @@ describe("RG-GTA-185 panneau de demande", () => {
     expect(h).toContain("/absences/nouvelle?debut=2026-12-16&amp;fin=2026-12-17");
   });
 });
+
+// RG-GTA-192 (D-436) : « Autre motif, demi-journée, commentaire… » au-dessus de « Solde insuffisant »
+describe("RG-GTA-192 ordre du panneau d'absence", () => {
+  it("le lien « Autre motif… » précède la rubrique « Solde insuffisant »", () => {
+    const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-18" as never} donnees={{ contrat: "CDI", cp: 0, rtt: 0, enAttente: [] }} onFait={() => {}} />).replaceAll("<!-- -->", "");
+    expect(h.indexOf("Autre motif, demi-journée")).toBeGreaterThan(-1);
+    expect(h.indexOf("Autre motif, demi-journée")).toBeLessThan(h.indexOf("Solde insuffisant"));
+  });
+});

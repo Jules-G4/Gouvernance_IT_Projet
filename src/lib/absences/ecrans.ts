@@ -296,6 +296,8 @@ export const ECRAN = {
   poserCes: (debut: string, fin: string) => (debut === fin ? `Faire une demande d'absence le ${debut}` : `Faire une demande d'absence du ${debut} au ${fin}`),
   calculPeriode: (du: string, au: string | null, duree: string) => `${au ? `Du ${du} au ${au}` : `Le ${du}`}, ça fait ${duree}.`,
   ilEnReste: (reste: string) => `Il en reste ${reste} après ta demande.`,
+  historique: "Historique (12 derniers mois)",
+  aucunHistorique: "Aucune absence sur les 12 derniers mois.",
   voirDetailCalcul: "Voir le détail",
   calculFait: (duree: string) => `J'ai fait le calcul : ${duree}.`,
   soldeActuel: (type: string) => `Solde ${type} actuel`,
@@ -303,6 +305,8 @@ export const ECRAN = {
   dejaDemande: (n: string) => `Déjà demandé (en attente) : ${n}`,
   ceSoldeNeBougePas: (v: string | null) => `Ton solde ne bouge pas ${tantQue(v)} n'a pas validé.`,
   sansSolde: "Ce type d'absence ne touche pas tes soldes.",
+  // RG-GTA-190 : le congé N+1 (anticipé) diminue le solde de l'année suivante, pas le solde CP en cours
+  impactN1: (reste: string) => `Ce congé est pris sur ton solde de l'année suivante : il en restera ${reste} après validation.`,
   freelanceBulle: "Ton indisponibilité sera enregistrée tout de suite ; ton manager verra « Autre ».",
   maladieEncart: (duree: string) => `${duree}. Un arrêt maladie ne touche pas tes soldes. Il sera pris en compte par le service RH. Ton manager voit le motif de ton absence, jamais ton arrêt.`,
   aucunJourBulle: "Ces dates ne contiennent aucun jour ouvré (week-end ou jour férié). Choisis d'autres dates.",

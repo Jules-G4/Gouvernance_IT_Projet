@@ -94,6 +94,7 @@ Source détaillée : `docs/regles/gta.md` (section F). **Statut : proposées le 
 40. **S-ABS-23 — Aucune durée légale de congé spécial contrôlée (D-168).** Événement familial, naissance, paternité, proche aidant, deuil d'un enfant, réserve : le valideur apprécie ; aucun plafond n'est vérifié.
 41. **S-ABS-24 — Conservation des arrêts : une seule durée, 2 ans après le départ (D-169, RG-GTA-169).** Pas de plafond pendant la présence du salarié ; le référentiel CNIL RH (avril 2026) n'a pas pu être consulté pour confirmer la durée.
     *Règle* : RG-GTA-65, 80, 96, 98. *Décision* : D-077.
+42. **S-ABS-25 — Télétravail : ancienneté continue et appréciée au 1er jour de télétravail (D-436, RG-GTA-193).** Changement de contrat sans rupture de l'ancienneté ; l'ancienneté de 3 mois est contrôlée au premier jour de télétravail, pas à la date de la demande. Confirmation écrite de l'accord collectif à fournir par l'agent RH.
 
 ## Rectifications D-053 (S-RX)
 

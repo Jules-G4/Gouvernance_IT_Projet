@@ -44,7 +44,7 @@ describe("Écrans des absences", () => {
       expect(html).not.toContain(`<a href="#${ancre}"`);
       expect(html).toContain(`id="${ancre}"`);
     }
-    expect(html).not.toContain('id="historique"'); // RG-GTA-188
+    expect(html).toContain('id="historique"'); // RG-GTA-188 (D-436) : historique 12 mois remis, section repliée
   });
   it("A-07 : 1002 voit le décompte sur la carte (3 jours, 13,4 j → 10,4 j) avec Valider et Refuser", async () => {
     const m = fabriquerDepotAbs();
