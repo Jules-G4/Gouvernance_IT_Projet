@@ -730,3 +730,40 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 **Critères d'acceptation** :
 - **Étant donné** 1004, **quand** il choisit « Évoluer dans mon métier », « 1 à 2 ans » et enregistre, **alors** son évaluateur lit ces choix après soumission.
 **Simplification assumée** : liste de postes issue des postes du CSV, sans référentiel métier.
+
+## Relecture rh-metier des modèles de départ et de RG-ENT-39 (14/12/2026)
+
+> Relecture des 10 modèles de `20261214000070_entretiens_modeles.sql` et de RG-ENT-39. Aucune règle validée n'est modifiée. Les corrections ci-dessous sont des **propositions** à valider. Aucune vérification juridique en ligne n'a été faite pour cette relecture : les articles cités sont ceux déjà retenus par l'équipe (L6315-1 pour le parcours, L4121-1 pour la sécurité) et restent à confirmer sur Légifrance avant le jury.
+
+### Contrôles appliqués à chaque indicateur
+Mesurable (un nombre ou un taux avec son calcul), sans donnée personnelle, sans critère discriminatoire (âge, santé, sexe, origine, situation familiale, etc.), non contradictoire avec une obligation de l'employeur, maîtrisé par la personne évaluée.
+
+### Résultat par famille
+| Famille | Verdict | Remarque |
+|---|---|---|
+| IT, COMPTA, VENTES, MKT, JUR, ACHAT | **Conforme** | Indicateurs chiffrés, calcul écrit dans la colonne « indicateur », aucune donnée personnelle |
+| RH | **Conforme avec réserve** | « Taux de période d'essai validée » dépend aussi des choix des managers : à utiliser comme indicateur de suivi, pas comme sanction individuelle |
+| DIR | **Conforme avec réserve** | « Rétention des talents clés » : l'indicateur est un taux agrégé ; ne jamais lister les personnes « clés » dans le formulaire |
+| Générique | **Conforme** | Indicateurs peu chiffrés (retours, participation) : acceptés pour un modèle de repli, à remplacer par un modèle de famille dès que possible |
+| **LOG** | **À corriger** | voir ci-dessous |
+
+### Correction proposée pour LOG (à décider)
+« **Accidents du travail : nombre d'accidents déclarés** » comme objectif **individuel** est déconseillé : (1) il décourage la déclaration d'un accident, alors que l'employeur doit protéger la santé et la sécurité des salariés (C. trav., art. L4121-1) ; (2) un accident touche à la santé de personnes précises, donnée sensible. **Proposition** : remplacer par un indicateur **positif et maîtrisable** : « **Situations dangereuses remontées et traitées** » (remontées traitées dans le délai / remontées reçues), ou « **Respect des consignes de sécurité** » (audits conformes / audits réalisés). Le suivi du nombre d'accidents reste un indicateur de service, hors entretien individuel.
+
+### Compétences métier
+Aucune compétence ne vise une caractéristique personnelle (créativité, esprit d'équipe, autonomie : comportements professionnels observables). Elles se notent de 1 à 5 avec les libellés de niveau (RG-ENT-07). Acceptées en l'état.
+
+### RG-ENT-39 (souhaits structurés) : réserves
+- Un souhait **n'engage ni l'employeur ni la personne** : à écrire sous le champ (libellé proposé : « Ce souhait n'est pas une promesse : il sert à préparer la discussion. »).
+- Les souhaits ne servent à **aucune décision automatique**. Leur réutilisation pour E-03 (boîte à outils) puis E-04 (plan de succession) est une **finalité nouvelle** : elle devra être décidée à part et annoncée à la personne (rgpd-securite).
+- Le champ « Compétences à développer » et le commentaire sont du texte libre : rappel « n'écris rien sur ta santé, ta famille ou tes opinions » à ajouter (comme pour le bilan).
+- « Mobilité géographique » est un souhait du salarié : à ne jamais lire comme une disponibilité à une mutation.
+
+### Questions à trancher par l'équipe
+1. **LOG** : remplacer « Accidents du travail » (A) par « Situations dangereuses remontées et traitées » (recommandé), (B) par « Respect des consignes de sécurité », ou (C) garder en indicateur de service seulement (retiré du modèle) ?
+2. **Souhaits** : OK pour ajouter les deux phrases de rappel sous le formulaire (« pas une promesse » et « rien sur la santé, la famille ou les opinions ») ?
+
+### À transmettre
+- **rgpd-securite** : finalité nouvelle de E-03 et E-04 sur les souhaits ; indicateur « accidents du travail » (donnée de santé indirecte).
+- **ux-ui** : les deux phrases de rappel sous la section Souhaits.
+- **qa-e2e** : après correction LOG, le modèle LOG affiche le nouvel objectif type.

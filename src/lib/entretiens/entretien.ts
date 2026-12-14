@@ -5,8 +5,11 @@
  */
 import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
 import {
-  estRetardataire, joursSansAction, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, type StatutEntretien, type StatutObjectif, type TypeCampagne,
+  estRetardataire, joursSansAction, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, validerSouhaits, type SouhaitsStructures, type StatutEntretien, type StatutObjectif, type TypeCampagne,
 } from "./regles";
+
+/** Postes proposés pour le souhait « poste visé » : les intitulés de poste de l'entreprise, sans doublon (RG-ENT-39). */
+export const postesDe = (o: Organisation): string[] => [...new Set([...o.identites.values()].map((i) => i.poste).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
 
 export type RoleEntretien = "evalue" | "evaluateur" | "lecture";
 
@@ -71,6 +74,9 @@ export interface EntretienVue {
   competences: CompetenceVue[]; objectifs: ObjectifVue[];
   /** E-01a (RG-ENT-37) : objectifs types copiés du modèle, proposés à l'ÉVALUATEUR pendant la saisie seulement ; absent sinon. */
   objectifsTypes?: { intitule: string; indicateur: string }[];
+  /** E-01b (RG-ENT-39) : souhaits structurés de la personne évaluée (null si pas encore saisis) et, pour elle seule en saisie, la liste des postes proposés. */
+  souhaits?: SouhaitsStructures | null;
+  postesProposes?: string[];
   soumisLe: string | null; vuLe: string | null; finaliseLe: string | null;
   droits: { editerEvaluateur: boolean; editerEvalue: boolean; commenter: boolean; soumettre: boolean; vu: boolean; finaliser: boolean; pdf: boolean };
 }
@@ -102,6 +108,11 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
   }
   const eval_ = role === "evaluateur";
   const evalue = role === "evalue";
+  let souhaits: SouhaitsStructures | null | undefined;
+  const sx = await a.from("entretien_souhaits").select("type_souhait, horizon, poste_vise, competences, commentaire").eq("entretien_id", e.id).maybeSingle();
+  // Migration des souhaits pas encore appliquée : pas de souhaits structurés, les champs libres existants restent seuls
+  if (!sx.error) souhaits = sx.data ? { type: sx.data.type_souhait, horizon: sx.data.horizon, poste: sx.data.poste_vise ?? "", competences: sx.data.competences ?? "", commentaire: sx.data.commentaire ?? "" } : null;
+  const postesProposes = souhaits !== undefined && evalue && e.vu_le === null && (ouvert || e.statut === "soumis") ? postesDe(o) : undefined;
   const m = o.personnes.get(e.id_evalue)?.idManager ?? null;
   const mp = m === null ? undefined : o.personnes.get(m);
   const managerInactif = mp && !(mp.dateEmbauche <= ctx.dateRef && (mp.dateFin === null || mp.dateFin >= ctx.dateRef)) ? nomDe(o, m) : null;
@@ -115,7 +126,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
       souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
       evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
-      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(postesProposes ? { postesProposes } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
       droits: {
         editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
         commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",
@@ -176,8 +187,21 @@ export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Recor
   if (d.e.statut === "annule") return echec("ENT_ANNULE");
   const { v, champs } = nettoyerSaisie(brut);
   if (Object.keys(champs).length) return echec("ENT_VALIDATION", { champs });
+  // E-01b (RG-ENT-39) : souhaits structurés, par la personne évaluée seulement, contrôlés avant toute écriture
+  let souhaits: SouhaitsStructures | null = null;
+  if ("souhaits" in brut) {
+    if (d.role !== "evalue") { await tracerRefus(ctx, "entretien_souhaits", d.e.id); return refuse; }
+    const sv = validerSouhaits(brut.souhaits, postesDe(await organisation()));
+    if (!sv.ok) return echec("ENT_VALIDATION", { champs: Object.fromEntries(Object.entries(sv.champs).map(([k, m]) => [`souhaits_${k}`, m])) });
+    souhaits = sv.v;
+  }
   const r = await rpc("ent_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_v: v });
-  return r.ok ? { statut: "ok", etat: String(r.statut) } : echec(r.code, { somme: r.somme as number, nombre: r.nombre as number, valeur: r.valeur });
+  if (!r.ok) return echec(r.code, { somme: r.somme as number, nombre: r.nombre as number, valeur: r.valeur });
+  if (souhaits) {
+    const s2 = await rpc("ent_souhaits_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_v: { type_souhait: souhaits.type, horizon: souhaits.horizon, poste_vise: souhaits.poste, competences: souhaits.competences, commentaire: souhaits.commentaire } });
+    if (!s2.ok) return echec(s2.code);
+  }
+  return { statut: "ok", etat: String(r.statut) };
 }
 
 type Transition = "soumettre" | "vu" | "finaliser";

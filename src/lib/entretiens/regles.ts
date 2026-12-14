@@ -223,3 +223,35 @@ export function parcoursDu(
   if (jour <= echeance) return null;
   return { motif: dernierParcoursSigne === null ? "jamais_fait" : "quatre_ans", echeance, enRetard: true };
 }
+
+// ---------------------------------------------------------------------------
+// Souhaits d'évolution structurés (RG-ENT-39, E-01b)
+// ---------------------------------------------------------------------------
+export const TYPES_SOUHAIT = {
+  monter_competences: "Rester et monter en compétences", evoluer_metier: "Évoluer dans mon métier", changer_metier: "Changer de métier",
+  mobilite_geographique: "Mobilité géographique", responsabilites_manageriales: "Prendre des responsabilités managériales", me_former: "Me former sur un sujet",
+} as const;
+export const HORIZONS_SOUHAIT = { moins_1_an: "Moins d'1 an", "1_2_ans": "1 à 2 ans", "3_ans_et_plus": "3 ans et plus" } as const;
+export type TypeSouhait = keyof typeof TYPES_SOUHAIT;
+export type HorizonSouhait = keyof typeof HORIZONS_SOUHAIT;
+export interface SouhaitsStructures { type: TypeSouhait | null; horizon: HorizonSouhait | null; poste: string; competences: string; commentaire: string }
+export const LIMITES_SOUHAIT = { poste: 100, competences: 300, commentaire: 1000 } as const;
+
+/** Contrôle pur d'une saisie de souhaits : listes fermées, longueurs, poste dans la liste des postes de l'entreprise. Retourne la saisie nettoyée ou des messages par champ. */
+export function validerSouhaits(brut: unknown, postes: readonly string[]): { ok: true; v: SouhaitsStructures } | { ok: false; champs: Record<string, string> } {
+  const x = (typeof brut === "object" && brut ? brut : {}) as Record<string, unknown>;
+  const champs: Record<string, string> = {};
+  const txt = (k: string) => (typeof x[k] === "string" ? (x[k] as string).trim() : "");
+  const type = txt("type");
+  const horizon = txt("horizon");
+  if (type && !(type in TYPES_SOUHAIT)) champs.type = "Choisis un souhait de la liste.";
+  if (horizon && !(horizon in HORIZONS_SOUHAIT)) champs.horizon = "Choisis un horizon de la liste.";
+  const poste = txt("poste");
+  if (poste && !postes.includes(poste)) champs.poste = "Choisis un poste de la liste.";
+  const competences = txt("competences");
+  if (competences.length > LIMITES_SOUHAIT.competences) champs.competences = `Ton texte dépasse ${LIMITES_SOUHAIT.competences} caractères (il en compte ${competences.length}). Raccourcis-le.`;
+  const commentaire = txt("commentaire");
+  if (commentaire.length > LIMITES_SOUHAIT.commentaire) champs.commentaire = `Ton texte dépasse ${LIMITES_SOUHAIT.commentaire} caractères (il en compte ${commentaire.length}). Raccourcis-le.`;
+  if (Object.keys(champs).length) return { ok: false, champs };
+  return { ok: true, v: { type: (type || null) as TypeSouhait | null, horizon: (horizon || null) as HorizonSouhait | null, poste, competences, commentaire } };
+}

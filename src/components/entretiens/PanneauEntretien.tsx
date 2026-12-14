@@ -12,7 +12,7 @@ import { PanneauLateral } from "@/components/ui/interactifs";
 import ui from "@/components/ui/ui.module.css";
 import type { EntretienVue } from "@/lib/entretiens/entretien";
 import { elementsManquants, sommaire, type SaisieEvaluateur } from "@/lib/entretiens/completude";
-import { dateFr, FICTIF_BANDEAU, NIVEAUX } from "@/lib/entretiens/regles";
+import { dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, NIVEAUX, TYPES_SOUHAIT, type SouhaitsStructures } from "@/lib/entretiens/regles";
 import { dateHeure } from "@/lib/format";
 import s from "./entretiens.module.css";
 
@@ -20,6 +20,20 @@ interface Ligne { intitule: string; indicateur: string; echeance: string; poids:
 /** Texte en lecture seule : même libellé que le champ qu'il remplace, valeur dans un cadre. */
 function Lecture({ libelle, children }: { libelle: string; children: ReactNode }) {
   return <div className={s.champLecture}><span className={s.libelleLecture}>{libelle}</span><p className={s.note}>{children}</p></div>;
+}
+
+/** Souhaits structurés en lecture (évaluateur, RH, ou personne évaluée sans droit d'écriture). */
+function SouhaitsLecture({ s: x }: { s: SouhaitsStructures | null }) {
+  if (!x || (!x.type && !x.horizon && !x.poste && !x.competences && !x.commentaire)) return <Lecture libelle="Souhaits d'évolution">—</Lecture>;
+  return (
+    <>
+      <Lecture libelle="Ce que je souhaite">{x.type ? TYPES_SOUHAIT[x.type] : "—"}</Lecture>
+      <Lecture libelle="Horizon">{x.horizon ? HORIZONS_SOUHAIT[x.horizon] : "—"}</Lecture>
+      <Lecture libelle="Poste visé">{x.poste || "—"}</Lecture>
+      <Lecture libelle="Compétences à développer">{x.competences || "—"}</Lecture>
+      <Lecture libelle="Commentaire libre">{x.commentaire || "—"}</Lecture>
+    </>
+  );
 }
 
 const MSG_ERREUR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
@@ -38,6 +52,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   const [notes, setNotes] = useState<Record<number, { note: string; commentaire: string }>>({});
   const [objectifs, setObjectifs] = useState<Ligne[]>([]);
   const [choixTypes, setChoixTypes] = useState(false);
+  const [sh, setSh] = useState({ type: "", horizon: "", poste: "", competences: "", commentaire: "" });
   const [commentaire, setCommentaire] = useState("");
   const [accord, setAccord] = useState("");
 
@@ -52,6 +67,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
       setActions(x.actionsFormation ?? ""); setGlobale(x.evaluationGlobale ? String(x.evaluationGlobale) : "");
       setNotes(Object.fromEntries(x.competences.map((k) => [k.rang, { note: k.note ? String(k.note) : "", commentaire: k.commentaire ?? "" }])));
       setObjectifs(x.objectifs.map((o) => ({ intitule: o.intitule, indicateur: o.indicateur ?? "", echeance: o.echeance ?? "", poids: String(o.poids) })));
+      setSh({ type: x.souhaits?.type ?? "", horizon: x.souhaits?.horizon ?? "", poste: x.souhaits?.poste ?? "", competences: x.souhaits?.competences ?? "", commentaire: x.souhaits?.commentaire ?? "" });
       setCommentaire(x.commentaireEvalue ?? ""); setAccord(x.accordEvalue ?? "");
     } catch { setErreur(MSG_ERREUR); }
   }, [id]);
@@ -75,7 +91,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
       };
     }
     return {
-      ...(e.droits.editerEvalue ? { bilan_evalue: bilanEvalue, souhait_mobilite: souhaits.mobilite, souhait_formation: souhaits.formation, souhait_evolution: souhaits.evolution } : {}),
+      ...(e.droits.editerEvalue ? (e.postesProposes ? { bilan_evalue: bilanEvalue, souhaits: sh } : { bilan_evalue: bilanEvalue, souhait_mobilite: souhaits.mobilite, souhait_formation: souhaits.formation, souhait_evolution: souhaits.evolution }) : {}),
       ...(e.droits.commenter ? { commentaire_evalue: commentaire, accord_evalue: accord === "" ? null : accord } : {}),
     };
   }
@@ -210,11 +226,35 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
             )}
 
             <section aria-labelledby="s4" className={s.pile}><h3 id="s4">{sansParcours ? "4 — Souhaits d'évolution" : "2 — Souhaits d'évolution et de formation"}</h3>
-              {([["mobilite", "Mobilité", e.souhaitMobilite], ["formation", "Formation souhaitée", e.souhaitFormation], ["evolution", "Évolution de poste", e.souhaitEvolution]] as const).map(([k, l, v]) => (
+              {e.postesProposes ? (
+                <>
+                  <Selecteur id="souhait-type" libelle="Ce que je souhaite" value={sh.type} onChange={(x) => setSh((p) => ({ ...p, type: x.target.value }))}>
+                    <option value="">Je ne m&apos;exprime pas</option>
+                    {Object.entries(TYPES_SOUHAIT).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </Selecteur>
+                  <Selecteur id="souhait-horizon" libelle="Horizon" value={sh.horizon} onChange={(x) => setSh((p) => ({ ...p, horizon: x.target.value }))}>
+                    <option value="">Non précisé</option>
+                    {Object.entries(HORIZONS_SOUHAIT).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </Selecteur>
+                  <Selecteur id="souhait-poste" libelle="Poste visé" value={sh.poste} onChange={(x) => setSh((p) => ({ ...p, poste: x.target.value }))}>
+                    <option value="">Aucun poste en particulier</option>
+                    {e.postesProposes.map((p) => <option key={p} value={p}>{p}</option>)}
+                  </Selecteur>
+                  <Champ id="souhait-competences" libelle="Compétences à développer" maxLength={300} value={sh.competences} onChange={(x) => setSh((p) => ({ ...p, competences: x.target.value }))} />
+                  <ZoneTexte id="souhait-commentaire" libelle="Commentaire libre" maxLength={1000} value={sh.commentaire} onChange={(x) => setSh((p) => ({ ...p, commentaire: x.target.value }))} />
+                </>
+              ) : e.souhaits !== undefined ? <SouhaitsLecture s={e.souhaits} /> : null}
+              {e.souhaits === undefined && ([["mobilite", "Mobilité", e.souhaitMobilite], ["formation", "Formation souhaitée", e.souhaitFormation], ["evolution", "Évolution de poste", e.souhaitEvolution]] as const).map(([k, l, v]) => (
                 e.droits.editerEvalue
                   ? <Champ key={k} id={`souhait-${k}`} libelle={l} maxLength={1000} value={souhaits[k]} onChange={(x) => setSouhaits((p) => ({ ...p, [k]: x.target.value }))} />
                   : <Lecture key={k} libelle={l}>{v || "—"}</Lecture>
               ))}
+              {e.souhaits !== undefined && (e.souhaitMobilite || e.souhaitFormation || e.souhaitEvolution) && (
+                <>
+                  <p className="legende">Souhaits saisis avant la mise en place des choix structurés (lecture seule) :</p>
+                  {([["Mobilité", e.souhaitMobilite], ["Formation souhaitée", e.souhaitFormation], ["Évolution de poste", e.souhaitEvolution]] as const).filter(([, v]) => v).map(([l, v]) => <Lecture key={l} libelle={l}>{v}</Lecture>)}
+                </>
+              )}
             </section>
 
             {!sansParcours && !e.masque && (

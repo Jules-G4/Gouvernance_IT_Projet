@@ -66,6 +66,8 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_MODELE_NOM_PRIS: "Ce nom existe déjà dans cette famille pour ce type. Choisis un autre nom.",
   ENT_MODELE_UTILISE: "Ce modèle est utilisé par une campagne lancée : duplique-le pour le modifier.",
   ENT_MODELE_MANQUANT: (x) => `Aucun modèle actif pour la famille ${String(x.valeur ?? "")}, ni de modèle Générique actif. Active un modèle avant de lancer la campagne.`,
+  ENT_SOUHAIT_CHOIX: "Choisis un souhait et un horizon de la liste.",
+  ENT_SOUHAIT_LONG: "Un de tes textes est trop long. Raccourcis-le.",
   ENT_CLOTURE_PASSEE: "La date de clôture ne peut pas être avant aujourd'hui.",
 };
 export const texteCode = (code: string, extra: Extra = {}): string => {
