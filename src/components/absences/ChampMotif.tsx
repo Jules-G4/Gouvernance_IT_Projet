@@ -50,7 +50,7 @@ export default function ChampMotif({ autorises, valeur, onChoisir }: { autorises
   return (
     <div className={s.combo} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOuvert(false); }}>
       <Champ
-        id={`${id}-motif`} type="text" libelle={ECRAN.motifAutre} aide={ECRAN.motifAutreAide} autoComplete="off" value={texte} placeholder={ECRAN.autreMotifChoisir}
+        id={`${id}-motif`} type="text" libelle={ECRAN.motifAutre} autoComplete="off" value={texte} placeholder={ECRAN.autreMotifChoisir}
         role="combobox" aria-expanded={ouvert} aria-controls={`${id}-liste`} aria-autocomplete="list" aria-activedescendant={actif >= 0 ? `${id}-o${actif}` : undefined}
         onFocus={() => setOuvert(true)} onClick={() => setOuvert(true)} onKeyDown={deplacer}
         onChange={(e) => { setSaisie(e.target.value); setOuvert(true); setActif(-1); }}

@@ -23,7 +23,6 @@ describe("RG-GTA-185 panneau de demande", () => {
     expect(h).not.toContain("Un clic envoie la demande"); // RG-GTA-191
     expect(h.indexOf("Solde insuffisant")).toBeGreaterThan(h.indexOf("Télétravail")); // motifs grisés sous leur rubrique
     expect(h).not.toContain("Maladie");
-    expect(h).toContain("/absences/nouvelle?debut=2026-12-16&amp;fin=2026-12-17");
   });
 });
 
@@ -33,5 +32,21 @@ describe("RG-GTA-192 ordre du panneau d'absence", () => {
     const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-18" as never} donnees={{ contrat: "CDI", cp: 0, rtt: 0, enAttente: [] }} onFait={() => {}} />).replaceAll("<!-- -->", "");
     expect(h.indexOf("Autre motif, demi-journée")).toBeGreaterThan(-1);
     expect(h.indexOf("Autre motif, demi-journée")).toBeLessThan(h.indexOf("Solde insuffisant"));
+  });
+});
+
+// RG-GTA-195 : « Autre motif » dans le panneau, sans changer de page ; texte d'aide retiré
+import { ECRAN } from "@/lib/absences/ecrans";
+import { readFileSync } from "node:fs";
+describe("RG-GTA-195 autre motif dans le panneau", () => {
+  it("le bouton « Autre motif » ne navigue plus (plus de lien vers /absences/nouvelle avant clic) et le texte d'aide est retiré", () => {
+    const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-18" as never} donnees={d} onFait={() => {}} />).replaceAll("<!-- -->", "");
+    expect(h).toContain("Autre motif, demi-journée");
+    expect(h).not.toContain("/absences/nouvelle");
+    expect(JSON.stringify(ECRAN)).not.toContain("Choisis dans la liste ou écris le motif");
+  });
+  it("le calendrier du formulaire complet reçoit les absences déjà posées (cause du retour de Marie-Lou)", () => {
+    const src = readFileSync("src/app/(app)/absences/nouvelle/FormulairePose.tsx", "utf8");
+    expect(src).toMatch(/<Calendrier[\s\S]*marques=\{d\.existantes/);
   });
 });

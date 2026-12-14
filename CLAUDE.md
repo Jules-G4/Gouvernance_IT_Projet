@@ -161,7 +161,8 @@ Exigences du §12 : **au moins 20 entrées**, **au moins 2 par semaine de dével
 7. **Les tests E2E n'écrivent jamais dans la base de production** (données de soutenance) : écriture seulement avec `E2E_ECRITURE=1` sur une base de test.
 8. Toute décision prise avec l'équipe va dans `docs/decisions.md` le jour même.
 9. Avant une modification importante, assure-toi qu'un commit d'une version qui fonctionne existe (§3.4). Workflow git : section 13.
-10. Quand l'IA tourne en rond (même erreur 3 fois), arrête-toi, décris le symptôme à l'équipe et propose de repartir d'une version saine (§3.4).
+10. **Réglementation GTA** : à chaque évolution réglementaire du GTA (nouvelle règle, constante modifiée, décision de l'équipe ou de l'agent RH), mettre à jour `docs/reglementation-gta.md` (valeurs, RG, statut « Équipe / Agent RH à valider ») dans la même PR, puis régénérer le PDF `recette/reglementation-gta.pdf` si l'équipe le demande.
+11. Quand l'IA tourne en rond (même erreur 3 fois), arrête-toi, décris le symptôme à l'équipe et propose de repartir d'une version saine (§3.4).
 
 ## 12. Arborescence
 

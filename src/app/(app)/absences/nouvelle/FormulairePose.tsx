@@ -235,6 +235,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         premierJour={maladie ? DATE_MIN : d.aujourdhui}
         aujourdhui={d.aujourdhui}
         onChange={changerDates}
+        marques={d.existantes.filter((e) => e.statut === "validee" || e.statut === "en_attente" || e.statut === "brouillon").map((e) => ({ debut: e.debut as never, fin: e.fin as never, statut: e.statut as "validee" | "en_attente" | "brouillon", teletravail: e.type === "TELETRAVAIL" }))}
       />
       {debut && fin && (
         <p role="status">{debut === fin ? `Le ${jourComplet(debut)}` : `Du ${jourComplet(debut)} au ${jourComplet(fin)}`}</p>
