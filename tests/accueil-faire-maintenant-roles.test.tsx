@@ -283,11 +283,11 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     etat.aVenir = 2;
     etat.onboardings = [{ arrivee: "2026-12-10", faites: 2, total: 6, statut: "collaborateur_cree" }];
     const l = lignes(await carte(await demandesDuTableau(1002)));
-    expect(l).toHaveLength(3);
+    // D-427 (RG-GTA-187) : les entretiens de recrutement à venir sont dans le bandeau « Événements », plus dans « À faire »
+    expect(l).toHaveLength(2);
     expect(l[0]).toMatch(/^1 demande d'absence attend ta décision/);
     expect(l[1]).toMatch(/^Tu as 2 entretiens à traiter/);
-    expect(l[2]).toBe("2 entretiens de recrutement dans les 7 prochains jours (prochain : 16/12 à 10:00). Ouvrir le calendrier");
-    expect(l.join(" ")).not.toMatch(/Ton entretien|objectif|onboarding/);
+    expect(l.join(" ")).not.toMatch(/Ton entretien|objectif|onboarding|de recrutement dans les 7/);
   });
   it("D-141 : son entretien à lire et ses objectifs en retard ne sont plus dans sa vue manager (ils restent dans sa vue collaborateur)", async () => {
     etat.entretiens = { aLire: 1, aTraiter: 0, enRetard: 0, objectifsEnRetard: 1 };
@@ -295,17 +295,17 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
   });
   it("équipe sans personne active : la carte montre quand même entretiens ou candidatures, sinon « Tout est à jour. »", async () => {
     const vide = sourceDemandesManager({ vide: true });
-    etat.aVenir = 1;
+    etat.entretiens = { aLire: 0, aTraiter: 1, enRetard: 0, objectifsEnRetard: 0 };
     expect(lignes(await carte(vide))).toHaveLength(1);
-    etat.aVenir = 0;
+    etat.entretiens = { aLire: 0, aTraiter: 0, enRetard: 0, objectifsEnRetard: 0 };
     expect(await carte(vide)).toContain("Tout est à jour.");
   });
   it("bloc des demandes du tableau en erreur : les autres lignes restent ; rien d'autre : « Ce bloc n'a pas pu être chargé », jamais « Tout est à jour. »", async () => {
     const panne = sourceDemandesManager({ vide: false, alertes: null });
     expect(panne).toEqual(sourcePanne);
-    etat.aVenir = 2;
+    etat.entretiens = { aLire: 0, aTraiter: 2, enRetard: 0, objectifsEnRetard: 0 };
     expect(lignes(await carte(panne))).toHaveLength(1);
-    etat.aVenir = 0;
+    etat.entretiens = { aLire: 0, aTraiter: 0, enRetard: 0, objectifsEnRetard: 0 };
     const h = await carte(panne);
     expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
     expect(h).not.toContain("Tout est à jour");
@@ -394,7 +394,7 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
     expect(h).toContain('href="/recrutement"');
     expect(etat.appels).not.toContain("entretiens");
   });
-  it("D-141, RG-GTA-151 : tâches du RH dans l'ordre profil à corriger, absences, candidatures, entretiens de recrutement, onboardings ; la 6e est comptée", async () => {
+  it("D-141, RG-GTA-151 : tâches du RH dans l'ordre profil à corriger, absences, candidatures, onboardings ; la 6e est comptée", async () => {
     etat.imports = { enAttente: 4, propres: 1, dernier: rejets(3) };
     etat.candidatures = 6;
     etat.aVenir = 1;
@@ -405,12 +405,11 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
       { arrivee: "2026-12-02", faites: 6, total: 6, statut: "collaborateur_cree" }, // terminé
     ];
     const l = lignes(await carte(resumeRh(5)));
-    expect(l).toHaveLength(5);
+    expect(l).toHaveLength(4);
     expect(l[0]).toMatch(/^3 lignes d'import attendent ta correction/);
     expect(l[1]).toMatch(/^5 demandes d'absence/);
     expect(l[2]).toMatch(/^6 candidatures/);
-    expect(l[3]).toMatch(/^1 entretien de recrutement dans les 7 prochains jours/);
-    expect(l[4]).toBe("2 onboardings sont à clôturer. Voir les onboardings");
+    expect(l[3]).toBe("2 onboardings sont à clôturer. Voir les onboardings");
     expect(l.join(" ")).not.toMatch(/rejeté/);
   });
   it("onboardings illisibles : panne de cette source seulement, les autres lignes restent", async () => {
@@ -432,20 +431,11 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
     expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
     expect(h).not.toContain("Tout est à jour");
   });
-  it("D-141 : entretiens de recrutement annoncés : une ligne de « Mes tâches » ; lecture impossible et rien d'autre : bloc non chargé", async () => {
+  it("D-427 (RG-GTA-187) : des entretiens de recrutement à venir ne font plus une ligne de « À faire » (bandeau « Événements ») ; la carte ne les lit même plus", async () => {
     etat.aVenir = 2;
-    expect(lignes(await carte(resumeRh(0)))).toEqual(["2 entretiens de recrutement dans les 7 prochains jours (prochain : 16/12 à 10:00). Ouvrir le calendrier"]);
-    etat.aVenir = "erreur";
     const h = await carte(resumeRh(0));
-    expect(h).not.toContain("Tout est à jour");
-    expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
-    etat.aVenir = 0;
-    expect(await carte(resumeRh(0))).toContain("Tout est à jour.");
-  });
-  it("entretiens de recrutement annoncés ET autre ligne à faire : deux lignes dans la même carte", async () => {
-    etat.aVenir = 2;
-    etat.candidatures = 1;
-    expect(lignes(await carte(resumeRh(0)))).toHaveLength(2);
+    expect(h).toContain("Tout est à jour.");
+    expect(etat.appels).not.toContain("rappel-recrutement");
   });
   it("RH inactif : ni carte ni chiffre, aucune lecture", async () => {
     etat.ctxEtat = "inactif";
@@ -521,7 +511,7 @@ describe("Carte « À faire maintenant » : comptes de recette et cohérence", (
     etat.aVenir = 3;
     etat.onboardings = [{ arrivee: "2026-12-01", faites: 1, total: 6, statut: "en_cours" }];
     const h = await carte(await demandesDuTableau(1002));
-    expect(lignes(h)).toHaveLength(4);
+    expect(lignes(h)).toHaveLength(3);
     expect(h).toContain("12 demandes d&#x27;absence attendent ta décision.");
   });
   it("cohérence : le nombre de demandes de la carte manager = celui de la liste du tableau de bord ; carte RH = celui du résumé de l'accueil (pastille du menu)", async () => {
