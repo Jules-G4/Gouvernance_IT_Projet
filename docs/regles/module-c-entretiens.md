@@ -991,3 +991,19 @@ Aucune donnée n'est écrite : le kit est une lecture.
 **Statut** : Validée (D-448, prompt initial C-04 et RG-ENT-24)
 **Règle** : dans « Évaluateurs en retard », une carte par évaluateur (barre de progression) ; la RH coche ceux à relancer, « Relancer les évaluateurs sélectionnés ». Mêmes contrôles serveur que RG-ENT-24 : RH seule, campagne clôturée en retard, une relance par évaluateur et par jour ; seuls les évaluateurs de cette campagne ayant des entretiens à terminer sont comptés.
 **Critère** : **Étant donné** 1046 en retard, **quand** la RH le relance deux fois le même jour, **alors** la seconde ne crée aucune relance (« déjà relancé aujourd'hui »).
+
+---
+
+## E-09 — Équité des évaluations (D-451)
+
+### RG-ENT-61 — Équité des évaluations par évaluateur
+**Statut** : Proposée
+**Validation** : non validée (prompt initial E-09 ; emplacement : section sous la 9-box de l'onglet Talents, accord d'Éloïse SCHMIT du 14/12/2026 pour avancer)
+**Source** : prompt initial E-09 ; RG-ENT-16 (dernier annuel signé) ; RGPD (aucune décision automatisée)
+**Règle** : section « Équité des évaluations » sous la 9-box, **RH_ADMIN en vue RH seulement**. Pour chaque évaluateur ayant signé **au moins 5** entretiens annuels (dernier annuel signé de chaque personne), on affiche le nombre d'entretiens, la répartition sur les 5 niveaux et la moyenne. Une note de lecture apparaît si la moyenne s'écarte d'**au moins 0,75 point** de la moyenne de l'ensemble (« plus généreusement » ou « plus sévèrement »). Les évaluateurs sous le seuil ne sont pas affichés (comptés en bas). Aucune action automatique : c'est un repère pour échanger avec l'évaluateur avant l'étalonnage.
+**Rôles concernés** : RH_ADMIN (vue RH). MANAGER et COLLABORATEUR : refus côté serveur, tracé.
+**Cas limites** : évaluateur à 4 entretiens → absent ; évaluation hors 1 à 5 → ignorée ; aucun annuel signé → état vide.
+**Critères d'acceptation** :
+- **Étant donné** un évaluateur avec 5 entretiens notés 5, 5, 4, 5, 5 et un ensemble de moyenne 3,33, **quand** la RH ouvre Talents, **alors** sa ligne affiche « 4,8 / 5 » et la note « plus généreusement ».
+- **Étant donné** 1046 (manager), **quand** il appelle l'équité, **alors** refus tracé.
+**Simplification assumée** : seuil de 5 et écart de 0,75 fixés sans paramétrage ; pas de comparaison par service ni dans le temps.

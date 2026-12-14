@@ -17,6 +17,8 @@ import ParcoursDus from "@/components/entretiens/ParcoursDus";
 import OngletIndisponible from "@/components/entretiens/OngletIndisponible";
 import OngletsEntretiens, { type OngletId } from "@/components/entretiens/OngletsEntretiens";
 import TalentsClient from "@/components/entretiens/TalentsClient";
+import EquiteEvaluations from "@/components/entretiens/EquiteEvaluations";
+import { vueEquite } from "@/lib/entretiens/equite-service";
 import { listeCampagnes } from "@/lib/entretiens/campagnes";
 import { modelesCampagne } from "@/lib/entretiens/modeles-campagne";
 import { ongletsDisponibles } from "@/lib/entretiens/onglets";
@@ -77,7 +79,8 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const service = Array.isArray(params.service) ? params.service[0] : params.service;
       const r = await grille9box(ctx, service);
       if (r.statut !== "ok") return <AccesRefuse />;
-      contenu = <TalentsClient grille={r.grille} />;
+      const eq = await vueEquite(ctx);
+      contenu = <><TalentsClient grille={r.grille} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
     } else if (onglet === "succession") {
       const r = await vueSuccession(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;

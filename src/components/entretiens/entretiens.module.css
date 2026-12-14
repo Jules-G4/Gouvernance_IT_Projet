@@ -349,3 +349,6 @@
 .kitPrepa { padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); }
 .kitPrepa > summary { cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action-doux-texte); }
 .kitPrepa[open] > summary { margin-bottom: var(--jules-esp-3); }
+
+/* E-09 : équité des évaluations (RH seule) */
+.equite { display: flex; flex-direction: column; gap: var(--jules-esp-2); margin-top: var(--jules-esp-4); }
