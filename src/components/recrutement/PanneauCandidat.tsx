@@ -298,7 +298,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       <section aria-labelledby="h-cv" className={s.blocFiche}>
         <h3 id="h-cv">CV</h3>
         {/* D-420 : le CV se télécharge sans l'ouvrir (lien direct, sans dépendre du lecteur PDF du navigateur) */}
-        {fiche.cv?.type === "pdf" && <p className={s.actions}><LienBouton variante="secondaire" compact href={`/recrutement/cv/${fiche.id}?telecharger=1`}>Télécharger le CV</LienBouton><Bouton variante="discret" compact onClick={() => setApercuCv(true)}>Agrandir</Bouton></p>}
+        {fiche.cv?.type === "pdf" && <p className={s.actions}><LienBouton variante="secondaire" compact href={`/recrutement/cv/${fiche.id}?telecharger=1`}>Télécharger le CV</LienBouton><Bouton variante="secondaire" compact onClick={() => setApercuCv(true)}>Agrandir</Bouton></p>}
         {/* D-196 : le CV s affiche directement dans la fiche (aperçu intégré) ; le bouton à côté l agrandit en sur-couche */}
         {fiche.cv?.type === "pdf" && <iframe className={s.cvIntegre} title={`CV : ${fiche.cv.nom ?? "PDF"}`} src={`/recrutement/cv/${fiche.id}#view=FitH`} />}
         {apercuCv && fiche.cv?.type === "pdf" && <ApercuCv carteId={fiche.id} nom={fiche.cv.nom ?? "CV"} onFermer={() => setApercuCv(false)} />}
@@ -313,7 +313,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         )}
         {!fiche.cv && !fiche.site && <p className="vide">Aucun CV.</p>}
         {modifiable && (!fiche.site || fiche.cv || estRh) && (
-          <Repliable resume={fiche.cv ? "Remplacer le CV ou ajouter un lien" : "Ajouter un CV"}>
+          <Repliable bouton resume={fiche.cv ? "Remplacer le CV ou ajouter un lien" : "Ajouter un CV"}>
           <div className={s.pile}>
             {fiche.cv && <p className="legende">Le CV actuel sera supprimé.</p>}
             {/* Carte du site sans CV : seul le dépôt d'un nouveau PDF est proposé, au RH_ADMIN seulement (jamais de lien, jamais de « retirer le CV ») */}
@@ -356,10 +356,10 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
       {/* D-351 : deux repliables au lieu d'un fourre-tout : coordonnées et message, puis données personnelles */}
       {/* D-420 : un seul petit bouton discret rassemble coordonnées, messagerie, offre et données personnelles */}
-      <Repliable resume="Plus : coordonnées, messagerie, données personnelles">
+      <Repliable bouton resume="Plus : coordonnées, messagerie, données personnelles">
       <div className={s.pile}>
       {rh && modifiable && poste && (
-        <Repliable resume="Messagerie : messages types au candidat">
+        <Repliable bouton resume="Messagerie : messages types au candidat">
           <div className={s.pile}>
             {ouverte && fiche.colonne === "Présélectionné" && <LienCreneaux key={`lc-${fiche.id}`} carteId={fiche.id} onFait={recharger} />}
             <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />
@@ -367,11 +367,11 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         </Repliable>
       )}
       {fiche.suiviOffre && (
-        <Repliable resume="Offre : conditions, signature, réponse du candidat">
+        <Repliable bouton resume="Offre : conditions, signature, réponse du candidat">
           <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />
         </Repliable>
       )}
-      <Repliable resume="Coordonnées et message du candidat">
+      <Repliable bouton resume="Coordonnées et message du candidat">
         <div className={s.pile}>
           <section aria-label="Coordonnées" className={s.blocFiche}>
             <Definitions elements={[
@@ -402,7 +402,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           )}
         </div>
       </Repliable>
-      <Repliable resume="Données personnelles : conservation, vivier, droits du candidat">
+      <Repliable bouton resume="Données personnelles : conservation, vivier, droits du candidat">
         <div className={s.pile}>
           <section aria-labelledby="h-cons" className={s.blocFiche}>
             <h3 id="h-cons">Conservation</h3>
@@ -441,7 +441,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           {fiche.site?.peutEffacer && (
             <section aria-labelledby="h-droits" className={s.blocFiche}>
               <h3 id="h-droits">{MSG_RH.DEMANDES_TITRE}</h3>
-              <Repliable resume="Rectifier ou supprimer les données du candidat">
+              <Repliable bouton resume="Rectifier ou supprimer les données du candidat">
               <p className="legende">{MSG_RH.DEMANDES_CONSIGNE}</p>
               <div className={s.demandes}>
                 <Bouton variante="secondaire" compact enCours={occupe} onClick={onRectifier}>{MSG_RH.BOUTON_RECTIFIER}</Bouton>

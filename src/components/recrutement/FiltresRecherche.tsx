@@ -95,6 +95,8 @@ export interface PropsFiltres {
   sansTextesAide?: boolean;
   /** Faux si la liste affichée n'a PAS été calculée avec les critères de l'adresse (le parent les enverra au premier passage). */
   serveurAJour?: boolean;
+  /** D-426 : filtres à bascule ajoutés sur la même ligne que les menus (Kanban : « Favoris du manager »). */
+  boutonsSupplementaires?: React.ReactNode;
 }
 
 export default function FiltresRecherche(p: PropsFiltres) {
@@ -322,6 +324,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
             {champsDate}
           </MenuFiltre>
         )}
+        {!etroit && p.boutonsSupplementaires}
         {tris.length > 1 && (
           <div className={s.tri}>
             <Selecteur id={`${idBase}-tri`} libelle={L.ordre} value={etat.tri} onChange={(e) => maj({ tri: e.target.value })} largeur="auto">
