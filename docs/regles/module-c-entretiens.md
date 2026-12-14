@@ -1007,3 +1007,20 @@ Aucune donnée n'est écrite : le kit est une lecture.
 - **Étant donné** un évaluateur avec 5 entretiens notés 5, 5, 4, 5, 5 et un ensemble de moyenne 3,33, **quand** la RH ouvre Talents, **alors** sa ligne affiche « 4,8 / 5 » et la note « plus généreusement ».
 - **Étant donné** 1046 (manager), **quand** il appelle l'équité, **alors** refus tracé.
 **Simplification assumée** : seuil de 5 et écart de 0,75 fixés sans paramétrage ; pas de comparaison par service ni dans le temps.
+
+---
+
+## E-05 — Créneaux d'entretien (D-452)
+
+### RG-ENT-62 — Proposer des créneaux, choisir, planifier
+**Statut** : Proposée
+**Validation** : non validée (prompt initial E-05 ; accord d'Éloïse SCHMIT du 14/12/2026 pour avancer, composants propres au module C)
+**Source** : prompt initial E-05 ; RG-ENT-28 (propre entretien en vue Collaborateur)
+**Règle** : l'évaluateur (vue manager) propose **1 à 5 créneaux** (jour, heure de Paris, durée 30, 45, 60 ou 90 min, pas dans le passé) tant que l'entretien est en brouillon ou en cours. La personne évaluée en **choisit un** (vue Collaborateur) : l'entretien est alors « planifié » et la liste affiche la colonne « Date de l'entretien ». Une nouvelle proposition remplace les précédentes, choix compris (reprogrammation). L'invitation `.ics` (heure flottante, titre « Entretien · <autre personne> », aucun contenu d'évaluation) se télécharge par l'évaluateur et la personne évaluée seulement, jamais par la RH ni le manager de la ligne. Aucun envoi à un calendrier tiers : l'intégration Google Agenda directe n'est pas codée (il faudrait une application OAuth et le consentement de chaque personne).
+**Rôles concernés** : MANAGER (propose), COLLABORATEUR (choisit), RH_ADMIN (lecture de la date dans le suivi).
+**Cas limites** : 6 créneaux, durée 20 min, 30 février, jour passé → refus avec message ; entretien soumis ou signé → figé ; créneau choisi puis nouvelle proposition → le choix est annulé.
+**Critères d'acceptation** :
+- **Étant donné** 1046 évaluateur de 1042, **quand** il propose le 05/01/2027 à 10 h (60 min) et le 06/01/2027 à 15 h (30 min), **alors** 1042 voit les deux créneaux et peut en choisir un.
+- **Étant donné** 1042 qui a choisi le 06/01/2027 à 15 h, **quand** il clique « Ajouter à mon agenda », **alors** le fichier contient DTSTART:20270106T150000 et DTEND:20270106T153000.
+- **Étant donné** 1091 (RH), **quand** elle appelle l'invitation de cet entretien, **alors** refus neutre.
+**Simplification assumée** : pas de rappel automatique ni de proposition en masse (une personne à la fois).

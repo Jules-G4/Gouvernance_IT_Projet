@@ -6,6 +6,7 @@
 import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
 import { familleDe } from "./familles";
 import { dispositifPar, SUIVIS } from "./dispositifs";
+import type { CreneauVue } from "./creneaux";
 import { annuelsSignes, objectifsDes } from "./signes";
 import {
   estRetardataire, joursSansAction, QUESTIONS_PREPARATION, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, validerMesure, validerSouhaits, type MesureSaisie, type ModeMesure, type SensMesure, type SouhaitsStructures, type StatutEntretien, type StatutObjectif, type TypeCampagne,
@@ -105,8 +106,16 @@ export interface EntretienVue {
   kit?: { precedent: { campagne: string; signeLe: string; evaluation: string | null; souhaits: SouhaitsStructures | null } | null; objectifs: { intitule: string; pct: number; echeance: string | null }[]; competencesPoste: string[]; questions: readonly string[] };
   /** E-03 (RG-ENT-56) : pistes retenues (identifiant du catalogue et suivi) ; absent si la migration n'est pas appliquée. */
   pistes?: { piste: string; suivi: "a_lancer" | "en_cours" | "fait" }[];
+  /** E-05 (RG-ENT-62) : créneaux proposés par l'évaluateur (un seul « choisi » = entretien planifié) ; absent si la migration 180 n'est pas appliquée. */
+  creneaux?: CreneauVue[];
   soumisLe: string | null; vuLe: string | null; finaliseLe: string | null;
   droits: { editerEvaluateur: boolean; editerEvalue: boolean; commenter: boolean; soumettre: boolean; vu: boolean; finaliser: boolean; pdf: boolean };
+}
+
+export async function creneauxDe(entretienId: string): Promise<CreneauVue[] | undefined> {
+  const r = await admin().from("entretien_creneaux").select("jour, heure, duree_min, statut").eq("entretien_id", entretienId).order("jour", { ascending: true }).order("heure", { ascending: true }).limit(10);
+  if (r.error) return undefined;                                  // migration 180 pas encore appliquée : fonctionnalité masquée
+  return (r.data ?? []).map((x) => ({ jour: x.jour as string, heure: x.heure as string, dureeMin: x.duree_min as number, statut: x.statut as "propose" | "choisi" }));
 }
 
 export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; entretien: EntretienVue } | Refus> {
@@ -189,6 +198,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
   if (!sx.error) souhaits = sx.data ? { type: sx.data.type_souhait, horizon: sx.data.horizon, poste: sx.data.poste_vise ?? "", competences: sx.data.competences ?? "", commentaire: sx.data.commentaire ?? "" } : null;
   const px = await a.from("entretien_pistes").select("piste, suivi").eq("entretien_id", e.id).order("retenue_le", { ascending: true }).limit(20);
   const pistes = px.error ? undefined : (px.data ?? []).map((x) => ({ piste: x.piste as string, suivi: x.suivi as "a_lancer" | "en_cours" | "fait" }));
+  const creneauxListe = d.role === "lecture" ? undefined : await creneauxDe(e.id);
   const postesProposes = souhaits !== undefined && evalue && e.vu_le === null && (ouvert || e.statut === "soumis") ? postesDe(o) : undefined;
   const m = o.personnes.get(e.id_evalue)?.idManager ?? null;
   const mp = m === null ? undefined : o.personnes.get(m);
@@ -203,7 +213,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
       souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
       evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
-      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
       droits: {
         editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
         commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",
@@ -360,6 +370,8 @@ export interface LigneListe {
   notification: string | null;
   /** RG-ENT-29 : qui doit agir maintenant, et jours sans action (null sous le seuil ou hors parcours). Jamais de contenu d'entretien. */
   prochaineEtape: string | null; joursSansAction: number | null;
+  /** E-05 (RG-ENT-62) : créneau choisi (« AAAA-MM-JJ HH:MM »), vide tant que l'entretien n'est pas planifié ; jamais de contenu d'entretien. */
+  dateEntretien?: string | null;
 }
 export type Mode = "a_realiser" | "equipe" | "mes";
 
@@ -380,6 +392,8 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
   const campagnes = await a.from("campagnes_entretien").select("id, nom, type_campagne, date_cloture").limit(500);
   if (campagnes.error) throw new Error("campagnes");
   const cp = new Map((campagnes.data ?? []).map((c) => [c.id as string, c]));
+  const choisis = await a.from("entretien_creneaux").select("entretien_id, jour, heure").eq("statut", "choisi").limit(5000);
+  const dateDe = new Map((choisis.error ? [] : choisis.data ?? []).map((x) => [x.entretien_id as string, `${x.jour} ${x.heure}`]));
   const lignes = (r.data ?? [])
     .filter((x) => (ids === null || ids.includes(x.id_evalue)) && x.statut !== "non_realise_depart" && (mode === "mes" || x.id_evalue !== ctx.moi.id))  // RG-ENT-28
     .map((x): LigneListe => {
@@ -389,7 +403,7 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
         id: x.id, evalue: nomDe(o, x.id_evalue), evalueId: x.id_evalue, service: o.identites.get(x.id_evalue)?.service ?? "", evaluateur: nomDe(o, x.id_evaluateur), campagne: c.nom, campagneId: x.campagne_id as string, type: LIBELLE_TYPE[c.type_campagne as TypeCampagne],
         statut: x.statut, statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, c.date_cloture, ctx.dateRef), notification,
         prochaineEtape: prochaineEtape(x.statut, !!x.vu_le, o.personnes.get(x.id_evaluateur)?.profil === "MANAGER"),
-        joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef),
+        joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef), dateEntretien: dateDe.get(x.id) ?? null,
       };
     })
     .sort((p, q2) => Number(p.statut === "signe" || p.statut === "annule") - Number(q2.statut === "signe" || q2.statut === "annule") || p.evalue.localeCompare(q2.evalue, "fr"));

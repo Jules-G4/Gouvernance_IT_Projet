@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { Bouton, Champ, EtatVide, Tableau, type ColonneTableau } from "@/components/ui/base";
 import type { LigneListe } from "@/lib/entretiens/entretien";
+import { dateFr } from "@/lib/entretiens/regles";
 import { filtrerEntretiens, phraseResultats } from "@/lib/entretiens/filtre";
 import s from "./entretiens.module.css";
 import PanneauEntretien from "./PanneauEntretien";
@@ -16,7 +17,7 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
   const colonnes: ColonneTableau[] = [
     ...(montrerEvalue ? [{ cle: "evalue", titre: "Personne évaluée" }] : []),
     ...(montrerEvaluateur ? [{ cle: "evaluateur", titre: "Évaluateur" }] : []),
-    { cle: "campagne", titre: "Campagne" }, { cle: "statut", titre: "Statut" }, { cle: "etape", titre: "Prochaine étape" }, { cle: "ouvrir", titre: "" },
+    { cle: "campagne", titre: "Campagne" }, { cle: "statut", titre: "Statut" }, { cle: "etape", titre: "Prochaine étape" }, ...(lignes.some((l) => l.dateEntretien) ? [{ cle: "date", titre: "Date de l'entretien" }] : []), { cle: "ouvrir", titre: "" },
   ];
   const avecRecherche = montrerEvalue && lignes.length >= 2;
   const visibles = avecRecherche ? filtrerEntretiens(lignes, recherche) : lignes;
@@ -56,6 +57,7 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
                 {l.joursSansAction !== null && <p className="legende">{`Sans action depuis ${l.joursSansAction} jours`}</p>}
               </>
             ) : "—",
+            date: l.dateEntretien ? `${dateFr(l.dateEntretien.slice(0, 10))} à ${l.dateEntretien.slice(11).replace(":", " h ")}` : "—",
             ouvrir: <Bouton variante="secondaire" compact onClick={() => setOuvert(l.id)} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton>,
           },
         }))}

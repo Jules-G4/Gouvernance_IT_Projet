@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import PistesSouhaits from "./PistesSouhaits";
 import KitPreparation from "./KitPreparation";
+import CreneauxEntretien from "./CreneauxEntretien";
 import { actionAjouterCompetence, actionEnregistrer, actionEntretien, actionFinaliser, actionSoumettre, actionVu } from "@/app/(app)/entretiens/actions";
 import { Banniere, Bouton, Champ, Choix, GroupeChoix, Selecteur, Tableau, ZoneTexte } from "@/components/ui/base";
 import { PanneauLateral } from "@/components/ui/interactifs";
@@ -159,6 +160,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
             {e.masque && <p className="legende">Les évaluations de ton manager seront visibles dès qu&apos;il aura soumis l&apos;entretien. Tu peux déjà remplir ton bilan et tes souhaits.</p>}
 
             {e.kit && <KitPreparation kit={e.kit} role={e.role} />}
+            {e.creneaux && <CreneauxEntretien entretienId={e.id} creneaux={e.creneaux} role={e.role} ouvert={e.statut === "brouillon" || e.statut === "en_cours"} apres={charger} />}
 
             <section aria-labelledby="s1" className={s.pile}><h3 id="s1">{complet ? "1 — Bilan de l'année" : pointEtape ? "1 — Point d'étape de l'année" : "1 — Bilan du parcours"}</h3>
               {lectureEvaluateur && (
