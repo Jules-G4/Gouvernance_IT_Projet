@@ -101,3 +101,16 @@ describe("Leviers de développement selon le souhait (RG-ENT-49)", () => {
     expect(leviersPourSouhait("")).toEqual([]);
   });
 });
+
+describe("Alerte de retard des objectifs (RG-ENT-42)", () => {
+  it("échéance dans les 30 jours ou dépassée et avancement sous 50 %", async () => {
+    const { objectifAlerte } = await import("@/lib/entretiens/regles");
+    // RG-ENT-42 : 30 % avec échéance le 15/01/2027, le 20/12/2026 → à surveiller
+    expect(objectifAlerte({ echeance: "2027-01-15", pct: 30, statut: "en_cours" }, "2026-12-20")).toBe(true);
+    expect(objectifAlerte({ echeance: "2027-03-15", pct: 30, statut: "en_cours" }, "2026-12-20")).toBe(false);
+    expect(objectifAlerte({ echeance: "2026-12-01", pct: 100, statut: "atteint" }, "2026-12-20")).toBe(false);
+    expect(objectifAlerte({ echeance: "2026-12-01", pct: 49, statut: "en_cours" }, "2026-12-20")).toBe(true);
+    expect(objectifAlerte({ echeance: "2027-01-15", pct: 50, statut: "en_cours" }, "2026-12-20")).toBe(false);
+    expect(objectifAlerte({ echeance: null, pct: 0, statut: "non_demarre" }, "2026-12-20")).toBe(false);
+  });
+});

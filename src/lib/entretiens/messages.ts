@@ -74,6 +74,8 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_MESURE_ETAPES: "Un objectif par étapes a 3 à 5 étapes, chacune avec un nom de 100 caractères au plus.",
   ENT_COMPETENCE_LIBELLE: "Écris le nom de la compétence (100 caractères au plus).",
   ENT_COMPETENCE_DOUBLON: "Cette compétence est déjà dans la liste.",
+  ENT_PISTE: "Cette piste n'existe pas ou n'est pas modifiable. Choisis une piste de la liste.",
+  ENT_PISTES_MAX: "Tu peux retenir 8 pistes au plus. Retires-en une pour en ajouter une autre.",
   ENT_COMPETENCE_MAX: "Une fiche d'entretien compte 20 compétences au plus.",
   ENT_MESURE_SENS: "Choisis le sens de l'objectif : à atteindre ou à réduire.",
   ENT_MESURE_DEPART: "Pour un objectif à réduire, indique un point de départ supérieur à la cible (par exemple 6 % aujourd'hui pour une cible de 4 %).",

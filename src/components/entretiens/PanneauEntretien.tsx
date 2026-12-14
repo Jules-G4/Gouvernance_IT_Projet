@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import PistesSouhaits from "./PistesSouhaits";
 import { actionAjouterCompetence, actionEnregistrer, actionEntretien, actionFinaliser, actionSoumettre, actionVu } from "@/app/(app)/entretiens/actions";
 import { Banniere, Bouton, Champ, Choix, GroupeChoix, Selecteur, Tableau, ZoneTexte } from "@/components/ui/base";
 import { PanneauLateral } from "@/components/ui/interactifs";
@@ -308,6 +309,12 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                   <p className="legende">{MENTION_SOUHAITS}</p>
                 </>
               ) : e.souhaits !== undefined ? <SouhaitsLecture s={e.souhaits} /> : null}
+              {e.souhaits !== undefined && e.pistes !== undefined && (
+                <PistesSouhaits
+                  entretienId={e.id} souhait={e.droits.editerEvalue ? sh : (e.souhaits ?? { type: "", horizon: "", poste: "", competences: "", commentaire: "" })} retenues={e.pistes}
+                  peutRetenir={(e.droits.editerEvalue || e.droits.editerEvaluateur) && e.vuLe === null} peutSuivre={e.role === "evalue"} apres={charger}
+                />
+              )}
               {e.souhaits === undefined && ([["mobilite", "Mobilité", e.souhaitMobilite], ["formation", "Formation souhaitée", e.souhaitFormation], ["evolution", "Évolution de poste", e.souhaitEvolution]] as const).map(([k, l, v]) => (
                 e.droits.editerEvalue
                   ? <Champ key={k} id={`souhait-${k}`} libelle={l} maxLength={1000} value={souhaits[k]} onChange={(x) => setSouhaits((p) => ({ ...p, [k]: x.target.value }))} />

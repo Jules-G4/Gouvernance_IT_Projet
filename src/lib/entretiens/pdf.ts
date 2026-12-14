@@ -7,7 +7,8 @@ import { dateHeure } from "@/lib/format";
 import { enWinAnsi } from "@/lib/recrutement/pdf";
 import { admin, tracerRefus, type CtxRec } from "./contexte";
 import { droitEntretien, ficheEntretien, type EntretienVue } from "./entretien";
-import { dateFr, FICTIF_BANDEAU } from "./regles";
+import { dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, TYPES_SOUHAIT } from "./regles";
+import { dispositifPar, SUIVIS } from "./dispositifs";
 
 const octets = (...parties: (string | Uint8Array)[]) => {
   const l = parties.map((p) => (typeof p === "string" ? new TextEncoder().encode(p) : p));
@@ -119,6 +120,15 @@ export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "
   d.champ("Mobilité", e.souhaitMobilite ?? "—");
   d.champ("Formation souhaitée", e.souhaitFormation ?? "—");
   d.champ("Évolution de poste", e.souhaitEvolution ?? "—");
+  if (e.souhaits) {
+    // E-01b / E-03 : souhaits structurés et pistes retenues (RG-ENT-39, 56)
+    if (e.souhaits.type) d.champ("Ce que je souhaite", TYPES_SOUHAIT[e.souhaits.type]);
+    if (e.souhaits.horizon) d.champ("Horizon", HORIZONS_SOUHAIT[e.souhaits.horizon]);
+    if (e.souhaits.poste) d.champ("Poste visé", e.souhaits.poste);
+    if (e.souhaits.competences) d.champ("Compétences à développer", e.souhaits.competences);
+    if (e.souhaits.commentaire) d.champ("Commentaire", e.souhaits.commentaire);
+  }
+  if (e.pistes?.length) d.champ("Pistes retenues", e.pistes.map((p) => `${dispositifPar(p.piste)?.nom ?? p.piste} (${SUIVIS[p.suivi]})`).join(" ; "));
   if (parcours) { d.titre("3 — Actions de formation envisagées"); d.paragraphe(e.actionsFormation); }
   else {
     d.titre("5 — Évaluation globale");

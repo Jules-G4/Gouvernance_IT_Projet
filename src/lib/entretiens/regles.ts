@@ -332,6 +332,13 @@ export function avancementMoyenPondere(l: { pct: number; poids: number }[]): num
   return s > 0 ? Math.round(p.reduce((n, x) => n + x.pct * x.poids, 0) / s) : null;
 }
 
+/** Alerte de retard (RG-ENT-42) : échéance dans les 30 jours ou dépassée, avancement validé sous 50 %, objectif ni atteint ni non atteint. Seuils fixes. */
+export function objectifAlerte(o: { echeance: string | null; pct: number; statut: StatutObjectif }, jour: string): boolean {
+  if (!o.echeance || o.pct >= 50 || o.statut === "atteint" || o.statut === "non_atteint") return false;
+  const limite = new Date(`${jour}T00:00:00Z`); limite.setUTCDate(limite.getUTCDate() + 30);
+  return o.echeance <= limite.toISOString().slice(0, 10);
+}
+
 export interface AvancementSaisi { realise: number | null; etapesFaites: number[]; niveau: number | null; commentaire: string }
 export type ControleAvancement = { ok: true } | { ok: false; code: "ENT_AVANCEMENT_REALISE" | "ENT_AVANCEMENT_ETAPES" | "ENT_AVANCEMENT_NIVEAU" | "ENT_AVANCEMENT_COMMENTAIRE" | "ENT_TEXTE_LONG" };
 

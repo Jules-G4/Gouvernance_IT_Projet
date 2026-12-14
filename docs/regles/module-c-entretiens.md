@@ -811,8 +811,8 @@ Les objectifs déjà signés avant cette règle sont en mode **Qualitatif** à 0
 **Simplification assumée** : aucune.
 
 ### RG-ENT-42 — Vues d'équipe et alertes sur les objectifs
-**Statut** : Proposée
-**Validation** : non validée (en attente de l'équipe)
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-446, E-02b codé ; accord pour avancer en autonomie)
 **Source** : prompt du 14/12/2026 (E-02) ; RG-ENT-15, 12.
 **Règle** : le manager voit, pour **sa ligne hiérarchique** (D-006), les objectifs par statut et l'**avancement moyen pondéré** = Σ (% validé × poids) ÷ Σ poids (arrondi à l'entier ; objectifs sans poids exclus). Un objectif est **en retard** si l'échéance est dans les 30 jours ou dépassée et que le % validé est inférieur à 50 % (seuils fixes). Les objectifs en retard sont affichés en tête. L'accueil du manager affiche « N mises à jour d'objectifs à valider » pour ses évalués. La fiche collaborateur (RH, manager de la ligne) affiche le % à côté de chaque objectif.
 **Rôles concernés** : MANAGER (sa ligne), RH_ADMIN (toute l'entreprise, en vue RH).
@@ -938,3 +938,26 @@ Aucune donnée n'est écrite : le kit est une lecture.
 **Statut** : Proposée
 **Règle** : nouvel onglet **« Succession »** à côté de Talents, réservé au **RH_ADMIN** (prompt initial E-04). Ni le collaborateur, ni son manager direct, ni le manager en vue Manager ne voient la page, ses données ou la mention « successeur identifié » (refus serveur sur toute URL). **Question restante** : le N+2 peut-il voir les successeurs de son périmètre ? Recommandation rgpd-securite et rh-metier : **non** (minimisation, finalité de gestion RH, risque de fuite), la RH partage au besoin en réunion de revue des talents.
 **Droits** : RH_ADMIN uniquement (vue RH). Cas de contournement à tester : manager en vue Manager sur l'URL, collaborateur en appel direct du service, RH en vue Collaborateur.
+
+
+---
+
+## E-03 — Boîte à outils : pistes selon les souhaits (D-445) — RG-ENT-55 à 57
+
+> Origine : prompt initial E-03 et Éloïse SCHMIT, 14/12/2026 au soir : « un matching selon ce qu'il a demandé… partir à l'étranger… on pourrait lui proposer des pistes ». Statut **Validée** pour le principe (accord donné pour avancer en autonomie) ; le contenu du catalogue est à relire demain.
+
+### RG-ENT-55 — Pistes proposées par règles explicites
+**Statut** : Validée (D-445)
+**Règle** : sous les souhaits, 2 à 4 pistes d'un catalogue en dur (CPF, VAE, bilan de compétences, CEP, Pro-A, projet de transition, tutorat, formation interne, mission, immersion, mobilité interne, mobilité à l'étranger, langues). Chaque piste affiche « Pourquoi cette piste ? » (type de souhait, horizon, mots du souhait). Aucune IA générative ; aucune note ni décision automatique ; aucune piste sans souhait choisi.
+**Cas limites** : « mobilité géographique » avec « étranger » dans le commentaire → « Mobilité à l'étranger » et « Formation en langues » en tête ; « changer de métier » à 1-2 ans → bilan de compétences ; à 3 ans et plus → projet de transition.
+**Critère** : **Étant donné** 1004 qui choisit « Mobilité géographique » et écrit « partir à l'étranger », **quand** la section 4 s'affiche, **alors** « Mobilité à l'étranger » est proposée avec « Tu parles de l'étranger ou de l'international dans ton souhait ».
+**Simplification assumée** : pas de plan de formation ni de budget (module A hors périmètre, écart S-ENT) ; liens d'information officiels à revérifier avant le rendu.
+
+### RG-ENT-56 — Retenir une piste
+**Statut** : Validée (D-445)
+**Règle** : la personne évaluée **et** son évaluateur peuvent retenir ou retirer une piste, tant que « Vu et pris connaissance » n'est pas fait (8 pistes au plus). Le choix est enregistré dans l'entretien et figure dans le PDF signé. La personne évaluée tient le suivi : À lancer, En cours, Fait.
+**Droits** : un tiers est refusé ; la RH lit en lecture seule ; la 9-box et le potentiel n'interviennent jamais.
+
+### RG-ENT-57 — Catalogue modifiable par la RH
+**Statut** : Proposée
+**Règle proposée** : onglet « Dispositifs » (RH) pour créer, modifier ou désactiver un dispositif, avec mots-clés déclencheurs, et synthèse « pistes retenues par dispositif et par service ». Non codé : le catalogue est en dur dans cette version.

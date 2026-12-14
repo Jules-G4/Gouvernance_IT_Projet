@@ -5,7 +5,7 @@
  */
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
-import { ajouterCompetence, enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
+import { ajouterCompetence, enregistrerEntretien, ficheEntretien, retenirPiste, suivrePiste, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
 import { basculerModele, dupliquerModele, enregistrerModele, listeModeles, ouvrirModele, type SaisieModele } from "@/lib/entretiens/formulaires";
 import { deciderAvancement, majAvancement, majObjectif } from "@/lib/entretiens/objectifs";
 import { confirmerLotPotentiel, preparerLotPotentiel } from "@/lib/entretiens/lot-potentiel";
@@ -48,3 +48,5 @@ export async function actionBasculerModele(id: string, actif: boolean) { return 
 
 export async function actionMarquerPosteCle(intitule: string, actif: boolean) { return avecCtx((ctx) => marquerPosteCle(ctx, intitule, actif)); }
 export async function actionDeciderSuccesseur(intitule: string, collab: number, decision: string, horizon: string | null) { return avecCtx((ctx) => deciderSuccesseur(ctx, intitule, collab, decision, horizon)); }
+export async function actionRetenirPiste(id: string, piste: string, retenue: boolean) { return avecCtx((ctx) => retenirPiste(ctx, id, piste, retenue)); }
+export async function actionSuivrePiste(id: string, piste: string, suivi: string) { return avecCtx((ctx) => suivrePiste(ctx, id, piste, suivi)); }

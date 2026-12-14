@@ -5,6 +5,7 @@
  */
 import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
 import { familleDe } from "./familles";
+import { dispositifPar, SUIVIS } from "./dispositifs";
 import {
   estRetardataire, joursSansAction, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, validerMesure, validerSouhaits, type MesureSaisie, type ModeMesure, type SensMesure, type SouhaitsStructures, type StatutEntretien, type StatutObjectif, type TypeCampagne,
 } from "./regles";
@@ -97,6 +98,8 @@ export interface EntretienVue {
   /** E-01b (RG-ENT-39) : souhaits structurés de la personne évaluée (null si pas encore saisis) et, pour elle seule en saisie, la liste des postes proposés. */
   souhaits?: SouhaitsStructures | null;
   postesProposes?: string[];
+  /** E-03 (RG-ENT-56) : pistes retenues (identifiant du catalogue et suivi) ; absent si la migration n'est pas appliquée. */
+  pistes?: { piste: string; suivi: "a_lancer" | "en_cours" | "fait" }[];
   soumisLe: string | null; vuLe: string | null; finaliseLe: string | null;
   droits: { editerEvaluateur: boolean; editerEvalue: boolean; commenter: boolean; soumettre: boolean; vu: boolean; finaliser: boolean; pdf: boolean };
 }
@@ -161,6 +164,8 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
   const sx = await a.from("entretien_souhaits").select("type_souhait, horizon, poste_vise, competences, commentaire").eq("entretien_id", e.id).maybeSingle();
   // Migration des souhaits pas encore appliquée : pas de souhaits structurés, les champs libres existants restent seuls
   if (!sx.error) souhaits = sx.data ? { type: sx.data.type_souhait, horizon: sx.data.horizon, poste: sx.data.poste_vise ?? "", competences: sx.data.competences ?? "", commentaire: sx.data.commentaire ?? "" } : null;
+  const px = await a.from("entretien_pistes").select("piste, suivi").eq("entretien_id", e.id).order("retenue_le", { ascending: true }).limit(20);
+  const pistes = px.error ? undefined : (px.data ?? []).map((x) => ({ piste: x.piste as string, suivi: x.suivi as "a_lancer" | "en_cours" | "fait" }));
   const postesProposes = souhaits !== undefined && evalue && e.vu_le === null && (ouvert || e.statut === "soumis") ? postesDe(o) : undefined;
   const m = o.personnes.get(e.id_evalue)?.idManager ?? null;
   const mp = m === null ? undefined : o.personnes.get(m);
@@ -175,7 +180,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
       souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
       evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
-      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(postesProposes ? { postesProposes } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(postesProposes ? { postesProposes } : {}), ...(pistes ? { pistes } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
       droits: {
         editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
         commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",
@@ -244,6 +249,26 @@ export function nettoyerSaisie(brut: Record<string, unknown>): { v: Record<strin
 }
 
 /** RG-ENT-47 : l'évaluateur ajoute une compétence à l'entretien (Brouillon ou En cours). Droit relu sur le serveur, contrôles refaits en base. */
+/** E-03 (RG-ENT-56) : retenir ou retirer une piste du catalogue (évalué ou évaluateur, avant « Vu et pris connaissance »). */
+export async function retenirPiste(ctx: CtxRec, id: unknown, piste: unknown, retenue: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitEntretien(ctx, id, "entretien_ecriture");
+  if (!d || (d.role !== "evaluateur" && d.role !== "evalue")) { if (d) await tracerRefus(ctx, "piste_ecriture", d.e.id); return refuse; }
+  if (typeof piste !== "string" || !dispositifPar(piste) || typeof retenue !== "boolean") return echec("ENT_PISTE");
+  const r = await rpc("ent_piste_retenir", { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_piste: piste, p_retenue: retenue });
+  if (!r.ok) return echec(r.code);
+  return { statut: "ok" };
+}
+
+/** E-03 : suivi d'une piste retenue (à lancer / en cours / fait), par la personne évaluée seule. */
+export async function suivrePiste(ctx: CtxRec, id: unknown, piste: unknown, suivi: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const d = await droitEntretien(ctx, id, "entretien_ecriture");
+  if (!d || d.role !== "evalue") { if (d) await tracerRefus(ctx, "piste_suivi", d.e.id); return refuse; }
+  if (typeof piste !== "string" || typeof suivi !== "string" || !(suivi in SUIVIS)) return echec("ENT_PISTE");
+  const r = await rpc("ent_piste_suivi", { p_id: d.e.id, p_auteur: ctx.moi.id, p_piste: piste, p_suivi: suivi });
+  if (!r.ok) return echec(r.code);
+  return { statut: "ok" };
+}
+
 export async function ajouterCompetence(ctx: CtxRec, id: unknown, competence: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   const d = await droitEntretien(ctx, id, "entretien_ecriture");
   if (!d || d.role !== "evaluateur") { if (d) await tracerRefus(ctx, "competence_ajout", d.e.id); return refuse; }

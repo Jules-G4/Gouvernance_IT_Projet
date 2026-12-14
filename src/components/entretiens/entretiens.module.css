@@ -308,3 +308,28 @@
 .entetePosteCle h3 { margin: 0; }
 .actionsPosteCle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
 .actionsProposition { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); margin-top: var(--jules-esp-2); }
+
+/* Boîte à outils : pistes proposées et retenues (E-03) */
+.pistes { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+.pistes h4 { margin: 0; }
+.cartesPistes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.cartePiste { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.pisteRetenue { border-color: var(--jules-action); background: var(--jules-action-doux); }
+.pourquoiPiste summary { cursor: pointer; color: var(--jules-action); font-size: var(--jules-t-sm); }
+.pourquoiPiste p { margin: var(--jules-esp-1) 0 0; font-size: var(--jules-t-sm); }
+
+/* Objectifs de l'équipe (E-02b) */
+.objectifsEquipe { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.chiffresObjectifs { display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.chiffreObjectif { display: flex; flex-direction: column; gap: var(--jules-esp-1); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); }
+.chiffreObjectif strong { font-size: 1.75rem; line-height: 1.1; color: var(--jules-action-doux-texte); }
+.chiffreObjectif span { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.barresStatut { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.barresStatut li { display: grid; grid-template-columns: minmax(9rem, 12rem) 1fr; align-items: center; gap: var(--jules-esp-3); }
+.pisteBarre { display: block; height: 0.75rem; background: var(--jules-surface-2); border-radius: var(--jules-radius-pilule); overflow: hidden; }
+.remplissageBarre { display: block; height: 100%; background: var(--jules-bordure-douce); }
+.barre_en_cours { background: var(--jules-action); }
+.barre_atteint { background: var(--jules-succes-texte); }
+.barre_non_atteint { background: var(--jules-erreur-texte); }
+.barre_non_demarre { background: var(--jules-bordure-douce); }
+.listeAlertes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }

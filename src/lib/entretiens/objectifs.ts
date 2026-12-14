@@ -7,7 +7,7 @@ import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, trac
 import { droitEntretien } from "./entretien";
 import { annuelsSignes, objectifsDes } from "./signes";
 import {
-  evolution, LIBELLE_MODE, LIMITES_MESURE, LIBELLE_OBJECTIF, libelleNiveau, objectifDepasse, objectifEnRetard, pourcentAvancement, STATUTS_OBJECTIF, validerAvancement, type AvancementSaisi, type Evolution, type ModeMesure, type SensMesure, type StatutObjectif,
+  avancementMoyenPondere, evolution, LIBELLE_MODE, LIMITES_MESURE, LIBELLE_OBJECTIF, libelleNiveau, objectifAlerte, objectifDepasse, objectifEnRetard, pourcentAvancement, STATUTS_OBJECTIF, validerAvancement, type AvancementSaisi, type Evolution, type ModeMesure, type SensMesure, type StatutObjectif,
 } from "./regles";
 
 export interface HistoriqueMaj { date: string; auteur: string; ancien: string; nouveau: string; commentaire: string | null }
@@ -159,8 +159,12 @@ export async function deciderAvancement(ctx: CtxRec, objectifId: unknown, decisi
   return r.ok ? { statut: "ok" } : echec(r.code);
 }
 
+export interface EnAttenteEquipe { id: string; personne: string; personneId: number; intitule: string; evaluateurMoi: boolean }
 export interface SyntheseObjectifs {
   parStatut: Record<StatutObjectif, number>; total: number; enRetard: { id: string; personne: string; personneId: number; intitule: string; echeance: string }[];
+  /** E-02b (RG-ENT-42) : avancement moyen pondéré (null si aucun poids), alertes (échéance ≤ 30 jours et % < 50), mises à jour à valider, total en euros des objectifs chiffrés. */
+  avancementMoyen: number | null; alertes: { id: string; personne: string; personneId: number; intitule: string; echeance: string; pct: number }[];
+  enAttente: EnAttenteEquipe[]; euros: { cible: number; realise: number; nombre: number };
 }
 
 /** Synthèse des objectifs de la LIGNE du manager (D-006), lecture seule : nombre par statut et objectifs en retard. */
@@ -175,11 +179,23 @@ export async function syntheseObjectifs(ctx: CtxRec, perimetre: "ligne" | "moi" 
   const derniers = [...cibles].map((id) => signes.get(id)?.[0]).filter((x): x is NonNullable<typeof x> => !!x);
   const obj = await objectifsDes(derniers.map((d) => d.id));
   const de = new Map(derniers.map((d) => [d.id, d.idEvalue]));
-  const synthese: SyntheseObjectifs = { parStatut: { non_demarre: 0, en_cours: 0, atteint: 0, non_atteint: 0 }, total: obj.length, enRetard: [] };
+  const synthese: SyntheseObjectifs = {
+    parStatut: { non_demarre: 0, en_cours: 0, atteint: 0, non_atteint: 0 }, total: obj.length, enRetard: [],
+    avancementMoyen: avancementMoyenPondere(obj.map((x) => ({ pct: x.mesure.pct, poids: x.poids }))), alertes: [], enAttente: [], euros: { cible: 0, realise: 0, nombre: 0 },
+  };
+  // Mises à jour en attente (table absente avant la migration E-02a : liste vide) et évaluateur de chaque entretien, pour dire qui peut valider
+  const attente = obj.length ? await admin().from("objectif_propositions").select("objectif_id").in("objectif_id", obj.map((x) => x.id)).limit(5000) : { data: [], error: null };
+  const ents = obj.length ? await admin().from("entretiens").select("id, id_evaluateur").in("id", [...new Set(obj.map((x) => x.entretienId))]).limit(5000) : { data: [], error: null };
+  const enAttente = new Set(attente.error ? [] : (attente.data ?? []).map((x) => x.objectif_id as string));
+  const evaluateur = new Map((ents.error ? [] : (ents.data ?? [])).map((x) => [x.id as string, x.id_evaluateur as number]));
   for (const x of obj) {
     synthese.parStatut[x.statut]++;
+    if (x.mesure.mode === "chiffre" && x.mesure.unite === "€" && x.mesure.cible) { synthese.euros.cible += x.mesure.cible; synthese.euros.realise += x.mesure.realise ?? 0; synthese.euros.nombre++; }
+    if (objectifAlerte({ echeance: x.echeance, pct: x.mesure.pct, statut: x.statut }, ctx.dateRef)) synthese.alertes.push({ id: x.id, personneId: de.get(x.entretienId)!, personne: nomDe(o, de.get(x.entretienId)), intitule: x.intitule, echeance: x.echeance!, pct: x.mesure.pct });
+    if (enAttente.has(x.id)) synthese.enAttente.push({ id: x.id, personneId: de.get(x.entretienId)!, personne: nomDe(o, de.get(x.entretienId)), intitule: x.intitule, evaluateurMoi: evaluateur.get(x.entretienId) === ctx.moi.id });
     if (objectifEnRetard(x, ctx.dateRef)) synthese.enRetard.push({ id: x.id, personneId: de.get(x.entretienId)!, personne: nomDe(o, de.get(x.entretienId)), intitule: x.intitule, echeance: x.echeance! });
   }
   synthese.enRetard.sort((p, q) => p.echeance.localeCompare(q.echeance));
+  synthese.alertes.sort((p, q) => p.echeance.localeCompare(q.echeance));
   return synthese;
 }

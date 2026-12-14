@@ -12,6 +12,7 @@ import FormulairesClient from "@/components/entretiens/FormulairesClient";
 import ExportEquipe from "@/components/entretiens/ExportEquipe";
 import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
 import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
+import ObjectifsEquipe from "@/components/entretiens/ObjectifsEquipe";
 import ParcoursDus from "@/components/entretiens/ParcoursDus";
 import OngletIndisponible from "@/components/entretiens/OngletIndisponible";
 import OngletsEntretiens, { type OngletId } from "@/components/entretiens/OngletsEntretiens";
@@ -120,18 +121,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
             ? <ListeEntretiens lignes={r.lignes} vide="Aucun entretien à faire pour l'instant." />
             : <ListeEntretiens lignes={r.lignes} vide="Aucun entretien dans ton équipe pour l'instant." montrerEvaluateur />}
           <ExportEquipe lignes={r.lignes} />
-          <h3>Objectifs de l&apos;équipe</h3>
-          {!syn || syn.total === 0 ? <EtatVide titre="Aucun objectif fixé." /> : (
-            <>
-              <p>{(Object.keys(syn.parStatut) as (keyof typeof syn.parStatut)[]).map((k) => `${syn.parStatut[k]} ${LIBELLE_OBJECTIF[k].toLowerCase()}`).join(" · ")}</p>
-              {syn.enRetard.length > 0 && (
-                <>
-                  <h4>Objectifs en retard ({syn.enRetard.length})</h4>
-                  <ul className={s.liste}>{syn.enRetard.map((o) => <li key={o.id}>{o.personne} : {o.intitule} (échéance {dateFr(o.echeance)})</li>)}</ul>
-                </>
-              )}
-            </>
-          )}
+          <ObjectifsEquipe syn={syn} />
         </div>
       );
     } else {
