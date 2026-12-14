@@ -255,3 +255,64 @@ export function validerSouhaits(brut: unknown, postes: readonly string[]): { ok:
   if (Object.keys(champs).length) return { ok: false, champs };
   return { ok: true, v: { type: (type || null) as TypeSouhait | null, horizon: (horizon || null) as HorizonSouhait | null, poste, competences, commentaire } };
 }
+
+// ---------------------------------------------------------------------------
+// Objectifs mesurables et avancement (RG-ENT-40 à 43 ; E-02a, D-433)
+// ---------------------------------------------------------------------------
+export const MODES_MESURE = ["chiffre", "etapes", "qualitatif"] as const;
+export type ModeMesure = (typeof MODES_MESURE)[number];
+export const LIBELLE_MODE: Record<ModeMesure, string> = { chiffre: "Chiffré", etapes: "Par étapes", qualitatif: "Qualitatif" };
+export const UNITES_MESURE = ["€", "%", "nombre", "jours"] as const;
+export const NIVEAUX_QUALITATIF = [0, 25, 50, 75, 100] as const;
+export const LIMITES_MESURE = { etapesMin: 3, etapesMax: 5, intituleEtape: 100, valeurMax: 1_000_000_000, commentaire: 500 } as const;
+
+export interface MesureSaisie { mode: ModeMesure; cible: number | null; unite: string | null; etapes: string[] }
+export type ControleMesure = { ok: true } | { ok: false; code: "ENT_MESURE_MODE" | "ENT_MESURE_CIBLE" | "ENT_MESURE_UNITE" | "ENT_MESURE_ETAPES" };
+
+/** Mêmes contrôles que la base (ent_mesures_enregistrer) : cible > 0 et unité connue (chiffré) ; 3 à 5 étapes nommées (par étapes). */
+export function validerMesure(m: MesureSaisie): ControleMesure {
+  if (!(MODES_MESURE as readonly string[]).includes(m.mode)) return { ok: false, code: "ENT_MESURE_MODE" };
+  if (m.mode === "chiffre") {
+    if (m.cible === null || !Number.isFinite(m.cible) || m.cible <= 0 || m.cible > LIMITES_MESURE.valeurMax) return { ok: false, code: "ENT_MESURE_CIBLE" };
+    if (!(UNITES_MESURE as readonly string[]).includes(m.unite ?? "")) return { ok: false, code: "ENT_MESURE_UNITE" };
+  }
+  if (m.mode === "etapes") {
+    const e = m.etapes.map((x) => x.trim());
+    if (e.length < LIMITES_MESURE.etapesMin || e.length > LIMITES_MESURE.etapesMax || e.some((x) => x.length < 1 || x.length > LIMITES_MESURE.intituleEtape)) return { ok: false, code: "ENT_MESURE_ETAPES" };
+  }
+  return { ok: true };
+}
+
+/** % d'avancement (RG-ENT-40) : réalisé ÷ cible (sans plafond), étapes faites ÷ prévues, ou niveau qualitatif. Arrondi à l'entier ; null si la donnée manque. */
+export function pourcentAvancement(
+  mode: ModeMesure, d: { cible?: number | null; realise?: number | null; faites?: number; total?: number; niveau?: number | null },
+): number | null {
+  if (mode === "chiffre") return d.cible && d.cible > 0 && d.realise !== null && d.realise !== undefined && d.realise >= 0 ? Math.round((d.realise * 100) / d.cible) : null;
+  if (mode === "etapes") return d.total && d.total > 0 ? Math.round(((d.faites ?? 0) * 100) / d.total) : null;
+  return d.niveau !== null && d.niveau !== undefined && (NIVEAUX_QUALITATIF as readonly number[]).includes(d.niveau) ? d.niveau : null;
+}
+
+/** Objectif dépassé (RG-ENT-40) : seulement un objectif chiffré peut dépasser 100 %. */
+export const objectifDepasse = (mode: ModeMesure, pct: number) => mode === "chiffre" && pct > 100;
+
+/** Avancement moyen pondéré par les poids (RG-ENT-42) ; objectifs sans poids exclus ; null si aucun poids. */
+export function avancementMoyenPondere(l: { pct: number; poids: number }[]): number | null {
+  const p = l.filter((x) => x.poids > 0);
+  const s = p.reduce((n, x) => n + x.poids, 0);
+  return s > 0 ? Math.round(p.reduce((n, x) => n + x.pct * x.poids, 0) / s) : null;
+}
+
+export interface AvancementSaisi { realise: number | null; etapesFaites: number[]; niveau: number | null; commentaire: string }
+export type ControleAvancement = { ok: true } | { ok: false; code: "ENT_AVANCEMENT_REALISE" | "ENT_AVANCEMENT_ETAPES" | "ENT_AVANCEMENT_NIVEAU" | "ENT_AVANCEMENT_COMMENTAIRE" | "ENT_TEXTE_LONG" };
+
+/** Contrôle d'une mise à jour d'avancement avant l'appel à la base (RG-ENT-40, 41). */
+export function validerAvancement(mode: ModeMesure, nbEtapes: number, s: AvancementSaisi): ControleAvancement {
+  if (s.commentaire.length > LIMITES_MESURE.commentaire) return { ok: false, code: "ENT_TEXTE_LONG" };
+  if (mode === "chiffre" && (s.realise === null || !Number.isFinite(s.realise) || s.realise < 0 || s.realise > LIMITES_MESURE.valeurMax)) return { ok: false, code: "ENT_AVANCEMENT_REALISE" };
+  if (mode === "etapes" && (new Set(s.etapesFaites).size !== s.etapesFaites.length || s.etapesFaites.some((n) => !Number.isInteger(n) || n < 1 || n > nbEtapes))) return { ok: false, code: "ENT_AVANCEMENT_ETAPES" };
+  if (mode === "qualitatif") {
+    if (s.niveau === null || !(NIVEAUX_QUALITATIF as readonly number[]).includes(s.niveau)) return { ok: false, code: "ENT_AVANCEMENT_NIVEAU" };
+    if (!s.commentaire.trim()) return { ok: false, code: "ENT_AVANCEMENT_COMMENTAIRE" };
+  }
+  return { ok: true };
+}

@@ -5183,3 +5183,20 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
+## Entrée 114 : Objectifs mesurables (E-02a) et retours d'affichage sur les formulaires
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Livrer les objectifs avec mode de mesure et % d'avancement (E-02a) après la spécification, et corriger l'affichage des écrans « Formulaires » et « Talents » selon les retours de l'équipe.
+
+**Prompt initial** : « les formulaires de mi-années sont fais par rapports à l'entretien annuel précédents ? » · « ok on l'a pas encore fais ? mi année je finis ce qui est déjà fais et on avance* » · « c'est laid ça revoie le pas de cadenats + des trucs du style des points » · « la les coompétences c'est laide ya un vide au dessus et il faut trouvé une mise en forme pour monter, descendre et retirer un bouton a part plus visuel d'une autre couleur sur le coter » · « dupliquer et désactiver à a part deux boutons trop de vides et d'espaces entre » · « la c'est laid on comprends pas trop de blabla a revoie » · « laid encore fais pas une colonne actions mais un truc a part OU un bouton actions a coter (visuellement différent ou tu cliques et les actions apparaisse) jolie » · « le nom du modèle plus visuels que ça centrer couleurs différentes »
+
+**Résultat brut** : spécification E-02 et E-08 (challenge 40/50, RG-ENT-40 à 44, droits, maquette) ; E-02a codé : migration 20261214000100 (colonnes de mesure, 3 tables, 5 fonctions SQL), calcul du % et contrôles dans `regles.ts`, services `majAvancement` et `deciderAvancement`, mode de mesure dans le formulaire de l'évaluateur, carte d'objectif avec barre de %, mise à jour, validation et refus ; tests Vitest (règles, SQL, services, écrans). Affichage : socle du CDC en pastilles, boutons Monter, Descendre et Retirer groupés, menu d'actions du tableau des modèles, bandeau du nom de modèle, page Talents réduite à une ligne d'avancement. Décision D-433.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

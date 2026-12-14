@@ -7,7 +7,7 @@ import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
 import { enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
 import { basculerModele, dupliquerModele, enregistrerModele, listeModeles, ouvrirModele, type SaisieModele } from "@/lib/entretiens/formulaires";
-import { majObjectif } from "@/lib/entretiens/objectifs";
+import { deciderAvancement, majAvancement, majObjectif } from "@/lib/entretiens/objectifs";
 import { confirmerLotPotentiel, preparerLotPotentiel } from "@/lib/entretiens/lot-potentiel";
 import { grille9box, saisirPotentiel, type OptionsTableau } from "@/lib/entretiens/talents";
 
@@ -30,6 +30,8 @@ export async function actionSoumettre(id: string) { return avecCtx((ctx) => soum
 export async function actionVu(id: string) { return avecCtx((ctx) => prendreConnaissance(ctx, id)); }
 export async function actionFinaliser(id: string) { return avecCtx((ctx) => finaliserEntretien(ctx, id)); }
 export async function actionMajObjectif(id: string, statut: string, commentaire: string) { return avecCtx((ctx) => majObjectif(ctx, id, statut, commentaire)); }
+export async function actionMajAvancement(id: string, saisie: unknown) { return avecCtx((ctx) => majAvancement(ctx, id, saisie)); }
+export async function actionDeciderAvancement(id: string, decision: string, motif: string) { return avecCtx((ctx) => deciderAvancement(ctx, id, decision, motif)); }
 
 export async function actionGrille(service: string | null, options?: OptionsTableau) { return avecCtx((ctx) => grille9box(ctx, service, obj(options))); }
 export async function actionPotentiel(collab: number, valeur: number) { return avecCtx((ctx) => saisirPotentiel(ctx, collab, valeur)); }

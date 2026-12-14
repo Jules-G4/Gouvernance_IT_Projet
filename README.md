@@ -107,6 +107,7 @@ Liste complète et numérotée : `docs/regles/simplifications.md` (S-IMP, S-RX, 
 - Onglet **« Formulaires »** (RH en vue RH) : 10 modèles de départ (un par service + Générique) avec compétences métier et objectifs types ; le modèle est attribué automatiquement à chaque entretien d'une campagne **annuelle** et copié figé dans l'entretien. Le manager peut « Choisir dans les objectifs types ». Un modèle utilisé par une campagne lancée se duplique au lieu de se modifier.
 - **À appliquer sur Supabase** : `supabase/migrations/20261214000070_entretiens_modeles.sql` (après la 60), puis le contrôle `supabase/controle-migrations.sql`. Sans cette migration, le lancement de campagne marche comme avant, sans modèle.
 - **E-01b** : section « Souhaits » en choix (migration `20261214000080_entretiens_souhaits.sql`) ; les anciens champs libres restent lisibles en lecture seule.
+- **E-02a** : objectifs mesurables (chiffré, par étapes, qualitatif), % d'avancement sans plafond, mise à jour proposée par la personne évaluée puis validée ou refusée par l'évaluateur, historique immuable (migration `20261214000100_entretiens_objectifs_mesures.sql`). Bloc d'équipe, alertes et kit de préparation : à venir (E-02b, E-08).
 - **Limites connues** : mi-année et parcours sans modèle (E-01c) ; pas de questions complémentaires ; le modèle d'une famille se change en activant ou désactivant des modèles.
 
 ### Site carrière public (D-121, D-122) — livré pour recette (27/11/2026)

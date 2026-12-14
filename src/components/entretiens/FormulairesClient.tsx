@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import MenuActions from "@/components/ui/MenuActions";
 import { actionBasculerModele, actionDupliquerModele } from "@/app/(app)/entretiens/actions";
 import { Badge, Banniere, Bouton, LienBouton, Selecteur, Tableau } from "@/components/ui/base";
 import { FAMILLES, LIBELLE_FAMILLE } from "@/lib/entretiens/familles";
@@ -67,8 +68,10 @@ export default function FormulairesClient({ modeles }: { modeles: ModeleVue[] })
               actions: (
                 <span className={s.actionsTableau}>
                   <LienBouton href={`/entretiens?onglet=formulaires&modele=${m.id}`} variante="secondaire" compact aria-label={`Ouvrir ${m.nom}`}>Ouvrir</LienBouton>
-                  <Bouton variante="secondaire" compact enCours={occupe} aria-label={`Dupliquer ${m.nom}`} onClick={() => agir(() => actionDupliquerModele(m.id), "Modèle dupliqué : la copie est inactive.")}>Dupliquer</Bouton>
-                  <Bouton variante="secondaire" compact enCours={occupe} aria-label={`${m.actif ? "Désactiver" : "Activer"} ${m.nom}`} onClick={() => agir(() => actionBasculerModele(m.id, !m.actif), m.actif ? "Modèle désactivé." : "Modèle activé.")}>{m.actif ? "Désactiver" : "Activer"}</Bouton>
+                  <MenuActions libelle={`Autres actions pour ${m.nom}`} entrees={[
+                    { libelle: "Dupliquer", disabled: occupe, onSelect: () => agir(() => actionDupliquerModele(m.id), "Modèle dupliqué : la copie est inactive.") },
+                    { libelle: m.actif ? "Désactiver" : "Activer", disabled: occupe, danger: m.actif, onSelect: () => agir(() => actionBasculerModele(m.id, !m.actif), m.actif ? "Modèle désactivé." : "Modèle activé.") },
+                  ]} />
                 </span>
               ),
             },

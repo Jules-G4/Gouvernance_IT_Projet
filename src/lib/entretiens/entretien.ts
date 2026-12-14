@@ -5,7 +5,7 @@
  */
 import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
 import {
-  estRetardataire, joursSansAction, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, validerSouhaits, type SouhaitsStructures, type StatutEntretien, type StatutObjectif, type TypeCampagne,
+  estRetardataire, joursSansAction, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, validerMesure, validerSouhaits, type MesureSaisie, type ModeMesure, type SouhaitsStructures, type StatutEntretien, type StatutObjectif, type TypeCampagne,
 } from "./regles";
 
 /** Postes proposés pour le souhait « poste visé » : les intitulés de poste de l'entreprise, sans doublon (RG-ENT-39). */
@@ -64,7 +64,8 @@ export async function droitEntretien(ctx: CtxRec, id: unknown, action: string, o
 }
 
 export interface CompetenceVue { rang: number; competence: string; note: number | null; commentaire: string | null }
-export interface ObjectifVue { id: string; rang: number; intitule: string; indicateur: string | null; echeance: string | null; poids: number; statut: StatutObjectif; commentaire: string | null; majLe: string | null }
+export interface MesureVue { mode: ModeMesure; cible: number | null; unite: string | null; etapes: string[] }
+export interface ObjectifVue { id: string; rang: number; intitule: string; indicateur: string | null; echeance: string | null; poids: number; statut: StatutObjectif; commentaire: string | null; majLe: string | null; mesure: MesureVue }
 export interface EntretienVue {
   id: string; campagne: { nom: string; type: TypeCampagne; typeLibelle: string; dateDebut: string; dateCloture: string };
   evalue: { id: number; nom: string; poste: string }; evaluateur: { id: number; nom: string }; managerInactif: string | null;
@@ -94,10 +95,22 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
   let objectifs: ObjectifVue[] = [];
   if (!masque && type !== "parcours") {
     const c = await a.from("entretien_competences").select("rang, competence, note, commentaire").eq("entretien_id", e.id).order("rang", { ascending: true }).limit(50);
-    const ob = await a.from("entretien_objectifs").select("id, rang, intitule, indicateur, echeance, poids, statut_suivi, commentaire_suivi, maj_le").eq("entretien_id", e.id).order("rang", { ascending: true }).limit(20);
+    const base = "id, rang, intitule, indicateur, echeance, poids, statut_suivi, commentaire_suivi, maj_le";
+    let ob = await a.from("entretien_objectifs").select(`${base}, mode_mesure, cible, unite`).eq("entretien_id", e.id).order("rang", { ascending: true }).limit(20);
+    // Migration E-02a pas encore appliquée : objectifs qualitatifs, sans étapes
+    if (ob.error) ob = (await a.from("entretien_objectifs").select(base).eq("entretien_id", e.id).order("rang", { ascending: true }).limit(20)) as typeof ob;
     if (c.error || ob.error) throw new Error("contenu");
+    const et = new Map<string, string[]>();
+    if ((ob.data ?? []).some((x: Record<string, unknown>) => x.mode_mesure === "etapes")) {
+      const er = await a.from("objectif_etapes").select("objectif_id, rang, intitule").in("objectif_id", (ob.data ?? []).map((x: Record<string, unknown>) => x.id as string)).order("rang", { ascending: true }).limit(200);
+      for (const x of er.data ?? []) et.set(x.objectif_id, [...(et.get(x.objectif_id) ?? []), x.intitule]);
+    }
     competences = (c.data ?? []).map((x) => ({ rang: x.rang, competence: x.competence, note: x.note, commentaire: x.commentaire }));
-    objectifs = (ob.data ?? []).map((x) => ({ id: x.id, rang: x.rang, intitule: x.intitule, indicateur: x.indicateur, echeance: x.echeance, poids: x.poids, statut: x.statut_suivi, commentaire: x.commentaire_suivi, majLe: x.maj_le }));
+    objectifs = (ob.data ?? []).map((x: Record<string, unknown>) => ({
+      id: x.id as string, rang: x.rang as number, intitule: x.intitule as string, indicateur: x.indicateur as string | null, echeance: x.echeance as string | null, poids: x.poids as number,
+      statut: x.statut_suivi as StatutObjectif, commentaire: x.commentaire_suivi as string | null, majLe: x.maj_le as string | null,
+      mesure: { mode: ((x.mode_mesure as ModeMesure | undefined) ?? "qualitatif"), cible: x.cible === null || x.cible === undefined ? null : Number(x.cible), unite: (x.unite as string | null | undefined) ?? null, etapes: et.get(x.id as string) ?? [] },
+    }));
   }
   const ouvert = e.statut === "brouillon" || e.statut === "en_cours";
   let objectifsTypes: { intitule: string; indicateur: string }[] | undefined;
@@ -145,8 +158,9 @@ const TEXTES_EVALUE: Record<string, number> = {
 };
 
 /** Garde les seules clés connues, avec le bon type ; la base refuse ensuite toute clé hors de la section du rôle. */
-export function nettoyerSaisie(brut: Record<string, unknown>): { v: Record<string, unknown>; champs: Record<string, string> } {
+export function nettoyerSaisie(brut: Record<string, unknown>): { v: Record<string, unknown>; champs: Record<string, string>; mesures: MesureSaisie[] | null } {
   const v: Record<string, unknown> = {};
+  let mesures: MesureSaisie[] | null = null;
   const champs: Record<string, string> = {};
   for (const [k, max] of [...Object.entries(TEXTES_EVALUATEUR), ...Object.entries(TEXTES_EVALUE)]) {
     if (!(k in brut)) continue;
@@ -177,15 +191,28 @@ export function nettoyerSaisie(brut: Record<string, unknown>): { v: Record<strin
       const p = x.poids === "" || x.poids === null || x.poids === undefined ? 0 : Number(x.poids);
       return { intitule: typeof x.intitule === "string" ? x.intitule : "", indicateur: typeof x.indicateur === "string" ? x.indicateur : null, echeance: typeof x.echeance === "string" && x.echeance ? x.echeance : null, poids: Number.isFinite(p) ? p : -1 };
     });
+    // E-02a (RG-ENT-40) : mode de mesure de chaque objectif, contrôlé avant toute écriture (même rang que ci-dessus)
+    mesures = brut.objectifs.map((o, i) => {
+      const x = (o ?? {}) as Record<string, unknown>;
+      const mode = typeof x.mode === "string" && x.mode ? x.mode : "qualitatif";
+      const cible = x.cible === "" || x.cible === null || x.cible === undefined ? null : Number(x.cible);
+      const etapes = Array.isArray(x.etapes) ? x.etapes.map((e) => (typeof e === "string" ? e : "")) : [];
+      const m: MesureSaisie = { mode: mode as ModeMesure, cible, unite: typeof x.unite === "string" && x.unite ? x.unite : null, etapes };
+      const c = validerMesure(m);
+      if (!c.ok) champs[`mesure_${i + 1}`] = c.code;
+      return m;
+    });
   } else if ("objectifs" in brut) v.objectifs = "invalide";
-  return { v, champs };
+  return { v, champs, mesures };
 }
 
 export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Record<string, unknown>): Promise<{ statut: "ok"; etat: string } | Refus | Echec> {
   const d = await droitEntretien(ctx, id, "entretien_ecriture");
   if (!d || (d.role !== "evaluateur" && d.role !== "evalue")) { if (d) await tracerRefus(ctx, "entretien_ecriture", d.e.id); return refuse; }
   if (d.e.statut === "annule") return echec("ENT_ANNULE");
-  const { v, champs } = nettoyerSaisie(brut);
+  const { v, champs, mesures } = nettoyerSaisie(brut);
+  const erreurMesure = Object.entries(champs).find(([k]) => k.startsWith("mesure_"));
+  if (erreurMesure) return echec(erreurMesure[1]);   // E-02a : message précis (cible, unité, étapes)
   if (Object.keys(champs).length) return echec("ENT_VALIDATION", { champs });
   // E-01b (RG-ENT-39) : souhaits structurés, par la personne évaluée seulement, contrôlés avant toute écriture
   let souhaits: SouhaitsStructures | null = null;
@@ -197,6 +224,11 @@ export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Recor
   }
   const r = await rpc("ent_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_v: v });
   if (!r.ok) return echec(r.code, { somme: r.somme as number, nombre: r.nombre as number, valeur: r.valeur });
+  // E-02a (RG-ENT-40) : la mesure des objectifs se réapplique après chaque sauvegarde (la base recrée les objectifs). Tout « qualitatif » : rien à écrire.
+  if (mesures && d.role === "evaluateur" && mesures.some((m) => m.mode !== "qualitatif")) {
+    const m2 = await rpc("ent_mesures_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_mesures: mesures.map((m, i) => ({ rang: i + 1, mode: m.mode, cible: m.cible, unite: m.unite, etapes: m.etapes.map((x) => x.trim()) })) });
+    if (!m2.ok) return echec(m2.code, { valeur: m2.valeur });
+  }
   if (souhaits) {
     const s2 = await rpc("ent_souhaits_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_v: { type_souhait: souhaits.type, horizon: souhaits.horizon, poste_vise: souhaits.poste, competences: souhaits.competences, commentaire: souhaits.commentaire } });
     if (!s2.ok) return echec(s2.code);

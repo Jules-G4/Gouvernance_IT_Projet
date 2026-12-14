@@ -12,11 +12,12 @@ import { PanneauLateral } from "@/components/ui/interactifs";
 import ui from "@/components/ui/ui.module.css";
 import type { EntretienVue } from "@/lib/entretiens/entretien";
 import { elementsManquants, sommaire, type SaisieEvaluateur } from "@/lib/entretiens/completude";
-import { dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, NIVEAUX, TYPES_SOUHAIT, type SouhaitsStructures } from "@/lib/entretiens/regles";
+import { dateFr, FICTIF_BANDEAU, HORIZONS_SOUHAIT, LIBELLE_MODE, MODES_MESURE, NIVEAUX, TYPES_SOUHAIT, UNITES_MESURE, type ModeMesure, type SouhaitsStructures } from "@/lib/entretiens/regles";
 import { dateHeure } from "@/lib/format";
 import s from "./entretiens.module.css";
 
-interface Ligne { intitule: string; indicateur: string; echeance: string; poids: string }
+interface Ligne { intitule: string; indicateur: string; echeance: string; poids: string; mode: ModeMesure; cible: string; unite: string; etapes: string[] }
+const LIGNE_VIDE: Ligne = { intitule: "", indicateur: "", echeance: "", poids: "", mode: "qualitatif", cible: "", unite: "€", etapes: [] };
 /** Texte en lecture seule : même libellé que le champ qu'il remplace, valeur dans un cadre. */
 function Lecture({ libelle, children }: { libelle: string; children: ReactNode }) {
   return <div className={s.champLecture}><span className={s.libelleLecture}>{libelle}</span><p className={s.note}>{children}</p></div>;
@@ -37,6 +38,9 @@ function SouhaitsLecture({ s: x }: { s: SouhaitsStructures | null }) {
 }
 
 export const MENTION_SOUHAITS = "Ce souhait n'est pas une promesse : il sert à préparer la discussion. N'écris rien sur ta santé, ta famille ou tes opinions.";
+
+const libelleMesure = (m: { mode: ModeMesure; cible: number | null; unite: string | null; etapes: string[] }) =>
+  m.mode === "chiffre" ? `Chiffré : ${m.cible ?? "—"} ${m.unite ?? ""}`.trim() : m.mode === "etapes" ? `${m.etapes.length} étapes` : LIBELLE_MODE[m.mode];
 
 const MSG_ERREUR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
 
@@ -68,7 +72,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
       setSouhaits({ mobilite: x.souhaitMobilite ?? "", formation: x.souhaitFormation ?? "", evolution: x.souhaitEvolution ?? "" });
       setActions(x.actionsFormation ?? ""); setGlobale(x.evaluationGlobale ? String(x.evaluationGlobale) : "");
       setNotes(Object.fromEntries(x.competences.map((k) => [k.rang, { note: k.note ? String(k.note) : "", commentaire: k.commentaire ?? "" }])));
-      setObjectifs(x.objectifs.map((o) => ({ intitule: o.intitule, indicateur: o.indicateur ?? "", echeance: o.echeance ?? "", poids: String(o.poids) })));
+      setObjectifs(x.objectifs.map((o) => ({ intitule: o.intitule, indicateur: o.indicateur ?? "", echeance: o.echeance ?? "", poids: String(o.poids), mode: o.mesure.mode, cible: o.mesure.cible === null ? "" : String(o.mesure.cible), unite: o.mesure.unite ?? "€", etapes: o.mesure.etapes })));
       setSh({ type: x.souhaits?.type ?? "", horizon: x.souhaits?.horizon ?? "", poste: x.souhaits?.poste ?? "", competences: x.souhaits?.competences ?? "", commentaire: x.souhaits?.commentaire ?? "" });
       setCommentaire(x.commentaireEvalue ?? ""); setAccord(x.accordEvalue ?? "");
     } catch { setErreur(MSG_ERREUR); }
@@ -87,7 +91,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
           ? {
               evaluation_globale: globale === "" ? null : Number(globale),
               competences: e.competences.map((k) => ({ rang: k.rang, note: notes[k.rang]?.note === "" ? null : Number(notes[k.rang]?.note), commentaire: notes[k.rang]?.commentaire ?? "" })),
-              objectifs: objectifs.filter((o) => o.intitule.trim() !== "").map((o) => ({ intitule: o.intitule, indicateur: o.indicateur, echeance: o.echeance, poids: o.poids === "" ? 0 : Number(o.poids) })),
+              objectifs: objectifs.filter((o) => o.intitule.trim() !== "").map((o) => ({ intitule: o.intitule, indicateur: o.indicateur, echeance: o.echeance, poids: o.poids === "" ? 0 : Number(o.poids), mode: o.mode, cible: o.mode === "chiffre" ? o.cible : null, unite: o.mode === "chiffre" ? o.unite : null, etapes: o.mode === "etapes" ? o.etapes : [] })),
             }
           : { actions_formation: actions }),
       };
@@ -195,11 +199,32 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                         <Champ id={`obj-${i}-echeance`} libelle={`Objectif ${i + 1} : échéance`} libelleMasque type="date" value={o.echeance} onChange={(x) => majObjectif(i, "echeance", x.target.value)} />
                         <Champ id={`obj-${i}-poids`} libelle={`Objectif ${i + 1} : poids en %`} libelleMasque type="number" min={0} max={100} step={1} value={o.poids} onChange={(x) => majObjectif(i, "poids", x.target.value)} />
                         <Bouton variante="discret" compact onClick={() => setObjectifs((l) => l.filter((_, j) => j !== i))}>Retirer l&apos;objectif {i + 1}</Bouton>
+                        <div className={s.mesureObjectif}>
+                          <Selecteur id={`obj-${i}-mode`} libelle={`Objectif ${i + 1} : mode de mesure`} largeur="auto" value={o.mode} onChange={(x) => majObjectif(i, "mode", x.target.value)}>
+                            {MODES_MESURE.map((m) => <option key={m} value={m}>{LIBELLE_MODE[m]}</option>)}
+                          </Selecteur>
+                          {o.mode === "chiffre" && (
+                            <>
+                              <Champ id={`obj-${i}-cible`} libelle={`Objectif ${i + 1} : cible`} type="number" min={0} step="any" value={o.cible} onChange={(x) => majObjectif(i, "cible", x.target.value)} />
+                              <Selecteur id={`obj-${i}-unite`} libelle={`Objectif ${i + 1} : unité`} largeur="auto" value={o.unite} onChange={(x) => majObjectif(i, "unite", x.target.value)}>
+                                {UNITES_MESURE.map((u) => <option key={u} value={u}>{u}</option>)}
+                              </Selecteur>
+                            </>
+                          )}
+                          {o.mode === "etapes" && (
+                            <div className={s.etapesObjectif}>
+                              {Array.from({ length: Math.max(o.etapes.length, 3) }, (_, k) => (
+                                <Champ key={k} id={`obj-${i}-etape-${k}`} libelle={`Objectif ${i + 1} : étape ${k + 1}`} maxLength={100} value={o.etapes[k] ?? ""} onChange={(x) => setObjectifs((l) => l.map((y, j) => (j === i ? { ...y, etapes: Array.from({ length: Math.max(y.etapes.length, 3) }, (_, n) => (n === k ? x.target.value : y.etapes[n] ?? "")) } : y)))} />
+                              ))}
+                              {o.etapes.length < 5 && <Bouton variante="discret" compact onClick={() => setObjectifs((l) => l.map((y, j) => (j === i ? { ...y, etapes: [...Array.from({ length: Math.max(y.etapes.length, 3) }, (_, n) => y.etapes[n] ?? ""), ""] } : y)))}>Ajouter une étape</Bouton>}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     ))}
                     <div className={s.actions}>
                       {(e.objectifsTypes?.length ?? 0) > 0 && <Bouton variante="secondaire" compact aria-expanded={choixTypes} onClick={() => setChoixTypes((v) => !v)}>Choisir dans les objectifs types</Bouton>}
-                      {objectifs.length < 5 && <Bouton variante="secondaire" compact onClick={() => setObjectifs((l) => [...l, { intitule: "", indicateur: "", echeance: "", poids: "" }])}>Ajouter un objectif libre</Bouton>}
+                      {objectifs.length < 5 && <Bouton variante="secondaire" compact onClick={() => setObjectifs((l) => [...l, { ...LIGNE_VIDE }])}>Ajouter un objectif libre</Bouton>}
                     </div>
                     {choixTypes && e.objectifsTypes && (
                       <fieldset className={s.pile}>
@@ -209,7 +234,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                           return (
                             <div key={i} className={s.actions}>
                               <span>{`${t.intitule}${t.indicateur ? ` — ${t.indicateur}` : ""}`}</span>
-                              <Bouton variante="discret" compact disabled={deja || objectifs.length >= 5} onClick={() => setObjectifs((l) => [...l, { intitule: t.intitule, indicateur: t.indicateur, echeance: "", poids: "" }])}>{deja ? `Déjà ajouté : ${t.intitule}` : `Ajouter : ${t.intitule}`}</Bouton>
+                              <Bouton variante="discret" compact disabled={deja || objectifs.length >= 5} onClick={() => setObjectifs((l) => [...l, { ...LIGNE_VIDE, intitule: t.intitule, indicateur: t.indicateur }])}>{deja ? `Déjà ajouté : ${t.intitule}` : `Ajouter : ${t.intitule}`}</Bouton>
                             </div>
                           );
                         })}
@@ -220,8 +245,8 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                   <div className={s.defilant}><Tableau
                     legende="Objectifs"
                     vide={{ titre: "Aucun objectif." }}
-                    colonnes={[{ cle: "objectif", titre: "Objectif" }, { cle: "indicateur", titre: "Indicateur" }, { cle: "echeance", titre: "Échéance" }, { cle: "poids", titre: "Poids" }]}
-                    lignes={e.objectifs.map((o) => ({ cle: String(o.id), cellules: { objectif: o.intitule, indicateur: o.indicateur, echeance: dateFr(o.echeance), poids: `${o.poids} %` } }))}
+                    colonnes={[{ cle: "objectif", titre: "Objectif" }, { cle: "indicateur", titre: "Indicateur" }, { cle: "mesure", titre: "Mesure" }, { cle: "echeance", titre: "Échéance" }, { cle: "poids", titre: "Poids" }]}
+                    lignes={e.objectifs.map((o) => ({ cle: String(o.id), cellules: { objectif: o.intitule, indicateur: o.indicateur, mesure: libelleMesure(o.mesure), echeance: dateFr(o.echeance), poids: `${o.poids} %` } }))}
                   /></div>
                 )}
               </section>

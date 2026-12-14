@@ -83,8 +83,8 @@ describe("9-box et objectifs", () => {
     expect(h).not.toMatch(/otentiel|9-box/);
   });
   it("RG-ENT-15 : objectif en retard lisible ; statut modifiable seulement si le serveur l'autorise", () => {
-    const o = { id: "o1", intitule: "Développer le portefeuille", indicateur: "CA", echeance: "2026-10-31", poids: 40, statut: "en_cours" as const, statutLibelle: "En cours", commentaire: null, majLe: null, enRetard: true, historique: [] };
-    const bloc = (peut: boolean) => ({ historique: [], objectifs: { entretienId: "e", campagne: "Entretien annuel 2026", signeLe: "2026-03-10", liste: [o], peutMettreAJour: peut } });
+    const o = { id: "o1", intitule: "Développer le portefeuille", indicateur: "CA", echeance: "2026-10-31", poids: 40, statut: "en_cours" as const, statutLibelle: "En cours", commentaire: null, majLe: null, enRetard: true, historique: [], mesure: { mode: "qualitatif" as const, modeLibelle: "Qualitatif", cible: null, unite: null, realise: null, pct: 0, depasse: false, commentaire: null }, etapes: [], proposition: null, repereRh: false, historiqueAvancement: [] };
+    const bloc = (peut: boolean) => ({ historique: [], objectifs: { entretienId: "e", campagne: "Entretien annuel 2026", signeLe: "2026-03-10", liste: [o], peutMettreAJour: peut, role: (peut ? "evalue" : "lecture") as "evalue" | "lecture" } });
     expect(renderToString(<ObjectifsBloc bloc={bloc(false)} />)).toContain("En retard");
     expect(renderToString(<ObjectifsBloc bloc={bloc(false)} />)).not.toContain("<select");
     expect(renderToString(<ObjectifsBloc bloc={bloc(true)} />)).toContain("<select");

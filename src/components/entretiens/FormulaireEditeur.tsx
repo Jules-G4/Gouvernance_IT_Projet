@@ -69,7 +69,10 @@ export default function FormulaireEditeur({ modele }: { modele: ModeleDetail | n
   return (
     <div className={s.pile}>
       <div><LienBouton href="/entretiens?onglet=formulaires" variante="secondaire">Retour aux formulaires</LienBouton></div>
-      <h2>{modele ? modele.nom : "Nouveau modèle"}</h2>
+      <header className={s.enteteModele}>
+        <h2>{modele ? modele.nom : "Nouveau modèle"}</h2>
+        {modele && <p><span className={s.pastilleModele}>{LIBELLE_FAMILLE[modele.famille as keyof typeof LIBELLE_FAMILLE] ?? modele.famille}</span><span className={s.pastilleModeleDouce}>{LIBELLE_TYPE[modele.type as keyof typeof LIBELLE_TYPE] ?? modele.type}</span></p>}
+      </header>
       {verrouille && (
         <Banniere statut="info">
           <p>Ce modèle est utilisé par une campagne lancée : duplique-le pour le modifier.</p>

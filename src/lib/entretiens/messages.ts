@@ -68,6 +68,18 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_MODELE_MANQUANT: (x) => `Aucun modèle actif pour la famille ${String(x.valeur ?? "")}, ni de modèle Générique actif. Active un modèle avant de lancer la campagne.`,
   ENT_SOUHAIT_CHOIX: "Choisis un souhait et un horizon de la liste.",
   ENT_SOUHAIT_LONG: "Un de tes textes est trop long. Raccourcis-le.",
+  ENT_MESURE_MODE: "Choisis un mode de mesure de la liste : Chiffré, Par étapes ou Qualitatif.",
+  ENT_MESURE_CIBLE: "La cible doit être supérieure à 0 pour un objectif chiffré. Corrige la cible ou choisis un autre mode de mesure.",
+  ENT_MESURE_UNITE: "Choisis l'unité de la cible : €, %, nombre ou jours.",
+  ENT_MESURE_ETAPES: "Un objectif par étapes a 3 à 5 étapes, chacune avec un nom de 100 caractères au plus.",
+  ENT_AVANCEMENT_REALISE: "Saisis la valeur réalisée : un nombre supérieur ou égal à 0.",
+  ENT_AVANCEMENT_ETAPES: "Une des étapes cochées n'existe pas. Recharge la page puis réessaie.",
+  ENT_AVANCEMENT_NIVEAU: "Choisis un niveau d'avancement : 0, 25, 50, 75 ou 100 %.",
+  ENT_AVANCEMENT_COMMENTAIRE: "Ajoute un commentaire : il est obligatoire pour un avancement qualitatif.",
+  ENT_AVANCEMENT_MANAGER: "Pour un objectif qualitatif, c'est ton manager qui indique l'avancement.",
+  ENT_AVANCEMENT_AUCUNE: "Il n'y a plus de mise à jour en attente pour cet objectif.",
+  ENT_AVANCEMENT_MOTIF: "Indique le motif du refus (500 caractères au plus) : la personne le verra.",
+  ENT_AVANCEMENT_DECISION: "Choisis Valider ou Refuser.",
   ENT_CLOTURE_PASSEE: "La date de clôture ne peut pas être avant aujourd'hui.",
 };
 export const texteCode = (code: string, extra: Extra = {}): string => {
