@@ -43,7 +43,6 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
   return (
     <section className={s.pile} aria-labelledby="titre-calendrier" id="calendrier">
       <h2 id="titre-calendrier">{ECRAN.calendrierTitre}</h2>
-      {peutPoser && <p className="texte-2">{ECRAN.calendrierAide}</p>}
       <div className={s.vues} role="tablist" aria-label={ECRAN.vueEtiquette}>
         {VUES.map((v, i) => (
           <button
