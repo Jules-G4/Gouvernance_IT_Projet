@@ -25,7 +25,7 @@ export async function enregistrerCddOffre(ctx: CtxRec, offreId: unknown, brut: R
   if (o.offre.typeContrat !== "CDD") return echec("REC_CDD_CONTRAT");
   const c = validerCdd(lireSaisieCdd(brut));
   if (!c.valeurs) return echec("REC_VALIDATION", { champs: c.erreurs, message: "Corrige les champs signalés." });
-  // D-427 : le RH ne choisit qu'un salarié actif de la liste (relu côté serveur)
+  // D-428 : le RH ne choisit qu'un salarié actif de la liste (relu côté serveur)
   if (c.valeurs.salarie_remplace != null && !(await salarieAutorise(ctx, c.valeurs.salarie_remplace))) return echec("REC_VALIDATION", { champs: { cddSalarie: "Choisis un salarié actif dans la liste." }, message: "Corrige les champs signalés." });
   const r = await rpc("rec_cdd_offre_ecrire", { p_offre: o.offre.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_cdd: c.valeurs });
   return r.ok ? { statut: "ok", avertissements: c.avertissements } : echec(String(r.code));

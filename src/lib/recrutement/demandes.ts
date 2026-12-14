@@ -21,7 +21,7 @@ export interface DemandeVue {
   /** RH seulement : le manager qui a déposé la demande. */ managerNom: string | null;
   /** D-424 : offre rédigée par le manager (profil, compétences, questions), visible du manager auteur et du RH. */ proposition: PropositionOffre | null;
 }
-export interface CddVue { motif: string; dateDebut: string; dateFin: string | null; precision: string | null; /** D-427 : salarié remplacé (identifiant, nom) pour un motif de remplacement. */ salarieId?: number | null; salarieNom?: string | null }
+export interface CddVue { motif: string; dateDebut: string; dateFin: string | null; precision: string | null; /** D-428 : salarié remplacé (identifiant, nom) pour un motif de remplacement. */ salarieId?: number | null; salarieNom?: string | null }
 export interface SaisieDemande { intitule: string; codeService: string; nbPostes: string; typeContrat: string; justification: string }
 
 const estManager = (ctx: CtxRec) => ctx.moi.profil === "MANAGER" && ctx.vue === "manager";
@@ -51,7 +51,7 @@ export async function creerDemande(ctx: CtxRec, brut: unknown): Promise<{ statut
   if (!estManager(ctx)) { await tracerRefus(ctx, "demande_creer:reserve_manager", null, null); return refuse; }
   const r = validerDemande(brut && typeof brut === "object" ? (brut as Record<string, unknown>) : {});
   if (!r.ok) return echec("REC_DEMANDE_VALEUR", { champs: r.champs, message: "Corrige les champs signalés." });
-  // D-427 : le salarié remplacé doit faire partie de l'équipe du manager (relu côté serveur, jamais le seul filtre d'affichage)
+  // D-428 : le salarié remplacé doit faire partie de l'équipe du manager (relu côté serveur, jamais le seul filtre d'affichage)
   if (r.cdd?.salarie_remplace != null && !(await salarieAutorise(ctx, r.cdd.salarie_remplace))) { await tracerRefus(ctx, "demande_creer:salarie_hors_equipe", null, null); return echec("REC_DEMANDE_VALEUR", { champs: { cddSalarie: "Choisis un salarié de ton équipe dans la liste." }, message: "Corrige les champs signalés." }); }
   // D-424 : proposition d'offre du manager (facultative), contrôlée avant toute écriture
   const prop = validerProposition((brut as Record<string, unknown> | null)?.proposition);

@@ -113,7 +113,7 @@ describe("D-327 : fonctions SQL (PGlite, toutes les migrations)", () => {
     await expect(db.query("insert into cdd_informations (offre_id, motif, date_debut, date_fin) select id, 'ACCROISSEMENT', '2027-02-01', '2027-01-01' from offres_emploi limit 1")).rejects.toThrow();
   });
 
-  it("RG-REC-139 bis (D-427) : motif de remplacement sans salarié refusé par la base ; le salarié suit la demande vers l'offre", async () => {
+  it("RG-REC-139 bis (D-428) : motif de remplacement sans salarié refusé par la base ; le salarié suit la demande vers l'offre", async () => {
     const sans = { ...CDD, salarie_remplace: null };
     expect((await fn("select rec_demande_creer_cdd(1002, 'Manager', $1::jsonb, $2::jsonb) as r", [JSON.stringify(V), JSON.stringify(sans)])).code).toBe("REC_CDD_SALARIE");
     const id = await creer();
@@ -124,7 +124,7 @@ describe("D-327 : fonctions SQL (PGlite, toutes les migrations)", () => {
   });
 });
 
-describe("RG-REC-139 bis (D-427) : salarié remplacé, règle pure", () => {
+describe("RG-REC-139 bis (D-428) : salarié remplacé, règle pure", () => {
   const base = { dateDebut: "2027-02-01", dateFin: "", precision: "Comptable" };
   it("obligatoire pour les trois motifs de remplacement d'un salarié", () => {
     for (const motif of ["REMPL_ABSENCE", "REMPL_TEMPS_PARTIEL", "REMPL_SUSPENSION"]) {

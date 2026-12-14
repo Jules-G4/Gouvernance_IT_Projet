@@ -34,7 +34,7 @@ interface Props {
   fourchette?: { min: number | null; max: number | null };
   /** D-327, D-422 : motif légal du CDD, saisi dans le formulaire (juste après le type de contrat) et visible pour un CDD seulement. */
   cdd?: CddVue | null;
-  /** D-427 : salariés proposables comme « salarié remplacé » (RH : tous les actifs). */
+  /** D-428 : salariés proposables comme « salarié remplacé » (RH : tous les actifs). */
   salaries?: { id: number; libelle: string }[];
   /** Date de clôture : seule modification possible hors brouillon avec les autres champs (RG-REC-03 pt 4). */
 }

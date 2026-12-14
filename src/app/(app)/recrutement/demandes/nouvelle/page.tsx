@@ -1,5 +1,5 @@
 /**
- * D-428 : page « Faire une demande de recrutement » (manager, vue manager). Contient seulement le formulaire de création ; le tableau des demandes reste sur /recrutement/demandes.
+ * D-429 : page « Faire une demande de recrutement » (manager, vue manager). Contient seulement le formulaire de création ; le tableau des demandes reste sur /recrutement/demandes.
  * Tout autre rôle ou vue reçoit le refus habituel. La liste des salariés remplaçables (équipe du manager) est calculée par le serveur.
  */
 import type { Metadata } from "next";

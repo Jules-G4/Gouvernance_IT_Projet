@@ -1,5 +1,5 @@
 /**
- * RG-REC-139 bis (D-427) : salariés proposables comme « salarié remplacé » : équipe du manager (ligne hiérarchique), tous les actifs pour le RH, rien pour les autres.
+ * RG-REC-139 bis (D-428) : salariés proposables comme « salarié remplacé » : équipe du manager (ligne hiérarchique), tous les actifs pour le RH, rien pour les autres.
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -20,7 +20,7 @@ import { salariesRemplacables, salarieAutorise } from "../src/lib/recrutement/sa
 
 const ctx = (o: Record<string, unknown>) => ({ moi: { id: 1, profil: "MANAGER", prenom: "Eva", nom: "BOSS" }, vue: "manager", dateRef: "2026-12-14", libelle: "Eva BOSS", estRh: false, ...o }) as never;
 
-describe("D-427 salariés remplaçables", () => {
+describe("D-428 salariés remplaçables", () => {
   it("manager : sa ligne hiérarchique active (directs et indirects), ni lui-même, ni un inactif, ni un autre service", async () => {
     expect((await salariesRemplacables(ctx({}))).map((x) => x.id)).toEqual([2, 3]);
     expect(await salarieAutorise(ctx({}), 5)).toBe(false);

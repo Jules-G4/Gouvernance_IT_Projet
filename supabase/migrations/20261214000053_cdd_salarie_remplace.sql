@@ -1,4 +1,4 @@
--- D-427 (RG-REC-139 bis) : salarié remplacé d'un CDD de remplacement (choisi dans une liste limitée à l'équipe du manager). Fichier IDEMPOTENT.
+-- D-428 (RG-REC-139 bis) : salarié remplacé d'un CDD de remplacement (choisi dans une liste limitée à l'équipe du manager). Fichier IDEMPOTENT.
 -- Stocké dans cdd_informations (table séparée, RLS fermée : jamais visible des candidats). Copié de la demande vers l'offre par le trigger existant.
 alter table public.cdd_informations add column if not exists salarie_remplace integer references public.collaborateurs(id_collaborateur);
 

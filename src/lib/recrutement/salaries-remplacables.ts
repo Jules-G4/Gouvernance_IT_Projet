@@ -1,5 +1,5 @@
 /**
- * D-427 (RG-REC-139 bis) : salariés que l'on peut désigner comme « salarié remplacé » d'un CDD de remplacement. SERVEUR UNIQUEMENT.
+ * D-428 (RG-REC-139 bis) : salariés que l'on peut désigner comme « salarié remplacé » d'un CDD de remplacement. SERVEUR UNIQUEMENT.
  * Manager (vue manager) : sa ligne hiérarchique (directs et indirects, D-006), actifs, hors lui-même ; RH (vue RH) : tous les salariés actifs.
  * Autre rôle ou vue : liste vide. Le périmètre vient de la session ; le navigateur n'envoie qu'un identifiant, revérifié ici avant toute écriture.
  */

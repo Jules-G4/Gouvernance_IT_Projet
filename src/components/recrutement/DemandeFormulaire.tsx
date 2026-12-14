@@ -1,6 +1,6 @@
 "use client";
 /**
- * D-244, D-424, D-427, D-428 : formulaire de dépôt d'une demande de recrutement (manager), sur sa propre page (« Faire une demande » depuis le tableau des demandes).
+ * D-244, D-424, D-428, D-429 : formulaire de dépôt d'une demande de recrutement (manager), sur sa propre page (« Faire une demande » depuis le tableau des demandes).
  * Il ne contient que la création ; après l'envoi, retour au tableau avec un message de confirmation. Le navigateur n'envoie que ses choix ; le serveur contrôle tout.
  * RG-REC-DEM-01, 05 ; RG-REC-139 bis (salarié remplacé choisi dans l'équipe du manager).
  */
@@ -18,7 +18,7 @@ const VIDE = { intitule: "", codeService: "", nbPostes: "1", typeContrat: "", ju
 const PROP_VIDE = { description: "", profil: "", competences: "" };
 const ERREUR_RESEAU = "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie.";
 
-export default function DemandeFormulaire({ salaries }: { /** D-427 : équipe du manager, calculée par le serveur. */ salaries: { id: number; libelle: string }[] }) {
+export default function DemandeFormulaire({ salaries }: { /** D-428 : équipe du manager, calculée par le serveur. */ salaries: { id: number; libelle: string }[] }) {
   const routeur = useRouter();
   const [v, setV] = useState(VIDE);
   const [prop, setProp] = useState(PROP_VIDE); // D-424 : offre rédigée par le manager (facultative)

@@ -6,10 +6,10 @@
 import { Champ, Selecteur, ZoneTexte, Banniere } from "@/components/ui/base";
 import { MOTIFS_CDD, motifCdd, validerCdd } from "@/lib/recrutement/cdd-regles";
 
-export interface ValeursChampsCdd { cddMotif: string; cddDateDebut: string; cddDateFin: string; cddPrecision: string; /** D-427 : identifiant du salarié remplacé (liste déroulante). */ cddSalarie: string }
+export interface ValeursChampsCdd { cddMotif: string; cddDateDebut: string; cddDateFin: string; cddPrecision: string; /** D-428 : identifiant du salarié remplacé (liste déroulante). */ cddSalarie: string }
 export const CDD_VIDE: ValeursChampsCdd = { cddMotif: "", cddDateDebut: "", cddDateFin: "", cddPrecision: "", cddSalarie: "" };
 
-export default function ChampsCdd({ v, onChange, erreurs, prefixe, salaries = [] }: { v: ValeursChampsCdd; onChange: (k: keyof ValeursChampsCdd, val: string) => void; erreurs: Record<string, string>; prefixe: string; /** D-427 : salariés proposables (équipe du manager, ou tous pour le RH), calculés par le serveur. */ salaries?: { id: number; libelle: string }[] }) {
+export default function ChampsCdd({ v, onChange, erreurs, prefixe, salaries = [] }: { v: ValeursChampsCdd; onChange: (k: keyof ValeursChampsCdd, val: string) => void; erreurs: Record<string, string>; prefixe: string; /** D-428 : salariés proposables (équipe du manager, ou tous pour le RH), calculés par le serveur. */ salaries?: { id: number; libelle: string }[] }) {
   const m = motifCdd(v.cddMotif);
   const avert = v.cddMotif && v.cddDateDebut && v.cddDateFin ? validerCdd({ motif: v.cddMotif, dateDebut: v.cddDateDebut, dateFin: v.cddDateFin, precision: v.cddPrecision, salarie: v.cddSalarie }).avertissements : [];
   return (

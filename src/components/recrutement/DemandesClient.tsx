@@ -18,7 +18,7 @@ import s from "./recrutement.module.css";
 const TON: Record<DemandeVue["statut"], Statut> = { en_attente: "attention", acceptee: "succes", refusee: "erreur", annulee: "neutre" };
 const ERREUR_RESEAU = "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie.";
 
-export default function DemandesClient({ rh, demandes, offresReliables = [], envoyee = false }: { rh: boolean; /** D-428 : arrivée après l'envoi d'une demande (message de confirmation). */ envoyee?: boolean; demandes: DemandeVue[]; /** D-252 : offres que le RH peut relier à une demande. */ offresReliables?: OffreReliable[] }) {
+export default function DemandesClient({ rh, demandes, offresReliables = [], envoyee = false }: { rh: boolean; /** D-429 : arrivée après l'envoi d'une demande (message de confirmation). */ envoyee?: boolean; demandes: DemandeVue[]; /** D-252 : offres que le RH peut relier à une demande. */ offresReliables?: OffreReliable[] }) {
   const routeur = useRouter();
   const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(envoyee ? { type: "succes", texte: "Ta demande est envoyée au service RH." } : null);
   const [occupe, setOccupe] = useState(false);

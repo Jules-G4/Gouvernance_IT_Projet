@@ -13,7 +13,7 @@ export interface MotifCdd {
   /** La précision est obligatoire (L1242-12 : nom et qualification du salarié remplacé…). */ precisionObligatoire: boolean;
   /** Question posée dans le champ « précision ». */ aide: string;
   /** Durée maximale en mois signalée (L1242-8), sinon null. */ dureeMaxMois: number | null;
-  /** D-427 : motif de remplacement d'un SALARIÉ de l'entreprise : le salarié remplacé se choisit dans une liste (obligatoire). */ remplaceSalarie?: boolean;
+  /** D-428 : motif de remplacement d'un SALARIÉ de l'entreprise : le salarié remplacé se choisit dans une liste (obligatoire). */ remplaceSalarie?: boolean;
 }
 
 const REMPL = "Nom et qualification du salarié remplacé (ou poste, si la personne ne doit pas être nommée dans la demande).";
@@ -37,7 +37,7 @@ export const MOTIFS_CDD: readonly MotifCdd[] = [
 export const CODES_MOTIF_CDD = MOTIFS_CDD.map((m) => m.code);
 export const motifCdd = (code: string | null | undefined): MotifCdd | null => MOTIFS_CDD.find((m) => m.code === code) ?? null;
 
-export interface SaisieCdd { motif: string; dateDebut: string; dateFin: string; precision: string; /** D-427 : identifiant du salarié remplacé (liste déroulante). */ salarie?: string }
+export interface SaisieCdd { motif: string; dateDebut: string; dateFin: string; precision: string; /** D-428 : identifiant du salarié remplacé (liste déroulante). */ salarie?: string }
 export interface ValeursCdd { motif: string; date_debut: string; date_fin: string; precision: string; salarie_remplace: number | null }
 
 export const lireSaisieCdd = (b: Record<string, unknown>): SaisieCdd => {
@@ -62,7 +62,7 @@ export function validerCdd(s: SaisieCdd): { erreurs: Record<string, string>; ave
   if (s.dateFin && !estDateIso(s.dateFin)) e.cddDateFin = "La date de fin n'est pas une date valide.";
   else if (s.dateFin && !e.cddDateDebut && s.dateFin < s.dateDebut) e.cddDateFin = "La date de fin doit être le jour du début ou après.";
   else if (!s.dateFin && m && !m.termeImprecis) e.cddDateFin = "Ce motif impose une date de fin précise (art. L1242-7). Saisis-la.";
-  // D-427 (RG-REC-139 bis) : pour un remplacement de salarié, le salarié remplacé est choisi dans la liste (le serveur revérifie son appartenance à l'équipe)
+  // D-428 (RG-REC-139 bis) : pour un remplacement de salarié, le salarié remplacé est choisi dans la liste (le serveur revérifie son appartenance à l'équipe)
   if (m?.remplaceSalarie && !/^[1-9]\d{0,9}$/.test(s.salarie ?? "")) e.cddSalarie = "Choisis le salarié remplacé dans la liste.";
   if (s.precision.length > 255) e.cddPrecision = "La précision fait 255 caractères au plus.";
   else if (/^[=+\-@]/.test(s.precision)) e.cddPrecision = "Ce texte ne peut pas commencer par =, +, - ou @. Retire ce caractère.";

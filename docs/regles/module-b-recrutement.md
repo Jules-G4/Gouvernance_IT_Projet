@@ -1332,7 +1332,7 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 **Simplification assumée** : pas de modification de la proposition après dépôt.
 
 ### RG-REC-139 bis — Salarié remplacé d'un CDD de remplacement
-**Statut** : Validée (demande d'Elsa PAYAN du 14/12/2026, D-427)
+**Statut** : Validée (demande d'Elsa PAYAN du 14/12/2026, D-428)
 **Source** : Code du travail L1242-2 1° a, b, c et L1242-12 (le contrat mentionne le salarié remplacé)
 **Règle** : (1) Pour les motifs « remplacement d'un salarié absent », « passé provisoirement à temps partiel » et « dont le contrat est suspendu », le salarié remplacé est **obligatoire** et se choisit dans une liste déroulante. (2) Manager (vue manager) : seuls les salariés **actifs de sa ligne hiérarchique** (D-006), hors lui-même ; RH (vue RH) : tous les salariés actifs. (3) Le serveur revérifie l'appartenance avant toute écriture ; la base refuse ces motifs sans salarié. (4) Le salarié est repris de la demande vers l'offre, affiché au RH et dans le PDF de contrat, **jamais** aux candidats. (5) La précision du motif porte la qualification du salarié remplacé.
 **Rôles concernés** : MANAGER (choix dans son équipe), RH_ADMIN (choix, lecture)

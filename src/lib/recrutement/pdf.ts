@@ -148,7 +148,7 @@ export interface DonneesOffreContrat {
   /** Durée maximale légale de la période d'essai (CDI), ou mention « selon le contrat » / « sans objet ». */ essai: string;
   /** Délai de réponse saisi dans le suivi de l'offre (AAAA-MM-JJ), sinon null : zone à compléter. */ delaiReponse: string | null;
   /** D-334 : conditions saisies avant l'envoi pour signature (rémunération, date d'entrée, lieu) ; absentes = zones à compléter à la main (S-REC-30). */ conditions?: { remuneration: string; dateEntree: string; lieu: string } | null;
-  /** D-327 : motif légal, dates et précision du CDD (déjà mis en phrases), sinon null. Absent pour un autre contrat. */ cdd?: { motif: string; dates: string; precision: string | null; /** D-427 : salarié remplacé (motif de remplacement). */ salarie?: string | null } | null;
+  /** D-327 : motif légal, dates et précision du CDD (déjà mis en phrases), sinon null. Absent pour un autre contrat. */ cdd?: { motif: string; dates: string; precision: string | null; /** D-428 : salarié remplacé (motif de remplacement). */ salarie?: string | null } | null;
 }
 
 /** RG-REC-119 point 3 : période d'essai affichée (aucune date : l'arrivée n'est pas encore fixée). */
