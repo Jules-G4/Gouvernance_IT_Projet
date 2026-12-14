@@ -54,14 +54,33 @@ export async function actionReafficherTaches(): Promise<ReponseTache> {
 
 /** D-324 (idée 26) : lignes de la cloche, relues dans la carte « À faire maintenant » de la personne connectée (mêmes droits, mêmes masques). */
 export type LigneCloche = { id: string; texte: string; href: string; libelle: string; attention: boolean; information: boolean };
-export async function actionNotifications(): Promise<{ statut: "ok"; lignes: LigneCloche[] } | { statut: "refus" } | { statut: "erreur" }> {
+const PLAFOND_CLOCHE = 12;
+export async function actionNotifications(): Promise<{ statut: "ok"; lignes: LigneCloche[]; masquees?: number } | { statut: "refus" } | { statut: "erreur" }> {
   try {
     const c = await contexteAbsences();
     if (c.etat !== "actif") return { statut: "refus" };
     const carte = await chargerCarte(undefined, true, true);
     if (!carte || carte.etat === "panne") return { statut: "erreur" };
-    if (carte.etat === "a_jour") return { statut: "ok", lignes: [] };
-    return { statut: "ok", lignes: carte.lignes.slice(0, 12).map((l) => ({ id: l.id, texte: l.texte, href: l.lien.href, libelle: l.lien.libelle, attention: !!l.attention, information: !!l.information })) };
+    if (carte.etat === "a_jour") return { statut: "ok", lignes: [], masquees: carte.masquees };
+    return { statut: "ok", masquees: carte.masquees, lignes: carte.lignes.slice(0, PLAFOND_CLOCHE).map((l) => ({ id: l.id, texte: l.texte, href: l.lien.href, libelle: l.lien.libelle, attention: !!l.attention, information: !!l.information })) };
+  } catch {
+    return { statut: "erreur" };
+  }
+}
+
+/**
+ * D-425 : « Tout marquer comme fait » dans la cloche. Mêmes règles que « C'est fait » (RG-GTA-150) : seules les lignes que la cloche affiche
+ * (recalculées ici pour cette personne et cette vue) sont masquées, jamais la donnée métier ni la tâche réelle ; elles reviennent dès qu'il y a du nouveau.
+ */
+export async function actionMasquerNotifications(): Promise<ReponseTache> {
+  try {
+    const c = await contexteAbsences();
+    if (c.etat !== "actif") return { statut: "refus" };
+    const [carte, toutes] = await Promise.all([chargerCarte(undefined, true, true), lignesDeLaCarte()]);
+    if (!carte || carte.etat !== "lignes" || !toutes) return { statut: "erreur" };
+    const nombres = new Map(toutes.map((l) => [l.id, l.nombre ?? null]));
+    const oks = await Promise.all(carte.lignes.slice(0, PLAFOND_CLOCHE).filter((l) => estIdTache(l.id)).map((l) => masquer(c.ctx.moi.id, c.ctx.vue, l.id, nombres.get(l.id) ?? null)));
+    return oks.every(Boolean) ? { statut: "ok" } : { statut: "erreur" };
   } catch {
     return { statut: "erreur" };
   }

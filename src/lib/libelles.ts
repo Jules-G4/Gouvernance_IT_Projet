@@ -1043,6 +1043,14 @@ export const FAIRE = {
   aideCase: "Coche une tâche pour masquer ce rappel de ton accueil : le dossier concerné n'est pas modifié. Le rappel revient dès qu'il y a du nouveau.",
   masquees: (n: number) => `${n} ${pluriel(n, "tâche masquée", "tâches masquées")}. Elles reviennent dès qu'il y a du nouveau.`,
   reafficher: "Tout réafficher",
+  // D-425 : nettoyer la cloche (masquer = « C'est fait », sans toucher au dossier)
+  cloche: {
+    masquer: (t: string) => `Masquer la notification : ${t}`,
+    toutMasquer: "Tout marquer comme fait",
+    reafficher: (n: number) => `${n} ${n > 1 ? "masquées" : "masquée"} · Tout réafficher`,
+    erreur: "Oups, impossible de masquer pour l'instant. Réessaie dans un instant.",
+    aide: "Masquer ne supprime rien : le dossier reste à traiter. Le rappel revient s'il y a du nouveau.",
+  },
   reporter: (texte: string) => `Reporter à demain : « ${texte} »`,
   erreurReporter: "Oups, la tâche n'a pas pu être reportée. Réessaie dans un instant.",
   erreurMasquer: "Oups, la tâche n'a pas pu être masquée. Réessaie dans un instant.",

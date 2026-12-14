@@ -5,8 +5,10 @@
  */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { actionNotifications, type LigneCloche } from "@/app/(app)/accueil/actions";
+import { actionMasquerNotifications, actionMasquerTache, actionNotifications, actionReafficherTaches, type LigneCloche } from "@/app/(app)/accueil/actions";
+import { Bouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
+import { FAIRE } from "@/lib/libelles";
 import s from "./coquille.module.css";
 
 const CLE = "jules-cloche";
@@ -15,6 +17,9 @@ const DUREE_MS = 3 * 60 * 1000;
 export default function Cloche() {
   const [lignes, setLignes] = useState<LigneCloche[] | null>(null);
   const [ouvert, setOuvert] = useState(false);
+  const [masquees, setMasquees] = useState(0);
+  const [erreur, setErreur] = useState(false);
+  const [enCours, setEnCours] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
 
   async function charger(force = false) {
@@ -25,6 +30,7 @@ export default function Cloche() {
     const r = await actionNotifications();
     if (r.statut !== "ok") return;
     setLignes(r.lignes);
+    setMasquees(r.masquees ?? 0);
     try { sessionStorage.setItem(CLE, JSON.stringify({ t: Date.now(), l: r.lignes })); } catch { /* stockage plein ou refusé */ }
   }
 
@@ -41,9 +47,28 @@ export default function Cloche() {
     return () => { document.removeEventListener("mousedown", clic); document.removeEventListener("keydown", touche); };
   }, [ouvert]);
 
+  /** D-425 : masque (« C'est fait », RG-GTA-150) une ligne ou toutes ; l'état affiché suit le serveur, le cache de l'onglet est relu. */
+  async function agir(f: () => Promise<{ statut: string }>) {
+    setErreur(false); setEnCours(true);
+    try {
+      const r = await f();
+      if (r.statut !== "ok") setErreur(true);
+      else { try { sessionStorage.removeItem(CLE); } catch { /* sans effet */ } await charger(true); }
+    } catch { setErreur(true); }
+    setEnCours(false);
+  }
+
   if (lignes === null) return null;
   const actions = lignes.filter((l) => !l.information);
   const infos = lignes.filter((l) => l.information);
+  const ligne = (l: LigneCloche) => (
+    <li key={l.id} className={s.clocheLigne}>
+      <Link href={l.href} onClick={() => setOuvert(false)}>{l.texte}</Link>
+      <button type="button" className={s.clocheMasquer} disabled={enCours} aria-label={FAIRE.cloche.masquer(l.texte)} title="Masquer (c'est fait)" onClick={() => void agir(() => actionMasquerTache(l.id))}>
+        <Icone nom="croix" taille={16} />
+      </button>
+    </li>
+  );
   return (
     <div className={s.cloche} ref={racine}>
       <button type="button" className={s.clocheBouton} aria-expanded={ouvert} aria-haspopup="true" aria-controls="cloche-liste"
@@ -56,9 +81,17 @@ export default function Cloche() {
         <div id="cloche-liste" className={s.clocheListe} role="region" aria-label="Notifications">
           {lignes.length === 0 && <p className="legende">Tout est à jour.</p>}
           {actions.length > 0 && <p className={s.clocheTitre}>À faire</p>}
-          <ul>{actions.map((l) => <li key={l.id}><Link href={l.href} onClick={() => setOuvert(false)}>{l.texte}</Link></li>)}</ul>
+          <ul>{actions.map(ligne)}</ul>
           {infos.length > 0 && <p className={s.clocheTitre}>En cours</p>}
-          <ul>{infos.map((l) => <li key={l.id}><Link href={l.href} onClick={() => setOuvert(false)}>{l.texte}</Link></li>)}</ul>
+          <ul>{infos.map(ligne)}</ul>
+          {erreur && <p role="alert" className="legende">{FAIRE.cloche.erreur}</p>}
+          {(lignes.length > 0 || masquees > 0) && (
+            <div className={s.clochePied}>
+              {lignes.length > 0 && <Bouton variante="secondaire" compact enCours={enCours} onClick={() => void agir(actionMasquerNotifications)}>{FAIRE.cloche.toutMasquer}</Bouton>}
+              {masquees > 0 && <Bouton variante="discret" compact enCours={enCours} onClick={() => void agir(actionReafficherTaches)}>{FAIRE.cloche.reafficher(masquees)}</Bouton>}
+              {lignes.length > 0 && <p className="legende">{FAIRE.cloche.aide}</p>}
+            </div>
+          )}
         </div>
       )}
     </div>
