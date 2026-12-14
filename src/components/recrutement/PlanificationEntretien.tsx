@@ -10,7 +10,7 @@ import { dateFr } from "@/lib/recrutement/regles";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 import type { PersonneChoix } from "@/lib/recrutement/offres";
 import { DUREES, TYPES_ENTRETIEN } from "@/lib/recrutement/regles";
-import { chevauche } from "@/lib/recrutement/evenements-calendrier-regles";
+import { chevauche, decouperLibelle, evaluerDisponibilite, heureFin } from "@/lib/recrutement/evenements-calendrier-regles";
 import s from "./recrutement.module.css";
 import f from "./filtres.module.css";
 import ListeSuggestions, { clavierSuggestions, proprietesCombobox } from "./ListeSuggestions";
@@ -141,19 +141,40 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial, dejaPa
           {DUREES.map((d) => <option key={d} value={d}>{d} minutes</option>)}
         </Selecteur>
         {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}
-        {agenda && (
-          <section className={s.blocFiche} aria-label="Mon agenda du jour">
-            <h4>Mon agenda du {dateFr(agenda.jour)}</h4>
-            {agenda.lignes.length === 0 ? <p className="legende">Rien de prévu ce jour-là : tu es disponible.</p> : (
-              <ul>
-                {agenda.lignes.map((l, i) => {
-                  const conflit = v.heure !== "" && chevauche(v.heure, Number(v.duree) || 45, l);
-                  return <li key={i}>{l.heure} ({l.dureeMinutes} min) · {l.libelle}{conflit && <strong> : chevauche le créneau choisi</strong>}</li>;
-                })}
-              </ul>
-            )}
-          </section>
-        )}
+        {agenda && (() => {
+          const duree = Number(v.duree) || 45;
+          const dispo = evaluerDisponibilite(v.heure, duree, agenda.lignes);
+          return (
+            <section className={s.blocFiche} aria-label="Mon agenda du jour">
+              <h4>Mon agenda du {dateFr(agenda.jour)}</h4>
+              {/* D-203 : état de disponibilité du créneau choisi, annoncé à chaque changement de date, d'heure ou de durée */}
+              <div aria-live="polite" aria-atomic="true">
+                {dispo.etat === "dispo" && <Banniere statut="succes"><p><strong>Tu es dispo</strong> de {v.heure} à {heureFin(v.heure, duree)}.</p></Banniere>}
+                {dispo.etat === "pas_dispo" && (
+                  <Banniere statut="attention">
+                    <p><strong>Tu n&apos;es pas dispo</strong> de {v.heure} à {heureFin(v.heure, duree)}.</p>
+                    {dispo.conflits.map((c, i) => { const d = decouperLibelle(c.libelle, c.genre); return <p key={i}>Chevauche {c.heure}-{c.fin} · {d.nature ? `${d.nature} : ` : ""}{d.objet}</p>; })}
+                  </Banniere>
+                )}
+                {dispo.etat === "incomplet" && <p className="legende">Choisis une heure de début pour voir si tu es dispo.</p>}
+              </div>
+              {agenda.lignes.length === 0 ? <p className="legende">Rien de prévu ce jour-là.</p> : (
+                <ul className={s.agendaJour}>
+                  {agenda.lignes.map((l, i) => {
+                    const conflit = dispo.etat === "pas_dispo" && chevauche(v.heure, duree, l);
+                    const d = decouperLibelle(l.libelle, l.genre);
+                    return (
+                      <li key={i} className={conflit ? s.agendaConflit : undefined}>
+                        <span className={s.agendaHeure}>{l.heure} – {heureFin(l.heure, l.dureeMinutes)}</span>
+                        <span className={s.agendaObjet}>{d.objet}{d.nature && <> <Badge statut="neutre" icone={null}>{d.nature}</Badge></>}{!d.nature && l.genre === "evenement" && <> <Badge statut="neutre" icone={null}>Événement</Badge></>}{conflit && <strong> · chevauche ton créneau</strong>}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          );
+        })()}
         <div className={s.pile}>
           {(() => {
             const options: Suggestion[] = personnes.map((p) => ({ groupe: p.service || "Collaborateur", valeur: String(p.id), libelle: `${p.prenom} ${p.nom} (${p.service})` }));
