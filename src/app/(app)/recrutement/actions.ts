@@ -319,8 +319,14 @@ export async function actionRepondreQuestionnaire(reponses: number[], commentair
 }
 
 /** D-322 : cooptation (collaborateur) et traitement (RH). Le navigateur n'envoie que l'offre, la personne recommandée et son choix. */
-export async function actionRecommander(offreId: string, brut: Record<string, unknown>) {
-  return avecCtx((ctx) => recommander(ctx, offreId, brut));
+export async function actionRecommander(offreId: string, formData: FormData) {
+  const brut: Record<string, unknown> = {};
+  for (const c of ["prenom", "nom", "email", "message"]) { const v = formData.get(c); brut[c] = typeof v === "string" ? v : ""; }
+  brut.accord = formData.get("accord") === "on";
+  // D-419 : CV de la personne recommandée (obligatoire) ; un fichier trop gros n'est pas lu en entier (le serveur le refuse sur sa taille réelle)
+  const f = formData.get("cv");
+  const cv = f instanceof File && f.size > 0 ? { nom: f.name, octets: f.size > 3 * 1024 * 1024 ? new Uint8Array(3 * 1024 * 1024 + 1) : new Uint8Array(await f.arrayBuffer()), competences: typeof formData.get("competences") === "string" ? (formData.get("competences") as string) : null } : null;
+  return avecCtx((ctx) => recommander(ctx, offreId, brut, cv));
 }
 export async function actionTraiterCooptation(id: string, issue: string) {
   return avecCtx((ctx) => traiterCooptation(ctx, id, issue));

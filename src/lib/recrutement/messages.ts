@@ -148,6 +148,7 @@ export const MSG: Record<string, string> = {
   ONB_ENVOI: "Les e-mails n'ont pas pu être envoyés. Rien n'a été modifié : réessaie.",
   ONB_SUPPRESSION: "Les justificatifs n'ont pas pu être supprimés. La DPAE n'est pas enregistrée : réessaie.",
   REC_COMPTE: "Je n'ai pas pu créer le compte de connexion. Rien n'a été créé : tu peux réessayer.",
+  REC_CV_MANQUANT: "Joins le CV de la personne recommandée (PDF, 2 Mo au plus).",
   REC_CV_EXTENSION: "Seuls les fichiers PDF sont acceptés.",
   REC_CV_TAILLE: "Le fichier dépasse 2 Mo. Choisis un PDF plus léger.",
   REC_CV_CONTENU: "Ce fichier n'est pas un vrai PDF. Choisis un autre fichier.",

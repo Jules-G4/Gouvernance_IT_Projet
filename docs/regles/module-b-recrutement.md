@@ -1550,3 +1550,9 @@ Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille termin�
 - **RG-REC-152** (D-420) « Négociation de salaire » est un critère fixe de toute grille d'entretien (réponse libre : montant évoqué, sans appréciation obligatoire). À la création du collaborateur, le salaire est pré-rempli avec le premier montant lu dans ce critère de la grille terminée la plus récente ; c'est une suggestion modifiable, le contrôle du SMIC (RG-REC-50) s'applique inchangé.
 - **RG-REC-131 à 133** : **retirées par D-420** (approbation du salaire par le manager). Plus de contrôle avant « Offre envoyée ».
 - **RG-REC-DEM-02 (D-421)** : pour un CDD, la justification du besoin est reprise du motif et de sa précision (un seul champ saisi).
+
+### RG-REC-COO-05 — CV de la personne recommandée (D-419)
+1. Recommander quelqu'un exige le **CV de la personne** (PDF, 2 Mo au plus, vrai PDF) : sans CV, refus côté serveur avant toute écriture (aucune candidature créée).
+2. Le CV est enregistré avec la candidature en une seule opération ; si l'enregistrement échoue, le fichier est supprimé (pas d'orphelin).
+3. Les compétences détectées dans le CV sont proposées au collaborateur (lecture dans son navigateur), qui peut en retirer ou en ajouter ; seule la liste vérifiée est enregistrée (RG-CAR-22), sinon analyse serveur (RG-REC-80 à 83).
+4. La personne recommandée est informée par le RH (art. 14 RGPD) comme avant ; aucune photo ni pièce d'identité.
