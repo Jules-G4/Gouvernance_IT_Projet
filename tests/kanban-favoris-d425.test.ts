@@ -1,4 +1,4 @@
-// D-424 : filtre « Favoris du manager » du Kanban
+// D-425 : filtre « Favoris du manager » du Kanban
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 const f = readFileSync("src/components/recrutement/KanbanClient.tsx", "utf8");
