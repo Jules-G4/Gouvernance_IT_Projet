@@ -184,3 +184,18 @@
 .panneauListe { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .panneauListe li { display: grid; gap: 0.25rem; }
 @media (max-width: 900px) { .avecPanneau { grid-template-columns: minmax(0, 1fr); } .panneau { position: static; } }
+/* RG-GTA-187 : champ « Autre motif » (saisie + liste déroulante dans le même champ) */
+.combo { position: relative; max-width: 28rem; }
+.comboListe { position: absolute; z-index: 5; left: 0; right: 0; margin: var(--jules-esp-1) 0 0; padding: var(--jules-esp-1) 0; list-style: none; max-height: 18rem; overflow-y: auto; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte); }
+.comboGroupe { padding: var(--jules-esp-2) var(--jules-esp-3) var(--jules-esp-1); font-size: var(--jules-t-md); color: var(--jules-texte-2); font-weight: 600; }
+.comboOption { padding: var(--jules-esp-2) var(--jules-esp-3); min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.comboOption:hover, .comboActif { background: var(--jules-surface-2); }
+.comboOption[aria-selected="true"] { font-weight: 600; }
+.comboVide { padding: var(--jules-esp-2) var(--jules-esp-3); color: var(--jules-texte-2); }
+/* RG-GTA-188 : bloc Solde unique (compteurs + « Voir le détail ») */
+.soldeDetail { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.soldeGrille { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--jules-esp-4); max-width: 38rem; }
+.soldeCompteur { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
+.soldeCompteurTitre { font-weight: var(--jules-poids-action); font-size: var(--jules-t-md); }
+.soldeChiffre { font-family: var(--jules-font-titre); font-weight: var(--jules-poids-chiffre); font-size: var(--jules-t-chiffre); line-height: 1; font-variant-numeric: tabular-nums; }
+.soldeNegatif { color: var(--jules-erreur-texte); }

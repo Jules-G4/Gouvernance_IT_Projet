@@ -13,14 +13,14 @@ import Calendrier from "@/components/absences/Calendrier";
 import s from "@/components/absences/absences.module.css";
 import { Banniere, Bouton, CarteCompteur, Champ, ChampFichier, Choix, GroupeChoix, LienBouton, Carte, EnTetePage, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation, Puces, Toast } from "@/components/ui/interactifs";
-import { calculerDuree, DATE_MIN, joursNonComptes, libelleDuree } from "@/lib/absences/calendrier";
+import { calculerDuree, DATE_MIN, finEffective, joursNonComptes, libelleDuree } from "@/lib/absences/calendrier";
 import { ECRAN, jourComplet, jourCourt } from "@/lib/absences/ecrans";
 import { LIBELLES_TYPES, M, dateFr, nombreJours, soldeTexte } from "@/lib/absences/messages";
-import { circuitRh, controlerEnvoi, typeDeduitSolde, FAMILLES_PARTICULIERES, TYPES_AUTRES_MOTIFS, type TypeAbsence } from "@/lib/absences/regles";
+import { circuitRh, controlerEnvoi, typeDeduitSolde, TYPES_AUTRES_MOTIFS, type TypeAbsence } from "@/lib/absences/regles";
 import type { DonneesPose } from "@/lib/absences/services";
 import { ALT_JULES } from "@/lib/libelles";
 import { actionDeposerArret, actionEnvoyer } from "../actions";
-import { motifsCorrespondants } from "@/lib/absences/recherche-motif";
+import ChampMotif from "@/components/absences/ChampMotif";
 
 type Demi = "journee" | "matin" | "apres_midi";
 
@@ -28,11 +28,12 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   const routeur = useRouter();
   const b = d.brouillon;
   const [type, setType] = useState<TypeAbsence>(b?.type ?? (d.types.includes("CP") ? "CP" : d.types[0]));
-  // RG-GTA-180 : deux onglets, « Courants » (peu de choix) et « Situations particulières » (regroupées par famille)
+  // RG-GTA-187 : motifs courants en puces + champ « Autre motif » (liste groupée par famille, filtrable)
   const particulierDispo = d.types.some((t) => TYPES_AUTRES_MOTIFS.includes(t));
-  const [onglet, setOnglet] = useState<"courants" | "particuliers">(TYPES_AUTRES_MOTIFS.includes(type) ? "particuliers" : "courants");
   const [debut, setDebut] = useState<string>(b?.debut ?? datesInitiales?.debut ?? "");
-  const [fin, setFin] = useState<string>(b?.fin ?? datesInitiales?.fin ?? "");
+  const [finChoisie, setFin] = useState<string>(b?.fin ?? datesInitiales?.fin ?? "");
+  // RG-GTA-189 : un seul jour touché = absence d'un jour (le dernier jour n'est à toucher que pour une période plus longue)
+  const fin = finEffective(debut, finChoisie);
   const [demiOuverte, setDemiOuverte] = useState(Boolean(b && (b.debutApresMidi || b.finAMidi)));
   const [debutApresMidi, setDebutApresMidi] = useState(b?.debutApresMidi ?? false);
   const [finAMidi, setFinAMidi] = useState(b?.finAMidi ?? false);
@@ -45,9 +46,6 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   const [arretSortie, setArretSortie] = useState<"oui" | "non" | "">(ouiNon(b?.arret?.sortieAutorisee));
   // RG-GTA-181 : justificatif d'arrêt déposé dès la saisie (même contrôle serveur que le dépôt depuis le détail, RG-GTA-166)
   const [fichierArret, setFichierArret] = useState<File | null>(null);
-  // RG-GTA-181 : recherche du motif (filtre les seuls types autorisés pour ce contrat)
-  const [recherche, setRecherche] = useState("");
-  const trouves = useMemo(() => motifsCorrespondants(recherche, d.types), [recherche, d.types]);
   const [message, setMessage] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
@@ -219,56 +217,20 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       )}
 
       <div className={s.pileSerree}>
-        {/* RG-GTA-180 : « Courants » en puces (un CP reste à un clic), « Situations particulières » en liste groupée par famille. */}
-        {particulierDispo && recherche.trim() === "" && (
-          <div className={s.vues} role="tablist" aria-label={ECRAN.ongletsTypes}>
-            {(["courants", "particuliers"] as const).map((o) => (
-              <button
-                key={o} type="button" role="tab" id={`onglet-type-${o}`} className={s.vueOnglet} aria-selected={onglet === o}
-                onClick={() => { setOnglet(o); if (o === "courants" && TYPES_AUTRES_MOTIFS.includes(type)) changerType(d.types.includes("CP") ? "CP" : d.types[0]); }}
-              >{o === "courants" ? ECRAN.ongletCourants : ECRAN.ongletParticuliers}</button>
-            ))}
-          </div>
-        )}
-        <Champ
-          id="recherche-motif" type="search" libelle={ECRAN.rechercherMotif} value={recherche} autoComplete="off"
-          aide={ECRAN.rechercherAide} onChange={(e) => setRecherche(e.target.value)}
+        {/* RG-GTA-187 : les motifs courants en puces ; tous les autres dans UN seul champ « Autre motif » (liste déroulante ou saisie). */}
+        <Puces
+          etiquette={ECRAN.typeEtiquette}
+          valeur={type}
+          onChange={changerType}
+          options={d.types.filter((t) => !TYPES_AUTRES_MOTIFS.includes(t)).map((t) => ({ valeur: t, libelle: LIBELLES_TYPES[t] }))}
         />
-        {recherche.trim() !== "" ? (
-          trouves.length === 0 ? <p role="status" className="texte-2">{ECRAN.aucunMotifTrouve}</p> : (
-            <Puces
-              etiquette={ECRAN.typeEtiquette} valeur={type}
-              onChange={(t) => { changerType(t); setRecherche(""); setOnglet(TYPES_AUTRES_MOTIFS.includes(t) ? "particuliers" : "courants"); }}
-              options={trouves.map((t) => ({ valeur: t, libelle: LIBELLES_TYPES[t] }))}
-            />
-          )
-        ) : onglet === "courants" || !particulierDispo ? (
-          <Puces
-            etiquette={ECRAN.typeEtiquette}
-            valeur={type}
-            onChange={changerType}
-            options={d.types.filter((t) => !TYPES_AUTRES_MOTIFS.includes(t)).map((t) => ({ valeur: t, libelle: LIBELLES_TYPES[t] }))}
-          />
-        ) : (
-          <Selecteur
-            id="autre-motif" libelle={ECRAN.autresMotifs} value={TYPES_AUTRES_MOTIFS.includes(type) ? type : ""}
-            onChange={(e) => { if (e.target.value) changerType(e.target.value as TypeAbsence); }}
-          >
-            <option value="">{ECRAN.autreMotifChoisir}</option>
-            {FAMILLES_PARTICULIERES.map((f) => {
-              const dispo = f.types.filter((t) => d.types.includes(t));
-              return dispo.length === 0 ? null : (
-                <optgroup key={f.code} label={f.libelle}>{dispo.map((t) => <option key={t} value={t}>{LIBELLES_TYPES[t]}</option>)}</optgroup>
-              );
-            })}
-          </Selecteur>
-        )}
+        {particulierDispo && <ChampMotif autorises={d.types} valeur={TYPES_AUTRES_MOTIFS.includes(type) ? type : null} onChoisir={changerType} />}
         {d.types.length === 1 && <p className="texte-2">{ECRAN.freelanceAide(d.contrat)}</p>}
       </div>
 
       <Calendrier
         debut={debut as never}
-        fin={fin as never}
+        fin={finChoisie as never}
         premierJour={maladie ? DATE_MIN : d.aujourdhui}
         aujourdhui={d.aujourdhui}
         onChange={changerDates}

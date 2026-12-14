@@ -100,7 +100,7 @@ export interface DepotAbsences {
   /** Structure de l'organisation : aucune donnée sensible (ni salaire, ni naissance, ni solde). */
   personnes(): Promise<PersonneAbs[]>;
   identites(ids: number[]): Promise<Identite[]>;
-  soldes(id: number): Promise<{ cp: number | null; rtt: number | null }>;
+  soldes(id: number): Promise<{ cp: number | null; rtt: number | null; cpN1?: number }>;
   /** Soldes de plusieurs personnes en une seule lecture (tableau de bord : moyenne et alertes, jamais renvoyés individuellement). */
   soldesDe(ids: number[]): Promise<Map<number, { cp: number | null; rtt: number | null }>>;
   demandesDe(idCollaborateur: number): Promise<DemandeLigne[]>;
@@ -462,13 +462,13 @@ export interface LigneMesAbsences {
 export interface MesAbsences {
   statut: "ok";
   contrat: string;
-  soldes: { cp: number | null; rtt: number | null };
+  soldes: { cp: number | null; rtt: number | null; /** RG-GTA-190 : solde de l'année suivante (≤ 0) après congés N+1 pris par anticipation. */ cpN1?: number };
   aVenir: LigneMesAbsences[];
   brouillons: LigneMesAbsences[];
   historique: LigneMesAbsences[];
 }
 
-async function enrichirMesLignes(c: ContexteAbs, demandes: DemandeLigne[], personnes: Map<number, PersonneAbs>, soldes: { cp: number | null; rtt: number | null }): Promise<LigneMesAbsences[]> {
+async function enrichirMesLignes(c: ContexteAbs, demandes: DemandeLigne[], personnes: Map<number, PersonneAbs>, soldes: { cp: number | null; rtt: number | null; cpN1?: number }): Promise<LigneMesAbsences[]> {
   const moi = personnes.get(c.moi.id)!;
   const idsNoms = new Set<number>();
   const valideurs = new Map<string, Valideur>();

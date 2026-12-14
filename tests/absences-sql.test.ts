@@ -298,3 +298,18 @@ describe("Télétravail : double accord en base (D-186, RG-GTA-177)", () => {
     expect(await solde(1009)).toBe(avant);
   });
 });
+
+describe("RG-GTA-190 : congé annuel N+1 pris par anticipation", () => {
+  it("la validation baisse le solde de l'année suivante sans toucher le solde CP ; l'annulation le restitue", async () => {
+    const cp = await solde(1009);
+    const e = await envoi(1009, "CONGE_N1", "2027-11-08", "2027-11-09", { duree: 2 });
+    const id = String(e.id);
+    const v = await decider(id, 1002, "valider", 2);
+    expect(v.ok).toBe(true);
+    expect(await solde(1009, "solde_cp_n1")).toBe(-2);
+    expect(await solde(1009)).toBe(cp);
+    const a = await annuler(id, 1009, "auteur");
+    expect(a.ok).toBe(true);
+    expect(await solde(1009, "solde_cp_n1")).toBe(0);
+  });
+});
