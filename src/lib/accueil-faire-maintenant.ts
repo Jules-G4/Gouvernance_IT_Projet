@@ -157,13 +157,6 @@ export function lignesEntretiensGestion(e: ChiffresEntretiens, ordreATraiter: nu
   return lignes.filter((l): l is LigneFaire => l !== null);
 }
 
-/** D-141, RG-GTA-151 : entretiens de recrutement des 7 prochains jours (CDC §7.4), en une ligne : nombre et date du prochain, aucun nom. */
-export function ligneEntretiensRecrutement(aVenir: { date: string; heure: string }[] | null, ordre: number): LigneFaire | null {
-  if (!aVenir || aVenir.length === 0) return null;
-  const p = [...aVenir].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure))[0];
-  const [, m, j] = p.date.split("-");
-  return { id: "entretiens-recrutement", ordre, nombre: aVenir.length, texte: FAIRE.entretiensRecrutement(aVenir.length, `${j}/${m} à ${p.heure}`), lien: { href: "/recrutement/calendrier", libelle: FAIRE.lienCalendrier } };
-}
 
 /**
  * D-141, RG-GTA-152 : onboarding à clôturer = jour d'arrivée atteint ET (fiche collaborateur pas encore créée OU checklist incomplète).
