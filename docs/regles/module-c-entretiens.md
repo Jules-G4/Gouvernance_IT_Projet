@@ -1056,3 +1056,46 @@ Aucune donnée n'est écrite : le kit est une lecture.
 **Rôles concernés** : RH_ADMIN.
 **Critère d'acceptation** : **Étant donné** un intitulé tenu par une seule personne active, **quand** la RH ouvre le plan, **alors** il figure dans le groupe suggéré et dans « Tous les postes » ; un intitulé tenu par 2 personnes n'est que dans « Tous les postes ».
 **Simplification assumée** : critère unique « titulaire unique » (pas de criticité métier).
+
+## Questions ouvertes du module C — instruction rh-metier (14/12/2026)
+
+Aucune règle « Validée » n'est modifiée. Ces 4 questions sont à trancher par l'équipe ; la réponse sera consignée dans `docs/decisions.md` (prochain numéro libre, à vérifier avec les PR ouvertes).
+
+### Q-ENT-07 — Auto-évaluation du collaborateur avant l'entretien (E-07)
+**Statut de la question** : ouverte. **Source** : CDC §8.2 (le collaborateur ne rédige que le bilan de la section 1 et les souhaits de la section 4 ; les compétences et l'évaluation globale sont au manager) et §8.3 (il ne peut pas modifier les évaluations du manager). Une auto-évaluation notée serait donc un **écart au CDC**, déclencheur de validation humaine.
+**Question** : le collaborateur peut-il, avant l'entretien, se noter lui-même sur les compétences ?
+- **A (recommandée)** : **oui, sans note**, comme aide à la préparation : le collaborateur coche pour chaque compétence « je me sens à l'aise / à développer » avec un commentaire facultatif, visible du manager seulement une fois l'entretien en statut « En cours » ; ces mentions ne modifient ni la note du manager ni l'évaluation globale, et ne sont jamais reprises dans la 9-box. Écart minimal : on enrichit la section 1 (texte libre du collaborateur, déjà prévue) sans créer de note concurrente.
+- **B** : non, on s'en tient strictement au CDC (section 1 libre et section 4). Zéro risque de conformité, mais moins de valeur de dialogue en soutenance.
+- **C** : oui, avec une note de 1 à 5 en miroir de celle du manager. Écart plus fort (deux notes à réconcilier, risque d'ancrage du manager, hausse du volume de règles et de tests).
+**Argumentation** : légalement rien n'impose l'auto-évaluation (l'entretien professionnel, art. L6315-1, impose un échange, pas une grille). A donne l'essentiel de la valeur (préparation, équité de parole) sans toucher à la règle « le collaborateur ne modifie pas les évaluations du manager ».
+**Critère d'acceptation (si A)** : **Étant donné** 1042 sur un entretien « En cours » dont 1046 est l'évaluateur, **quand** 1042 renseigne « à développer » sur une compétence, **alors** 1046 le voit, sa note reste inchangée, et le PDF signé le mentionne dans la section 1 ; **quand** 1042 tente de modifier la note du manager, **alors** refus serveur.
+
+### Q-ENT-08 — Le N+2 voit-il et évalue-t-il ?
+**Source** : D-006 (le manager voit toute sa ligne, directe et indirecte) ; CDC §8 (le MANAGER conduit les entretiens) ; RG-ENT succession (N+2 aveugle).
+**Question** : un manager N+2 peut-il (a) consulter les entretiens de son N-2, (b) en être évaluateur, (c) voir le plan de succession ?
+- **A (recommandée, = comportement actuel)** : **évaluateur = manager direct uniquement** ; le N+2 **consulte** les entretiens signés de sa ligne (D-006) mais **ne voit ni potentiel individuel détaillé ni succession**. Simple, cohérent avec D-006, minimisation des données.
+- **B** : le N+2 devient co-évaluateur (relecture) : valeur de calibrage, mais double validation à gérer, statuts et signature à reprendre : hors périmètre CDC.
+- **C** : le N+2 ne voit rien de ses N-2 : contredit D-006.
+**Argumentation** : l'évaluation reste un acte du supérieur direct ; la visibilité large est déjà actée ; la succession est une donnée RH sensible (finalité, RGPD art. 5.1.c). **Critère** : **étant donné** 1046 manager direct de 1042 et 1020 manager de 1046, **quand** 1020 ouvre l'entretien signé de 1042, **alors** lecture seule ; **quand** il tente de le soumettre ou ouvre `/entretiens/succession`, **alors** refus serveur.
+
+### Q-ENT-09 — Seuil « prêt maintenant » du plan de succession (60 %)
+**Source** : RG-ENT-51 (Proposée). **Question** : le niveau « prêt » est atteint à ≥ 60 % de compétences du poste couvertes ; le seuil est-il le bon ?
+- **A (recommandée)** : **garder 60 %** ; c'est un indicateur d'aide, la RH décide et fixe l'horizon à la main (maintenant / 1-2 ans / 3 ans et plus) : un seuil précis n'a pas de valeur légale, et il est modifiable en une constante.
+- **B** : 75 % (plus sélectif, risque de n'avoir aucun « prêt » avec les compétences du jeu fictif).
+- **C** : seuil paramétrable par la RH (écran supplémentaire : contraire à « moins d'écrans »).
+**Argumentation** : aucune règle légale ; A est la plus simple. **À vérifier avant la soutenance** sur le jeu de démonstration qu'au moins un poste a un « prêt », pour que la démo montre l'écart entre niveaux.
+
+### Q-ENT-10 — Critère « poste clé = titulaire unique » (RG-ENT-65)
+**Source** : RG-ENT-65 (Proposée). **Question** : suggérer d'abord les postes à titulaire unique est-il un bon proxy de criticité ?
+- **A (recommandée)** : **oui comme simple suggestion** (un poste tenu par une seule personne est exposé à un départ) ; la RH reste seule à marquer. Aucune décision automatique, donc pas de profilage au sens RGPD art. 22.
+- **B** : ajouter un second critère (ancienneté du titulaire, départ proche) : plus pertinent mais mobilise des données personnelles supplémentaires (âge, ancienneté) et un risque de discrimination (âge) : déconseillé.
+- **C** : supprimer la suggestion, tous les postes à plat : neutre, mais moins d'aide.
+**Argumentation** : A est minimal, explicable au jury, sans donnée sensible. **Critère** : voir RG-ENT-65.
+
+### Compte rendu rh-metier
+- **Règles créées ou modifiées** : aucune règle ; 4 questions Q-ENT-07 à Q-ENT-10 ajoutées. Les règles Validées sont intactes.
+- **Simplifications** : aucune nouvelle.
+- **À trancher** : les 4 questions ci-dessus (recommandations : A, A, A, A). Q-ENT-07 est un écart au CDC §8.2 : validation explicite requise, consignée dans `docs/decisions.md`.
+- **Vers rgpd-securite** : visibilité de l'auto-évaluation (manager seulement, après passage « En cours », exclue de la 9-box) ; N+2 sans accès à la succession.
+- **Vers ux-ui** : libellés « à l'aise / à développer » et message d'aide sous la section 1.
+- **Vers qa-e2e** : les critères Q-ENT-07 (modification refusée) et Q-ENT-08 (N+2 en lecture seule, succession refusée).
