@@ -65,10 +65,10 @@ export default function FormulairesClient({ modeles }: { modeles: ModeleVue[] })
               nom: m.nom, famille: m.familleLibelle, type: m.typeLibelle, competences: m.nbCompetences, objectifs: m.nbObjectifs, campagnes: m.utilisePar,
               statut: <Badge statut={m.actif ? "succes" : "inactif"}>{m.actif ? "Actif" : "Inactif"}</Badge>,
               actions: (
-                <span className={s.actions}>
-                  <LienBouton href={`/entretiens?onglet=formulaires&modele=${m.id}`} variante="secondaire">{`Ouvrir ${m.nom}`}</LienBouton>
-                  <Bouton variante="discret" compact enCours={occupe} onClick={() => agir(() => actionDupliquerModele(m.id), "Modèle dupliqué : la copie est inactive.")}>{`Dupliquer ${m.nom}`}</Bouton>
-                  <Bouton variante="discret" compact enCours={occupe} onClick={() => agir(() => actionBasculerModele(m.id, !m.actif), m.actif ? "Modèle désactivé." : "Modèle activé.")}>{`${m.actif ? "Désactiver" : "Activer"} ${m.nom}`}</Bouton>
+                <span className={s.actionsTableau}>
+                  <LienBouton href={`/entretiens?onglet=formulaires&modele=${m.id}`} variante="secondaire" compact aria-label={`Ouvrir ${m.nom}`}>Ouvrir</LienBouton>
+                  <Bouton variante="secondaire" compact enCours={occupe} aria-label={`Dupliquer ${m.nom}`} onClick={() => agir(() => actionDupliquerModele(m.id), "Modèle dupliqué : la copie est inactive.")}>Dupliquer</Bouton>
+                  <Bouton variante="secondaire" compact enCours={occupe} aria-label={`${m.actif ? "Désactiver" : "Activer"} ${m.nom}`} onClick={() => agir(() => actionBasculerModele(m.id, !m.actif), m.actif ? "Modèle désactivé." : "Modèle activé.")}>{m.actif ? "Désactiver" : "Activer"}</Bouton>
                 </span>
               ),
             },

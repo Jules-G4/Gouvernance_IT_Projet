@@ -135,3 +135,6 @@
 .outilRetirer { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
 .outilRetirer:hover { border-color: var(--jules-erreur-texte); }
 .outilsLigne button:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+
+/* Tableau des modèles : trois boutons courts sur une ligne */
+.actionsTableau { display: inline-flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
