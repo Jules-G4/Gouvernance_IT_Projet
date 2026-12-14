@@ -4901,7 +4901,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : « nouvelle demande de Marie Lou sur la GTA : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.6ycwz3ywq7x8 » · « Fais tout, pousse tout, met en ligne. Dis moi quand je peux envoyer Instinct pour des tests »
 
-**Résultat brut** : branch feature/gta_marie_lou_wave2 : D-430 à D-432, RG-GTA-187 à 191, migration 54 (solde_cp_n1, decider_absence et annuler_absence), composant ChampMotif, BlocSolde, tests Vitest et SQL ajoutés.
+**Résultat brut** : branch feature/gta_marie_lou_wave2 : D-433 à D-435, RG-GTA-187 à 191, migration 54 (solde_cp_n1, decider_absence et annuler_absence), composant ChampMotif, BlocSolde, tests Vitest et SQL ajoutés.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

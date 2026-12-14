@@ -43,7 +43,7 @@ Code du travail L3142-89 : le réserviste a droit à **au moins 10 jours ouvrés
 **Critères** : Étant donné 1091 (RH, vue RH), quand il enregistre « Heures supplémentaires programmées majorées de 25 % » de 2,5 h pour 1004 avec un motif, alors la ligne apparaît dans « Dernières régularisations » avec son nom ; les soldes de 1004 ne bougent pas ; un manager ou un collaborateur reçoit le refus habituel. **Migration** : `20261214000049` (nouvelle table, RLS sans politique).
 
 ## Deuxième vague (14/12/2026, après-midi) : RG-GTA-187 à 191
-> Source : même doc de Marie-Lou, nouveau tableau. Analyse : `/mnt/project-files/recette/gta-marie-lou-2-2026-12-14.md`. Décisions D-430 à D-432.
+> Source : même doc de Marie-Lou, nouveau tableau. Analyse : `/mnt/project-files/recette/gta-marie-lou-2-2026-12-14.md`. Décisions D-433 à D-435.
 
 ### RG-GTA-187 — Choix de l'absence : un seul champ « Autre motif » (remplace les onglets et le champ « Rechercher un motif » de RG-GTA-180 et 181 point 1)
 **Statut** : Proposée (retour Marie-Lou « non conforme, à refaire »).
@@ -51,7 +51,7 @@ Code du travail L3142-89 : le réserviste a droit à **au moins 10 jours ouvrés
 **Critères** : Étant donné un CDI, quand il tape « deces », alors seuls les motifs contenant « décès » sont proposés ; quand il tape « ecole », alors aucun motif ; Étant donné un alternant, alors « Journée école » est proposée.
 
 ### RG-GTA-188 — « Mes absences » : un seul bloc Solde, plus d'historique 12 mois
-**Statut** : Proposée. **Écart assumé au CDC §5.3** (« historique des absences par collaborateur, 12 derniers mois ») pour la vue **collaborateur** seulement : retiré à la demande de Marie-Lou (D-430) ; l'historique reste en vue Manager et RH (onglet Historique) et les absences passées validées restent visibles au calendrier.
+**Statut** : Proposée. **Écart assumé au CDC §5.3** (« historique des absences par collaborateur, 12 derniers mois ») pour la vue **collaborateur** seulement : retiré à la demande de Marie-Lou (D-433) ; l'historique reste en vue Manager et RH (onglet Historique) et les absences passées validées restent visibles au calendrier.
 **Règle** : 1. Un bloc « Mes soldes » réunit CP, RTT et le solde N+1 (s'il est non nul, RG-GTA-190). 2. « Voir le détail » ouvre le choix de la date (31/12 par défaut) et la case « Tenir compte de mes demandes en attente » (RG-GTA-182). 3. Les phrases « Soldes en jours ouvrés… », « Saisis jour, mois et année… » et « Droits acquis après aujourd'hui non inclus. » sont retirées.
 
 ### RG-GTA-189 — Un seul jour sélectionné

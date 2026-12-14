@@ -148,7 +148,7 @@ export interface DonneesOffreContrat {
   /** Durée maximale légale de la période d'essai (CDI), ou mention « selon le contrat » / « sans objet ». */ essai: string;
   /** Délai de réponse saisi dans le suivi de l'offre (AAAA-MM-JJ), sinon null : zone à compléter. */ delaiReponse: string | null;
   /** D-334 : conditions saisies avant l'envoi pour signature (rémunération, date d'entrée, lieu) ; absentes = zones à compléter à la main (S-REC-30). */ conditions?: { remuneration: string; dateEntree: string; lieu: string } | null;
-  /** D-327 : motif légal, dates et précision du CDD (déjà mis en phrases), sinon null. Absent pour un autre contrat. */ cdd?: { motif: string; dates: string; precision: string | null } | null;
+  /** D-327 : motif légal, dates et précision du CDD (déjà mis en phrases), sinon null. Absent pour un autre contrat. */ cdd?: { motif: string; dates: string; precision: string | null; /** D-428 : salarié remplacé (motif de remplacement). */ salarie?: string | null } | null;
 }
 
 /** RG-REC-119 point 3 : période d'essai affichée (aucune date : l'arrivée n'est pas encore fixée). */
@@ -184,7 +184,7 @@ function fluxOffreContrat(d: DonneesOffreContrat, edite: Date, entreprise: strin
   // D-327 (art. L1242-12) : le contrat à durée déterminée mentionne le motif précis du recours
   if (d.contrat === "CDD") {
     champs.push(["Motif du CDD", d.cdd ? d.cdd.motif : "À compléter par le service RH"]);
-    if (d.cdd) { champs.push(["Dates prévues", d.cdd.dates]); if (d.cdd.precision) champs.push(["Précision", d.cdd.precision]); }
+    if (d.cdd) { champs.push(["Dates prévues", d.cdd.dates]); if (d.cdd.salarie) champs.push(["Salarié remplacé", d.cdd.salarie]); if (d.cdd.precision) champs.push(["Précision", d.cdd.precision]); }
   }
   for (const [k, v] of champs) {
     const lignes = couper(v, 70);
