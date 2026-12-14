@@ -908,3 +908,33 @@ Aucune donnée n'est écrite : le kit est une lecture.
 **Critères d'acceptation** :
 - **Étant donné** 1004 qui choisit « Changer de métier », **quand** la section 4 s'affiche, **alors** la piste « Immersion de quelques jours dans l'équipe visée » est proposée.
 **Simplification assumée** : pas de catalogue de formations (module A hors périmètre, D-001).
+
+---
+
+## Plan de succession (D-443, lot 3) — **statut Proposée, à relire par l'équipe**
+
+> Origine : Éloïse SCHMIT, 14/12/2026 : « un plan de succession… par rapport aux compétences du candidat… on ne va pas proposer un poste à un gars qui n'a rien en commun… est-ce que tu serais intéressé ou non par tel poste ? Si oui, on te met dans le plan de succession ». Le calcul pur est codé et testé (`src/lib/entretiens/succession.ts`) ; **aucun écran ni donnée n'est créé avant validation** (nouvel écran et nouvelle règle = déclencheurs, CLAUDE.md §7).
+
+### RG-ENT-50 — Poste clé et compétences du poste
+**Statut** : Proposée
+**Règle** : la RH désigne des **postes clés** (intitulés existants dans l'entreprise). Les compétences d'un poste = union des `competences_cles` de ses titulaires actuels et des compétences de ses offres (sans casse ni accents).
+**Cas limites** : poste à un seul titulaire dont la fiche n'a pas de compétence → poste sans vivier (message explicite) ; titulaire parti ou en fin de contrat → poste signalé « à pourvoir bientôt ».
+**Critère** : **Étant donné** un poste dont deux titulaires ont « Paie » et « Excel, Droit social », **quand** on calcule ses compétences, **alors** on obtient Paie, Excel, Droit social.
+
+### RG-ENT-51 — Vivier interne
+**Statut** : Proposée
+**Règle** : le vivier d'un poste clé = collaborateurs actifs (hors freelances et stagiaires) qui ont **au moins 1 compétence en commun** avec le poste, hors titulaires et hors personnes ayant répondu « pas intéressé ». Niveau « prêt » si ≥ 60 % des compétences du poste sont couvertes, sinon « à développer » (avec la liste des compétences manquantes, qui alimente les leviers de RG-ENT-49). Tri : intéressés d'abord, puis taux de couverture.
+**Critère** : **Étant donné** un poste (Paie, Excel, Droit social) et 3 personnes dont l'une n'a aucune des trois, **quand** on calcule le vivier, **alors** cette personne n'y figure pas.
+
+### RG-ENT-52 — Intérêt du collaborateur (opt-in)
+**Statut** : Proposée
+**Règle** : dans la section « Souhaits » de l'entretien, jusqu'à 3 postes clés compatibles avec ses compétences sont proposés (« Ce poste pourrait t'intéresser : oui / non / je ne sais pas »). Seul « oui » le place dans le plan de succession visible du manager et de la RH ; « non » l'en exclut ; sans réponse, il n'apparaît pas nominativement. Réponse modifiable à tout moment. Base : consentement (RGPD art. 6-1-a).
+
+### RG-ENT-53 — Prêt dans combien de temps (propositions, à trancher)
+**Statut** : Proposée
+**Règle proposée** : croiser le niveau de RG-ENT-51 avec le potentiel de la 9-box pour classer « prêt maintenant / prêt dans 1 à 2 ans / à développer ». Le **potentiel** reste réservé à la RH (RG-ENT-18) : le manager ne voit que « prêt » ou « à développer ».
+
+### RG-ENT-54 — Où le mettre
+**Recommandation (product-owner)** : **pas de nouvel onglet** ; une vue « Succession » dans l'onglet **Talents**, à côté de la 9-box (même public : RH et managers, jamais le collaborateur, même vocabulaire de gestion des talents), un poste clé par carte avec son vivier. Alternatives écartées : onglet à part (un menu de plus) ; fiche poste (il n'existe pas d'écran de poste) ; entretien annuel (la succession concerne un poste, pas une personne ; seul l'**intérêt** se recueille à l'entretien, RG-ENT-52).
+**Droits proposés** : RH_ADMIN : tous les postes clés et tout le vivier, potentiel compris ; MANAGER : le vivier de sa ligne, sans potentiel ; COLLABORATEUR : jamais le plan, seulement ses propres réponses d'intérêt.
+**Questions pour l'équipe** : (1) qui désigne les postes clés (RH seule, recommandé) ? (2) seuil « prêt » à 60 % acceptable ? (3) le manager voit-il les intéressés hors de sa ligne ? (non recommandé).
