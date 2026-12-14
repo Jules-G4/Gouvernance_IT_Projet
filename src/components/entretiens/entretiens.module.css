@@ -185,3 +185,7 @@
 .pileGrand { display: flex; flex-direction: column; gap: var(--jules-esp-5); max-width: 72rem; margin: 0 auto; width: 100%; }
 .pileGrand section { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-5); gap: var(--jules-esp-4); }
 .pileGrand section h3 { font-size: var(--jules-t-md); }
+
+/* Le menu ⋯ ouvert passe devant les boutons des lignes suivantes (il était coupé par « Ouvrir ») */
+.actionsTableau:has([role="menu"]) { position: relative; z-index: 30; }
+.actionsTableau [role="menu"] { background: var(--jules-blanc); }

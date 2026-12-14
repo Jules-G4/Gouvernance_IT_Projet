@@ -97,7 +97,7 @@ export function Champ({
   id, libelle, erreur, aide, obligatoire, largeur, libelleMasque, ...reste
 }: PropsEnveloppe & { ref?: React.Ref<HTMLInputElement> } & React.InputHTMLAttributes<HTMLInputElement>) {
   // Champ date natif : le format suit le navigateur, l'aide ne promet pas un format précis (D-400) : le navigateur affiche mm/jj/aaaa ou jj/mm/aaaa selon sa langue.
-  if (reste.type === "date") aide = aide === undefined ? "Saisis jour, mois et année, ou choisis dans le calendrier." : aide;   // aide="" : champ sans aide (place comptée, ex. ligne d'objectif)
+  if (reste.type === "date" && aide === undefined) aide = "Saisis jour, mois et année, ou choisis dans le calendrier."; // aide={null} : aucune aide (ex. solde à une date)
   return (
     <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur, libelleMasque }}>
       <input id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decritPar(id, erreur, aide)} required={obligatoire} {...reste} />
@@ -450,9 +450,9 @@ export function Definitions({ elements }: { elements: { terme: ReactNode; valeur
   );
 }
 
-export function Repliable({ resume, ouvert, children, id }: { resume: ReactNode; ouvert?: boolean; children: ReactNode; id?: string }) {
+export function Repliable({ resume, ouvert, children, id, bouton }: { resume: ReactNode; ouvert?: boolean; children: ReactNode; id?: string; /** D-426 : l'intitulé a l'apparence d'un bouton secondaire (fiche candidat : toute action est un bouton). */ bouton?: boolean }) {
   return (
-    <details className={s.repliable} open={ouvert} id={id}>
+    <details className={cx(s.repliable, bouton && s.repliableBouton)} open={ouvert} id={id}>
       <summary>{resume}</summary>
       {children}
     </details>

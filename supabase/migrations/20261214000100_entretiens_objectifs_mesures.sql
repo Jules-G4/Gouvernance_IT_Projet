@@ -1,5 +1,5 @@
 -- =============================================================================
--- Module C, E-02a : objectifs mesurables, % d'avancement et validation par l'évaluateur (RG-ENT-40, 41 ; D-433)
+-- Module C, E-02a : objectifs mesurables, % d'avancement et validation par l'évaluateur (RG-ENT-40, 41 ; D-437)
 -- Trois modes de mesure : chiffré (réalisé / cible, sans plafond), par étapes (3 à 5), qualitatif (0, 25, 50, 75, 100).
 -- L'évalué PROPOSE (rien ne change tant que l'évaluateur n'a pas validé) ; l'évaluateur valide, refuse (motif) ou saisit directement.
 -- Tout est historisé (immuable). Les objectifs déjà existants restent « qualitatif » à 0 %.

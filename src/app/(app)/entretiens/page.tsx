@@ -40,7 +40,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
   const dispo = ongletsDisponibles(ctx);
   let brut = Array.isArray(params.onglet) ? params.onglet[0] : params.onglet;
   const filtreBrut = Array.isArray(params.filtre) ? params.filtre[0] : params.filtre;
-  // D-435 : en vue manager, l'ancien lien « À réaliser » ouvre « Mon équipe » filtré sur « À faire »
+  // D-439 : en vue manager, l'ancien lien « À réaliser » ouvre « Mon équipe » filtré sur « À faire »
   const managerSansARealiser = !dispo.includes("a_realiser" as OngletId) && dispo.includes("equipe");
   const aFaire = (managerSansARealiser && brut === "a_realiser") || (brut === "equipe" && filtreBrut === "a_faire");
   if (managerSansARealiser && brut === "a_realiser") brut = "equipe";

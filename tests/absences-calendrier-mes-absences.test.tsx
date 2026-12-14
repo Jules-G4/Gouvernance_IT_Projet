@@ -29,12 +29,20 @@ const page = (p: Partial<React.ComponentProps<typeof MesAbsencesClient>> = {}) =
   renderToString(<MesAbsencesClient donnees={donnees()} brouillonEnregistre={false} aujourdhui="2026-12-15" {...p} />);
 
 describe("Calendrier de « Mes absences »", () => {
-  it("est placé juste après les soldes, avant les sections « Brouillons » et « Historique »", () => {
+  it("est placé juste après le bloc des soldes, avant la section « Brouillons » ; l'historique 12 mois (CDC §5.3) revient en section repliée sous les brouillons (RG-GTA-188, D-436)", () => {
     const h = page();
     const i = h.indexOf('id="calendrier"');
-    expect(i).toBeGreaterThan(h.indexOf("Soldes en jours ouvrés"));
+    expect(i).toBeGreaterThan(h.indexOf("Mes soldes"));
     expect(i).toBeLessThan(h.indexOf('id="brouillons"'));
-    expect(i).toBeLessThan(h.indexOf('id="historique"'));
+    expect(h.indexOf('id="historique"')).toBeGreaterThan(h.indexOf('id="brouillons"'));
+    expect(h).toContain("Historique (12 derniers mois)");
+  });
+  it("RG-GTA-188 : un seul bloc de soldes, « Voir le détail » ouvre la date et les demandes ; les phrases retirées n'apparaissent plus", () => {
+    const h = page();
+    expect((h.match(/id="titre-soldes"/g) ?? []).length).toBe(1);
+    expect(h).toContain("Voir le détail");
+    expect(h).not.toContain('id="solde-date"');
+    for (const phrase of ["Soldes en jours ouvrés. Ils bougent", "Saisis jour, mois et année", "Droits acquis après aujourd"]) expect(h).not.toContain(phrase);
   });
   it("montre mes absences validées, en attente et brouillons avec un mot sous le numéro, et la légende", () => {
     const h = page();
@@ -58,14 +66,13 @@ describe("Calendrier de « Mes absences »", () => {
   });
   it("sans date du jour fournie par le serveur, pas de calendrier ; en vue sans droit de poser, pas d'invitation à poser un congé", () => {
     expect(page({ aujourdhui: undefined })).not.toContain('id="calendrier"');
-    expect(page({ peutPoser: false })).not.toContain("Touche un jour libre");
-    expect(page()).toContain("Touche un jour libre");
+    expect(page()).not.toContain("Touche un jour libre"); // RG-GTA-191 : consigne retirée
+    expect(page()).not.toContain("Tu ne vois ici que tes propres absences");
   });
-  it("Brouillons et Historique sont repliés par défaut, le nombre reste visible dans l'en-tête", () => {
+  it("Les brouillons sont repliés par défaut, le nombre reste visible dans l'en-tête", () => {
     const h = page();
     expect(h).toMatch(/Brouillons \(visibles par toi seul\) <span[^>]*>\(1\)<\/span>/);
-    expect(h).toMatch(/id="brouillons"[\s\S]*aria-expanded="false"[\s\S]*id="historique"/);
-    expect((h.match(/aria-expanded="false"/g) ?? []).length).toBe(2);
+    expect(h).toMatch(/id="brouillons"[\s\S]*aria-expanded="false"/);
     expect(h).toMatch(/<div id="[^"]*" hidden/);
   });
   it("le composant ne lit rien : ni service, ni action serveur, ni paramètre d'adresse (jamais de données de l'équipe)", () => {

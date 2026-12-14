@@ -1,6 +1,6 @@
 # PV de recette : module C, E-02a objectifs mesurables (14/12/2026)
 
-**Règles couvertes** : RG-ENT-40 (mesure et %), RG-ENT-41 (proposition et validation), RG-ENT-43 (repère de dépassement). Décision D-433.
+**Règles couvertes** : RG-ENT-40 (mesure et %), RG-ENT-41 (proposition et validation), RG-ENT-43 (repère de dépassement). Décision D-437.
 
 | Critère | Preuve | Résultat |
 |---|---|---|

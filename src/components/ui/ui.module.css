@@ -409,6 +409,18 @@ button.onglet { font-family: inherit; cursor: pointer; }
   border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--jules-duree);
 }
 .repliable[open] > summary::before { transform: rotate(45deg); }
+/* D-426 : intitulé de repliable en bouton secondaire (même hauteur, même rayon, même bordure que « Télécharger le CV ») */
+.repliableBouton > summary {
+  display: inline-flex; min-height: var(--jules-hauteur-bouton); padding: 0 var(--jules-esp-4);
+  background: var(--jules-blanc); color: var(--jules-brun); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ);
+  font-size: var(--jules-t-md);
+}
+.repliableBouton > summary::before { color: var(--jules-action); }
+/* D-427 : espacement régulier entre boutons repliables (repliés ou dépliés) et entre un bouton ouvert et son contenu ; contenu imbriqué légèrement en retrait */
+.repliableBouton[open] > summary { margin-bottom: var(--jules-esp-4); }
+.repliableBouton .repliableBouton { margin-left: var(--jules-esp-4); }
+.repliableBouton > :not(summary) + .repliableBouton, .repliableBouton > div > .repliableBouton > summary:hover { background: var(--jules-surface-2); }
+.repliableBouton[open] > summary { background: var(--jules-action-doux); border-color: var(--jules-action); color: var(--jules-action-doux-texte); }
 
 /* D-052 : une seule commande d'affichage du mot de passe (celle de Jules) ; on retire l'œil natif d'Edge / IE. */
 .saisieAvecBouton input::-ms-reveal, .saisieAvecBouton input::-ms-clear { display: none; }

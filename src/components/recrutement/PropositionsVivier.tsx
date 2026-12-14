@@ -7,7 +7,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionReactiverVivier } from "@/app/(app)/recrutement/actions";
-import { Badge, Banniere, Bouton, Carte, Choix } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Carte, Choix, Repliable, Tableau } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import PanneauVivier from "./PanneauVivier";
 import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
@@ -37,19 +37,22 @@ export default function PropositionsVivier({ offreId, propositions }: { offreId:
 
   return (
     <Carte as="section" aria-labelledby="h-propositions-vivier" className={s.pile}>
-      {/* D-236 (R6) : repliées par défaut : un simple indicateur ; le tableau reste visible dès l'ouverture */}
-      <details>
-      <summary><h2 id="h-propositions-vivier" style={{ display: "inline" }}>Propositions du vivier ({propositions.length})</h2></summary>
-      <ul className={s.listePropositions}>
-        {propositions.map((p) => (
-          <li key={p.id} className={s.ligneProposition}>
-            <span className={s.cellulePrincipale}><Bouton variante="discret" compact onClick={() => setOuverte(p.id)} aria-label={`Voir la fiche de ${p.prenom} ${p.nom}`}><strong>{p.prenom} {p.nom}</strong></Bouton><span className={s.meta}>{p.couvertes.join(", ")}</span></span>
-            <Badge statut="succes">{p.pourcentage} %</Badge>
-            <Bouton variante="secondaire" compact onClick={() => { setErreur(null); setInteret(false); setChoisie(p); }}>Ajouter à l&apos;offre</Bouton>
-          </li>
-        ))}
-      </ul>
-      </details>
+      {/* D-426 : D.A des petits tableaux de l'application (composant Tableau) ; D-236 : repliées par défaut, le tableau reste visible dès l'ouverture */}
+      <Repliable bouton resume={<span id="h-propositions-vivier">Propositions du vivier ({propositions.length})</span>}>
+        <Tableau
+          legende="Propositions du vivier pour cette offre" compact
+          colonnes={[{ cle: "nom", titre: "Nom" }, { cle: "competences", titre: "Compétences couvertes" }, { cle: "corr", titre: "Correspondance" }, { cle: "action", titre: "", nombre: true }]}
+          lignes={propositions.map((p) => ({
+            cle: p.id,
+            cellules: {
+              nom: <Bouton variante="discret" compact onClick={() => setOuverte(p.id)} aria-label={`Voir la fiche de ${p.prenom} ${p.nom}`}>{p.prenom} {p.nom}</Bouton>,
+              competences: <span className={s.meta}>{p.couvertes.join(", ")}</span>,
+              corr: <Badge statut="succes">{p.pourcentage} %</Badge>,
+              action: <Bouton variante="secondaire" compact onClick={() => { setErreur(null); setInteret(false); setChoisie(p); }}>Ajouter à l&apos;offre</Bouton>,
+            },
+          }))}
+        />
+      </Repliable>
       {ouverte && <PanneauVivier ficheId={ouverte} onFermer={() => setOuverte(null)} onMessage={() => {}} onChange={() => routeur.refresh()} />}
       {choisie && (
         <FenetreConfirmation titre={`Ajouter ${choisie.prenom} ${choisie.nom} à cette offre ?`} libelleConfirmer="Créer la candidature" libelleAnnuler="Annuler" enCours={occupe} onAnnuler={() => setChoisie(null)} onConfirmer={ajouter}>

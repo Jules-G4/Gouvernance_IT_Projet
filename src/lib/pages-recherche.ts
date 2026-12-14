@@ -46,7 +46,7 @@ export function pagesRecherche(vue: VueRecherche, options: { delegation?: boolea
   }
   if (vue !== "collaborateur") {
     p.push({ href: "/recrutement/calendrier", libelle: "Calendrier des entretiens de recrutement", motsCles: "calendrier agenda entretiens recrutement grille" });
-    p.push({ href: "/recrutement/demandes", libelle: vue === "manager" ? "Demander un recrutement" : "Demandes de recrutement", motsCles: "demande besoin recrutement poste ouvrir" });
+    p.push({ href: vue === "manager" ? "/recrutement/demandes/nouvelle" : "/recrutement/demandes", libelle: vue === "manager" ? "Demander un recrutement" : "Demandes de recrutement", motsCles: "demande besoin recrutement poste ouvrir" });
   }
   p.push({ href: "/parrainage", libelle: "Mes parrainages", motsCles: "parrain parrainage recrue accueil" }); // D-303 : la page dit s'il n'y a rien
   p.push({ href: "/moi", libelle: "Mon profil", motsCles: "moi fiche compte" });

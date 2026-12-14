@@ -5,8 +5,10 @@
  */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { actionNotifications, type LigneCloche } from "@/app/(app)/accueil/actions";
+import { actionMasquerNotifications, actionMasquerTache, actionNotifications, actionReafficherTaches, type LigneCloche } from "@/app/(app)/accueil/actions";
 import { Icone } from "@/components/ui/Icone";
+import { FAIRE } from "@/lib/libelles";
+import { retirerLignes } from "./cloche-regles";
 import s from "./coquille.module.css";
 
 const CLE = "jules-cloche";
@@ -15,6 +17,9 @@ const DUREE_MS = 3 * 60 * 1000;
 export default function Cloche() {
   const [lignes, setLignes] = useState<LigneCloche[] | null>(null);
   const [ouvert, setOuvert] = useState(false);
+  const [masquees, setMasquees] = useState(0);
+  const [erreur, setErreur] = useState(false);
+  const [enCours, setEnCours] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
 
   async function charger(force = false) {
@@ -25,6 +30,7 @@ export default function Cloche() {
     const r = await actionNotifications();
     if (r.statut !== "ok") return;
     setLignes(r.lignes);
+    setMasquees(r.masquees ?? 0);
     try { sessionStorage.setItem(CLE, JSON.stringify({ t: Date.now(), l: r.lignes })); } catch { /* stockage plein ou refusé */ }
   }
 
@@ -41,9 +47,41 @@ export default function Cloche() {
     return () => { document.removeEventListener("mousedown", clic); document.removeEventListener("keydown", touche); };
   }, [ouvert]);
 
+  function memoriser(l: LigneCloche[]) { try { sessionStorage.setItem(CLE, JSON.stringify({ t: Date.now(), l })); } catch { /* sans effet */ } }
+
+  /**
+   * D-425 : masque une ligne ou toutes (« C'est fait », RG-GTA-150). Le calcul serveur de la carte prend plusieurs secondes : les lignes
+   * disparaissent TOUT DE SUITE à l'écran (mise à jour immédiate) ; si le serveur refuse, la liste réelle est relue et l'erreur affichée.
+   */
+  async function masquer(ids: string[] | "toutes") {
+    if (!lignes) return;
+    const avant = lignes;
+    const restantes = retirerLignes(avant, ids);
+    setErreur(false); setLignes(restantes); setMasquees((m) => m + (avant.length - restantes.length)); memoriser(restantes);
+    let ok = false;
+    try { ok = (ids === "toutes" ? await actionMasquerNotifications() : await actionMasquerTache(ids[0])).statut === "ok"; } catch { ok = false; }
+    if (!ok) { setErreur(true); await charger(true); }
+  }
+  async function reafficher() {
+    setErreur(false); setEnCours(true);
+    try {
+      if ((await actionReafficherTaches()).statut !== "ok") setErreur(true);
+      else await charger(true);
+    } catch { setErreur(true); }
+    setEnCours(false);
+  }
+
   if (lignes === null) return null;
   const actions = lignes.filter((l) => !l.information);
   const infos = lignes.filter((l) => l.information);
+  const ligne = (l: LigneCloche) => (
+    <li key={l.id} className={s.clocheLigne}>
+      <Link href={l.href} onClick={() => setOuvert(false)}>{l.texte}</Link>
+      <button type="button" className={s.clocheMasquer} aria-label={FAIRE.cloche.masquer(l.texte)} title={FAIRE.cloche.aide} onClick={() => void masquer([l.id])}>
+        <Icone nom="croix" taille={16} />
+      </button>
+    </li>
+  );
   return (
     <div className={s.cloche} ref={racine}>
       <button type="button" className={s.clocheBouton} aria-expanded={ouvert} aria-haspopup="true" aria-controls="cloche-liste"
@@ -56,9 +94,16 @@ export default function Cloche() {
         <div id="cloche-liste" className={s.clocheListe} role="region" aria-label="Notifications">
           {lignes.length === 0 && <p className="legende">Tout est à jour.</p>}
           {actions.length > 0 && <p className={s.clocheTitre}>À faire</p>}
-          <ul>{actions.map((l) => <li key={l.id}><Link href={l.href} onClick={() => setOuvert(false)}>{l.texte}</Link></li>)}</ul>
+          <ul>{actions.map(ligne)}</ul>
           {infos.length > 0 && <p className={s.clocheTitre}>En cours</p>}
-          <ul>{infos.map((l) => <li key={l.id}><Link href={l.href} onClick={() => setOuvert(false)}>{l.texte}</Link></li>)}</ul>
+          <ul>{infos.map(ligne)}</ul>
+          {erreur && <p role="alert" className="legende">{FAIRE.cloche.erreur}</p>}
+          {(lignes.length > 0 || masquees > 0) && (
+            <div className={s.clochePied}>
+              {lignes.length > 0 && <button type="button" className={s.clocheLien} title={FAIRE.cloche.aide} onClick={() => void masquer("toutes")}>{FAIRE.cloche.toutMasquer}</button>}
+              {masquees > 0 && <button type="button" className={s.clocheLien} disabled={enCours} title={FAIRE.cloche.aide} onClick={() => void reafficher()}>{FAIRE.cloche.reafficher(masquees)}</button>}
+            </div>
+          )}
         </div>
       )}
     </div>

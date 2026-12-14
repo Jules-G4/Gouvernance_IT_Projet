@@ -22,6 +22,7 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
 import { Banniere } from "@/components/ui/base";
+import EvenementsAccueil from "@/components/accueil/EvenementsAccueil";
 import StoriesAbsences from "@/components/accueil/StoriesAbsences";
 import TableauCollaborateur from "@/components/accueil/TableauCollaborateur";
 import { BlocErreur } from "@/components/tableau-de-bord/Interactifs";
@@ -91,7 +92,7 @@ async function AccueilManager({ prenom, role, params }: { prenom: string; role: 
     <AccueilCopilote
       vue="manager" prenom={prenom} dateIso={c.ctx.dateRef} heure={heureParis(new Date())} carte={carte} texteSolde={null}
       rechercheDePersonnes questions={suggestionsPour(role as "MANAGER" | "RH_ADMIN", "manager")}
-      sousAide={r && !r.vide ? <StoriesAbsences absences={r.prochaines} jour={c.ctx.dateRef} /> : null}
+      sousAide={<>{r && !r.vide ? <StoriesAbsences absences={r.prochaines} jour={c.ctx.dateRef} /> : null}<EvenementsAccueil /></>}
       barre={<BarreRecherche avecInactifs={false} pages={pagesRecherche("manager")} lienQuestion={false} />}
       contexte={(
         <>
@@ -138,6 +139,8 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       barre={<BarreRecherche avecInactifs={recherche.rh} personnes={recherche.permise} pages={pages} lienQuestion={false} />}
       avant={(
         <>
+          {/* D-429 : bandeau « Événements » (entretiens de recrutement des 7 jours), vue RH seulement */}
+          {vueActive === "rh" && <EvenementsAccueil />}
           {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
           {/* D-305 (idée 4) : chiffres du jour, vue RH seulement (relu côté serveur dans le composant) */}
           {vueActive === "rh" && <ChiffresDuJourRh />}

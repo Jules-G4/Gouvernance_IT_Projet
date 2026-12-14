@@ -48,7 +48,7 @@ describe("D-244 affichage", () => {
 });
 
 describe("D-421 : CDD, un seul champ (Précision du motif tient lieu de « Pourquoi ce besoin ? »)", () => {
-  const cdd = { intitule: "Développeur web", codeService: "IT", nbPostes: "1", typeContrat: "CDD", cddMotif: "REMPL_ABSENCE", cddDateDebut: "2027-02-01", cddDateFin: "2027-06-30", cddPrecision: "Remplacement de Jeanne Martin, développeuse confirmée" };
+  const cdd = { intitule: "Développeur web", codeService: "IT", nbPostes: "1", typeContrat: "CDD", cddMotif: "REMPL_ABSENCE", cddSalarie: "1002", cddDateDebut: "2027-02-01", cddDateFin: "2027-06-30", cddPrecision: "Remplacement de Jeanne Martin, développeuse confirmée" };
   it("sans justification, la précision du motif est reprise", () => {
     const r = validerDemande(cdd);
     expect(r.ok).toBe(true);

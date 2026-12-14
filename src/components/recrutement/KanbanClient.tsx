@@ -351,15 +351,16 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         </Toast>
       )}
       <p className={s.annonce} role="status" aria-live="polite">{annonce}</p>
-      {kanban.cartes.some((x) => estFavori(x)) && (
-        <p><Bouton variante={seulementFavoris ? undefined : "secondaire"} compact aria-pressed={seulementFavoris} onClick={() => setSeulementFavoris((v) => !v)}>
-          {estRh ? "Favoris du manager" : "Mes favoris"} ({kanban.cartes.filter((x) => estFavori(x)).length})
-        </Bouton></p>
-      )}
       {kanban.cartes.length > 0 && (
         <FiltresRecherche
           sansConsigne cleSession={`jules-fil-kanban-${offre.id}`} utilisateur={moi} vue={vue} initial={etatDepuisDemande(depuisParametres(adresse))} serveurAJour={false}
           filtres={{ source: SOURCES_FILTRE, date: true }} tris={TRIS_KANBAN} unite={UNITE_CANDIDATURE}
+          boutonsSupplementaires={kanban.cartes.some((x) => estFavori(x)) ? (
+            /* D-426 : même ligne et même style que Source et Date de candidature ; coche quand le filtre est actif */
+            <Bouton variante="secondaire" icone={seulementFavoris ? "coche" : undefined} aria-pressed={seulementFavoris} onClick={() => setSeulementFavoris((v) => !v)}>
+              {estRh ? "Favoris du manager" : "Mes favoris"} ({kanban.cartes.filter((x) => estFavori(x)).length})
+            </Bouton>
+          ) : undefined}
           n={retenus ? retenus.size : kanban.cartes.length} m={kanban.cartes.length} chargement={chargementFiltre} message={messageFiltre} erreurServeur={erreurFiltre}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />

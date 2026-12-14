@@ -34,6 +34,8 @@ export default function PanneauDemande({ debut, fin, donnees, onFait }: { debut:
   const jours = calculerDuree({ debut, fin, debutApresMidi: false, finAMidi: false });
   const autorises = typesAutorises(donnees.contrat);
   const frequents = TYPES_FREQUENTS.filter((t) => autorises.includes(t) && t !== "Maladie");
+  const possibles = frequents.filter((t) => !soldeInsuffisantPour(t, jours, donnees));
+  const bloques = frequents.filter((t) => soldeInsuffisantPour(t, jours, donnees));
   const lien = `/absences/nouvelle?debut=${debut}&fin=${fin}`;
 
   const envoyer = async (type: TypeAbsence) => {
@@ -58,22 +60,27 @@ export default function PanneauDemande({ debut, fin, donnees, onFait }: { debut:
           <h3 id="titre-panneau">{ECRAN.poserCes(dateFr(debut), dateFr(fin))}</h3>
           {jours === 0 ? <p className="texte-2">{ECRAN.aucunJourBulle}</p> : (
             <>
-              <p className="texte-2">{ECRAN.panneauDuree(jours)}</p>
               <ul className={s.panneauListe}>
-                {frequents.map((t) => {
-                  const bloque = soldeInsuffisantPour(t, jours, donnees);
-                  return (
-                    <li key={t}>
-                      <Bouton type="button" variante="secondaire" pleineLargeur disabled={bloque || enCours !== null} enCours={enCours === t} onClick={() => void envoyer(t)}>{LIBELLES_TYPES[t]}</Bouton>
-                      {bloque && <span className="texte-2">{ECRAN.panneauSoldeInsuffisant}</span>}
-                    </li>
-                  );
-                })}
+                {possibles.map((t) => (
+                  <li key={t}>
+                    <Bouton type="button" variante="secondaire" pleineLargeur disabled={enCours !== null} enCours={enCours === t} onClick={() => void envoyer(t)}>{LIBELLES_TYPES[t]}</Bouton>
+                  </li>
+                ))}
               </ul>
+              {/* RG-GTA-192 (D-436) : « Autre motif, demi-journée, commentaire… » placé AVANT la rubrique « Solde insuffisant » */}
+              <LienBouton href={lien} variante="discret">{ECRAN.panneauAutreMotif}</LienBouton>
+              {/* RG-GTA-191 : les motifs grisés (solde insuffisant) sont rangés sous leur propre rubrique */}
+              {bloques.length > 0 && (
+                <div className={s.pileSerree}>
+                  <h4>{ECRAN.panneauSoldeInsuffisant}</h4>
+                  <ul className={s.panneauListe}>
+                    {bloques.map((t) => <li key={t}><Bouton type="button" variante="secondaire" pleineLargeur disabled>{LIBELLES_TYPES[t]}</Bouton></li>)}
+                  </ul>
+                </div>
+              )}
             </>
           )}
           {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p role="status">{message.texte}</p></Banniere>}
-          <LienBouton href={lien} variante="discret">{ECRAN.panneauAutreMotif}</LienBouton>
         </div>
       </Carte>
     </aside>

@@ -1033,9 +1033,6 @@ export const FAIRE = {
   importRejets: (n: number) => `Le dernier import a rejeté ${n} ${pluriel(n, "ligne", "lignes")}.`,
   lienRapport: "Voir le rapport",
   // D-141 : tâches propres au RH et au manager, case « C'est fait » (RG-GTA-150 à 153)
-  entretiensRecrutement: (n: number, prochain: string) =>
-    `${n} ${pluriel(n, "entretien", "entretiens")} de recrutement dans les 7 prochains jours (prochain : ${prochain}).`,
-  lienCalendrier: "Ouvrir le calendrier",
   onboardings: (n: number) => (n > 1 ? `${n} onboardings sont à clôturer.` : "1 onboarding est à clôturer."),
   lienOnboarding: "Voir les onboardings",
   cocher: (texte: string) => `C'est fait : masquer « ${texte} »`,
@@ -1043,6 +1040,14 @@ export const FAIRE = {
   aideCase: "Coche une tâche pour masquer ce rappel de ton accueil : le dossier concerné n'est pas modifié. Le rappel revient dès qu'il y a du nouveau.",
   masquees: (n: number) => `${n} ${pluriel(n, "tâche masquée", "tâches masquées")}. Elles reviennent dès qu'il y a du nouveau.`,
   reafficher: "Tout réafficher",
+  // D-425 : nettoyer la cloche (masquer = « C'est fait », sans toucher au dossier)
+  cloche: {
+    masquer: (t: string) => `Masquer la notification : ${t}`,
+    toutMasquer: "Tout effacer",
+    reafficher: (n: number) => `Réafficher (${n})`,
+    erreur: "Oups, impossible de masquer pour l'instant. Réessaie dans un instant.",
+    aide: "Masquer ne supprime rien : le dossier reste à traiter. Le rappel revient s'il y a du nouveau.",
+  },
   reporter: (texte: string) => `Reporter à demain : « ${texte} »`,
   erreurReporter: "Oups, la tâche n'a pas pu être reportée. Réessaie dans un instant.",
   erreurMasquer: "Oups, la tâche n'a pas pu être masquée. Réessaie dans un instant.",

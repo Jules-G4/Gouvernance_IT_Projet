@@ -41,3 +41,38 @@ Code du travail L3142-89 : le réserviste a droit à **au moins 10 jours ouvrés
 **Données** : motif libre : ne pas y écrire d'information médicale ; type sensible (désignation d'un défenseur syndical) visible du seul RH.
 **Questions pour l'agent RH (à valider)** : quelles régularisations sont réellement utilisées ? la déclaration d'un surcroît de travail doit-elle alerter le manager (non fait) ? les contrôles de fond (plafonds, éligibilité) à ajouter une fois leurs règles données.
 **Critères** : Étant donné 1091 (RH, vue RH), quand il enregistre « Heures supplémentaires programmées majorées de 25 % » de 2,5 h pour 1004 avec un motif, alors la ligne apparaît dans « Dernières régularisations » avec son nom ; les soldes de 1004 ne bougent pas ; un manager ou un collaborateur reçoit le refus habituel. **Migration** : `20261214000049` (nouvelle table, RLS sans politique).
+
+## Deuxième vague (14/12/2026, après-midi) : RG-GTA-187 à 191
+> Source : même doc de Marie-Lou, nouveau tableau. Analyse : `/mnt/project-files/recette/gta-marie-lou-2-2026-12-14.md`. Décisions D-433 à D-435.
+
+### RG-GTA-187 — Choix de l'absence : un seul champ « Autre motif » (remplace les onglets et le champ « Rechercher un motif » de RG-GTA-180 et 181 point 1)
+**Statut** : Proposée (retour Marie-Lou « non conforme, à refaire »).
+**Règle** : le formulaire montre les motifs courants en puces, puis **un seul champ « Autre motif »** : on déroule la liste (groupée par famille) **ou** on tape quelques lettres pour la filtrer (accents et casse ignorés). La liste ne contient que les types autorisés pour le contrat (RG-GTA-60, 163) ; le serveur recontrôle à l'envoi. Un brouillon d'un type particulier affiche ce type dans le champ.
+**Critères** : Étant donné un CDI, quand il tape « deces », alors seuls les motifs contenant « décès » sont proposés ; quand il tape « ecole », alors aucun motif ; Étant donné un alternant, alors « Journée école » est proposée.
+
+### RG-GTA-188 — « Mes absences » : un seul bloc Solde ; historique 12 mois en bouton repliable
+**Statut** : Proposée. **Mise à jour 14/12 (D-436)** : l'historique 12 mois (CDC §5.3) est **remis** dans la vue collaborateur, en section repliée par défaut (bouton « Afficher ») placée sous les brouillons ; l'écart au CDC de D-433 est annulé.
+**Règle** : 1. Un bloc « Mes soldes » réunit CP, RTT et le solde N+1 (s'il est non nul, RG-GTA-190). 2. « Voir le détail » ouvre le choix de la date (31/12 par défaut) et la case « Tenir compte de mes demandes en attente » (RG-GTA-182). 3. Les phrases « Soldes en jours ouvrés… », « Saisis jour, mois et année… » et « Droits acquis après aujourd'hui non inclus. » sont retirées.
+
+### RG-GTA-189 — Un seul jour sélectionné
+**Statut** : Proposée. **Règle** : dans le formulaire, toucher un seul jour suffit : sans dernier jour choisi, la fin est le premier jour (absence d'un jour). Cause du défaut : l'envoi exigeait les deux dates, donc il fallait toucher deux fois le même jour (arrêt maladie, mais aussi tout type). Le serveur reçoit toujours deux dates.
+**Critères** : Étant donné un arrêt maladie, quand la personne touche le 16/12 seulement, alors « Déclarer l'arrêt » est actif et la durée est de 1 jour.
+
+### RG-GTA-190 — Congé annuel N+1 : le solde de l'année suivante baisse (modifie la simplification de RG-GTA-184 et S-ABS-22)
+**Statut** : Proposée. **Constat** : le congé N+1 ne touchait aucun solde. **Règle** : colonne `collaborateurs.solde_cp_n1` (0 par défaut) ; à la **validation**, elle baisse de la durée ; à l'**annulation** d'un congé validé, elle est restituée ; le solde CP actuel ne bouge pas ; une trace est écrite au journal (durée décomptée). Un solde N+1 négatif = jours déjà pris sur les droits de l'an prochain ; il est affiché dans « Mes soldes ». L'acquisition des droits N+1 n'est pas calculée (S-ABS-22) : le solde N+1 se **remet à zéro / s'ajuste au chargement des soldes de la nouvelle année** (à confirmer avec l'agent RH). Migration `20261214000054`.
+**Critères** : Étant donné 1009, quand son congé N+1 de 2 jours est validé, alors `solde_cp_n1 = -2` et `solde_cp` inchangé ; quand il est annulé, alors `solde_cp_n1 = 0`.
+
+### RG-GTA-191 — Panneau de demande et calendrier épurés
+**Statut** : Proposée. **Règle** : retrait des phrases « Touche un jour libre… Tu ne vois ici que tes propres absences. » et « 1 jour ouvré. Un clic envoie la demande. » ; les motifs grisés (solde insuffisant, RG-GTA-184) sont rangés sous la rubrique « Solde insuffisant ».
+
+### RG-GTA-192 — Panneau d'absence : « Autre motif » avant « Solde insuffisant »
+**Statut** : Proposée (3e vague, D-436). **Règle** : dans le panneau, l'ordre est : motifs possibles, lien « Autre motif, demi-journée, commentaire… », puis rubrique « Solde insuffisant » (motifs grisés).
+
+### RG-GTA-193 — Télétravail : cas limites (aucune règle nouvelle)
+**Statut** : Proposée. **Règles confirmées par Elsa** : 3 mois d'ancienneté, accord du manager puis du RH, 25 jours ouvrés par trimestre civil. **Cas limites testés** : (a) ancienneté : le jour anniversaire est accepté, la veille refusée ; fin de mois ramenée au dernier jour (31/05 → 31/08, 29/11 → 28/02) ; une période qui commence avant la date d'éligibilité est refusée en entier ; (b) trimestre à cheval : chaque jour compte dans son trimestre (31/12 dans le T4, 01/01 dans le T1, compteur remis à zéro) ; (c) changement de contrat : le droit dépend de la seule date d'embauche et les jours déjà posés comptent quel que soit le contrat (CDD→CDI), seul le freelance est exclu. **Hypothèses à confirmer par l'agent RH** : ancienneté continue lors d'un changement de contrat ; ancienneté appréciée au premier jour de télétravail (et non à la date de la demande). **À fournir par l'agent RH (non codable)** : la confirmation écrite de l'accord collectif (texte, date, signataires).
+
+### RG-GTA-194 — Paramètres réglementaires : 184 jours, 48 heures, 2 ans
+**Statut** : Explication, aucune règle modifiée. Voir D-436.
+- **184 jours** (`PLAFOND_ARRET_JOURS`, regles.ts) : choix de l'entreprise (D-168), pas une règle légale ; un arrêt maladie continu (prolongations enchaînées) de plus de 184 jours est signalé « anomalie » au RH, sans jamais refuser l'arrêt. À confirmer par l'agent RH.
+- **48 heures** (`DELAI_ARRET_HEURES`) : délai d'envoi de l'arrêt à l'employeur, repris du document de suivi de l'équipe (RG-GTA-166, source de l'équipe : CSS R321-2 simplifié) ; au-delà, l'arrêt apparaît « à vérifier » chez le RH. À confirmer par l'agent RH.
+- **2 ans** (`ANNEES_RETROACTIVITE_RH`) : hypothèse (QGR-09), confirmée par l'équipe le 14/12 : seul le RH peut saisir une absence passée, jusqu'à 2 ans en arrière ; le collaborateur ne peut pas poser dans le passé (RG-GTA-67), sauf arrêt maladie.

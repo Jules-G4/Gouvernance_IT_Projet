@@ -108,3 +108,36 @@ describe("couleur propre du télétravail dans le calendrier", () => {
     expect(await mesAbsences(contexteAbs(fabriquerDepotAbs().depot, 1004, "2026-12-01"))).toMatchObject({ statut: "ok" });
   });
 });
+
+// RG-GTA-193 (D-436) : cas limites du télétravail demandés par Marie-Lou (3e vague, 14/12/2026)
+describe("RG-GTA-193 cas limites du télétravail", () => {
+  const avecContrat = (typeContrat: string, existantes: AbsenceExistante[], dateEmbauche = "2020-01-01") => ({ ...ctrl(existantes, dateEmbauche), typeContrat });
+  it("ancienneté : la veille de la date anniversaire est refusée, le jour même accepté ; un 29/02 devient le 28/02 puis le 29/02 selon l'année", () => {
+    expect(dateEligibiliteTeletravail("2026-05-31")).toBe("2026-08-31");
+    expect(dateEligibiliteTeletravail("2025-11-29")).toBe("2026-02-28");
+    expect(dateEligibiliteTeletravail("2027-11-29")).toBe("2028-02-29"); // 2028 est bissextile
+    const c = ctrl([], "2026-09-14", "2026-12-01");
+    expect(controlerEnvoi(tt("2026-12-11", "2026-12-11"), c)).toMatchObject({ ok: false, code: "teletravail_anciennete" });
+    expect(controlerEnvoi(tt("2026-12-14", "2026-12-14"), c)).toMatchObject({ ok: true });
+  });
+  it("ancienneté : une période qui commence avant la date d'éligibilité est refusée en entier (le 1er jour compte), même si la fin la dépasse", () => {
+    const c = ctrl([], "2026-09-16", "2026-12-01"); // éligible le 16/12
+    expect(controlerEnvoi(tt("2026-12-15", "2026-12-17"), c)).toMatchObject({ ok: false, code: "teletravail_anciennete" });
+    expect(controlerEnvoi(tt("2026-12-16", "2026-12-17"), c)).toMatchObject({ ok: true, duree: 2 });
+  });
+  it("changement de contrat : le droit ne dépend que de la date d'embauche (continuité de l'ancienneté, hypothèse S-GTA-TT) ; seul le freelance est exclu", () => {
+    const deja = [exist("2026-10-05", "2026-10-30"), exist("2026-11-02", "2026-11-06")]; // 25 jours : plafond atteint
+    for (const contrat of ["CDD", "CDI", "Alternance", "Stage"]) {
+      expect(controlerEnvoi(tt("2026-12-14", "2026-12-14"), avecContrat(contrat, deja))).toMatchObject({ ok: false, code: "teletravail_quota" });
+      expect(controlerEnvoi(tt("2026-12-14", "2026-12-14"), avecContrat(contrat, []))).toMatchObject({ ok: true });
+    }
+    // un CDD devenu CDI : les jours posés sous le CDD comptent dans le trimestre, quel que soit le contrat actuel
+    expect(depassementTeletravail(tt("2026-12-14", "2026-12-14"), deja)).toMatchObject({ trimestre: 4, deja: 25 });
+  });
+  it("trimestre à cheval : 25 jours exactement au T4 puis le 1er janvier repart de zéro ; un trimestre ne déborde jamais sur l'autre", () => {
+    const t4plein = [exist("2026-10-05", "2026-11-06")]; // 25 jours ouvrés
+    expect(depassementTeletravail(tt("2026-12-31", "2027-01-04"), t4plein)).toMatchObject({ annee: 2026, trimestre: 4 }); // le 31/12 dépasse le T4
+    expect(depassementTeletravail(tt("2027-01-01", "2027-01-04"), t4plein)).toBeNull(); // 04/01 seul jour ouvré : T1 2027 vide
+    expect(trimestreDe("2027-01-01")).toMatchObject({ annee: 2027, numero: 1 });
+  });
+});

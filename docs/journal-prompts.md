@@ -5191,7 +5191,16 @@ _À compléter par l'équipe_
 
 **Prompt initial** : « les formulaires de mi-années sont fais par rapports à l'entretien annuel précédents ? » · « ok on l'a pas encore fais ? mi année je finis ce qui est déjà fais et on avance* » · « c'est laid ça revoie le pas de cadenats + des trucs du style des points » · « la les coompétences c'est laide ya un vide au dessus et il faut trouvé une mise en forme pour monter, descendre et retirer un bouton a part plus visuel d'une autre couleur sur le coter » · « dupliquer et désactiver à a part deux boutons trop de vides et d'espaces entre » · « la c'est laid on comprends pas trop de blabla a revoie » · « laid encore fais pas une colonne actions mais un truc a part OU un bouton actions a coter (visuellement différent ou tu cliques et les actions apparaisse) jolie » · « le nom du modèle plus visuels que ça centrer couleurs différentes »
 
-**Résultat brut** : spécification E-02 et E-08 (challenge 40/50, RG-ENT-40 à 44, droits, maquette) ; E-02a codé : migration 20261214000100 (colonnes de mesure, 3 tables, 5 fonctions SQL), calcul du % et contrôles dans `regles.ts`, services `majAvancement` et `deciderAvancement`, mode de mesure dans le formulaire de l'évaluateur, carte d'objectif avec barre de %, mise à jour, validation et refus ; tests Vitest (règles, SQL, services, écrans). Affichage : socle du CDC en pastilles, boutons Monter, Descendre et Retirer groupés, menu d'actions du tableau des modèles, bandeau du nom de modèle, page Talents réduite à une ligne d'avancement. Décision D-433.
+**Résultat brut** : spécification E-02 et E-08 (challenge 40/50, RG-ENT-40 à 44, droits, maquette) ; E-02a codé : migration 20261214000100 (colonnes de mesure, 3 tables, 5 fonctions SQL), calcul du % et contrôles dans `regles.ts`, services `majAvancement` et `deciderAvancement`, mode de mesure dans le formulaire de l'évaluateur, carte d'objectif avec barre de %, mise à jour, validation et refus ; tests Vitest (règles, SQL, services, écrans). Affichage : socle du CDC en pastilles, boutons Monter, Descendre et Retirer groupés, menu d'actions du tableau des modèles, bandeau du nom de modèle, page Talents réduite à une ligne d'avancement. Décision D-437.
+## Entrée 112 : GTA, deuxième vague de retours de Marie-Lou
+
+**Date, auteur et outil** : 14/12/2026 · Marie-Lou SIMON (retours transmis par Elsa PAYAN) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Appliquer les nouveaux retours de Marie-Lou sur le GTA (champ de motif unique, bloc de solde, épuration de l'écran, un seul jour, congé N+1, retrait de l'historique collaborateur).
+
+**Prompt initial** : « nouvelle demande de Marie Lou sur la GTA : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.6ycwz3ywq7x8 » · « Fais tout, pousse tout, met en ligne. Dis moi quand je peux envoyer Instinct pour des tests »
+
+**Résultat brut** : branch feature/gta_marie_lou_wave2 : D-433 à D-435, RG-GTA-187 à 191, migration 54 (solde_cp_n1, decider_absence et annuler_absence), composant ChampMotif, BlocSolde, tests Vitest et SQL ajoutés.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

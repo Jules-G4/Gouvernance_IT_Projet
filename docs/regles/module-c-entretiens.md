@@ -691,7 +691,7 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 **Statut** : Validée
 **Validation** : 14/12/2026 (D-430, Éloïse SCHMIT : « oui aux 4, lance E-01a »)
 **Source** : E-01, CDC §8.2 (section 2)
-**Règle** : la section 2 d'un entretien annuel liste les compétences de `competences_cles` du CSV **puis** les compétences métier copiées du modèle (sans doublon, ordre conservé). Chacune est notée de 1 à 5 avec son libellé de niveau (RG-ENT-07). **Affichage (D-434)** : deux groupes, « Compétences du poste » (celles du modèle de la famille) puis « Compétences de la personne » (celles du CSV qui ne sont pas dans le modèle) ; aucune case « acquise » en plus, la note dit le niveau acquis. Toutes doivent être notées pour soumettre (RG-ENT-08 inchangée).
+**Règle** : la section 2 d'un entretien annuel liste les compétences de `competences_cles` du CSV **puis** les compétences métier copiées du modèle (sans doublon, ordre conservé). Chacune est notée de 1 à 5 avec son libellé de niveau (RG-ENT-07). **Affichage (D-438)** : deux groupes, « Compétences du poste » (celles du modèle de la famille) puis « Compétences de la personne » (celles du CSV qui ne sont pas dans le modèle) ; aucune case « acquise » en plus, la note dit le niveau acquis. Toutes doivent être notées pour soumettre (RG-ENT-08 inchangée).
 **Rôles concernés** : évaluateur (note), évalué (lecture après soumission).
 **Cas limites** : compétence du CSV identique à une compétence du modèle : une seule ligne ; aucune compétence : section vide, comme aujourd'hui.
 **Critères d'acceptation** :
@@ -768,13 +768,13 @@ Aucune compétence ne vise une caractéristique personnelle (créativité, espri
 - **ux-ui** : les deux phrases de rappel sous la section Souhaits.
 - **qa-e2e** : après correction LOG, le modèle LOG affiche le nouvel objectif type.
 
-## E-02 / E-08 — Objectifs mesurables et kit de préparation (14/12/2026) — RG-ENT-40, 41 et 43 **Validées** (D-433, E-02a codé) ; RG-ENT-42 et 44 **Proposées** (E-02b et E-08)
+## E-02 / E-08 — Objectifs mesurables et kit de préparation (14/12/2026) — RG-ENT-40, 41 et 43 **Validées** (D-437, E-02a codé) ; RG-ENT-42 et 44 **Proposées** (E-02b et E-08)
 
 > Challenge produit : `docs/produit/module-c-e02-e08-objectifs-preparation.md` (40/50, Go). Une règle passe « Validée » seulement après l'accord explicite de l'équipe (CLAUDE.md §7).
 
 ### RG-ENT-40 — Mode de mesure d'un objectif et calcul du %
 **Statut** : Validée
-**Validation** : 14/12/2026 (D-433)
+**Validation** : 14/12/2026 (D-437)
 **Source** : CDC §8.2 (objectifs mesurables), §8.4 ; prompt du 14/12/2026 (E-02) ; RG-ENT-15.
 **Règle** : chaque objectif a un **mode de mesure** choisi **à la création**, avant la signature de l'entretien, et figé ensuite avec l'intitulé, le poids et la cible (RG-ENT-10, 15).
 - **Chiffré** : une **cible** (nombre strictement supérieur à 0) et une **unité** (€, %, nombre, jours). % = réalisé ÷ cible × 100, arrondi à l'entier le plus proche. **Pas de plafond** : 120 % reste 120 %. Un réalisé négatif est refusé ; un réalisé de 0 donne 0 %.
@@ -796,7 +796,7 @@ Les objectifs déjà signés avant cette règle sont en mode **Qualitatif** à 0
 
 ### RG-ENT-41 — Mise à jour par l'évalué et validation par l'évaluateur
 **Statut** : Validée
-**Validation** : 14/12/2026 (D-433)
+**Validation** : 14/12/2026 (D-437)
 **Source** : prompt du 14/12/2026 (E-02) ; RG-ENT-15.
 **Règle** : l'**évalué** saisit une mise à jour (réalisé, étapes cochées, commentaire) sur ses objectifs de l'entretien annuel Signé le plus récent. Tant que l'**évaluateur** ne l'a pas validée, le % **validé** reste l'ancien ; la valeur proposée s'affiche « En attente de validation par ton manager ». Le **refus** d'une mise à jour exige un motif et conserve l'ancien %. L'évaluateur peut aussi saisir directement une mise à jour : elle est validée d'office. Les autres managers de la ligne **voient** sans valider. **100 % ne passe pas le statut à « Atteint »** : l'évaluateur confirme le statut final (RG-ENT-15). Chaque mise à jour, validation ou refus est historisé (date, auteur, ancienne et nouvelle valeur, motif). Une nouvelle mise à jour remplace la proposition en attente.
 **Rôles concernés** : COLLABORATEUR (propose), MANAGER évaluateur (valide ou refuse), RH_ADMIN (lecture).
@@ -828,7 +828,7 @@ Les objectifs déjà signés avant cette règle sont en mode **Qualitatif** à 0
 
 ### RG-ENT-43 — Signal de dépassement
 **Statut** : Validée
-**Validation** : 14/12/2026 (D-433)
+**Validation** : 14/12/2026 (D-437)
 **Source** : prompt du 14/12/2026 (E-02) ; CDC §2.1 (modules E hors périmètre).
 **Règle** : un objectif **Chiffré** validé au-dessus de 100 % affiche « Objectif dépassé » à tous ses lecteurs, et, **au manager évaluateur et à la RH seulement**, le repère « Objectif dépassé : à reconnaître lors de la revue RH ». Aucun montant, aucune prime, aucune augmentation n'est calculé ni proposé. Le collaborateur ne voit pas le repère.
 **Cas limites** : objectif par étapes ou qualitatif : pas de dépassement possible (max 100 %).
