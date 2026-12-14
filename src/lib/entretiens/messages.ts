@@ -59,6 +59,13 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_NON_LANCEE: "Cette campagne n'est pas lancée : supprime-la plutôt que de l'annuler.",
   ENT_ANNULE: "Cet entretien est annulé : il est en lecture seule.",
   ENT_TROP_DE_DEMANDES: "Trop de demandes en peu de temps. Patiente une minute, puis réessaie.",
+  ENT_MODELE_NOM: "Saisis le nom du modèle (100 caractères au plus).",
+  ENT_MODELE_FAMILLE: "Choisis une famille de la liste.",
+  ENT_MODELE_COMPETENCES: "Un modèle comporte 8 compétences au plus, de 100 caractères au plus.",
+  ENT_MODELE_OBJECTIFS: "Un modèle comporte 12 objectifs types au plus, chacun avec un intitulé de 200 caractères au plus.",
+  ENT_MODELE_NOM_PRIS: "Ce nom existe déjà dans cette famille pour ce type. Choisis un autre nom.",
+  ENT_MODELE_UTILISE: "Ce modèle est utilisé par une campagne lancée : duplique-le pour le modifier.",
+  ENT_MODELE_MANQUANT: (x) => `Aucun modèle actif pour la famille ${String(x.valeur ?? "")}, ni de modèle Générique actif. Active un modèle avant de lancer la campagne.`,
   ENT_CLOTURE_PASSEE: "La date de clôture ne peut pas être avant aujourd'hui.",
 };
 export const texteCode = (code: string, extra: Extra = {}): string => {

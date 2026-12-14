@@ -37,6 +37,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   const [globale, setGlobale] = useState("");
   const [notes, setNotes] = useState<Record<number, { note: string; commentaire: string }>>({});
   const [objectifs, setObjectifs] = useState<Ligne[]>([]);
+  const [choixTypes, setChoixTypes] = useState(false);
   const [commentaire, setCommentaire] = useState("");
   const [accord, setAccord] = useState("");
 
@@ -178,7 +179,24 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                         <Bouton variante="discret" compact onClick={() => setObjectifs((l) => l.filter((_, j) => j !== i))}>Retirer l&apos;objectif {i + 1}</Bouton>
                       </div>
                     ))}
-                    {objectifs.length < 5 && <div><Bouton variante="secondaire" compact onClick={() => setObjectifs((l) => [...l, { intitule: "", indicateur: "", echeance: "", poids: "" }])}>Ajouter un objectif</Bouton></div>}
+                    <div className={s.actions}>
+                      {(e.objectifsTypes?.length ?? 0) > 0 && <Bouton variante="secondaire" compact aria-expanded={choixTypes} onClick={() => setChoixTypes((v) => !v)}>Choisir dans les objectifs types</Bouton>}
+                      {objectifs.length < 5 && <Bouton variante="secondaire" compact onClick={() => setObjectifs((l) => [...l, { intitule: "", indicateur: "", echeance: "", poids: "" }])}>Ajouter un objectif libre</Bouton>}
+                    </div>
+                    {choixTypes && e.objectifsTypes && (
+                      <fieldset className={s.pile}>
+                        <legend>Objectifs types de ton modèle</legend>
+                        {e.objectifsTypes.map((t, i) => {
+                          const deja = objectifs.some((o) => o.intitule.trim().toLowerCase() === t.intitule.toLowerCase());
+                          return (
+                            <div key={i} className={s.actions}>
+                              <span>{`${t.intitule}${t.indicateur ? ` — ${t.indicateur}` : ""}`}</span>
+                              <Bouton variante="discret" compact disabled={deja || objectifs.length >= 5} onClick={() => setObjectifs((l) => [...l, { intitule: t.intitule, indicateur: t.indicateur, echeance: "", poids: "" }])}>{deja ? `Déjà ajouté : ${t.intitule}` : `Ajouter : ${t.intitule}`}</Bouton>
+                            </div>
+                          );
+                        })}
+                      </fieldset>
+                    )}
                   </>
                 ) : (
                   <div className={s.defilant}><Tableau

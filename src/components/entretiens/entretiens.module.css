@@ -117,3 +117,5 @@
 .parcoursDus th, .parcoursDus td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--jules-bordure-douce); }
 
 .sommaire { margin: 0; padding-left: var(--jules-esp-3); display: flex; flex-direction: column; gap: 4px; }
+
+.socle { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; opacity: 0.75; }

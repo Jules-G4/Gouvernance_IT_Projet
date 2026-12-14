@@ -2,6 +2,7 @@
  * Campagnes (RG-ENT-01 à 04, 12) : RH_ADMIN en vue RH SEULEMENT, contrôlé avant toute lecture ou écriture.
  * Les évaluateurs sont calculés ici (règle du valideur d'absence, freelance remplacé) puis re-contrôlés par la base.
  */
+import { modelesAttribues, resumeAttribution } from "./formulaires";
 import { estDateIso } from "@/lib/absences/calendrier";
 import { estActifLe } from "@/lib/absences/valideur";
 import { admin, echec, limiter, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, idOpaque, type CtxRec, type Echec, type Refus } from "./contexte";
@@ -20,6 +21,8 @@ export interface CampagneVue {
   etat: EtatCampagne; etatLibelle: string;
   /** Valeurs d'origine du formulaire de modification (RG-ENT-21). */
   populationType: "tous" | "service" | "contrat"; populationValeur: string | null;
+  /** E-01a (RG-ENT-35) : phrase de résumé « N entretiens : N avec le modèle X », seulement pour une campagne annuelle pas encore lancée. */
+  attribution?: string;
   total: number; signes: number; annules: number; pourcent: number; retardataires: number; repartition: Record<string, number>;
 }
 /**
@@ -77,7 +80,17 @@ export async function listeCampagnes(ctx: CtxRec): Promise<{ statut: "ok"; campa
   if (e.error) throw new Error("entretiens");
   const parCampagne = new Map<string, { statut: StatutEntretien }[]>();
   for (const x of e.data ?? []) parCampagne.set(x.campagne_id, [...(parCampagne.get(x.campagne_id) ?? []), { statut: x.statut }]);
-  return { statut: "ok", campagnes: (c.data ?? []).map((x) => resume(x as LigneCampagne, parCampagne.get(x.id) ?? [], ctx.dateRef)) };
+  const campagnes = (c.data ?? []).map((x) => resume(x as LigneCampagne, parCampagne.get(x.id) ?? [], ctx.dateRef));
+  for (const k of campagnes) {
+    if (k.type !== "annuel" || k.lancee) continue;
+    try {
+      const r = await resumeAttribution(ctx, { type: k.populationType, valeur: k.populationValeur }, ctx.dateRef);
+      k.attribution = r.manquantes.length
+        ? `Aucun modèle actif pour : ${r.manquantes.join(", ")}. Active un modèle dans « Formulaires » avant de lancer.`
+        : `${r.total} entretien${r.total > 1 ? "s" : ""} : ${r.parModele.map((m) => `${m.nombre} avec le modèle « ${m.modele} »`).join(", ")}.`;
+    } catch { /* migration des modèles pas encore appliquée : pas de résumé */ }
+  }
+  return { statut: "ok", campagnes };
 }
 
 export type SaisieCampagne = { nom?: unknown; type?: unknown; debut?: unknown; cloture?: unknown; population?: unknown; valeur?: unknown };
@@ -138,12 +151,22 @@ export async function modifierCampagne(ctx: CtxRec, id: unknown, brut: SaisieCam
   return { statut: "ok", modifications: Number(r.modifications), rouverte: r.rouverte === true };
 }
 
+async function modelesAttribuesOuVide(): Promise<Record<string, string>> {
+  try { return await modelesAttribues(); } catch { return {}; }
+}
+
 export async function lancerCampagne(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; entretiens: number } | Refus | Echec> {
   if (!(await autoriseRh(ctx, "campagne_lancer"))) return refuse;
   if (!idOpaque(id)) { await tracerRefus(ctx, "campagne_lancer", null); return refuse; }
   const o = await organisation();
-  const r = await rpc("ent_lancer_campagne", { p_id: id, p_evaluateurs: calculerEvaluateurs(o.personnes, ctx.dateRef), p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
-  if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_lancer", null), refuse) : echec(r.code);
+  const evaluateurs = calculerEvaluateurs(o.personnes, ctx.dateRef);
+  // E-01a (RG-ENT-35) : attribution des modèles de formulaire. Si la migration des modèles n'est pas encore appliquée, on lance comme avant.
+  const avecModeles = await admin().rpc("ent_lancer_avec_modeles", { p_id: id, p_evaluateurs: evaluateurs, p_modeles: await modelesAttribuesOuVide(), p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  const absente = !!avecModeles.error && ["PGRST202", "42883", "PGRST205", "42P01"].includes(avecModeles.error.code ?? "");
+  if (avecModeles.error && !absente) throw new Error("rpc ent_lancer_avec_modeles");
+  const r = absente ? await rpc("ent_lancer_campagne", { p_id: id, p_evaluateurs: evaluateurs, p_auteur: ctx.moi.id, p_libelle: ctx.libelle })
+    : (avecModeles.data as { ok: true; entretiens?: unknown } | { ok: false; code: string; valeur?: unknown });
+  if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_lancer", null), refuse) : echec(r.code, { valeur: "valeur" in r ? r.valeur : undefined });
   return { statut: "ok", entretiens: Number(r.entretiens) };
 }
 

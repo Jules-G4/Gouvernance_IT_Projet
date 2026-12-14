@@ -64,10 +64,10 @@ describe("Scénario du CDC §8 (étapes 1 à 4)", () => {
     expect(reali.lignes.map((x) => x.evalue).sort()).toEqual(["Julie MORIN", "Olivier MEYER", "Pierre CHEVALIER"]);
     expect(await compteursEntretiens(M1046)).toMatchObject({ aTraiter: 3 });
   });
-  it("étape 2 : 1046 remplit 3 compétences et 3 objectifs ; 33/33/33 refusé (99 %), puis 40/30/30 : Soumis", async () => {
+  it("étape 2 : 1046 note les compétences (CSV puis modèle, RG-ENT-36) et remplit 3 objectifs ; 33/33/33 refusé (99 %), puis 40/30/30 : Soumis", async () => {
     const f = await ficheEntretien(M1046, e1042);
     const comps = (f as { entretien: { competences: { rang: number }[] } }).entretien.competences;
-    expect(comps).toHaveLength(3);
+    expect(comps).toHaveLength(6); // 3 compétences du CSV + 3 compétences métier du modèle VENTES (RG-ENT-36)
     const saisie = { bilan_evaluateur: "Très bonne année.", competences: comps.map((c) => ({ rang: c.rang, note: 4, commentaire: "Solide" })), evaluation_globale: 4, objectifs: OBJ([33, 33, 33]) };
     expect(await enregistrerEntretien(M1046, e1042, saisie)).toMatchObject({ statut: "ok", etat: "en_cours" });
     expect(await soumettreEntretien(M1046, e1042)).toMatchObject({ statut: "echec", message: "La somme des poids fait 99 % : elle doit faire 100 %." });

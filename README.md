@@ -102,6 +102,12 @@ Liste complète et numérotée : `docs/regles/simplifications.md` (S-IMP, S-RX, 
 - **« Mes entretiens »** n'existe qu'en **vue Collaborateur** ; en vue RH ou Manager, l'adresse `?onglet=mes` affiche un message de changement de vue. Le suivi de campagne montre la prochaine étape, la frise, « Sans action depuis N jours » (seuil 7 jours) et une recherche ; la page Talents ouvre chaque case de la 9-box.
 - **Données de démo de la 9-box (à purger après la soutenance)** : la migration `supabase/migrations/20261214000060_entretiens_demo_talents.sql` crée 25 à 30 entretiens annuels 2026 signés (hors VENTES) avec potentiel pour remplir les 9 cases. Elle est **appliquée par l'équipe**, d'abord sur une base de test ; le script `scripts/precharger-entretiens.ts` l'appelle. Ces campagnes « Entretien annuel 2026 — <service> » sont fictives : les supprimer après le 13/01/2027. Comptes de démo inchangés.
 
+### Module C, E-01a : formulaires par famille de postes (14/12/2026, D-430, RG-ENT-33 à 38)
+
+- Onglet **« Formulaires »** (RH en vue RH) : 10 modèles de départ (un par service + Générique) avec compétences métier et objectifs types ; le modèle est attribué automatiquement à chaque entretien d'une campagne **annuelle** et copié figé dans l'entretien. Le manager peut « Choisir dans les objectifs types ». Un modèle utilisé par une campagne lancée se duplique au lieu de se modifier.
+- **À appliquer sur Supabase** : `supabase/migrations/20261214000070_entretiens_modeles.sql` (après la 60), puis le contrôle `supabase/controle-migrations.sql`. Sans cette migration, le lancement de campagne marche comme avant, sans modèle.
+- **Limites connues** : mi-année et parcours sans modèle (E-01c) ; pas de questions complémentaires ; le modèle d'une famille se change en activant ou désactivant des modèles.
+
 ### Site carrière public (D-121, D-122) — livré pour recette (27/11/2026)
 
 - **Adresse** : `/carrieres` sur le domaine de l'application (liste des offres Publiées, détail, formulaire, mentions légales). Sans connexion, sans compte, sans cookie ni service tiers ; vouvoiement côté candidat ; la liste, le détail et les mentions fonctionnent sans script.

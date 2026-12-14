@@ -5164,3 +5164,22 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 113 : Formulaires d'entretien par famille de postes (E-01a)
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Spécifier puis développer les modèles de formulaire par famille de postes, présentés comme la priorité pour la suite du module C.
+
+**Prompt initial** : « je te rappel que en prio c'est la création des formulaires pour la suite » · « oui aux 4, lance E-01a »
+
+**Résultat brut** : spécifications E-01 (challenge 41/50, RG-ENT-33 à 39, droits, maquette) puis E-01a codé : migration 20261214000070 (5 tables, 5 fonctions SQL, 10 modèles de départ, reprise de ent_supprimer_campagne), onglet « Formulaires », page d'un modèle, attribution à la campagne annuelle, copie figée, « Choisir dans les objectifs types », résumé avant lancement. Erreurs rencontrées : suppression de campagne bloquée par les nouvelles clés étrangères (corrigée dans la migration), tests du scénario CDC adaptés (6 compétences au lieu de 3), rejeu de l'ancienne migration qui écrasait la fonction et la contrainte du journal (test adapté), variables CSS inexistantes dans un premier jet du lot 1. Spec E2E écrit, non exécuté.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+

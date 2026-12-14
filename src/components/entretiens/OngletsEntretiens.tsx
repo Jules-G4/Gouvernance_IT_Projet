@@ -1,9 +1,9 @@
 /** Onglets du module : une seule entrée de menu « Entretiens » (M3), des onglets selon le rôle et la vue active. */
 import { Onglets } from "@/components/ui/base";
 
-export type OngletId = "campagnes" | "a_realiser" | "equipe" | "talents" | "mes";
+export type OngletId = "campagnes" | "formulaires" | "a_realiser" | "equipe" | "talents" | "mes";
 export const LIBELLE_ONGLET: Record<OngletId, string> = {
-  campagnes: "Campagnes", a_realiser: "À réaliser", equipe: "Mon équipe", talents: "Talents", mes: "Mes entretiens",
+  campagnes: "Campagnes", formulaires: "Formulaires", a_realiser: "À réaliser", equipe: "Mon équipe", talents: "Talents", mes: "Mes entretiens",
 };
 
 export default function OngletsEntretiens({ actif, disponibles }: { actif: OngletId; disponibles: OngletId[] }) {

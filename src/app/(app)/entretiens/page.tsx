@@ -7,6 +7,8 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Banniere, EnTetePage, EtatVide } from "@/components/ui/base";
 import CampagnesClient from "@/components/entretiens/CampagnesClient";
+import FormulaireEditeur from "@/components/entretiens/FormulaireEditeur";
+import FormulairesClient from "@/components/entretiens/FormulairesClient";
 import ExportEquipe from "@/components/entretiens/ExportEquipe";
 import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
 import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
@@ -22,6 +24,7 @@ import { compteursEntretiens, listeEntretiens } from "@/lib/entretiens/entretien
 import { blocEntretiensFiche, syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { LIBELLE_OBJECTIF, dateFr } from "@/lib/entretiens/regles";
 import { relancesRecues } from "@/lib/entretiens/relances";
+import { listeModeles, ouvrirModele } from "@/lib/entretiens/formulaires";
 import { listeParcoursDus } from "@/lib/entretiens/parcours-dus";
 import { grille9box } from "@/lib/entretiens/talents";
 import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
@@ -50,6 +53,18 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       if (r.statut !== "ok") return <AccesRefuse />;
       const du = await listeParcoursDus(ctx);
       contenu = <>{du.statut === "ok" && <ParcoursDus lignes={du.lignes} />}<CampagnesClient campagnes={r.campagnes} modeles={modelesCampagne(ctx.dateRef)} /></>;
+    } else if (onglet === "formulaires") {
+      const mid = Array.isArray(params.modele) ? params.modele[0] : params.modele;
+      if (mid === "nouveau") contenu = <FormulaireEditeur modele={null} />;
+      else if (mid) {
+        const r = await ouvrirModele(ctx, mid);
+        if (r.statut !== "ok") return <AccesRefuse />;
+        contenu = <FormulaireEditeur key={r.modele.id} modele={r.modele} />;
+      } else {
+        const r = await listeModeles(ctx);
+        if (r.statut !== "ok") return <AccesRefuse />;
+        contenu = <FormulairesClient modeles={r.modeles} />;
+      }
     } else if (onglet === "talents") {
       const service = Array.isArray(params.service) ? params.service[0] : params.service;
       const r = await grille9box(ctx, service);

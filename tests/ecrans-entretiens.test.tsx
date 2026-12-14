@@ -25,7 +25,7 @@ const ctx = (profil: CtxRec["moi"]["profil"], vue: CtxRec["vue"]): CtxRec => ({ 
 
 describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
   it("RG-ENT-28 : RH : Campagnes, À réaliser, Talents ; manager : sans Campagnes, avec Mon équipe ; « Mes entretiens » seulement en vue Collaborateur", () => {
-    expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "a_realiser", "talents"]);
+    expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "formulaires", "a_realiser", "talents"]);
     expect(ongletsDisponibles(ctx("MANAGER", "manager"))).toEqual(["a_realiser", "equipe", "talents"]);
     expect(ongletsDisponibles(ctx("COLLABORATEUR", "collaborateur"))).toEqual(["mes"]);
     expect(ongletsDisponibles(ctx("RH_ADMIN", "collaborateur"))).toEqual(["mes"]);

@@ -68,7 +68,10 @@ export interface EntretienVue {
   statut: StatutEntretien; statutLibelle: string; role: RoleEntretien; masque: boolean; enRetard: boolean;
   bilanEvaluateur: string | null; bilanEvalue: string | null; souhaitMobilite: string | null; souhaitFormation: string | null; souhaitEvolution: string | null;
   actionsFormation: string | null; evaluationGlobale: number | null; evaluationLibelle: string | null; commentaireEvalue: string | null; accordEvalue: string | null;
-  competences: CompetenceVue[]; objectifs: ObjectifVue[]; soumisLe: string | null; vuLe: string | null; finaliseLe: string | null;
+  competences: CompetenceVue[]; objectifs: ObjectifVue[];
+  /** E-01a (RG-ENT-37) : objectifs types copiés du modèle, proposés à l'ÉVALUATEUR pendant la saisie seulement ; absent sinon. */
+  objectifsTypes?: { intitule: string; indicateur: string }[];
+  soumisLe: string | null; vuLe: string | null; finaliseLe: string | null;
   droits: { editerEvaluateur: boolean; editerEvalue: boolean; commenter: boolean; soumettre: boolean; vu: boolean; finaliser: boolean; pdf: boolean };
 }
 
@@ -91,6 +94,12 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
     objectifs = (ob.data ?? []).map((x) => ({ id: x.id, rang: x.rang, intitule: x.intitule, indicateur: x.indicateur, echeance: x.echeance, poids: x.poids, statut: x.statut_suivi, commentaire: x.commentaire_suivi, majLe: x.maj_le }));
   }
   const ouvert = e.statut === "brouillon" || e.statut === "en_cours";
+  let objectifsTypes: { intitule: string; indicateur: string }[] | undefined;
+  if (role === "evaluateur" && ouvert && type !== "parcours") {
+    const t = await a.from("entretien_objectifs_types").select("rang, intitule, indicateur").eq("entretien_id", e.id).order("rang", { ascending: true }).limit(20);
+    // Migration des modèles pas encore appliquée : pas d'objectifs types, le reste du formulaire fonctionne comme avant
+    if (!t.error) objectifsTypes = (t.data ?? []).map((x) => ({ intitule: x.intitule as string, indicateur: (x.indicateur as string | null) ?? "" }));
+  }
   const eval_ = role === "evaluateur";
   const evalue = role === "evalue";
   const m = o.personnes.get(e.id_evalue)?.idManager ?? null;
@@ -106,7 +115,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
       souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
       evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
-      competences, objectifs, soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
       droits: {
         editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
         commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",

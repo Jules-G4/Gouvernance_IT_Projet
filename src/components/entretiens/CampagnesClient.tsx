@@ -107,6 +107,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
                       <strong>{k.pourcent} %</strong> complétés ({k.signes} signés sur {k.total}) · {k.retardataires > 0 ? <span className={s.retard}>{k.retardataires} en retard</span> : "aucun retard"}
                     </p>
                   ) : null}
+                  {!k.lancee && k.attribution && <p className={s.meta}>{`Formulaires : ${k.attribution}`}</p>}
                   <div className={s.actions}>
                     {!k.lancee && <Bouton enCours={occupe} onClick={() => lancer(k.id)}>Lancer la campagne</Bouton>}
                     {k.etat !== "annulee" && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => { setEnModification(k.id); setInfo(null); setErreur(null); }}>Modifier</Bouton>}

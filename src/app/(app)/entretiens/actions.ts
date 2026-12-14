@@ -6,6 +6,7 @@
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
 import { enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
+import { basculerModele, dupliquerModele, enregistrerModele, listeModeles, ouvrirModele, type SaisieModele } from "@/lib/entretiens/formulaires";
 import { majObjectif } from "@/lib/entretiens/objectifs";
 import { confirmerLotPotentiel, preparerLotPotentiel } from "@/lib/entretiens/lot-potentiel";
 import { grille9box, saisirPotentiel, type OptionsTableau } from "@/lib/entretiens/talents";
@@ -34,3 +35,9 @@ export async function actionGrille(service: string | null, options?: OptionsTabl
 export async function actionPotentiel(collab: number, valeur: number) { return avecCtx((ctx) => saisirPotentiel(ctx, collab, valeur)); }
 export async function actionPreparerLot(lignes: unknown) { return avecCtx((ctx) => preparerLotPotentiel(ctx, lignes)); }
 export async function actionConfirmerLot(jeton: string, lignes: unknown) { return avecCtx((ctx) => confirmerLotPotentiel(ctx, jeton, lignes)); }
+
+export async function actionModeles() { return avecCtx((ctx) => listeModeles(ctx)); }
+export async function actionOuvrirModele(id: string) { return avecCtx((ctx) => ouvrirModele(ctx, id)); }
+export async function actionEnregistrerModele(id: string | null, saisie: SaisieModele) { return avecCtx((ctx) => enregistrerModele(ctx, id, obj(saisie))); }
+export async function actionDupliquerModele(id: string) { return avecCtx((ctx) => dupliquerModele(ctx, id)); }
+export async function actionBasculerModele(id: string, actif: boolean) { return avecCtx((ctx) => basculerModele(ctx, id, actif)); }

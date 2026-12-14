@@ -650,13 +650,13 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 - **Étant donné** un entretien annuel avec 3 objectifs de poids 40, 30 et 20, **quand** l'évaluateur ouvre le panneau, **alors** la liste affiche « La somme des poids fait 90 % : elle doit faire 100 % (section 3). » et la section Objectifs est « à compléter ».
 **Simplification assumée** : aucune.
 
-## E-01 — Formulaires par famille de postes (14/12/2026) — toutes **Proposées**
+## E-01 — Formulaires par famille de postes (14/12/2026) — RG-ENT-33 à 38 **Validées** (D-430), RG-ENT-39 **Validée** pour E-01b (non codée)
 
-> RG-ENT-33 à 39. Rien n'est validé : la validation d'Éloïse est attendue (nouvelles règles, écart à RG-ENT-16). Livraison en trois temps : E-01a (RG-ENT-33 à 38), E-01b (RG-ENT-39), E-01c (mi-année).
+> RG-ENT-33 à 39, validées le 14/12/2026 (D-430) avec écart à RG-ENT-16 (mi-année) pour E-01c. Livraison en trois temps : E-01a (RG-ENT-33 à 38), E-01b (RG-ENT-39), E-01c (mi-année).
 
 ### RG-ENT-33 — Modèle de formulaire : socle CDC + bloc métier
-**Statut** : Proposée
-**Validation** : non validée (E-01, question 1 à 4 de `docs/produit/module-c-e01-formulaires.md`)
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-430, Éloïse SCHMIT : « oui aux 4, lance E-01a »)
 **Source** : CDC §8.2 ; demande d'Éloïse SCHMIT du 14/12/2026 (E-01)
 **Règle** : un **modèle** a un nom, une **famille** (une des 9 familles de service du CSV : RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT, ou « Générique »), un **type de campagne** (annuel, mi-année, parcours), un statut actif ou inactif, et un **bloc métier** : compétences métier (au plus 8), objectifs types (au plus 12 : intitulé, indicateur, mode de mesure) et questions complémentaires (au plus 5, hors socle). Le **socle** (sections 1 à 5 du CDC §8.2, contrôles de RG-ENT-08, statuts et signature) n'est **jamais** modifiable par un modèle. Un modèle ne contient aucune donnée personnelle.
 **Rôles concernés** : RH_ADMIN en vue RH (création et modification) ; MANAGER (utilise) ; COLLABORATEUR (n'y accède pas).
@@ -666,8 +666,8 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 **Simplification assumée** : aucune.
 
 ### RG-ENT-34 — Modèle utilisé : non modifiable, on duplique
-**Statut** : Proposée
-**Validation** : non validée
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-430, Éloïse SCHMIT : « oui aux 4, lance E-01a »)
 **Source** : E-01 (« un modèle utilisé par une campagne lancée n'est plus modifiable »)
 **Règle** : un modèle rattaché à au moins une campagne **lancée** ne peut plus être modifié (contenu, famille, type) ; il peut être **dupliqué** (copie inactive nommée « Nom (copie) ») ou **désactivé**. Un modèle inactif n'est plus attribué automatiquement ; les campagnes déjà lancées gardent le leur.
 **Rôles concernés** : RH_ADMIN en vue RH.
@@ -677,8 +677,8 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 **Simplification assumée** : aucune.
 
 ### RG-ENT-35 — Attribution du modèle à la campagne
-**Statut** : Proposée
-**Validation** : non validée
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-430, Éloïse SCHMIT : « oui aux 4, lance E-01a »)
 **Source** : E-01
 **Règle** : à la création d'une campagne, chaque personne ciblée reçoit le **modèle actif de sa famille** (service de l'évalué) pour le type de la campagne ; à défaut, le modèle **Générique**. Avant lancement, la RH voit le résumé « N entretiens : N avec le modèle X » et peut changer le modèle d'une famille. Au lancement, chaque entretien reçoit une **copie figée** des compétences métier et des objectifs types ; modifier ou désactiver ensuite le modèle ne change aucun entretien existant.
 **Rôles concernés** : RH_ADMIN en vue RH.
@@ -688,8 +688,8 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 **Simplification assumée** : aucune.
 
 ### RG-ENT-36 — Compétences métier dans la section 2
-**Statut** : Proposée
-**Validation** : non validée
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-430, Éloïse SCHMIT : « oui aux 4, lance E-01a »)
 **Source** : E-01, CDC §8.2 (section 2)
 **Règle** : la section 2 d'un entretien annuel liste les compétences de `competences_cles` du CSV **puis** les compétences métier copiées du modèle (sans doublon, ordre conservé). Chacune est notée de 1 à 5 avec son libellé de niveau (RG-ENT-07). Toutes doivent être notées pour soumettre (RG-ENT-08 inchangée).
 **Rôles concernés** : évaluateur (note), évalué (lecture après soumission).
@@ -699,8 +699,8 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 **Simplification assumée** : aucune.
 
 ### RG-ENT-37 — Objectifs types et « Objectif libre »
-**Statut** : Proposée
-**Validation** : non validée
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-430, Éloïse SCHMIT : « oui aux 4, lance E-01a »)
 **Source** : E-01
 **Règle** : en section 3, l'évaluateur peut **choisir dans les objectifs types** de son entretien (cochables) : chacun remplit une ligne (intitulé, indicateur) ; il ajuste librement ; l'**objectif libre** reste possible. Les contrôles de RG-ENT-08 (3 à 5 objectifs, indicateur et échéance présents, poids > 0, somme 100 %) s'appliquent à l'identique à toutes les lignes, quelle qu'en soit l'origine.
 **Rôles concernés** : évaluateur.
@@ -710,8 +710,8 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 **Simplification assumée** : le mode de mesure et la cible (chiffré, par étapes) relèvent de E-02, pas de ce lot.
 
 ### RG-ENT-38 — Droits et journalisation des modèles
-**Statut** : Proposée
-**Validation** : non validée
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-430, Éloïse SCHMIT : « oui aux 4, lance E-01a »)
 **Source** : E-01 ; CLAUDE.md §3
 **Règle** : seuls RH_ADMIN en **vue RH** créent, modifient, dupliquent, désactivent un modèle et le voient en entier. Le manager voit uniquement, dans son entretien, les compétences et objectifs types **copiés** ; il n'a ni onglet ni lecture directe des modèles. Le collaborateur n'y a aucun accès. Toute création, modification, duplication, désactivation et tout refus sont journalisés (qui, quand, quoi). Contrôle côté serveur, y compris appel direct.
 **Rôles concernés** : voir règle.
@@ -721,8 +721,8 @@ La périodicité (4 ans) est un paramètre unique (`PERIODICITE_PARCOURS_ANS`), 
 **Simplification assumée** : aucune.
 
 ### RG-ENT-39 — Souhaits d'évolution structurés (E-01b)
-**Statut** : Proposée
-**Validation** : non validée (question 3)
+**Statut** : Validée
+**Validation** : 14/12/2026 (D-430, question 3 : oui) ; non encore codée
 **Source** : E-01 (section 4)
 **Règle** : la section 4 propose des **choix** : type de souhait (rester et monter en compétences, évoluer dans mon métier, changer de métier, mobilité géographique, prendre des responsabilités managériales, me former sur un sujet), horizon (moins d'1 an, 1 à 2 ans, 3 ans et plus), poste ou famille visés (liste des postes de l'entreprise), compétences à développer, et un commentaire libre. Remplissage facultatif, par la personne évaluée seulement. Les trois champs libres existants restent **lisibles** sur les entretiens existants (aucune suppression de données).
 **Rôles concernés** : COLLABORATEUR (saisie), évaluateur et RH (lecture, comme aujourd'hui).
