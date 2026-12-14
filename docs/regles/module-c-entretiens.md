@@ -926,15 +926,15 @@ Aucune donnée n'est écrite : le kit est une lecture.
 **Règle** : le vivier d'un poste clé = collaborateurs actifs (hors freelances et stagiaires) qui ont **au moins 1 compétence en commun** avec le poste, hors titulaires et hors personnes ayant répondu « pas intéressé ». Niveau « prêt » si ≥ 60 % des compétences du poste sont couvertes, sinon « à développer » (avec la liste des compétences manquantes, qui alimente les leviers de RG-ENT-49). Tri : intéressés d'abord, puis taux de couverture.
 **Critère** : **Étant donné** un poste (Paie, Excel, Droit social) et 3 personnes dont l'une n'a aucune des trois, **quand** on calcule le vivier, **alors** cette personne n'y figure pas.
 
-### RG-ENT-52 — Intérêt du collaborateur (opt-in)
+### RG-ENT-52 — Souhait exprimé (remplace la version « opt-in visible » du 14/12 au soir)
 **Statut** : Proposée
-**Règle** : dans la section « Souhaits » de l'entretien, jusqu'à 3 postes clés compatibles avec ses compétences sont proposés (« Ce poste pourrait t'intéresser : oui / non / je ne sais pas »). Seul « oui » le place dans le plan de succession visible du manager et de la RH ; « non » l'en exclut ; sans réponse, il n'apparaît pas nominativement. Réponse modifiable à tout moment. Base : consentement (RGPD art. 6-1-a).
+**Règle** : conformément au prompt initial (E-04), **personne ne doit savoir qu'il est cité comme successeur, ou qu'il ne l'est pas**. Le collaborateur n'est donc jamais interrogé sur un poste clé précis et ne voit aucune trace du plan. Les signaux utilisés sont ceux qu'il a déjà exprimés dans ses souhaits (RG-ENT-39) : poste ou famille visés, compétences à développer. Un souhait « pas de mobilité » ou l'absence de souhait n'exclut pas la personne, mais est affiché à la RH.
 
-### RG-ENT-53 — Prêt dans combien de temps (propositions, à trancher)
+### RG-ENT-53 — Classement par la RH
 **Statut** : Proposée
-**Règle proposée** : croiser le niveau de RG-ENT-51 avec le potentiel de la 9-box pour classer « prêt maintenant / prêt dans 1 à 2 ans / à développer ». Le **potentiel** reste réservé à la RH (RG-ENT-18) : le manager ne voit que « prêt » ou « à développer ».
+**Règle** : les successeurs proposés par les règles (RG-ENT-51 complétée : souhait vers le poste ou sa famille, potentiel moyen ou fort, compétences communes en %) sont **retenus ou écartés par la RH**, qui les classe « prêt maintenant », « prêt dans 1 à 2 ans », « prêt dans 3 ans et plus ». Aucune décision automatique ; chaque proposition affiche son « pourquoi ». Un poste clé sans successeur retenu est en risque.
 
-### RG-ENT-54 — Où le mettre
-**Recommandation (product-owner)** : **pas de nouvel onglet** ; une vue « Succession » dans l'onglet **Talents**, à côté de la 9-box (même public : RH et managers, jamais le collaborateur, même vocabulaire de gestion des talents), un poste clé par carte avec son vivier. Alternatives écartées : onglet à part (un menu de plus) ; fiche poste (il n'existe pas d'écran de poste) ; entretien annuel (la succession concerne un poste, pas une personne ; seul l'**intérêt** se recueille à l'entretien, RG-ENT-52).
-**Droits proposés** : RH_ADMIN : tous les postes clés et tout le vivier, potentiel compris ; MANAGER : le vivier de sa ligne, sans potentiel ; COLLABORATEUR : jamais le plan, seulement ses propres réponses d'intérêt.
-**Questions pour l'équipe** : (1) qui désigne les postes clés (RH seule, recommandé) ? (2) seuil « prêt » à 60 % acceptable ? (3) le manager voit-il les intéressés hors de sa ligne ? (non recommandé).
+### RG-ENT-54 — Où et qui voit
+**Statut** : Proposée
+**Règle** : nouvel onglet **« Succession »** à côté de Talents, réservé au **RH_ADMIN** (prompt initial E-04). Ni le collaborateur, ni son manager direct, ni le manager en vue Manager ne voient la page, ses données ou la mention « successeur identifié » (refus serveur sur toute URL). **Question restante** : le N+2 peut-il voir les successeurs de son périmètre ? Recommandation rgpd-securite et rh-metier : **non** (minimisation, finalité de gestion RH, risque de fuite), la RH partage au besoin en réunion de revue des talents.
+**Droits** : RH_ADMIN uniquement (vue RH). Cas de contournement à tester : manager en vue Manager sur l'URL, collaborateur en appel direct du service, RH en vue Collaborateur.

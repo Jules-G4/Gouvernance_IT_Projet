@@ -30,7 +30,7 @@ import { grille9box } from "@/lib/entretiens/talents";
 import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
 import s from "@/components/entretiens/entretiens.module.css";
 
-export const metadata: Metadata = { title: "Entretiens annuels" };
+export const metadata: Metadata = { title: "Entretiens et performance" };
 
 export default async function PageEntretiens({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const g = await ouvrirRec();
@@ -48,7 +48,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
     // RG-ENT-28 : « Mes entretiens » n'existe pas en vue de gestion ; message clair, refus tracé, aucune donnée lue
     const propre = brut === "mes" && vueDeGestion(ctx);
     await tracerRefus(ctx, propre ? "onglet_propre_vue_gestion" : "onglet_inconnu", null);
-    return <><EnTetePage titre="Entretiens" /><OngletsEntretiens actif={dispo[0]} disponibles={dispo} /><OngletIndisponible propre={propre} /></>;
+    return <><EnTetePage titre="Entretiens et performance" /><OngletsEntretiens actif={dispo[0]} disponibles={dispo} /><OngletIndisponible propre={propre} /></>;
   }
   const onglet = (brut as OngletId | undefined) ?? dispo[0];
   try {
@@ -140,7 +140,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
         </div>
       );
     }
-    return <><EnTetePage titre="Entretiens" /><OngletsEntretiens actif={onglet} disponibles={dispo} />{contenu}</>;
+    return <><EnTetePage titre="Entretiens et performance" /><OngletsEntretiens actif={onglet} disponibles={dispo} />{contenu}</>;
   } catch {
     return pageErreurRec();
   }
