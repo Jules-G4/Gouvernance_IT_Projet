@@ -6,10 +6,20 @@ import { prochaineEtape } from "@/lib/recrutement/prochaine-etape";
 const f = readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8");
 
 describe("D-351 : fiche candidat", () => {
-  it("un seul bloc « Résumé » regroupe contact, lecture rapide, correspondance et compétences", () => {
-    expect(f).toContain('<h3 id="h-resume">Résumé</h3>');
-    for (const id of ["h-lecture", "h-match", "h-comp"]) expect(f).toContain(`<h4 id="${id}">`);
-    expect(f).not.toContain('<h3 id="h-lecture">');
+  it("D-420 : le bloc « Compétences » (correspondance, compétences repérées) ouvre le dossier ; plus de lecture rapide", () => {
+    expect(f).toContain('<h3 id="h-resume">Compétences</h3>');
+    for (const id of ["h-match", "h-comp"]) expect(f).toContain(`<h4 id="${id}">`);
+    expect(f).not.toContain("Lecture rapide");
+    expect(f.indexOf('id="h-resume"')).toBeLessThan(f.indexOf('id="h-cv"'));
+  });
+  it("D-420 : CV téléchargeable sans l'ouvrir ; plus d'« Actions et suivi » ni d'approbation de salaire", () => {
+    expect(f).toContain("?telecharger=1");
+    expect(f).toContain("Télécharger le CV");
+    for (const x of ["Actions et suivi", "ApprobationOffre", "ParcoursOffre"]) expect(f).not.toContain(x);
+  });
+  it("D-420 : un seul bouton discret « Plus » rassemble messagerie, offre, coordonnées et données personnelles", () => {
+    expect(f).toContain('resume="Plus : coordonnées, messagerie, données personnelles"');
+    for (const x of ["Messagerie : messages types au candidat", "Offre : conditions, signature, réponse du candidat"]) expect(f).toContain(`resume="${x}"`);
   });
   it("« Autres informations » est scindé en Coordonnées et Données personnelles", () => {
     expect(f).not.toContain("Autres informations (coordonnées");

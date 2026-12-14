@@ -3,11 +3,10 @@
  * RB-10 : fiche candidat en panneau superposé (CDC §7.3). Les données arrivent à l'OUVERTURE ; les notes à l'ouverture de leur onglet.
  * Aucun score, aucun pourcentage, aucun classement (RG-REC-27). Textes affichés comme du texte (aucun HTML interprété).
  */
-import ApprobationOffre from "./ApprobationOffre";
 import LienCreneaux from "./LienCreneaux";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { actionAjouterNote, actionAjouterVivier, actionAnalyserCv, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
-import { BoutonIcone, Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, Repliable, ZoneTexte } from "@/components/ui/base";
+import { BoutonIcone, Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, LienBouton, Repliable, ZoneTexte } from "@/components/ui/base";
 import RegistreDroits from "@/components/recrutement/RegistreDroits";
 import { actionEffacerCarriere, actionSupprimerCvCarriere } from "@/app/(app)/recrutement/actions-carriere";
 import MenuActions from "@/components/ui/MenuActions";
@@ -16,7 +15,6 @@ import {
   cvEfface, HISTORIQUE_CV_EFFACE, historiqueCoordonnees, MSG_RH, succesSuppressionCv, titreRectification, titreSuppressionCv,
 } from "@/lib/carriere/messages-rh";
 import { messageAnalyseCv } from "@/lib/recrutement/analyse-cv-regles";
-import { lectureRapide } from "@/lib/recrutement/lecture-rapide-regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import type { CarteVue } from "@/lib/recrutement/candidats";
 import type { EchangeVue, FicheVue, NoteVue } from "@/lib/recrutement/fiche";
@@ -43,7 +41,6 @@ import GrilleEntretien, { APPRECIATION_LIBELLE } from "./GrilleEntretien";
 import type { Appreciation, SyntheseAvis } from "@/lib/recrutement/avis-regles";
 import RectificationCoordonnees from "./RectificationCoordonnees";
 import { prochaineEtape } from "@/lib/recrutement/prochaine-etape";
-import ParcoursOffre from "./ParcoursOffre";
 import s from "./recrutement.module.css";
 
 type Onglet = "candidature" | "entretiens" | "suivi";
@@ -114,7 +111,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
     requestAnimationFrame(() => {
       const d = document.getElementById(`message-candidat-${id}`) as HTMLDetailsElement | null;
       if (!d) return;
-      d.open = true;
+      for (let el: HTMLElement | null = d; el; el = el.parentElement?.closest("details") ?? null) (el as HTMLDetailsElement).open = true; // D-420 : le message est rangé dans le menu « Plus »
       d.scrollIntoView({ behavior: "smooth", block: "start" });
       d.querySelector("textarea")?.focus({ preventScroll: true });
     });
@@ -255,21 +252,9 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-174 : refuser depuis la fiche (même dialogue, même motif obligatoire que le menu « Déplacer » ; le serveur relit les droits) */}
       {fiche.motifAPreciser && <PreciserMotif carteId={fiche.id} onFait={recharger} />}
       {rh && ouverte && fiche.colonne === "Refusé" && <RetirerRefus carteId={fiche.id} onFait={recharger} />}
-      {/* D-351 : « Résumé » unique : contact, lecture rapide, correspondance et compétences sous un seul titre (avant : quatre blocs) */}
+      {/* D-420 : les compétences sont l'information principale de la fiche (correspondance avec l'offre, puis compétences repérées dans le CV) ; le résumé automatique a été retiré */}
       <section aria-labelledby="h-resume" className={s.blocFiche}>
-        <h3 id="h-resume">Résumé</h3>
-      {/* D-323 : lecture rapide assemblée à partir de la fiche (aucune IA générative), chaque phrase se vérifie plus bas */}
-      {fiche.colonne !== "Refusé" && (
-        <div aria-labelledby="h-lecture" role="group">
-          <h4 id="h-lecture">Lecture rapide</h4>
-          <ul>{lectureRapide({
-            source: fiche.source, dateCandidature: fiche.dateCandidature.slice(0, 10), jour: new Date().toISOString().slice(0, 10), correspondance: fiche.correspondance ?? null,
-            nbCriteresNonRemplis: fiche.criteres?.length ?? 0, nbEntretiensRealises: fiche.entretiens.filter((x) => x.statut === "realise").length,
-            nbDocuments: fiche.documents?.length ?? 0, cvPresent: fiche.cv !== null,
-          }).map((x) => <li key={x}>{x}</li>)}</ul>
-          <p className="legende">Résumé assemblé à partir des informations de la fiche, sans IA générative : à vérifier plus bas. Aide à la lecture, jamais une décision.</p>
-        </div>
-      )}
+        <h3 id="h-resume">Compétences</h3>
       {/* D-179 : correspondance des compétences avec l'offre : aide à la lecture, jamais une décision (la personne décide et justifie le refus) */}
       {fiche.correspondance && (
         <div aria-labelledby="h-match" role="group">
@@ -312,9 +297,10 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-256 : le CV vient après le résumé (contact, correspondance) et avant les entretiens */}
       <section aria-labelledby="h-cv" className={s.blocFiche}>
         <h3 id="h-cv">CV</h3>
+        {/* D-420 : le CV se télécharge sans l'ouvrir (lien direct, sans dépendre du lecteur PDF du navigateur) */}
+        {fiche.cv?.type === "pdf" && <p className={s.actions}><LienBouton variante="secondaire" compact href={`/recrutement/cv/${fiche.id}?telecharger=1`}>Télécharger le CV</LienBouton><Bouton variante="discret" compact onClick={() => setApercuCv(true)}>Agrandir</Bouton></p>}
         {/* D-196 : le CV s affiche directement dans la fiche (aperçu intégré) ; le bouton à côté l agrandit en sur-couche */}
         {fiche.cv?.type === "pdf" && <iframe className={s.cvIntegre} title={`CV : ${fiche.cv.nom ?? "PDF"}`} src={`/recrutement/cv/${fiche.id}#view=FitH`} />}
-        {fiche.cv?.type === "pdf" && <p><Bouton variante="secondaire" compact onClick={() => setApercuCv(true)}>Ouvrir le CV ({fiche.cv.nom ?? "PDF"})</Bouton></p>}
         {apercuCv && fiche.cv?.type === "pdf" && <ApercuCv carteId={fiche.id} nom={fiche.cv.nom ?? "CV"} onFermer={() => setApercuCv(false)} />}
         {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
                 {/* M-CAR-75 : carte du site sans CV (effacé à la demande du candidat) : état « Aucun CV », la carte n'est pas bloquée */}
@@ -367,20 +353,24 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       )}
         </div>
       </div>
-      <div role="group" aria-labelledby="h-actions" className={s.pile}>
-        <h3 id="h-actions" className={s.titreActions}>Actions et suivi</h3>
-      {/* D-352 : l'ordre à suivre pour faire une offre (RH de l'offre) */}
-      {rh && ouverte && ["Présélectionné", "Entretien planifié", "Offre envoyée"].includes(fiche.colonne) && !fiche.lectureSeule && <ParcoursOffre colonne={fiche.colonne} signature={fiche.suiviOffre?.signature?.statut ?? null} reponse={fiche.suiviOffre?.reponse ?? null} />}
-      {fiche.suiviOffre && <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />}
-      {/* D-303 (RG-REC-131) : approbation du salaire avant « Offre envoyée » (le bloc se masque s'il n'y a rien à montrer) */}
-      {rh && ouverte && fiche.colonne === "Présélectionné" && <LienCreneaux key={`lc-${fiche.id}`} carteId={fiche.id} onFait={recharger} />}
-      {["Présélectionné", "Entretien planifié", "Offre envoyée"].includes(fiche.colonne) && <ApprobationOffre key={`${fiche.id}-${fiche.colonne}`} carteId={fiche.id} />}
-      {/* D-345 : les actions suivantes (entretien, message au candidat) viennent juste sous le statut, avant le profil à lire (Greenhouse, Ashby : l'action en tête de fiche) */}
-      {/* RG-REC-120 / RG-REC-126 : message au candidat (action suivante), en carte, avant « Autres informations » */}
-      {rh && modifiable && poste && <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />}
-      </div>
       {/* D-188 : tout ce qui n'aide pas à décider est regroupé et masqué (demande d'Elsa PAYAN) */}
       {/* D-351 : deux repliables au lieu d'un fourre-tout : coordonnées et message, puis données personnelles */}
+      {/* D-420 : un seul petit bouton discret rassemble coordonnées, messagerie, offre et données personnelles */}
+      <Repliable resume="Plus : coordonnées, messagerie, données personnelles">
+      <div className={s.pile}>
+      {rh && modifiable && poste && (
+        <Repliable resume="Messagerie : messages types au candidat">
+          <div className={s.pile}>
+            {ouverte && fiche.colonne === "Présélectionné" && <LienCreneaux key={`lc-${fiche.id}`} carteId={fiche.id} onFait={recharger} />}
+            <ModelesMessages fiche={fiche} poste={poste} onEnvoye={recharger} />
+          </div>
+        </Repliable>
+      )}
+      {fiche.suiviOffre && (
+        <Repliable resume="Offre : conditions, signature, réponse du candidat">
+          <SuiviOffre fiche={fiche} modifiable={modifiable} apres={recharger} />
+        </Repliable>
+      )}
       <Repliable resume="Coordonnées et message du candidat">
         <div className={s.pile}>
           <section aria-label="Coordonnées" className={s.blocFiche}>
@@ -493,6 +483,8 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
             </section>
           )}
         </div>
+      </Repliable>
+      </div>
       </Repliable>
       {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
     </div>

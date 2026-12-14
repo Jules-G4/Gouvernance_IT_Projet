@@ -5,9 +5,9 @@
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
 import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCreneaux } from "@/lib/recrutement/liens-creneaux";
-import { deciderApprobation, demanderApprobation, lireApprobation } from "@/lib/recrutement/approbation";
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
 import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
+import { enregistrerFourchetteOffre } from "@/lib/recrutement/fourchette-offre";
 import { cocherDepart, cocherMateriel, clore as cloreDepart, ouvrirDepart } from "@/lib/recrutement/cycle";
 import { demanderSignature } from "@/lib/recrutement/signature";
 import { genererLienAgenda, revoquerLienAgenda } from "@/lib/recrutement/agenda";
@@ -296,15 +296,6 @@ export async function actionRevoquerLienCreneaux(carteId: string) {
 export async function actionLienDeCarte(carteId: string) {
   return avecCtx((ctx) => lienDeCarte(ctx, carteId));
 }
-export async function actionDemanderApprobation(carteId: string, salaire: string) {
-  return avecCtx((ctx) => demanderApprobation(ctx, carteId, salaire));
-}
-export async function actionDeciderApprobation(carteId: string, approuve: boolean, motif: string) {
-  return avecCtx((ctx) => deciderApprobation(ctx, carteId, approuve, motif));
-}
-export async function actionLireApprobation(carteId: string) {
-  return avecCtx(async (ctx) => ({ statut: "ok" as const, approbation: await lireApprobation(ctx, carteId) }));
-}
 export async function actionChoisirParrain(onboardingId: string, parrainId: number | null) {
   return avecCtx((ctx) => choisirParrain(ctx, onboardingId, parrainId));
 }
@@ -313,6 +304,9 @@ export async function actionCocherTacheParrain(onboardingId: string, numero: num
 }
 export async function actionAnalyserCv(carteId: string) {
   return avecCtx((ctx) => reanalyserCv(ctx, carteId));
+}
+export async function actionEnregistrerFourchetteOffre(offreId: string, min: string, max: string) {
+  return avecCtx((ctx) => enregistrerFourchetteOffre(ctx, offreId, min, max));
 }
 export async function actionEnregistrerCoutOffre(offreId: string, cout: string) {
   return avecCtx((ctx) => enregistrerCoutOffre(ctx, offreId, cout));

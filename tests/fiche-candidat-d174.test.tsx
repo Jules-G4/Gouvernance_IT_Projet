@@ -34,10 +34,11 @@ describe("D-174 / D-230 : refuser depuis la fiche", () => {
 });
 
 describe("D-174 : CV en sur-couche", () => {
-  it("la fiche propose d'ouvrir (bouton, pas de lien de téléchargement) ; la sur-couche charge l'aperçu et garde « Télécharger »", () => {
+  it("D-420 : la fiche propose « Télécharger le CV » (lien direct) et « Agrandir » (bouton) ; la sur-couche charge l'aperçu et garde « Télécharger »", () => {
     const h = vue(fiche());
-    expect(h).toContain("Ouvrir le CV (CV de Samir)");
-    expect(h).not.toContain("telecharger=1");
+    expect(h).toContain("Télécharger le CV");
+    expect(h).toContain("telecharger=1");
+    expect(h).toContain("Agrandir");
     const a = renderToString(<ApercuCv carteId="20000000-0000-4000-8000-000000000001" nom="CV de Samir" onFermer={() => {}} />);
     expect(a).toContain('src="/recrutement/cv/20000000-0000-4000-8000-000000000001#view=FitH"');
     expect(a).toContain("/recrutement/cv/20000000-0000-4000-8000-000000000001?telecharger=1");

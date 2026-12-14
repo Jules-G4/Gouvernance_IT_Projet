@@ -25,13 +25,13 @@ describe("D-200 : modèle proposé", () => {
 describe("D-200 : critères de la grille", () => {
   it("questions du modèle (réponse libre) puis compétences de l'offre (appréciation seule), 12 critères au plus", () => {
     const c = critereDepuisModele(["Q1", "Q2"], ["SIRH", "Paie", " "]);
-    expect(c.map((x) => [x.type, x.libelle])).toEqual([["question", "Q1"], ["question", "Q2"], ["competence", "Compétence : SIRH"], ["competence", "Compétence : Paie"]]);
+    expect(c.map((x) => [x.type, x.libelle])).toEqual([["question", "Q1"], ["question", "Q2"], ["question", "Négociation de salaire"], ["competence", "Compétence : SIRH"], ["competence", "Compétence : Paie"]]);
     const beaucoup = critereDepuisModele(Array.from({ length: 8 }, (_, i) => `Q${i}`), ["a", "b", "c", "d", "e", "f"]);
     expect(beaucoup).toHaveLength(12);
   });
   it("changer de modèle garde les réponses d'une question identique", () => {
     const avant = critereDepuisModele(["Q1", "Q2"], ["SIRH"]);
-    avant[0].note = "Ma réponse"; avant[2].appreciation = "satisfaisant";
+    avant[0].note = "Ma réponse"; avant[3].appreciation = "satisfaisant";
     const apres = critereDepuisModele(["Q2", "Q1", "Q3"], ["SIRH"], avant);
     expect(apres.find((x) => x.libelle === "Q1")?.note).toBe("Ma réponse");
     expect(apres.find((x) => x.libelle === "Compétence : SIRH")?.appreciation).toBe("satisfaisant");

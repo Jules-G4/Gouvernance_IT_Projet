@@ -7,7 +7,7 @@ import { dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
 import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { actionEnregistrerCoutOffre, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
@@ -28,13 +28,15 @@ interface Props {
   posteLibere?: { intitule: string; codeService: string | null; typeContrat: string | null; niveau: string | null; idManager: number | null } | null;
   /** D-204 : questions déjà définies (modification d'une offre). */
   questions?: QuestionOffre[];
+  /** D-420 : fourchette de salaire brut mensuel (RH, interne). */
+  fourchette?: { min: number | null; max: number | null };
   /** Date de clôture : seule modification possible hors brouillon avec les autres champs (RG-REC-03 pt 4). */
 }
 
 /** D-349 : date de clôture proposée (aujourd'hui + 30 jours, heure de Paris), modifiable. */
 const cloturePropose = () => ajouterJours(dateDuJourParis(), 30);
 
-export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null }: Props) {
+export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null, fourchette }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
@@ -42,6 +44,8 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   const [occupe, setOccupe] = useState(false);
   const [relu, setRelu] = useState(false);
   const [cout, setCout] = useState(""); // D-404 : coût de diffusion saisi à la publication
+  const [salMin, setSalMin] = useState(fourchette?.min != null ? String(fourchette.min).replace(".", ",") : ""); // D-420 (RG-REC-151)
+  const [salMax, setSalMax] = useState(fourchette?.max != null ? String(fourchette.max).replace(".", ",") : "");
   const [erreurRelu, setErreurRelu] = useState(false);
   const resume = useRef<HTMLDivElement>(null);
   const [v, setV] = useState({
@@ -102,6 +106,11 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         return;
       }
     }
+    // D-420 (RG-REC-151) : fourchette de salaire (interne) ; en cas d'échec, l'offre est enregistrée et la fourchette se corrige depuis « Modifier »
+    if (salMin.trim() || salMax.trim() || fourchette?.min != null || fourchette?.max != null) {
+      const f = await actionEnregistrerFourchetteOffre(r.id, salMin, salMax).catch(() => null);
+      if (!f || !("statut" in f) || f.statut !== "ok") { setOccupe(false); setGlobal("L'offre est enregistrée, mais la fourchette de salaire ne l'est pas : saisis des montants bruts mensuels en euros (le minimum ne dépasse pas le maximum), puis réessaie."); setErreurs({ salaireMin: " " }); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
+    }
     // D-404 : coût de diffusion saisi au moment de publier (facultatif) ; en cas d'échec, l'offre est publiée et le coût se renseigne depuis sa page
     if (publier && cout.trim()) {
       const c = await actionEnregistrerCoutOffre(r.id, cout).catch(() => null);
@@ -145,6 +154,11 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           <option value="">À choisir</option>{NIVEAUX.map((c) => <option key={c} value={c}>{c}</option>)}
         </Selecteur>
         <Champ id="cloture" type="date" libelle="Date de clôture" value={v.dateCloture} onChange={(e) => maj("dateCloture", e.target.value)} erreur={erreurs.dateCloture} />
+      </div>
+      {/* D-420 (RG-REC-151) : fourchette interne, jamais affichée aux candidats ; elle cadre l'entretien et la négociation de salaire */}
+      <div className={s.grille2}>
+        <Champ id="salaire-min" libelle="Fourchette de salaire : minimum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMin} onChange={(e) => setSalMin(e.target.value)} erreur={erreurs.salaireMin?.trim() || undefined} />
+        <Champ id="salaire-max" libelle="Fourchette de salaire : maximum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMax} onChange={(e) => setSalMax(e.target.value)} />
       </div>
       <Selecteur id="manager" libelle="Manager qui suit les candidatures" value={manager} onChange={(e) => setManager(e.target.value)} erreur={erreurs.idManager}>
         <option value="">À choisir</option>{managers.map((m) => <option key={m.id} value={m.id}>{libelleOffre(m)}</option>)}
