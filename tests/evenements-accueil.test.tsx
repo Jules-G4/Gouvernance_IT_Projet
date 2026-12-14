@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Bandeau « Événements » de l'accueil (D-427, RG-GTA-187) : stories des entretiens de recrutement des 7 prochains jours.
+ * Bandeau « Événements » de l'accueil (D-429, RG-GTA-187) : stories des entretiens de recrutement des 7 prochains jours.
  * Droits : la lecture passe par rappelEntretiens (RH : ses offres ; manager : ses offres rattachées) ; collaborateur ou panne : rien.
  */
 import { prerender } from "react-dom/static";

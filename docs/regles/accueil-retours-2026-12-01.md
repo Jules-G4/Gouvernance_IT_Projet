@@ -173,7 +173,7 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 
 - **RG-SUG-02 (amendée, D-173)** : les offres suggérées excluent celles que la personne ne peut pas postuler : elle en est le manager recruteur, le manager de l'offre est dans sa ligne hiérarchique (RG-INT-03), ou l'offre est clôturée.
 
-### RG-GTA-187 — Bandeau « Événements » de l'accueil (D-427)
+### RG-GTA-187 — Bandeau « Événements » de l'accueil (D-429)
 **Statut** : Validée (Elsa PAYAN, 14/12/2026)
 **Règle** :
 1. Vue RH et vue manager : encart « Événements » = entretiens de recrutement **planifiés** d'aujourd'hui à + 6 jours, triés par date puis heure, en stories : heure, jour (« Aujourd'hui » ou « mar. 15/12 »), candidat, poste ; un clic ouvre le calendrier du jour. Aucun encart s'il n'y en a pas. Collaborateur : jamais.

@@ -139,7 +139,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       barre={<BarreRecherche avecInactifs={recherche.rh} personnes={recherche.permise} pages={pages} lienQuestion={false} />}
       avant={(
         <>
-          {/* D-427 : bandeau « Événements » (entretiens de recrutement des 7 jours), vue RH seulement */}
+          {/* D-429 : bandeau « Événements » (entretiens de recrutement des 7 jours), vue RH seulement */}
           {vueActive === "rh" && <EvenementsAccueil />}
           {r && r.remplacements.map((x) => <Banniere key={x.pour} statut="info"><p>{ECRAN.remplaces(x.pour, x.jusquau)}</p></Banniere>)}
           {/* D-305 (idée 4) : chiffres du jour, vue RH seulement (relu côté serveur dans le composant) */}

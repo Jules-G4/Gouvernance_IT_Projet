@@ -1,5 +1,5 @@
 /**
- * Bandeau « Événements » de l'accueil RH et manager (D-427, RG-GTA-187) : entretiens de recrutement planifiés des 7 prochains jours
+ * Bandeau « Événements » de l'accueil RH et manager (D-429, RG-GTA-187) : entretiens de recrutement planifiés des 7 prochains jours
  * (aujourd'hui compris) en petites « stories », même composant visuel que les absences (StoriesAbsences, D-142/D-144).
  * Composant SERVEUR : rôle, vue et périmètre relus par `rappelEntretiens` (RH : ses offres de tâches ; manager : les offres qui lui sont rattachées) ;
  * un collaborateur ou une panne ne voit rien. Les entretiens à compléter (grille non remplie) restent dans « À faire » (RG-GTA-151, D-308).
