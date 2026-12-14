@@ -1546,3 +1546,9 @@ Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille termin�
 - **RG-OFF-08** Documents de sortie (CDI, CDD, alternance) : certificat de travail (sans motif, avec portabilité L911-8), récapitulatif France Travail (motif, préavis, solde de CP), reçu pour solde de tout compte (lignes selon contrat et motif, montants à compléter depuis la paie). RH seulement, généré à la demande, jamais conservé, téléchargement tracé. Stage et freelance : aucun document.
 - **RG-ONB-DOC-01** Documents d'accueil (RH seulement) : lettre d'accueil (tous les dossiers) ; avenant de mobilité interne (candidat interne seulement). Le contrat de travail reste l'offre de contrat (D-281).
 - **RG-FIL-19** Filtre sur les réponses (Kanban d'une offre) : pour chaque question à CHOIX de l'offre, la RH coche les réponses voulues ; une candidature est retenue si, pour chaque question cochée, elle a donné au moins une des réponses cochées (ET entre questions, OU entre réponses ; une candidature sans réponse à une question filtrée n'est pas retenue). Le navigateur n'envoie que le rang de la question et la position des réponses ; le serveur relit les questions de l'offre, refuse tout rang ou toute position invalide, et applique le périmètre d'abord.
+
+### RG-REC-COO-05 — CV de la personne recommandée (D-419)
+1. Recommander quelqu'un exige le **CV de la personne** (PDF, 2 Mo au plus, vrai PDF) : sans CV, refus côté serveur avant toute écriture (aucune candidature créée).
+2. Le CV est enregistré avec la candidature en une seule opération ; si l'enregistrement échoue, le fichier est supprimé (pas d'orphelin).
+3. Les compétences détectées dans le CV sont proposées au collaborateur (lecture dans son navigateur), qui peut en retirer ou en ajouter ; seule la liste vérifiée est enregistrée (RG-CAR-22), sinon analyse serveur (RG-REC-80 à 83).
+4. La personne recommandée est informée par le RH (art. 14 RGPD) comme avant ; aucune photo ni pièce d'identité.
