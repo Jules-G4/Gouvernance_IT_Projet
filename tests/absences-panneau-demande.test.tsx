@@ -20,6 +20,8 @@ describe("RG-GTA-185 panneau de demande", () => {
     const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-17" as never} donnees={d} onFait={() => {}} />).replaceAll("<!-- -->", "");
     expect(h).toContain("Solde insuffisant");
     expect(h).toContain("Télétravail");
+    expect(h).not.toContain("Un clic envoie la demande"); // RG-GTA-191
+    expect(h.indexOf("Solde insuffisant")).toBeGreaterThan(h.indexOf("Télétravail")); // motifs grisés sous leur rubrique
     expect(h).not.toContain("Maladie");
     expect(h).toContain("/absences/nouvelle?debut=2026-12-16&amp;fin=2026-12-17");
   });

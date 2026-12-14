@@ -4892,3 +4892,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 112 : GTA, deuxième vague de retours de Marie-Lou
+
+**Date, auteur et outil** : 14/12/2026 · Auteur : _à confirmer par l'équipe (message transmis par Elsa PAYAN, retours de Marie-Lou)_ · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Appliquer les nouveaux retours de Marie-Lou sur le GTA (champ de motif unique, bloc de solde, épuration de l'écran, un seul jour, congé N+1, retrait de l'historique collaborateur).
+
+**Prompt initial** : « nouvelle demande de Marie Lou sur la GTA : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.6ycwz3ywq7x8 » · « Fais tout, pousse tout, met en ligne. Dis moi quand je peux envoyer Instinct pour des tests »
+
+**Résultat brut** : branch feature/gta_marie_lou_wave2 : D-433 à D-435, RG-GTA-187 à 191, migration 54 (solde_cp_n1, decider_absence et annuler_absence), composant ChampMotif, BlocSolde, tests Vitest et SQL ajoutés.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

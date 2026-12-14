@@ -14,7 +14,7 @@ import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
 import { circuitRh } from "@/lib/absences/regles";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
 import { ALT_JULES, BASE_PAS_A_JOUR } from "@/lib/libelles";
-import SoldeALaDate from "@/components/absences/SoldeALaDate";
+import BlocSolde from "@/components/absences/BlocSolde";
 import CalendrierMesAbsences, { type MarqueAbsence } from "@/components/absences/CalendrierMesAbsences";
 import SectionRepliable from "./SectionRepliable";
 import { actionAnnuler, actionSupprimerBrouillon } from "./actions";
@@ -109,18 +109,10 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
 
       {salarie ? (
         <div className={s.pile} id="solde">
-          <div className={s.soldes}>
-            {/* Solde négatif : couleur + icône + mot (jamais la couleur seule) ; sinon « jours ouvrés » en légende */}
-            <CarteCompteur titre={LIBELLES_TYPES.CP} chiffre={soldeTexte(d.soldes.cp ?? 0)} note={(d.soldes.cp ?? 0) < 0 ? ECRAN.soldeNegatif : ECRAN.joursOuvres} statut={(d.soldes.cp ?? 0) < 0 ? "erreur" : undefined} icone={(d.soldes.cp ?? 0) < 0 ? "attention" : undefined} />
-            <CarteCompteur titre="RTT" chiffre={soldeTexte(d.soldes.rtt ?? 0)} note={(d.soldes.rtt ?? 0) < 0 ? ECRAN.soldeNegatif : ECRAN.joursOuvres} statut={(d.soldes.rtt ?? 0) < 0 ? "erreur" : undefined} icone={(d.soldes.rtt ?? 0) < 0 ? "attention" : undefined} />
-          </div>
-          <p className={s.soldeInfo}>{ECRAN.soldesNote}</p>
-          {aujourdhui && (
-            <SoldeALaDate
-              cp={d.soldes.cp ?? 0} rtt={d.soldes.rtt ?? 0} aujourdhui={aujourdhui as never}
-              enAttente={d.aVenir.filter((l) => l.statut === "en_attente").map((l) => ({ type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi }))}
-            />
-          )}
+          <BlocSolde
+            cp={d.soldes.cp ?? 0} rtt={d.soldes.rtt ?? 0} cpN1={d.soldes.cpN1 ?? 0} aujourdhui={aujourdhui as never}
+            enAttente={d.aVenir.filter((l) => l.statut === "en_attente").map((l) => ({ type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi }))}
+          />
         </div>
       ) : (
         <div id="solde"><Carte><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></Carte></div>
@@ -149,26 +141,6 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
           </section>
           <SectionRepliable id="brouillons" titre={ECRAN.brouillons} nombre={d.brouillons.length} ouvertParDefaut={false}>
             {d.brouillons.length ? <ul className={s.liste}>{d.brouillons.map(carte)}</ul> : <p className="texte-2">{ECRAN.aucunBrouillon}</p>}
-          </SectionRepliable>
-          <SectionRepliable id="historique" titre={ECRAN.historique} nombre={d.historique.length} ouvertParDefaut={false}>
-            {d.historique.length ? (
-              <Tableau
-                legende={ECRAN.historique}
-                colonnes={[
-                  { cle: "type", titre: "Type" }, { cle: "dates", titre: "Dates" }, { cle: "duree", titre: "Durée" }, { cle: "statut", titre: "Statut" }, { cle: "detail", titre: "" },
-                ]}
-                lignes={d.historique.map((l) => ({
-                  cle: l.id,
-                  cellules: {
-                    type: libelleType(l.type),
-                    dates: periodeCourte(l),
-                    duree: l.duree !== null ? dureeCourte(l.duree) : "—",
-                    statut: (<span className={s.statutLigne}><BadgeStatut statut={l.statut} />{mentions(l).map((m) => <span key={m} className={s.meta}>{m}</span>)}</span>),
-                    detail: <Link href={`/absences/demande/${l.id}`}>{ECRAN.voirDetail}</Link>,
-                  },
-                }))}
-              />
-            ) : <p className="texte-2">{ECRAN.aucunHistorique}</p>}
           </SectionRepliable>
         </>
       )}

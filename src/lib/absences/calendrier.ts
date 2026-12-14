@@ -158,3 +158,8 @@ export function seChevauchent(a: Periode, b: Periode): boolean {
   }
   return false;
 }
+
+/** RG-GTA-189 : un seul jour touché (dernier jour absent) = absence d'un jour ; sinon le dernier jour choisi. Fonction pure. */
+export function finEffective(debut: string, fin: string): string {
+  return fin || debut;
+}

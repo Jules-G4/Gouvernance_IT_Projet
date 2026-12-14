@@ -40,10 +40,11 @@ describe("Écrans des absences", () => {
     expect(html).toContain("Après validation : CP 10,4 j");
     expect(html).toContain("Annuler ma demande");
     // D-099 : plus de liens d'ancrage ; les sections gardent leur identifiant
-    for (const ancre of ["solde", "a-venir", "brouillons", "historique"]) {
+    for (const ancre of ["solde", "a-venir", "brouillons"]) {
       expect(html).not.toContain(`<a href="#${ancre}"`);
       expect(html).toContain(`id="${ancre}"`);
     }
+    expect(html).not.toContain('id="historique"'); // RG-GTA-188
   });
   it("A-07 : 1002 voit le décompte sur la carte (3 jours, 13,4 j → 10,4 j) avec Valider et Refuser", async () => {
     const m = fabriquerDepotAbs();

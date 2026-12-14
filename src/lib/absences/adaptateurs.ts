@@ -77,9 +77,9 @@ function creerDepot(): DepotAbsences {
       return (data ?? []).map((r): Identite => ({ id: r.id_collaborateur, nom: r.nom, prenom: r.prenom, poste: r.intitule_poste }));
     },
     async soldes(id) {
-      const { data, error } = await admin().from("collaborateurs").select("solde_cp, solde_rtt").eq("id_collaborateur", id).maybeSingle();
+      const { data, error } = await admin().from("collaborateurs").select("solde_cp, solde_rtt, solde_cp_n1").eq("id_collaborateur", id).maybeSingle();
       if (error) throw erreurService(error, "soldes");
-      return { cp: data?.solde_cp === null || data?.solde_cp === undefined ? null : Number(data.solde_cp), rtt: data?.solde_rtt === null || data?.solde_rtt === undefined ? null : Number(data.solde_rtt) };
+      return { cpN1: Number(data?.solde_cp_n1 ?? 0), cp: data?.solde_cp === null || data?.solde_cp === undefined ? null : Number(data.solde_cp), rtt: data?.solde_rtt === null || data?.solde_rtt === undefined ? null : Number(data.solde_rtt) };
     },
     async soldesDe(ids) {
       const res = new Map<number, { cp: number | null; rtt: number | null }>();
