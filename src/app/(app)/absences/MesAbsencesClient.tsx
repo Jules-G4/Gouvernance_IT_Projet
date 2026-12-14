@@ -126,7 +126,10 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
         <div id="solde"><Carte><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></Carte></div>
       )}
 
-      {aujourdhui && <CalendrierMesAbsences marques={marques} aujourdhui={aujourdhui as never} peutPoser={peutPoser} />}
+      {aujourdhui && <CalendrierMesAbsences
+        marques={marques} aujourdhui={aujourdhui as never} peutPoser={peutPoser}
+        panneau={salarie ? { contrat: d.contrat, cp: d.soldes.cp, rtt: d.soldes.rtt, enAttente: d.aVenir.filter((l) => l.statut === "en_attente").map((l) => ({ type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi })) } : undefined}
+      />}
 
       {vide && (
         <JulesState

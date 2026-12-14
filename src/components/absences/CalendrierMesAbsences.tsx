@@ -8,6 +8,7 @@
  */
 import { useRef, useState } from "react";
 import { LienBouton } from "@/components/ui/base";
+import PanneauDemande, { type DonneesPanneau } from "./PanneauDemande";
 import { ECRAN, dateFr } from "@/lib/absences/ecrans";
 import type { DateIso } from "@/lib/absences/calendrier";
 import { decalerAnnee, decalerSemaine, VUE_PAR_DEFAUT, VUES, type VueCalendrier } from "@/lib/absences/vues";
@@ -17,7 +18,7 @@ import s from "./absences.module.css";
 
 export type MarqueAbsence = { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon"; teletravail?: boolean };
 
-export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser }: { marques: MarqueAbsence[]; aujourdhui: DateIso; peutPoser: boolean }) {
+export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, panneau }: { marques: MarqueAbsence[]; aujourdhui: DateIso; peutPoser: boolean; /** Données du panneau latéral (RG-GTA-185) ; absentes : lien vers le formulaire complet. */ panneau?: DonneesPanneau }) {
   const [debut, setDebut] = useState<DateIso | "">("");
   const [fin, setFin] = useState<DateIso | "">("");
   const f = fin || debut;
@@ -51,6 +52,7 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser }
           >{LIBELLE[v]}</button>
         ))}
       </div>
+      <div className={panneau && peutPoser && debut ? s.avecPanneau : undefined}>
       <div role="tabpanel" aria-labelledby={`vue-${vue}`}>
         {vue === "mois" && (
           <Calendrier
@@ -68,7 +70,11 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser }
           <VueAnnee annee={annee} marques={marques} onAnnee={(n) => setAnnee((a) => decalerAnnee(a, n))} onMois={(premier) => { setMoisDepart(premier); setVue("mois"); }} />
         )}
       </div>
-      {peutPoser && debut && (
+      {peutPoser && debut && panneau && (
+        <PanneauDemande debut={debut} fin={(f || debut) as DateIso} donnees={panneau} onFait={() => { setDebut(""); setFin(""); }} />
+      )}
+      </div>
+      {peutPoser && debut && !panneau && (
         <div className={s.actionPoser} role="status">
           <LienBouton href={`/absences/nouvelle?debut=${debut}&fin=${f}`} icone="ajouter">{ECRAN.poserCes(dateFr(debut), dateFr(f as string))}</LienBouton>
         </div>

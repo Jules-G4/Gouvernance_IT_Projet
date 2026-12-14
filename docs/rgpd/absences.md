@@ -345,3 +345,9 @@ Aujourd'hui une Maladie **n'arrive jamais** au manager : elle va au RH désigné
 | Conservation | **2 ans après le départ du collaborateur** (proposition de l'équipe, D-169, RG-GTA-169) : suppression automatique du fichier et des trois champs par une tâche planifiée quotidienne ; la demande d'absence est conservée. Sans date de fin de contrat : pas de suppression. **Avis de rh-metier** : durée défendable comme plafond de fin de relation, mais longue pendant la présence du salarié (option B : plafond de X ans après la fin de l'arrêt, non codée). Le référentiel CNIL RH (avril 2026) n'a pas pu être lu : aucune durée officielle citée. Donnée de santé (art. 9) : demander le **volet destiné à l'employeur**, sans motif médical |
 | Journalisation | Dépôt, lecture par le RH, vérification, suppression : auteur, date, demande (sans contenu) |
 | Contournements à tester | 1002 (manager de 1004) demande l'URL du fichier : refusé ; 1004 demande le fichier d'un autre : refusé ; lien signé expiré : refusé ; fichier d'un format interdit : refusé |
+
+## Retours Marie-Lou du 14/12/2026 (RG-GTA-181 à 186)
+- **Justificatif d'arrêt à la saisie** (RG-GTA-181) : même service et même espace privé que RG-GTA-166 ; lisible du seul RH désigné, jamais du manager.
+- **Relance du valideur** (RG-GTA-183) : un nombre seul dans « À faire », sans nom ni type ; jamais pour un arrêt maladie.
+- **Panneau de demande** (RG-GTA-185) : ne renvoie que ses propres demandes ; identité, durée, valideur et statut recalculés sur le serveur.
+- **Régularisations RH** (RG-GTA-186) : table `regularisations_rh`, RLS activée sans politique, lecture et écriture par le serveur après contrôle RH_ADMIN en vue RH ; motif libre sans donnée médicale ; trace de l'auteur.

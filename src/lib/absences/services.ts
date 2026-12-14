@@ -15,6 +15,7 @@
  * D-151 : le manager reçoit le TYPE de l'absence d'un membre de sa ligne (plus « Absent(e) », PA-05 modifiée), jamais le commentaire, le motif ni la pièce jointe.
  */
 import { ajouterJours, calculerDuree, dansBornes, DATE_MAX, estDateIso, type DateIso, type Periode } from "./calendrier";
+import { controlerRegularisationRh } from "./regularisations-rh";
 import { MAX_COMMENTAIRE, relanceValideurDue, alerteReserveCumul, paterniteNonAccolee, arretEnAnomalie, circuitRh, joursArretContinu, controlerRegularisation, arretAVerifier, arretRetenu, auteurPeutAnnulerValidee, controlerFichierArret, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type AlerteReserve, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
 import { M, MOTIFS_REFUS, libelleVuePartagee, type MotifRefus } from "./messages";
 import {
@@ -91,6 +92,8 @@ export interface LigneJournal {
   detail: string | null;
 }
 
+export interface LigneRegularisationRh { id: string; idCollaborateur: number; code: string; dateEffet: string; valeur: number | null; unite: string; motif: string; auteurLibelle: string; creeLe: string }
+
 export type ResultatRpc = { ok: true; [k: string]: unknown } | { ok: false; code: string; [k: string]: unknown };
 
 export interface DepotAbsences {
@@ -145,6 +148,10 @@ export interface DepotAbsences {
   annuler(a: { id: string; auteur: number; auteurLibelle: string; origine: "auteur" | "rh" | "systeme"; motif: string | null }): Promise<ResultatRpc>;
   creerDelegation(a: { delegant: number; delegataire: number; debut: DateIso; fin: DateIso; auteurLibelle: string }): Promise<ResultatRpc>;
   revoquerDelegation(a: { id: string; auteur: number; auteurLibelle: string }): Promise<ResultatRpc>;
+  /** RG-GTA-186 : enregistre une régularisation RH (table dédiée, aucun solde touché). */
+  enregistrerRegularisationRh(a: { idCollaborateur: number; code: string; dateEffet: DateIso; valeur: number | null; unite: string; motif: string; auteur: number; auteurLibelle: string }): Promise<{ id: string }>;
+  /** RG-GTA-186 : les dernières régularisations enregistrées (toutes personnes), plus récentes d'abord. */
+  regularisationsRh(limite: number): Promise<LigneRegularisationRh[]>;
   /** Trace d'une tentative refusée : jamais de commentaire ni de valeur libre. */
   tracer(auteur: number, auteurLibelle: string, idDemande: string | null, raison: string): Promise<void>;
 }
@@ -1542,4 +1549,48 @@ export async function nombrePaternitesNonAccolees(c: ContexteAbs): Promise<numbe
     if (calculerValideur(p, "PATERNITE", personnes, c.dateRef).ids.includes(c.moi.id) || calculerValideur(p, "Maladie", personnes, c.dateRef).ids.includes(c.moi.id)) n++;
   }
   return n;
+}
+
+// ---------------------------------------------------------------------------
+// Régularisations saisies par le RH (RG-GTA-186) : enregistrement tracé, aucun solde touché
+// ---------------------------------------------------------------------------
+
+export interface DonneesRegularisationsRh {
+  statut: "ok";
+  personnes: { id: number; prenom: string; nom: string }[];
+  lignes: (LigneRegularisationRh & { prenom: string; nom: string })[];
+}
+export interface SaisieRegularisationRh { idCollaborateur: unknown; code: unknown; dateEffet: unknown; valeur: unknown; motif: unknown }
+export type ReponseRegularisationRh = { statut: "ok"; id: string; prenom: string } | Echec | Refus;
+
+/** Réservé au RH_ADMIN actif en vue RH (jamais un manager, un collaborateur, ni un RH en vue réduite). */
+const peutRegulariserRh = (c: ContexteAbs) => c.moi.profil === "RH_ADMIN" && c.vue === "rh";
+
+export async function donneesRegularisationsRh(c: ContexteAbs): Promise<DonneesRegularisationsRh | Refus> {
+  if (!peutRegulariserRh(c)) return refuse;
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const lignes = await c.depot.regularisationsRh(50);
+  const ids = [...new Set([...personnes.values()].filter((p) => estActifLe(p, c.dateRef) && p.id !== c.moi.id).map((p) => p.id).concat(lignes.map((l) => l.idCollaborateur)))];
+  const noms = new Map((await c.depot.identites(ids)).map((i) => [i.id, i]));
+  const actifs = [...personnes.values()].filter((p) => estActifLe(p, c.dateRef) && p.id !== c.moi.id).map((p) => noms.get(p.id)).filter((i): i is Identite => Boolean(i));
+  return {
+    statut: "ok",
+    personnes: actifs.map((i) => ({ id: i.id, prenom: i.prenom, nom: i.nom })).sort((a, b) => a.nom.localeCompare(b.nom, "fr")),
+    lignes: lignes.map((l) => ({ ...l, prenom: noms.get(l.idCollaborateur)?.prenom ?? "", nom: noms.get(l.idCollaborateur)?.nom ?? "" })),
+  };
+}
+
+export async function enregistrerRegularisationRh(c: ContexteAbs, saisie: SaisieRegularisationRh): Promise<ReponseRegularisationRh> {
+  if (!peutRegulariserRh(c)) return refuse;
+  const personnes = mapPersonnes(await c.depot.personnes());
+  const moi = personnes.get(c.moi.id);
+  const idCible = typeof saisie.idCollaborateur === "number" ? saisie.idCollaborateur : Number(saisie.idCollaborateur);
+  const cible = Number.isInteger(idCible) ? personnes.get(idCible) : undefined;
+  if (!moi || !estActifLe(moi, c.dateRef) || !cible || cible.id === c.moi.id) return refuse; // jamais pour soi-même
+  const r = controlerRegularisationRh(saisie);
+  if (!r.ok) return echec("regul_rh_saisie", r.message);
+  const { id } = await c.depot.enregistrerRegularisationRh({ idCollaborateur: cible.id, code: r.code, dateEffet: r.dateEffet as DateIso, valeur: r.valeur, unite: r.unite, motif: r.motif, auteur: c.moi.id, auteurLibelle: libelleAuteur(c) });
+  return { statut: "ok", id, prenom: (await c.depot.identites([cible.id]))[0]?.prenom ?? "" };
 }
