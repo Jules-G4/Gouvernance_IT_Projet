@@ -40,3 +40,16 @@ export function vivierSuccession(poste: readonly string[], titulaires: ReadonlyS
   }
   return out.sort((a, b) => Number(b.interesse === true) - Number(a.interesse === true) || b.taux - a.taux || a.id - b.id);
 }
+
+/* Types et libellés partagés avec l'écran (code navigateur) : purs, sans accès aux données. */
+export type Horizon = "maintenant" | "1_2_ans" | "3_ans_et_plus";
+export const LIBELLE_HORIZON: Record<Horizon, string> = { maintenant: "Prêt maintenant", "1_2_ans": "Prêt dans 1 à 2 ans", "3_ans_et_plus": "Prêt dans 3 ans et plus" };
+export interface PersonneSucc { id: number; nom: string; service: string; poste: string }
+export interface Retenu extends PersonneSucc { horizon: Horizon }
+export interface Proposition extends PersonneSucc { taux: number; communes: string[]; manquantes: string[]; niveau: "pret" | "a_developper"; souhait: boolean; potentiel: number | null }
+export interface PosteCle {
+  intitule: string; service: string; titulaires: string[]; competences: string[]; retenus: Retenu[]; propositions: Proposition[];
+  ecartes: number; risque: boolean; sansCompetence: boolean;
+}
+export interface VueSuccession { postes: PosteCle[]; marquables: string[]; synthese: { postesCles: number; sansSuccesseur: number; pretsMaintenant: number } }
+

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionDeciderSuccesseur, actionMarquerPosteCle } from "@/app/(app)/entretiens/actions";
 import { Badge, Bouton, Carte, CarteCompteur, EtatVide, Selecteur } from "@/components/ui/base";
-import { LIBELLE_HORIZON, type Horizon, type PosteCle, type Proposition, type VueSuccession } from "@/lib/entretiens/succession-service";
+import { LIBELLE_HORIZON, type Horizon, type PosteCle, type Proposition, type VueSuccession } from "@/lib/entretiens/succession";
 import c from "./entretiens.module.css";
 
 const HORIZONS = Object.keys(LIBELLE_HORIZON) as Horizon[];
