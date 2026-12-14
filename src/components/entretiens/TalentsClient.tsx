@@ -151,8 +151,9 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
               return (
                 <div key={perf} role="cell" className={`${c.case} ${perf === 2 && pot === 2 ? c.caseTalent : ""} ${active ? c.caseActive : ""}`} aria-label={`${LIBELLE_PERF[perf]}, ${LIBELLE_POTENTIEL[pot]} : ${gens.length} ${gens.length > 1 ? "personnes" : "personne"}`}>
                   {gens.map((p) => <Jeton key={p.id} p={p} />)}
-                  <button type="button" className={c.voirCase} aria-pressed={active} onClick={() => setCaseOuverte(active ? null : [perf, pot])}>
-                    {active ? "Fermer la case" : `Voir la case (${gens.length})`}
+                  <button type="button" className={c.voirCase} aria-pressed={active} aria-label={active ? "Fermer la case" : `Voir la case (${gens.length})`} onClick={() => setCaseOuverte(active ? null : [perf, pot])}>
+                    <span className={c.nombreCase} aria-hidden="true">{gens.length}</span>
+                    <span aria-hidden="true">{active ? "Fermer" : gens.length > 1 ? "personnes" : "personne"}</span>
                   </button>
                 </div>
               );
@@ -164,11 +165,18 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
       </div>
       {caseOuverte !== null && (
         <section className={c.personnesCase} aria-labelledby="titre-case" aria-live="polite">
-          <h3 id="titre-case">{`Personnes de la case « ${LIBELLE_PERF[caseOuverte[0]]} · ${LIBELLE_POTENTIEL[caseOuverte[1]]} » (${grille.cases[caseOuverte[0]][caseOuverte[1]].length})`}</h3>
+          <div className={c.entetePersonnesCase}>
+            <h3 id="titre-case">{`Personnes de la case « ${LIBELLE_PERF[caseOuverte[0]]} · ${LIBELLE_POTENTIEL[caseOuverte[1]]} » (${grille.cases[caseOuverte[0]][caseOuverte[1]].length})`}</h3>
+            <button type="button" className={c.fermerCase} onClick={() => setCaseOuverte(null)}>Fermer</button>
+          </div>
           {grille.cases[caseOuverte[0]][caseOuverte[1]].length === 0 ? <p className="vide">Personne dans cette case.</p> : (
-            <ul className={c.liste}>
+            <ul className={c.cartesPersonnes}>
               {grille.cases[caseOuverte[0]][caseOuverte[1]].map((p) => (
-                <li key={p.id}><strong>{p.prenom} {p.nom}</strong> <span className={c.meta}>{p.service}</span> <Link href={`/collaborateurs/${p.id}`}>{`Voir la fiche de ${p.prenom} ${p.nom}`}</Link></li>
+                <li key={p.id} className={c.cartePersonne}>
+                  <span className={c.avatarPersonne} aria-hidden="true">{`${p.prenom[0] ?? ""}${p.nom[0] ?? ""}`}</span>
+                  <span className={c.textesPersonne}><strong>{p.prenom} {p.nom}</strong><span className={c.meta}>{p.service}</span></span>
+                  <Link href={`/collaborateurs/${p.id}`} className={c.lienPersonne} aria-label={`Voir la fiche de ${p.prenom} ${p.nom}`}>Voir la fiche</Link>
+                </li>
               ))}
             </ul>
           )}

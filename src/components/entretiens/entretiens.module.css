@@ -103,10 +103,14 @@
 .friseEtapes li[data-fait="false"] { opacity: 0.7; }
 
 /* RG-ENT-31 : clic sur une case de la 9-box */
-.voirCase { margin-top: var(--jules-esp-1); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-action); font: inherit; font-size: var(--jules-t-sm, 0.875rem); cursor: pointer; }
+/* RG-ENT-31 : bouton de case = pastille « N personnes » */
+.voirCase { margin-top: auto; align-self: flex-end; display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); border: 0; border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action-doux-texte); font: inherit; font-size: var(--jules-t-sm); cursor: pointer; }
+.voirCase:hover { background: var(--jules-action-doux); }
+.voirCase[aria-pressed="true"] { background: var(--jules-action); color: var(--jules-blanc); }
+.nombreCase { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
 .voirCase:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
-.caseActive { border-width: 3px; border-style: solid; }
-.personnesCase { border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-3); background: var(--jules-blanc); }
+.caseActive { border: 2px solid var(--jules-action); background: var(--jules-action-doux); }
+.personnesCase { border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); background: var(--jules-blanc); display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 
 .parcoursDus { margin: 0 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: 8px 12px; }
 .parcoursDus summary { cursor: pointer; font-weight: 600; }
@@ -219,3 +223,13 @@
 .menuPortailEntree:hover:not(:disabled) { background: var(--jules-surface-2); }
 .menuPortailEntree:disabled { color: var(--jules-texte-2); cursor: not-allowed; }
 .menuPortailDanger { color: var(--jules-erreur-texte); }
+
+.entetePersonnesCase { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-action-doux); border-radius: var(--jules-radius-champ); }
+.entetePersonnesCase h3 { margin: 0; font-size: var(--jules-t-md); color: var(--jules-action-doux-texte); }
+.fermerCase { min-height: var(--jules-hauteur-bouton-dense); padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action); font: inherit; cursor: pointer; }
+.cartesPersonnes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.cartePersonne { display: flex; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.avatarPersonne { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); text-transform: uppercase; }
+.textesPersonne { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lienPersonne { flex: none; padding: var(--jules-esp-1) var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action); text-decoration: none; font-size: var(--jules-t-sm); }
+.lienPersonne:hover { background: var(--jules-action-doux); }
