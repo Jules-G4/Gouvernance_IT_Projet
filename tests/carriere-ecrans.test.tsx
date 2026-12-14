@@ -186,7 +186,7 @@ describe("SC-03 : formulaire et interrupteur de sécurité (D-122)", () => {
     expect(h).toContain('accept="application/pdf"');
     // D-123 (SC-03, M-CAR-20, M-CAR-15) : CV obligatoire, jamais « facultatif », aucune erreur avant le clic sur « Envoyer »
     expect(h).not.toContain("2. Votre CV (facultatif)");
-    expect(h).toMatch(/<label[^>]*for="cv"[^>]*>Votre CV <span aria-hidden="true">\*<\/span><\/label>/);
+    expect(h).toMatch(/<label[^>]*for="cv"[^>]*>Votre CV <span[^>]*aria-hidden="true">\*<\/span>(<span[^>]*> \(obligatoire\)<\/span>)?<\/label>/);
     expect(h).toMatch(/<input id="cv"[^>]*\srequired(="")?[^>]*aria-required="true"|<input id="cv"[^>]*aria-required="true"[^>]*\srequired(="")?/);
     expect(h).toContain("Obligatoire. Un seul fichier PDF, 2 Mo au plus. N&#x27;y joignez ni photo ni pièce d&#x27;identité.");
     expect(h).not.toContain("Joignez votre CV");

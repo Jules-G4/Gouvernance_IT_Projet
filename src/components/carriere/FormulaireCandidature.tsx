@@ -3,6 +3,7 @@
  * SC-03 : formulaire de candidature (RG-CAR-05 à 08, 11). Rien n'est conservé avant l'envoi (ni brouillon, ni stockage du navigateur) : les valeurs saisies
  * restent à l'écran en cas d'erreur. Le serveur refait TOUS les contrôles (l'écran ne protège rien). Les erreurs viennent de la liste unique de messages.
  */
+import ZoneDepot from "@/components/ui/ZoneDepot";
 import ReponseChoixMultiple from "@/components/recrutement/ReponseChoixMultiple";
 import { useRef, useState } from "react";
 import { actionDeposer, type ReponseDepot } from "@/app/carrieres/actions";
@@ -114,7 +115,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
           </div>
         )}
       </div>
-      <fieldset className={s.section} style={{ border: 0, padding: 0, margin: 0 }}>
+      <fieldset className={s.section}>
         <legend><h2>1. Vos coordonnées</h2></legend>
         <div className={s.grille2}>
           <Champ id="nom" libelle="Nom" obligatoire autoComplete="family-name" aria-required="true" value={v.nom} onChange={(e) => maj("nom", e.target.value)} erreur={err("nom")} />
@@ -127,18 +128,11 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
       </fieldset>
       <section className={s.section}>
         <h2>2. Votre CV</h2>
-        <div className={s.fichierChoisi}>
-          <label htmlFor="cv" className="sous-titre">Votre CV <span aria-hidden="true">*</span></label>
-          <input id="cv" name="cv" type="file" accept="application/pdf" required aria-required="true" aria-invalid={err("cv") ? true : undefined}
-            aria-describedby={err("cv") ? `cv-erreur cv-aide${contactCv ? " cv-contact" : ""}` : "cv-aide"}
-            onChange={(e) => { setFichier(e.target.files?.[0] ?? null); setFichierRetire(false); }} key={fichier ? "avec" : "sans"} />
-        </div>
-        <p id="cv-aide" className="legende">Obligatoire. Un seul fichier PDF, 2 Mo au plus. N&apos;y joignez ni photo ni pièce d&apos;identité.</p>
-        <p role="status" className="legende">
-          {fichier ? <>Fichier choisi : {fichier.name} ({taille(fichier.size)}). <Bouton variante="discret" compact onClick={() => { setFichier(null); setFichierRetire(false); }}>Retirer le fichier</Bouton></> : fichierRetire ? MSG_CAR.CV_RETIRE : "Aucun fichier choisi"}
-        </p>
+        <ZoneDepot id="cv" libelle="Votre CV" obligatoire fichier={fichier} erreur={err("cv")}
+          aide="Obligatoire. Un seul fichier PDF, 2 Mo au plus. N'y joignez ni photo ni pièce d'identité."
+          onChoisir={(f) => { setFichier(f); setFichierRetire(false); }} />
+        {!fichier && fichierRetire && <p role="status" className="legende">{MSG_CAR.CV_RETIRE}</p>}
         <CompetencesDetectees fichier={fichier} competencesOffre={competencesOffre} onChange={setCompetences} />
-        {err("cv") && <MessageErreurChamp id="cv-erreur">{err("cv")!}</MessageErreurChamp>}
         {/* M-CAR-80 : contact RH sous le message « CV manquant » (variante a seulement), absent du résumé ; aucune voie de candidature alternative */}
         {contactCv && <ContactCv emailRh={emailRh} />}
       </section>
@@ -167,16 +161,9 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
         <h2>Documents complémentaires (facultatif)</h2>
         <p className="legende">{CONSIGNE_DOCUMENTS}</p>
         {GENRES_DOCUMENT.map((g) => {
-          const e = erreurs[CHAMP_DOCUMENT[g]];
-          const f = docs[g];
           return (
-            <div key={g} className={s.fichierChoisi}>
-              <label htmlFor={CHAMP_DOCUMENT[g]} className="sous-titre">{LIBELLE_DOCUMENT[g]} (facultatif)</label>
-              <input id={CHAMP_DOCUMENT[g]} name={CHAMP_DOCUMENT[g]} type="file" accept="application/pdf" aria-invalid={e ? true : undefined} aria-describedby={e ? `${CHAMP_DOCUMENT[g]}-erreur` : undefined}
-                onChange={(ev) => { const x = ev.target.files?.[0]; setDocs((d) => { const n = { ...d }; if (x) n[g] = x; else delete n[g]; return n; }); }} key={f ? `avec-${g}` : `sans-${g}`} />
-              {f && <p className="legende">Fichier choisi : {f.name} ({taille(f.size)}). <Bouton variante="discret" compact onClick={() => setDocs((d) => { const n = { ...d }; delete n[g]; return n; })}>Retirer le fichier</Bouton></p>}
-              {e && <MessageErreurChamp id={`${CHAMP_DOCUMENT[g]}-erreur`}>{e}</MessageErreurChamp>}
-            </div>
+            <ZoneDepot key={g} id={CHAMP_DOCUMENT[g]} libelle={`${LIBELLE_DOCUMENT[g]} (facultatif)`} fichier={docs[g] ?? null} erreur={erreurs[CHAMP_DOCUMENT[g]]}
+              onChoisir={(x) => setDocs((d) => { const n = { ...d }; if (x) n[g] = x; else delete n[g]; return n; })} />
           );
         })}
       </section>
