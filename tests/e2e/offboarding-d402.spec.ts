@@ -23,6 +23,7 @@ test("RH : deux onglets Onboarding / Offboarding et recherche par nom de la pers
 
 test("Manager et collaborateur : refus neutre sur les documents de sortie et d'accueil (appel direct)", async ({ page }) => {
   for (const role of ["manager", "collaborateur"] as const) {
+    await page.context().clearCookies(); // pas de session résiduelle du rôle précédent
     await seConnecter(page, role);
     const r = await page.request.get("/onboarding/departs/1001/document/certificat_travail");
     expect([401, 404]).toContain(r.status());
