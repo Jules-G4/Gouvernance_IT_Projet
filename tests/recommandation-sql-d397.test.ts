@@ -26,3 +26,11 @@ describe("D-397 : recommandation = candidature directe", () => {
     expect((await reco("reco-l6@example.org")).code).toBe("REC_COOPTATION_LIMITE");
   });
 });
+
+describe("D-419 : le CV de la personne recommandée est enregistré avec la candidature", () => {
+  it("chemin et nom du CV portés par la candidature créée, dans la même opération", async () => {
+    const r = (await q(db, "select rec_recommander($1,'Noé','Martin','reco-cv@example.org','Bon profil',8,'Test','offre/abc.pdf','cv-noe.pdf') r", [offre]))[0].r as { ok: boolean; id: string };
+    expect(r.ok).toBe(true);
+    expect(await nb(db, "select count(*) n from candidatures where email='reco-cv@example.org' and cv_type='pdf' and cv_chemin='offre/abc.pdf' and cv_nom='cv-noe.pdf'")).toBe(1);
+  });
+});
