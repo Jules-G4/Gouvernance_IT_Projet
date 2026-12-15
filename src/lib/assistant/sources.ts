@@ -17,6 +17,8 @@ import { syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { dateFr } from "@/lib/entretiens/regles";
 import { grille9box } from "@/lib/entretiens/talents";
 import { listeOffres, postesDeReference } from "@/lib/recrutement/offres";
+import { contexteTbrh } from "@/lib/tableau-de-bord-rh/adaptateurs";
+import { lireCarte } from "@/lib/tableau-de-bord-rh/services";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { TACHES } from "@/lib/recrutement/regles";
 import { tachesRecrutement } from "@/lib/recrutement/a-faire";
@@ -199,6 +201,22 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
         const suite = l.prochaine ? `${l.prochaine.libelle}${l.enRetard > 0 ? " (en retard)" : ` (pour le ${dateFr(l.prochaine.echeance)})`}` : "rien à faire";
         return { id: l.id, texte: `${l.prenom} ${l.nom} : ${suite}`, href: `/onboarding/${l.id}`, tache: def && atteinte ? { numero: def.numero, libelle: def.libelle } : null };
       });
+    },
+    /** L4 : arrivées du mois en cours, même périmètre que la liste d'onboarding (RH en vue RH seulement, sinon refus du service). */
+    async arriveesDuMois() {
+      const r = await listeOnboardings(rec);
+      if (r.statut !== "ok") return null;
+      const mois = rec.dateRef.slice(0, 7);
+      return r.lignes.filter((l) => l.arrivee.slice(0, 7) === mois).sort((a, b) => a.arrivee.localeCompare(b.arrivee))
+        .map((l) => ({ id: l.id, texte: `${l.prenom} ${l.nom} : arrive le ${dateFr(l.arrivee)} (${l.poste})`, href: `/onboarding/${l.id}` }));
+    },
+    /** L4 : lit la carte Recrutement du tableau de bord RH (droits, seuil et débit contrôlés par ce service) ; rien n'est recalculé ici. */
+    async delaiEmbauche() {
+      const c = await contexteTbrh();
+      if (c.etat !== "actif") return null;
+      const r = await lireCarte(c.ctx, "recrutement");
+      if (r.statut !== "ok" || !("delai" in r)) return null;
+      return r.delai.statut === "ok" ? { jours: r.delai.jours, offres: r.delai.offres } : { jours: null, offres: 0 };
     },
     moduleC: {
       /** Entretiens non signés dont la personne est l'évaluateur (onglet « À réaliser »). */

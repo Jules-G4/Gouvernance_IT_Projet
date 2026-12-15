@@ -8,7 +8,7 @@ import type { ProfilAssistant, VueAssistant } from "./types";
 
 export type CodeIntention =
   | "CONGES_SOLDE" | "RECRUTEMENTS_EN_COURS" | "CANDIDATS_ATTENTE_ENTRETIEN" | "RECRUTEMENT_A_FAIRE"
-  | "ENTRETIENS_A_REALISER" | "OBJECTIFS_EN_RETARD" | "TALENTS_FORT_POTENTIEL" | "CAMPAGNES_INCOMPLETES" | "PROBLEMES" | "ABSENCES_A_VALIDER" | "OFFRES_DIAGNOSTIC" | "ONBOARDING_A_FAIRE" | "AIDE";
+  | "ENTRETIENS_A_REALISER" | "OBJECTIFS_EN_RETARD" | "TALENTS_FORT_POTENTIEL" | "CAMPAGNES_INCOMPLETES" | "PROBLEMES" | "ABSENCES_A_VALIDER" | "OFFRES_DIAGNOSTIC" | "ONBOARDING_A_FAIRE" | "ARRIVEES_MOIS" | "DELAI_EMBAUCHE" | "AIDE";
 
 export interface Intention {
   code: CodeIntention;
@@ -60,6 +60,11 @@ export const INTENTIONS: Intention[] = [
   // Plan Jules expert L4/L7 : ce qui reste à faire en onboarding (RH en vue RH seulement, D-248) ; une tâche peut être cochée après « Confirmer »
   { code: "ONBOARDING_A_FAIRE", exemple: "Quelles tâches d'onboarding sont en retard ?", droits: RH_SEUL,
     groupes: [["reste", "faire", "onboarding"], ["onboarding", "urgent"], ["quel", "onboarding", "retard"], ["onboarding", "faire", "aujourd"]] },
+  // Plan Jules expert L4 : arrivées du mois (dossiers d'onboarding) et délai moyen de recrutement ; RH en vue RH seulement, nombres et dates, aucune donnée sensible
+  { code: "ARRIVEES_MOIS", exemple: "Qui arrive ce mois-ci ?", droits: RH_SEUL,
+    groupes: [["qui", "arrive", "mois"], ["quel", "arrivee", "mois"], ["prochaine", "arrivee"], ["qui", "arrive", "bientot"], ["nouveau", "arrivant", "mois"]] },
+  { code: "DELAI_EMBAUCHE", exemple: "Quel est notre délai d'embauche moyen ?", droits: RH_SEUL,
+    groupes: [["delai", "embauche", "moyen"], ["quel", "delai", "moyen", "recrutement"], ["combien", "temps", "embauche"], ["duree", "moyenne", "recrutement"]] },
   { code: "AIDE", exemple: "Que sais-tu faire ?", droits: [...TOUS, { profil: "RH_ADMIN", vue: "manager" }], // ANO-CF-04 : l'aide répond pour toute vue, y compris RH en vue manager
     groupes: [["aide"], ["sais", "faire"], ["peux", "faire"], ["questions"], ["quoi", "demander"]] },
 ];
