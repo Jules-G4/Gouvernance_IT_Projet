@@ -175,16 +175,15 @@ function Objectif({ o, modifiable, role }: { o: ObjectifSuivi; modifiable: boole
 }
 
 /** `lectureSeule` : sur la fiche d'une personne, on lit seulement ; la mise à jour se fait dans « Mes objectifs » (lien affiché à la personne concernée, ou à son évaluateur vers le suivi d'équipe). */
-export default function ObjectifsBloc({ bloc, titre = "Objectifs en cours", lectureSeule = false }: { bloc: BlocEntretiensFiche; titre?: string; lectureSeule?: boolean }) {
+export default function ObjectifsBloc({ bloc, titre = "Objectifs en cours", lectureSeule = false, vueCollaborateur = false }: { bloc: BlocEntretiensFiche; titre?: string; lectureSeule?: boolean; vueCollaborateur?: boolean }) {
   const ob = bloc.objectifs;
   return (
     <section className={s.pile} aria-labelledby="titre-objectifs">
       <div className={s.enteteBloc}>
         <h2 id="titre-objectifs">{titre}</h2>
-        {lectureSeule && ob?.peutMettreAJour && (
-          ob.role === "evalue"
-            ? <LienBouton href="/entretiens?onglet=mes" variante="principal" compact>Mettre à jour mes objectifs</LienBouton>
-            : <LienBouton href="/entretiens?onglet=equipe" variante="secondaire" compact>Suivre les objectifs de l&apos;équipe</LienBouton>
+        {/* RG-ENT-28 : « Mes objectifs » n'existe qu'en vue Collaborateur ; ailleurs le lien serait refusé, donc il n'est pas affiché. */}
+        {lectureSeule && ob?.peutMettreAJour && ob.role === "evalue" && vueCollaborateur && (
+          <LienBouton href="/entretiens?onglet=mes" variante="principal" compact>Mettre à jour mes objectifs</LienBouton>
         )}
       </div>
       {!ob ? <EtatVide titre="Aucun objectif fixé." /> : (
