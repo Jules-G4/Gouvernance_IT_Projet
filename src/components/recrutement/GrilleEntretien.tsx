@@ -71,7 +71,8 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
     setOccupe(false);
   }
 
-  const Enveloppe = ({ children }: { children: React.ReactNode }) => integre ? (
+  /** Fonction de rendu (et non composant) : un composant défini ici serait remonté à chaque frappe et ferait perdre le focus. */
+  const enveloppe = (children: React.ReactNode) => integre ? (
     <section className={s.grilleCote} aria-label={`Grille d'entretien : ${candidat}`}>
       <header className={s.grilleCoteEntete}>
         <div><h2>Grille d&apos;entretien</h2><p className={s.meta}>{g?.terminee ? "Grille terminée" : "Préparer, noter, apprécier"}</p></div>
@@ -84,8 +85,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
       {children}
     </PanneauLateral>
   );
-  return (
-    <Enveloppe>
+  return enveloppe(
       <div className={s.pile}>
         {message && <Banniere statut={message.statut} role={message.statut === "erreur" ? "alert" : "status"}><p>{message.texte}</p></Banniere>}
         {!g && !message && <p>Je prépare la grille…</p>}
@@ -149,6 +149,5 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
           </>
         )}
       </div>
-    </Enveloppe>
   );
 }

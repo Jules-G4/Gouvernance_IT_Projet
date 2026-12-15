@@ -19,23 +19,24 @@ const rendu = async (el: ReactElement) => {
 };
 const cr = (id: string, date: string, heure: string, candidat: string, poste: string) => ({ id, date, heure, candidat, poste, dureeMinutes: 45, type: "x", statut: "planifie", aRenseigner: false, offreId: "o", interlocuteurs: [], candidatureId: "c", lienVisio: null });
 
-describe("Événements de l'accueil (RG-GTA-187)", () => {
+describe("Entretien prévu de l'accueil (RG-GTA-187)", () => {
   beforeEach(() => { H.ctx = "actif"; H.creneaux = []; H.erreur = false; });
   it("libellé du jour : « Aujourd'hui » puis jour abrégé et date", async () => {
     const { libelleJourEvenement } = await import("@/components/accueil/EvenementsAccueil");
     expect(libelleJourEvenement("2026-12-14", "2026-12-14")).toBe("Aujourd'hui");
     expect(libelleJourEvenement("2026-12-15", "2026-12-14")).toBe("mar. 15/12");
   });
-  it("entretiens triés par date puis heure, heure, candidat et poste affichés, lien vers le calendrier du jour", async () => {
+  it("entretiens triés par date puis heure, heure, candidat et poste affichés, bouton qui ouvre la fiche et la grille (D-440)", async () => {
     H.creneaux = [cr("2", "2026-12-16", "10:00", "Zoé Martin", "Chargé de paie"), cr("1", "2026-12-14", "09:30", "Léa Durand", "Développeur")];
     const { default: Ev } = await import("@/components/accueil/EvenementsAccueil");
     const h = await rendu((await Ev())!);
-    expect(h).toContain("Événements");
+    expect(h).toContain("Entretien prévu");
     expect(h.indexOf("Léa Durand")).toBeLessThan(h.indexOf("Zoé Martin"));
     expect(h).toContain("09:30");
     expect(h).toContain("Développeur");
     expect(h).toContain("Aujourd&#x27;hui");
-    expect(h).toContain('href="/recrutement/calendrier?vue=jour&amp;date=2026-12-16"');
+    expect(h).not.toContain("Événements");
+    expect(h).toContain("Ouvrir la fiche et la grille d&#x27;évaluation");
   });
   it("rien à afficher : aucun encart ; non concerné (null), compte inactif ou panne : rien, jamais d'erreur", async () => {
     const { default: Ev } = await import("@/components/accueil/EvenementsAccueil");
