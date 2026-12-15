@@ -20,6 +20,7 @@ const ERREUR_RESEAU = "Oups, ça n'a pas marché : vérifie ta connexion, puis r
 
 export default function DemandeFormulaire({ salaries }: { /** D-428 : équipe du manager, calculée par le serveur. */ salaries: { id: number; libelle: string }[] }) {
   const routeur = useRouter();
+  const redaction = useRef<HTMLDetailsElement>(null);
   const [v, setV] = useState(VIDE);
   const [prop, setProp] = useState(PROP_VIDE); // D-424 : offre rédigée par le manager (facultative)
   const [qs, setQs] = useState<QuestionBrouillon[]>([]);
@@ -29,6 +30,10 @@ export default function DemandeFormulaire({ salaries }: { /** D-428 : équipe du
   const refMessage = useRef<HTMLDivElement>(null);
   useEffect(() => { if (message) refMessage.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [message]);
   const maj = (k: keyof typeof VIDE, val: string) => setV((x) => ({ ...x, [k]: val }));
+
+  useEffect(() => {
+    if (redaction.current && (erreurs.description || erreurs.profil || erreurs.competences || erreurs.questions)) redaction.current.open = true;
+  }, [erreurs]);
 
   async function envoyer(e: React.FormEvent) {
     e.preventDefault();
@@ -50,26 +55,34 @@ export default function DemandeFormulaire({ salaries }: { /** D-428 : équipe du
       <Carte as="section" aria-labelledby="h-nouvelle-demande" className={s.pile}>
         <h2 id="h-nouvelle-demande">Le besoin</h2>
         <form className={s.formulaire} onSubmit={envoyer}>
-          <Champ id="d-intitule" libelle="Poste recherché" obligatoire value={v.intitule} onChange={(e) => maj("intitule", e.target.value)} erreur={erreurs.intitule} />
-          <Selecteur id="d-service" libelle="Service (facultatif)" value={v.codeService} onChange={(e) => maj("codeService", e.target.value)} erreur={erreurs.codeService}>
-            <option value="">À choisir</option>{CODES_SERVICE.map((c) => <option key={c} value={c}>{c}</option>)}
-          </Selecteur>
-          <Champ id="d-nb" type="number" libelle="Nombre de postes" obligatoire value={v.nbPostes} onChange={(e) => maj("nbPostes", e.target.value)} erreur={erreurs.nbPostes} />
-          <Selecteur id="d-contrat" libelle="Type de contrat (facultatif)" value={v.typeContrat} onChange={(e) => maj("typeContrat", e.target.value)} erreur={erreurs.typeContrat}>
-            <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
-          </Selecteur>
+          <div className={s.grille2}>
+            <Champ id="d-intitule" libelle="Poste recherché" obligatoire value={v.intitule} onChange={(e) => maj("intitule", e.target.value)} erreur={erreurs.intitule} />
+            <Selecteur id="d-service" libelle="Service (facultatif)" value={v.codeService} onChange={(e) => maj("codeService", e.target.value)} erreur={erreurs.codeService}>
+              <option value="">À choisir</option>{CODES_SERVICE.map((c) => <option key={c} value={c}>{c}</option>)}
+            </Selecteur>
+            <Champ id="d-nb" type="number" libelle="Nombre de postes" obligatoire value={v.nbPostes} onChange={(e) => maj("nbPostes", e.target.value)} erreur={erreurs.nbPostes} />
+            <Selecteur id="d-contrat" libelle="Type de contrat (facultatif)" value={v.typeContrat} onChange={(e) => maj("typeContrat", e.target.value)} erreur={erreurs.typeContrat}>
+              <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
+            </Selecteur>
+          </div>
           {v.typeContrat === "CDD" && <ChampsCdd v={v} onChange={(k, val) => maj(k, val)} erreurs={erreurs} prefixe="d-cdd" salaries={salaries} />}
           {/* D-421 : pour un CDD, « Précision du motif » tient lieu de « Pourquoi ce besoin ? » (un seul champ) */}
           {v.typeContrat !== "CDD" && <ZoneTexte id="d-justification" libelle="Pourquoi ce besoin ?" obligatoire value={v.justification} onChange={(e) => maj("justification", e.target.value)} erreur={erreurs.justification} aide={`${v.justification.length} / 1 000 caractères`} />}
           {/* D-424 (RG-REC-DEM-05) : le manager rédige l'offre comme le RH ; le RH relit, garde, modifie ou retire chaque élément avant de publier */}
-          <section className={s.blocFiche} aria-labelledby="h-offre-manager">
-            <h2 id="h-offre-manager">Rédiger l&apos;offre (facultatif)</h2>
+          <details ref={redaction} className={s.blocFiche} style={{ display: "block" }}>
+            <summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 44, paddingBlock: "var(--jules-esp-3)" }}>
+              Proposer un texte d’offre (facultatif)
+              {(prop.description.trim() || prop.profil.trim() || prop.competences.length > 0 || qs.length > 0) && <span className="legende"> · Contenu ajouté</span>}
+            </summary>
+            <div className={s.pile}>
             <p className="legende">Gagne du temps : décris le poste et le profil, ajoute des questions pour les candidats. Le service RH relit et peut tout modifier ou retirer avant de publier.</p>
             <ZoneTexte id="d-description" libelle="Description du poste" value={prop.description} onChange={(e) => setProp((x) => ({ ...x, description: e.target.value }))} aide={`${prop.description.length} / 2 000 caractères`} erreur={erreurs.description} />
             <ZoneTexte id="d-profil" libelle="Profil recherché" value={prop.profil} onChange={(e) => setProp((x) => ({ ...x, profil: e.target.value }))} aide={`${prop.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
             <ChoixCompetences id="d-competences" valeur={prop.competences} onChange={(c) => setProp((x) => ({ ...x, competences: c }))} erreur={erreurs.competences} />
             <EditeurQuestions questions={qs} onChange={setQs} erreur={erreurs.questions} sansReponseAttendue />
-          </section>
+            </div>
+          </details>
+          <p className="legende">La demande sera transmise au service RH pour examen. L’offre ne sera pas publiée à cette étape.</p>
           <div className={s.actions}>
             <Bouton type="submit" enCours={occupe}>Envoyer la demande</Bouton>
             <Bouton variante="secondaire" enCours={occupe} onClick={() => routeur.push("/recrutement/demandes")}>Annuler</Bouton>
