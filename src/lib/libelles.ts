@@ -36,6 +36,7 @@ export const CONNEXION = {
   // Encart sans mot de passe ni adresse e-mail (RJ-13)
   encartDemo: "Environnement de démonstration (données fictives). Les identifiants de connexion sont fournis par l'équipe projet.",
   // Messages validés (§10.2 de import-csv.md)
+  erreurTropDeTentatives: "Trop de tentatives de connexion. Patiente quelques minutes avant de réessayer.",
   erreurIdentifiants: "Identifiant ou mot de passe incorrect. Vérifie ton e-mail professionnel et ton mot de passe.",
   erreurInactif: "Ton compte est inactif. Contacte le service RH.",
   erreurEmailVide: "Saisis ton e-mail professionnel.",
