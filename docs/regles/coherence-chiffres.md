@@ -4,7 +4,7 @@ Contrôle demandé par Elsa : un même mot = un même périmètre, écrit sur la
 
 | Indicateur (écran) | Source | Périmètre | Libellé affiché | Valeur démo |
 |---|---|---|---|---|
-| Accueil RH · Candidatures à trier | `chiffresDuJourRh` | colonne Nouveau, MES offres publiées ; « n au total » en note | « sur mes offres · n au total » | 2 offres : voir pipeline ; 126 au total |
+| Accueil RH · Candidatures à trier | `chiffresDuJourRh` | colonne Nouveau, MES offres publiées ; aucune note affichée (D-461) | chiffre seul + lien « Offres par candidature » | 2 offres : voir pipeline |
 | Accueil RH · Mes entretiens aujourd'hui | idem | planifiés aujourd'hui, créés par moi ou où je suis interlocuteur ; « n au total » | idem | selon RH |
 | Accueil RH · Arrivées sous 7 jours | idem | toute l'entreprise (même périmètre que la liste Onboarding) | — | global |
 | Accueil RH · Absents aujourd'hui | idem | absences validées du jour, toute l'entreprise | — | global |

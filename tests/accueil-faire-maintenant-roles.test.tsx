@@ -287,7 +287,7 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     etat.aVenir = 2;
     etat.onboardings = [{ arrivee: "2026-12-10", faites: 2, total: 6, statut: "collaborateur_cree" }];
     const l = lignes(await carte(await demandesDuTableau(1002)));
-    // D-429 (RG-GTA-187) : les entretiens de recrutement à venir sont dans le bandeau « Événements », plus dans « À faire »
+    // D-429 (RG-GTA-187) : les entretiens de recrutement à venir sont dans le bandeau « Entretien prévu », plus dans « À faire »
     expect(l).toHaveLength(2);
     expect(l[0]).toMatch(/^1 demande d'absence attend ta décision/);
     expect(l[1]).toMatch(/^Tu as 2 entretiens à traiter/);
@@ -435,7 +435,7 @@ describe("Carte « À faire maintenant » : RH (1091) en vue RH", () => {
     expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
     expect(h).not.toContain("Tout est à jour");
   });
-  it("D-429 (RG-GTA-187) : des entretiens de recrutement à venir ne font plus une ligne de « À faire » (bandeau « Événements ») ; la carte ne les lit même plus", async () => {
+  it("D-429 (RG-GTA-187) : des entretiens de recrutement à venir ne font plus une ligne de « À faire » (bandeau « Entretien prévu ») ; la carte ne les lit même plus", async () => {
     etat.aVenir = 2;
     const h = await carte(resumeRh(0));
     expect(h).toContain("Tout est à jour.");
