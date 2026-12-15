@@ -25,7 +25,7 @@ export default function PistesSouhaits({ entretienId, souhait, retenues, peutRet
   if (propositions.length === 0 && retenues.length === 0) return null;
   return (
     <div className={c.pistes} aria-label="Pistes pour tes souhaits">
-      <h4>Pistes pour les souhaits</h4>
+      {retenues.length > 0 && <h4>Pistes retenues</h4>}
       {retenues.length > 0 && (
         <ul className={c.cartesPistes} aria-label="Pistes retenues">
           {retenues.map((r) => {
@@ -49,6 +49,9 @@ export default function PistesSouhaits({ entretienId, souhait, retenues, peutRet
         </ul>
       )}
       {propositions.length > 0 && (
+        // D-459 (Q-ENT-11) : les pistes proposées sont repliées par défaut, pour ne pas alourdir l'entretien ; jamais bloquantes.
+        <details className={c.groupeSuivi}>
+          <summary><span>Voir des pistes pour y arriver</span><span className={c.compteur}>{propositions.length}</span><span className={c.voirListe}>Ouvrir</span></summary>
         <ul className={c.cartesPistes} aria-label="Pistes proposées">
           {propositions.map((p) => (
             <li key={p.dispositif.id} className={c.cartePiste}>
@@ -62,6 +65,7 @@ export default function PistesSouhaits({ entretienId, souhait, retenues, peutRet
             </li>
           ))}
         </ul>
+        </details>
       )}
       <p className="legende">Une piste n&apos;est pas une promesse : elle prépare la discussion avec ton manager.</p>
       {message && <p role="alert" className="erreur">{message}</p>}
