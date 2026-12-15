@@ -1109,3 +1109,42 @@ Aucune règle « Validée » n'est modifiée. Ces 4 questions sont à trancher p
 **Règle** : pour le RH_ADMIN en vue RH, l'ancien onglet « À réaliser » devient « Mes évaluations à conduire » : il liste les entretiens dont la personne connectée est l'évaluatrice (RG-ENT-04) et n'apparaît dans la barre d'onglets que s'il y en a au moins un, avec le nombre en pastille. Quand la RH est sur cet onglet (lien de l'accueil, relance), il reste visible même à zéro. Aucun droit ne change : les contrôles serveur sont ceux d'avant.
 **Rôles concernés** : RH_ADMIN (vue RH). Les managers gardent « Mon équipe », filtre « À faire » (D-439).
 **Critère d'acceptation** : **Étant donné** une RH sans entretien à son nom, **quand** elle ouvre « Entretiens », **alors** la barre affiche Campagnes, Formulaires, Talents, Succession ; **étant donné** 2 entretiens à son nom, **alors** « Mes évaluations à conduire » apparaît avec la pastille 2.
+
+## Questions ouvertes — outils d'évolution, formations, mise en relation, départs (instruction rh-metier du 15/12/2026)
+
+Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles quelles). Questions Q-ENT-11 à Q-ENT-14, à trancher par l'équipe ; chaque réponse sera consignée dans `docs/decisions.md`.
+
+**Ce qui relève du CDC et ce qui est un ajout de l'équipe** : le CDC §8.2 (section 4) demande seulement mobilité, formation souhaitée et évolution de poste, et le §8.5 la 9-box ; il ne parle ni de pistes, ni de dispositifs, ni de tutorat, ni de départs. Tout ce qui suit est donc un **ajout de l'équipe** (D-445), à ne défendre devant le jury que s'il reste simple et exact.
+
+### Q-ENT-11 — Où présenter les outils selon le souhait (onglet en plus ou non) ?
+- **A (recommandée)** : **pas d'onglet en plus**. Les pistes restent sous la section 4 de l'entretien (là où le souhait s'exprime), **4 au plus, regroupées en 4 familles** libellées : « Me former » (CPF, formation interne, langues), « Être accompagné » (tutorat, CEP, bilan de compétences), « Bouger en interne » (mission, immersion, mobilité interne, mobilité à l'étranger), « Faire reconnaître » (VAE, Pro-A, transition). Une piste par famille d'abord, chaque piste garde son « Pourquoi ? ». Moins de vrac sans écran supplémentaire (principe « moins d'écrans », D-076).
+- **B** : onglet collaborateur « Mes pistes » : suivi centralisé de toutes ses pistes retenues. Utile si les pistes vivent plusieurs mois, mais un écran de plus pour peu de contenu ; reste possible plus tard.
+- **C** : bibliothèque RH complète (RG-ENT-57, onglet « Dispositifs ») : seule la RH la voit, aucune valeur pour le collaborateur ; chantier de table, CRUD et droits.
+**Argumentation** : le CDC ne prévoit rien ; la valeur pour le jury est la logique souhait → pistes → suivi, pas le nombre d'écrans. **Critère (A)** : **étant donné** 1004 « changer de métier, 1 à 2 ans », **quand** la section 4 s'affiche, **alors** au plus 4 pistes apparaissent, chacune sous son intitulé de famille, aucune famille vide n'est affichée.
+
+### Q-ENT-12 — Créer de fausses formations pour faire le lien ?
+- **A (recommandée)** : **non**. On reste sur les **dispositifs légaux réels** (CPF, VAE, bilan de compétences, CEP, Pro-A, transition) et sur des **leviers génériques** (tutorat, mission, immersion). Aucune fausse promesse : ni session, ni date, ni budget.
+- **B** : un mini-catalogue de **6 formations internes d'exemple** (ex. « Management d'équipe », « Excel avancé »), clairement marquées « Exemple de démonstration », sans date ni budget, pour faire joli en soutenance. Risque : faire croire à une offre qui n'existe pas ; maintenance des mots-clés.
+- **C** : catalogue complet avec sessions et inscriptions : c'est le **module A (Formation), hors périmètre** (D-001) : refusé.
+**Argumentation** : une promesse fictive dans un SIRH de RH est un risque de crédibilité plus qu'un atout ; le module A étant exclu, rester sur des dispositifs vrais montre le bon périmètre. **Critère (A)** : **étant donné** n'importe quelle piste, **alors** elle ne comporte ni date de session ni budget ; les liens officiels sont revérifiés avant le rendu.
+
+### Q-ENT-13 — Mettre en relation des salariés (tutorat, mentorat interne) ?
+- **A (recommandée, forme minimale)** : **suggestion à la RH uniquement**, dans l'onglet Succession : pour un poste visé, la RH voit côte à côte les **titulaires** du poste (mentors possibles) et les personnes qui ont exprimé ce **souhait** (RG-ENT-39) ; un bouton « Proposer un tutorat » envoie à chacun une invitation à **accepter ou refuser** ; **aucune information n'est partagée avant l'accord des deux**. Aucune donnée sensible (jamais le potentiel, la 9-box, les notes). Les souhaits restent confidentiels envers les tiers.
+- **B** : rester sur la piste générique « tutorat ou mentorat interne » (sans nom de personne) : zéro risque RGPD, mais pas de mise en relation réelle.
+- **C** : annuaire de mentors visible de tous (inscription volontaire) : exposition large des souhaits, hors minimisation.
+**Argumentation** : L1221-6 et le RGPD (art. 5.1.c minimisation, consentement) imposent de ne pas divulguer un souhait d'évolution à un tiers sans accord ; A respecte cela et réutilise le matching de la succession (peu de code). Coût moyen (une table d'invitations, une fonction SQL, des droits) : à faire **après** la recette si le temps manque (priorité au gel du 10/01/2027). **Critère (A)** : **étant donné** 1004 qui souhaite le poste « Responsable logistique » tenu par 1030, **quand** la RH propose le tutorat, **alors** 1004 et 1030 reçoivent chacun une invitation sans le souhait de l'autre ; tant que l'un n'a pas accepté, aucun nom n'est communiqué à l'autre.
+
+### Q-ENT-14 — Prévoir les départs dans le plan de succession ?
+**Source** : C. trav., art. L2242-20 (GPEC : négociation obligatoire seulement pour les entreprises d'au moins 300 salariés ; ici ~120 personnes, donc **simplifié** et non obligatoire) ; art. L1132-1 (jamais de décision fondée sur l'âge ou la santé).
+- **A (recommandée)** : utiliser **uniquement la donnée déjà connue** : la **date de fin de contrat** du CSV (CDD, alternance, stage, freelance). Un poste clé dont le titulaire a une fin de contrat dans les 12 mois reçoit un badge « Départ prévu le JJ/MM/AAAA » et monte dans la liste ; aucune donnée nouvelle, rien sur la retraite ni sur une démission.
+- **B** : champ « départ prévu » saisi par la RH (retraite, mobilité sortante, démission annoncée). Plus complet, mais donnée sensible : la retraite se déduit de l'âge (discrimination possible), une démission non annoncée est une rumeur ; exige consentement, journal et suppression.
+- **C** : ne rien prévoir : plan de succession limité à « qui pourrait remplacer ».
+**Argumentation** : A donne un vrai indicateur d'anticipation sans nouvelle donnée personnelle et reste exact ; B ouvre un chantier RGPD disproportionné pour un projet d'école. **Critère (A)** : **étant donné** un poste clé dont l'unique titulaire a une fin de contrat le 30/06/2027, **quand** la RH ouvre la succession le 15/12/2026, **alors** le poste est marqué « Départ prévu le 30/06/2027 » et classé en risque même si un successeur a été retenu avec l'horizon « 3 ans et plus ».
+
+### Compte rendu rh-metier
+- **Règles** : aucune créée ni modifiée ; 4 questions Q-ENT-11 à Q-ENT-14.
+- **Simplifications** : GPEC non obligatoire (< 300 salariés) ; aucune formation chiffrée (module A hors périmètre).
+- **À trancher** : Q-ENT-11 (A), Q-ENT-12 (A), Q-ENT-13 (A, après recette), Q-ENT-14 (A). Ces ajouts sont hors CDC : **validation humaine requise**.
+- **Vers rgpd-securite** : consentement des deux avant toute mise en relation ; aucune donnée de santé ni d'âge ; droits Succession RH seulement.
+- **Vers ux-ui** : 4 familles de pistes, libellés, badge « Départ prévu », message d'invitation au tutorat.
+- **Vers qa-e2e** : les critères Q-ENT-11, 13 et 14.
