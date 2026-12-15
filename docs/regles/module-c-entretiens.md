@@ -1163,10 +1163,67 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 
 ### RG-ENT-68 — Pistes orientées par l'écart de compétences (Q-ENT-12)
 **Statut** : Proposée
-**Validation** : non validée (D-459, Q-ENT-12 option A+ ; D-464)
+**Validation** : non validée (D-459, Q-ENT-12 option A+ ; D-470)
 **Source** : prolonge RG-ENT-55 (Validée, inchangée) ; art. L6315-1 (parcours professionnel).
 **Règle** : quand la personne évaluée a choisi un **poste visé** et un souhait « évoluer dans mon métier », « changer de métier », « prendre des responsabilités managériales » ou « rester et monter en compétences », le serveur calcule l'**écart** = compétences du poste visé (union des compétences des titulaires du poste et des offres de même intitulé) que la personne n'a pas dans sa fiche, sans casse ni accents. S'il y a un écart, les pistes **tutorat, mission transverse et formation interne** passent en tête, chacune avec le « pourquoi » : « Il te manque pour le poste visé : A, B, C » (3 compétences au plus). Le total reste de 4 pistes au plus. **Aucune fausse formation** : « formation interne » reste « à définir avec la RH ». Seuls des intitulés de compétence sont transmis, jamais de note ni de donnée d'une autre personne.
 **Rôles concernés** : COLLABORATEUR (évalué), MANAGER (évaluateur) ; la RH en lecture voit les pistes sans l'écart.
 **Cas limites** : poste sans compétence connue ou aucun écart → pistes de RG-ENT-55 ; souhait « mobilité géographique » ou « me former » → inchangé.
 **Critère d'acceptation** : **Étant donné** 1004 qui vise « Responsable logistique » dont les titulaires ont Négociation et Reporting, que 1004 n'a pas, **quand** sa section 4 s'affiche, **alors** les pistes « Tutorat », « Mission transverse » et « Formation interne » sont en tête avec « Il te manque pour le poste visé : Négociation, Reporting ».
 **Simplification assumée** : l'écart repose sur les compétences de la fiche, pas sur une évaluation.
+
+
+---
+
+## Historique fictif des entretiens : suivi des objectifs et des compétences (instruction rh-metier du 15/12/2026)
+
+**Constat en base (15/12/2026)** : 3 annuels signés en 2025 et 3 en 2026 (tous VENTES), 11 entretiens de mi-année 2026 (service LOG seulement), 66 entretiens de l'annuel 2027 (campagne « tous », ouverte à partir du 15/01/2027), 119 collaborateurs, 13 potentiels. **Conséquence** : hors VENTES et LOG, un manager ou un collaborateur n'a ni entretien à remplir ni objectif à suivre ; la mi-année (RG-ENT-58) n'a rien à reprendre ; l'annuel 2027 ne peut s'appuyer sur aucun objectif ni aucune compétence précédents ; la 9-box est presque vide.
+
+**Ce qui relève du CDC §8** : §8.4 « objectifs fixés lors du dernier entretien » et « historique des mises à jour » (suivi : non démarré, en cours, atteint, non atteint), §8.5 « historique des évaluations » et 9-box (performance × potentiel), critère de recette « données de démonstration du module créées » (§13) et « données de démonstration pré-chargées » (§12). Le CDC **exige donc** un historique pour montrer ces écrans ; **le volume et la forme du jeu sont un choix de l'équipe**.
+
+### Q-ENT-15a — Quelle population d'historique charger ?
+- **A (recommandée)** : **toutes les personnes actives, hors freelance et stage, qui ont un évaluateur différent d'elles-mêmes** (même règle que RG-ENT-02) : annuel **2026** pour celles embauchées **avant le 01/01/2026** ; annuel **2025** pour celles embauchées **avant le 01/01/2025**, et seulement **la moitié environ** d'entre elles (un historique de 2 ans pour certaines, de 1 an pour d'autres, ce qui est réaliste).
+- **B** : seulement une trentaine de personnes par service clé (comme la migration 60) : plus léger, mais la plupart des profils manager et collaborateur restent sans historique.
+- **C** : rien de plus : les profils restent vides ; la démo se limite à VENTES et LOG.
+**Argumentation** : A répond à « chaque collaborateur » et au scénario §8 sans cas particulier ; une embauche postérieure à l'entretien n'aurait pas de sens (cohérence des dates). **Critère (A)** : **étant donné** 1042 embauché avant 2026 et évalué par 1046, **quand** 1046 ouvre la fiche de 1042, **alors** un annuel 2026 signé apparaît avec ses objectifs et ses compétences ; **étant donné** une personne embauchée le 15/03/2026, **alors** aucun annuel 2026 n'existe pour elle.
+
+### Q-ENT-15b — Quelles données par personne ?
+- **A (recommandée)** : **3 objectifs** (poids 40 / 30 / 30 = 100 %) avec des **statuts de suivi variés** : un « atteint » (100 %), un « en cours » (50 à 70 %) et un troisième « non démarré » ou « non atteint » selon la personne, dont **un en retard** (échéance dépassée) pour quelques-unes seulement ; les **compétences** viennent de `competences_cles` de la fiche (pas d'invention), notées de 1 à 5 de façon variée ; **évaluation globale** variée (1 à 5, plutôt centrée sur 3 et 4) ; un bilan court FICTIF ; souhaits non renseignés (ils viennent de l'annuel 2027). L'annuel 2025 reprend la même forme, avec des objectifs tous clos (atteint ou non atteint).
+- **B** : mêmes données mais **tous** les objectifs « atteint » : plus simple, mais le tableau de suivi du manager serait uniforme et peu convaincant.
+- **C** : objectifs seuls, sans compétences : le suivi des compétences (§8.2) ne se voit pas.
+**Argumentation** : A est le seul qui montre le suivi réel (retards, progrès, historique des mises à jour) et réutilise les écrans déjà codés ; les compétences réelles de la fiche évitent toute donnée inventée. **Critère (A)** : **étant donné** 1042 avec un annuel 2026 signé, **quand** son manager ouvre « Mes objectifs », **alors** il voit 3 objectifs aux statuts différents, dont un éventuellement en retard, et l'historique de leurs mises à jour.
+
+### Q-ENT-15c — Une campagne par année ou une par service ?
+- **A (recommandée)** : **une campagne « Entretien annuel 2025 » et une « Entretien annuel 2026 »**, population « **tous les collaborateurs** » ; les deux campagnes démo existantes (VENTES, 3 personnes) passent en population « tous » pour y recevoir les autres. L'écran Campagnes reste lisible (2 cartes d'historique en plus de la campagne 2027 et de la mi-année).
+- **B** : une campagne par service et par année (≈ 20 cartes) : écran encombré (déjà évité en D-443).
+- **C** : laisser VENTES et ajouter une campagne « autres services » : libellé artificiel.
+**Argumentation** : la population d'une campagne passée n'a pas d'effet sur le calcul (le suivi lit les entretiens créés) ; modifier la population de **données fictives** n'est pas destructif. **Critère (A)** : **étant donné** le chargement, **quand** la RH ouvre Campagnes, **alors** « Entretien annuel 2026 » affiche « Tous les collaborateurs » et un taux de 100 % signés sur le nombre d'entretiens créés.
+
+### Q-ENT-15d — Potentiels et 9-box
+- **A (recommandée)** : poser un potentiel (1 à 3, saisi par la RH) pour **une trentaine de personnes** réparties pour remplir les 9 cases (RG-ENT-31) ; **les autres restent « non positionnées »**, ce qui garde utile la saisie du potentiel par lot (RG-ENT-65).
+- **B** : un potentiel pour tout le monde : la fonction « Saisir le potentiel » ne sert plus.
+- **C** : aucun potentiel : la 9-box du jury est vide.
+**Critère (A)** : **étant donné** le chargement, **quand** la RH ouvre Talents, **alors** les 9 cases contiennent au moins une personne et le compteur « Non positionnés » n'est pas à zéro. **Rappel RGPD** : un collaborateur ne voit jamais la 9-box ni son potentiel.
+
+### Q-ENT-15e — Mi-année 2026 : étendre ou laisser ?
+- **A (recommandée)** : **laisser la campagne de mi-année 2026 telle quelle (LOG)** : une campagne se définit par sa population ; les autres services la lancent par « **Reconduire** » (RG-ENT-59) ou par une nouvelle campagne « mi-année ». Une fois l'historique 2026 chargé, ces nouveaux entretiens de mi-année **trouvent leurs objectifs** à afficher (RG-ENT-58).
+- **B** : modifier la population de la campagne démo LOG en « tous » et créer ses entretiens : cela change la campagne « en cours » devant le jury.
+- **C** : créer une 2e campagne de mi-année « autres services » en démo : cartes supplémentaires.
+**Argumentation** : l'explication la plus simple pour l'équipe est que **ce n'est pas un défaut** : la mi-année n'a été lancée que pour LOG ; on ajoute les autres par « Reconduire ». **Critère (A)** : **étant donné** l'historique chargé, **quand** la RH reconduit la mi-année pour IT, **alors** chaque évalué voit ses objectifs de l'annuel 2026 avec leur % validé.
+
+### RG-ENT-69 — Jeu de démonstration historique (Proposée)
+**Statut** : Proposée
+**Validation** : non validée (questions Q-ENT-15a à 15e)
+**Source** : CDC §8.4, §8.5, §12 et §13 ; CLAUDE.md §11.5 ; D-450 (précédent)
+**Règle** : le chargement d'historique (a) ne crée **que des données fictives** (CSV fourni), (b) est **idempotent** (ne crée rien pour une personne qui a déjà un annuel signé de l'année), (c) respecte la **cohérence des dates** (aucun entretien avant l'embauche), (d) crée des entretiens **signés** (aucun brouillon, aucun lien avec l'annuel 2027), (e) ne modifie **aucune donnée d'un autre module** et (f) est signalé dans le README comme **à purger après la soutenance**.
+**Rôles concernés** : RH_ADMIN (voit tout), MANAGER (sa ligne hiérarchique), COLLABORATEUR (son propre historique signé).
+**Cas limites** : personne sans évaluateur ou évaluée par elle-même → pas d'entretien ; personne embauchée en cours d'année → pas d'entretien de cette année ; freelance et stagiaire → exclus.
+**Critères d'acceptation** : voir Q-ENT-15a à 15d.
+**Simplification assumée** : les valeurs (statuts, notes, bilans) sont générées de façon déterministe et ne reflètent aucune situation réelle.
+
+### Compte rendu rh-metier
+- **Règle créée** : RG-ENT-69 (Proposée). **Questions à trancher** : Q-ENT-15a à 15e (recommandation : A, A, A, A, A).
+- **Simplification** : jeu fictif déterministe, à purger après la soutenance.
+- **Pour rgpd-securite** : aucune donnée sensible ; vérifier qu'un collaborateur ne voit que ses entretiens signés et jamais l'évaluation d'autrui, la 9-box ni le potentiel.
+- **Pour ux-ui** : écran Campagnes (2 cartes d'historique), message d'explication de la mi-année limitée à LOG.
+- **Pour qa-e2e** : parcours manager « Mes objectifs » avec statuts variés ; mi-année reconduite pour IT avec objectifs repris ; 9-box à 9 cases remplies ; collaborateur sans accès à la 9-box.
+- **Décision à consigner** (proposée) : D-471, historique fictif A/A/A/A/A.

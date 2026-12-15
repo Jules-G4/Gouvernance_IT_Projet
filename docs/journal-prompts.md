@@ -5362,7 +5362,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : « oui vas-y commence par les pistes repliées » · « vas-y avec l'auto-évaluation » · « vas-y avec la phrase d'aide du type de campagne » · « ceux la [parcours / mi-année] … tu a creer les formulaires pour » · « on attaque ça » · « ok très bien » · « oui le libéllé a changer prends le en compte et relance » · « arrete de me demander les questions au prof je te le demanderai moi on essaye de boucler un max de choses aujourd'hui » · « n'écrase jamais ce qu'on font les filles »
 
-**Résultat brut** : Pistes repliées (cba3ad4, D-459) ; auto-évaluation par compétence (cd37717, RG-ENT-67, D-460, migration 190 appliquée en prod) ; phrase d'aide du type de campagne (2b1b935) ; pistes selon l'écart de compétences (cb06a7f, RG-ENT-68, D-464) ; 2 tests de menu alignés sur le nouveau libellé (2b9c551). Vérification du diff avec main : aucun fichier des autres modules modifié hors exceptions minimales signalées. 8 tests d'accueil en échec déjà présents sur main, non corrigés.
+**Résultat brut** : Pistes repliées (cba3ad4, D-459) ; auto-évaluation par compétence (cd37717, RG-ENT-67, D-460, migration 190 appliquée en prod) ; phrase d'aide du type de campagne (2b1b935) ; pistes selon l'écart de compétences (cb06a7f, RG-ENT-68, D-470) ; 2 tests de menu alignés sur le nouveau libellé (2b9c551). Vérification du diff avec main : aucun fichier des autres modules modifié hors exceptions minimales signalées. 8 tests d'accueil en échec déjà présents sur main, non corrigés.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 
