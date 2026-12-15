@@ -9,7 +9,8 @@ import { actionEnregistrerReference, actionEnregistrerRapport, actionExecuterRap
 import { Banniere, Bouton, Carte, Champ, Selecteur } from "@/components/ui/base";
 import { rapportXlsx } from "@/lib/tableau-de-bord-rh/export-xlsx";
 import { DIRECTIONS } from "@/lib/tableau-de-bord-rh/effectifs";
-import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, INDICATEURS_REFERENCE, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, RAPPORTS_PREDEFINIS, rapportCsv, type ComparaisonMarche, type Rapport, type RapportEnregistre } from "@/lib/tableau-de-bord-rh/rapports-regles";
+import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, INDICATEURS_REFERENCE, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, PISTES_BENCHMARK, RAPPORTS_PREDEFINIS, rapportCsv, type ComparaisonInterne, type ComparaisonMarche, type Rapport, type RapportEnregistre } from "@/lib/tableau-de-bord-rh/rapports-regles";
+import RapportSurMesure from "./RapportSurMesure";
 import s from "@/components/recrutement/recrutement.module.css";
 
 const JEUX = {
@@ -28,7 +29,7 @@ function lireChoix(c?: { jeu?: string; dim?: string; mesure?: string }): { jeu: 
   return { jeu, dim: dim ?? JEUX[jeu].dims[0].code, mesure: mesure ?? JEUX[jeu].mesures[0].code, auto: !!(dim && mesure) };
 }
 
-export default function RapportsPa({ comparaison, choix, enregistres = [] }: { comparaison: ComparaisonMarche[]; enregistres?: RapportEnregistre[]; choix?: { jeu?: string; dim?: string; mesure?: string } }) {
+export default function RapportsPa({ comparaison, choix, enregistres = [], interne = [] }: { comparaison: ComparaisonMarche[]; interne?: ComparaisonInterne[]; enregistres?: RapportEnregistre[]; choix?: { jeu?: string; dim?: string; mesure?: string } }) {
   const init = lireChoix(choix);
   const routeur = useRouter();
   const [jeu, setJeu] = useState<Jeu>(init.jeu);
@@ -42,6 +43,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
   const [occupe, setOccupe] = useState(false);
   const [ref, setRef] = useState({ indicateur: "turnover", valeur: "", source: "", annee: String(new Date().getFullYear()) });
   const [nomRapport, setNomRapport] = useState("");
+  const [saisieOuverte, setSaisieOuverte] = useState(false);
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const def = JEUX[jeu];
 
@@ -51,7 +53,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
   }, [jeu, dim, mesure]);
   useEffect(() => { if (init.auto) void lancer(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   function changerJeu(j: Jeu) { setJeu(j); setDim(JEUX[j].dims[0].code); setMesure(JEUX[j].mesures[0].code); setRapport(null); }
-  /** D-482 : un rapport prêt à l'emploi remplit le constructeur puis s'affiche d'un clic (le RH peut ensuite le modifier). */
+  /** D-485 : un rapport prêt à l'emploi remplit le constructeur puis s'affiche d'un clic (le RH peut ensuite le modifier). */
   function ouvrirPredefini(p: { jeu: Jeu; dimension: string; mesure: string }) { setJeu(p.jeu); setDim(p.dimension); setMesure(p.mesure); void lancer({ jeu: p.jeu, dim: p.dimension, mesure: p.mesure }); }
   async function lancer(choisi?: { jeu: Jeu; dim: string; mesure: string }) {
     setOccupe(true); setMessage(null);
@@ -123,7 +125,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
         </Selecteur>
       </Carte>
       <Carte as="section" aria-labelledby="h-rapport" className={s.pile}>
-        <h2 id="h-rapport">Construire un rapport</h2>
+        <h2 id="h-rapport">Rapport simple</h2>
         <p className="legende">Choisis ce que tu veux compter et comment le regrouper. Les groupes de moins de 5 personnes ne sont jamais montrés seuls.</p>
         <div className={`${s.formulaire} ${s.constructeurRapport}`}>
           <Selecteur id="r-jeu" libelle="Données" value={jeu} onChange={(e) => changerJeu(e.target.value as Jeu)}>
@@ -145,11 +147,11 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
         </div>
         {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p>{message.texte}</p></Banniere>}
         {/* D-359 : rapports enregistrés (choix seulement, partagés entre les personnes du service RH) */}
-        {enregistres.length > 0 && (
+        {enregistres.filter((x) => !x.mesures).length > 0 && (
           <section aria-labelledby="h-enregistres">
             <h3 id="h-enregistres">Rapports enregistrés</h3>
             <ul>
-              {enregistres.map((x) => (
+              {enregistres.filter((x) => !x.mesures).map((x) => (
                 <li key={x.id}>
                   <a href={`/people-analytics?onglet=rapports&jeu=${x.jeu}&dim=${encodeURIComponent(x.dimension)}&mesure=${encodeURIComponent(x.mesure)}`}>{x.nom}</a>{" "}
                   <Bouton type="button" variante="discret" compact disabled={occupe} aria-label={`Retirer le rapport ${x.nom}`} onClick={() => retirerRapport(x.id)}>Retirer</Bouton>
@@ -187,6 +189,28 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
         )}
       </Carte>
 
+      <RapportSurMesure enregistres={enregistres} />
+
+      <Carte as="section" aria-labelledby="h-interne" className={s.pile}>
+        <h2 id="h-interne">Nous dans le temps</h2>
+        <p className="legende">Aujourd&apos;hui contre il y a un an (effectifs : personnes actives à chaque date ; recrutement : les 12 derniers mois contre les 12 mois précédents). « n.d. » : moins de 5 personnes ou candidatures. Le salaire n&apos;est pas comparé : seul le salaire actuel est conservé.</p>
+        {interne.length === 0 ? <p className="vide">Comparaison indisponible pour le moment.</p> : (
+          <div className={s.defilementRapport}><table className={s.tableauRapport}>
+            <thead><tr><th scope="col">Indicateur</th><th scope="col">Il y a un an</th><th scope="col">Aujourd&apos;hui</th><th scope="col">Évolution</th></tr></thead>
+            <tbody>
+              {interne.map((c) => (
+                <tr key={c.code}>
+                  <th scope="row">{c.libelle}</th>
+                  <td>{fmt(c.precedent, c.unite)}</td>
+                  <td>{fmt(c.actuel, c.unite)}</td>
+                  <td>{c.ecartPct === null ? "n.d." : `${c.ecartPct > 0 ? "+" : ""}${String(c.ecartPct).replace(".", ",")} %`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        )}
+      </Carte>
+
       <Carte as="section" aria-labelledby="h-marche" className={s.pile}>
         <h2 id="h-marche">Nous et le marché</h2>
         <p className="legende">Compare tes chiffres à des références externes (études Apec, DARES, baromètres de branche…). Jules ne fournit aucun chiffre de marché : saisis celui de ta source, avec son nom et son année.</p>
@@ -204,6 +228,26 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
           </tbody>
         </table></div>
         <details>
+          <summary>Où trouver le chiffre ? Les pistes de Jules</summary>
+          <p className="legende">Jules ne donne pas de chiffre de marché de lui-même : il indique les sources publiques officielles à consulter. Rien de ton entreprise n&apos;est envoyé à ces sites. Lis le chiffre sur la page, puis saisis-le ci-dessous avec sa source et son année.</p>
+          <ul>
+            {INDICATEURS_REFERENCE.map((i) => (
+              <li key={i.code}>
+                <strong>{i.libelle}</strong>
+                <ul>
+                  {PISTES_BENCHMARK.filter((p) => p.indicateur === i.code).map((p) => (
+                    <li key={p.url}>
+                      <a href={p.url} target="_blank" rel="noopener noreferrer">{p.organisme} : {p.titre}<span className="sr-only"> (s&apos;ouvre dans un nouvel onglet)</span></a>{" "}
+                      <Bouton type="button" variante="discret" compact onClick={() => { setRef((x) => ({ ...x, indicateur: i.code, source: `${p.organisme}, ${p.titre}` })); setSaisieOuverte(true); }}>Utiliser cette source</Bouton>
+                    </li>
+                  ))}
+                  {PISTES_BENCHMARK.every((p) => p.indicateur !== i.code) && <li className="legende">Pas de piste publique fiable : saisis ta propre source (baromètre de branche, étude achetée).</li>}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <details open={saisieOuverte} onToggle={(e) => setSaisieOuverte(e.currentTarget.open)}>
           <summary>Saisir ou mettre à jour une référence</summary>
         <p className="legende">Valeur en nombre, avec la virgule ou le point (ex. 12,5), dans l&apos;unité de l&apos;indicateur choisi.</p>
         <div className={s.formulaire}>

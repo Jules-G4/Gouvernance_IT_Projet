@@ -12,7 +12,7 @@ const H = 200;
 
 export interface PointSerie { libelle: string; valeur: number }
 
-/** D-482 : position d'une étiquette en pourcentage de la boîte du graphique (le SVG est étiré : un texte SVG serait déformé, l'étiquette est donc en HTML). */
+/** D-485 : position d'une étiquette en pourcentage de la boîte du graphique (le SVG est étiré : un texte SVG serait déformé, l'étiquette est donc en HTML). */
 const pos = (x: number, y: number) => ({ "--x": `${(x / W) * 100}%`, "--y": `${(y / H) * 100}%` }) as CSSProperties;
 
 /** Courbe + zone : évolution de l'effectif de fin de mois. Étiquettes d'axe en HTML (taille de texte stable sur mobile). */
@@ -33,7 +33,7 @@ export function CourbeEffectifs({ points, resume }: { points: PointSerie[]; resu
         <polyline points={ligne} className={st.courbeLigne} />
         {pts.map((p, i) => <circle key={points[i].libelle} cx={p.x} cy={p.y} r="3.5" className={st.courbePoint}><title>{`${points[i].libelle} : ${points[i].valeur}`}</title></circle>)}
       </svg>
-      {/* D-482 : la valeur est écrite au-dessus de chaque point (demande d'Elsa, 15/12) */}
+      {/* D-485 : la valeur est écrite au-dessus de chaque point (demande d'Elsa, 15/12) */}
       {pts.map((p, i) => <span key={points[i].libelle} className={`${st.valeurPoint} ${i === 0 ? st.valeurDebut : i === pts.length - 1 ? st.valeurFin : ""}`} style={pos(p.x, p.y)} aria-hidden="true">{points[i].valeur}</span>)}
       </div>
       <div className={st.axe} aria-hidden="true"><span>{points[0].libelle}</span><span>min {min} · max {max}</span><span>{points[points.length - 1].libelle}</span></div>
@@ -68,7 +68,7 @@ export function BarresEntreesSorties({ points, resume }: { points: PointEntreeSo
           );
         })}
       </svg>
-      {/* D-482 : valeur exacte au-dessus de chaque barre ; une barre « moins de 5 » n'affiche jamais de chiffre */}
+      {/* D-485 : valeur exacte au-dessus de chaque barre ; une barre « moins de 5 » n'affiche jamais de chiffre */}
       {points.map((p, i) => {
         const x = i * pas + pas / 2;
         return (
