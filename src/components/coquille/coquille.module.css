@@ -255,3 +255,20 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
     box-shadow: inset 3px 0 0 var(--jules-action);
   }
 }
+
+/* Sur téléphone, positionner la liste par rapport à l’en-tête, pas à l’icône centrée. */
+@media (max-width: 1023px) {
+  .enTete .cloche { position: static; }
+  .enTete .clocheListe {
+    right: var(--jules-esp-3);
+    width: min(340px, calc(100% - 2 * var(--jules-esp-3)));
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+    max-height: min(60dvh, 420px);
+    overscroll-behavior: contain;
+  }
+  .clocheLigne a, .clocheMasquer, .clocheLien { min-height: 44px; }
+  .clocheMasquer { width: 44px; }
+  .clochePied { flex-wrap: wrap; gap: var(--jules-esp-1); }
+}
