@@ -326,8 +326,39 @@
 
 /* D-209 : barre de filtres des offres compacte : menus, recherche et compteur sur une seule ligne (plus de grands vides) */
 form.barreFiltresOffres { display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-self: stretch; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-3); }
-form.barreFiltresOffres > div[class*="champBarre"] { flex: 1 1 280px; max-width: none; min-width: 0; }
-form.barreFiltresOffres > ul { flex-basis: 100%; }
+/* La recherche reste en place quand les critères se déplient. */
+form.barreFiltresOffres > .rechercheOffres { flex: 1 1 16rem; max-width: none; min-width: 0; }
+.rechercheOffres input[type="search"] { height: var(--jules-cible-tactile); }
+.criteresOffres { flex: 1 1 100%; min-width: 0; }
+.criteresOffres > div { min-width: 0; }
+.criteresOffres [role="group"] { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  form.barreFiltresOffres > .rechercheOffres { flex-basis: 100%; }
+  form.barreFiltresOffres > button { width: 100%; justify-content: center; }
+  .criteresOffres > div:has(> button[aria-expanded="true"]) { flex-basis: 100%; }
+  .criteresOffres > div > div[role="group"] {
+    position: static;
+    min-width: 0;
+    max-width: 100%;
+    margin-top: var(--jules-esp-1);
+  }
+}
+form.barreFiltresOffres > ul { flex-basis: 100%; min-width: 0; }
+form.barreFiltresOffres > ul > li { min-width: 0; }
+form.barreFiltresOffres > ul button { min-height: var(--jules-cible-tactile); max-width: 100%; overflow-wrap: anywhere; }
+.effacerCriteres {
+  font: inherit;
+  font-size: var(--jules-t-md);
+  font-weight: var(--jules-poids-action);
+  padding-inline: var(--jules-esp-3);
+  border: none;
+  border-radius: var(--jules-radius-champ);
+  background: transparent;
+  color: var(--jules-action);
+  cursor: pointer;
+}
+.effacerCriteres:hover { background: var(--jules-action-doux); }
+.effacerCriteres:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .piedFiltresOffres { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
 .compteOffres { margin: 0; white-space: nowrap; }
 

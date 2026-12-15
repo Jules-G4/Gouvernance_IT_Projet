@@ -67,12 +67,12 @@ describe("Accueil par vue (D-083)", () => {
     expect(h).toContain('aria-keyshortcuts="/ Control+K Meta+K"'); // Palier 1, Q3
     expect(h).not.toContain("Inclure les inactifs");
     expect(h).not.toContain("MARQUEUR-TABLEAU-MANAGER");
-    expect(h).not.toContain("MARQUEUR-A-FAIRE-MAINTENANT"); // le bloc « À faire » est supprimé de l'accueil
+    expect(h).not.toContain("titre-faire-maintenant"); // le bloc « À faire » est supprimé de l'accueil
     expect(h).not.toContain('href="/absences/nouvelle"');
   });
   it("1091 en vue collaborateur : la carte est celle du portail collaborateur (le composant serveur relit la vue)", async () => {
     qui(1091, "Isabelle", "RH_ADMIN", "collaborateur");
-    expect(await accueil()).not.toContain("MARQUEUR-A-FAIRE-MAINTENANT");
+    expect(await accueil()).not.toContain("titre-faire-maintenant");
   });
   it("1002 en vue manager : le tableau de bord de l'équipe, pas l'accueil habituel", async () => {
     qui(1002, "Adrien", "MANAGER", "manager");
@@ -86,15 +86,15 @@ describe("Accueil par vue (D-083)", () => {
     expect(h).toContain('aria-keyshortcuts="/"'); // Palier 1, Q3 : pas de Ctrl+K pour le collaborateur
     expect(h).not.toContain("Une personne ou une page");
     expect(h).not.toContain("Inclure les inactifs");
-    expect((h.match(/href="\/absences\/nouvelle"/g) ?? []).length).toBe(1); // D-146 : un seul bouton « Demander une absence », sous les soldes
+    expect((h.match(/href="\/absences\/nouvelle"/g) ?? []).length).toBe(2); // D-146 : bouton sous les soldes + « Accès rapides » de l'accueil (PR 427)
     expect(h).not.toContain("MARQUEUR-TABLEAU-MANAGER");
-    expect(h).not.toContain("MARQUEUR-A-FAIRE-MAINTENANT");
+    expect(h).not.toContain("titre-faire-maintenant");
   });
   it("D-091 : un manager ou le RH en vue collaborateur a la carte du portail collaborateur", async () => {
     qui(1002, "Adrien", "MANAGER", "collaborateur");
-    expect(await accueil()).not.toContain("MARQUEUR-A-FAIRE-MAINTENANT");
+    expect(await accueil()).not.toContain("titre-faire-maintenant");
     qui(1091, "Isabelle", "RH_ADMIN", "collaborateur");
-    expect(await accueil()).not.toContain("MARQUEUR-A-FAIRE-MAINTENANT");
+    expect(await accueil()).not.toContain("titre-faire-maintenant");
   });
 });
 
@@ -116,7 +116,7 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
     expect(h).toContain('aria-labelledby="titre-aide"');
     expect(h).toContain('id="question-jules"');
     // retour de recette du 19/11/2026 : les boutons d'action directe de l'accueil sont retirés (la barre latérale suffit)
-    expect((h.match(/href="\/absences\/nouvelle"/g) ?? []).length).toBe(1); // D-146 : sous les soldes seulement
+    expect((h.match(/href="\/absences\/nouvelle"/g) ?? []).length).toBe(2); // D-146 : sous les soldes + « Accès rapides » (PR 427)
     expect(h).not.toContain('href="/agenda"');
   });
   it("1004 : aucune recherche de personnes, aucune action de gestion ni d'import (R-11 inchangée)", async () => {
@@ -134,7 +134,7 @@ describe("Accueil copilote : collaborateur (D-094, D-095, spécification section
       const h = await accueil();
       expect(h).toContain(`<h1>Bonjour ${prenom}</h1>`);
       expect(h).not.toContain("Tu es en Vue collaborateur"); // D-153 : phrase retirée
-      expect((h.match(/href="\/absences\/nouvelle"/g) ?? []).length).toBe(1); // D-146
+      expect((h.match(/href="\/absences\/nouvelle"/g) ?? []).length).toBe(2); // D-146 + « Accès rapides » (PR 427)
       expect(h).not.toContain("Chercher une personne");
       expect(h).not.toContain("/imports");
       expect(h).not.toContain("/absences/a-valider");

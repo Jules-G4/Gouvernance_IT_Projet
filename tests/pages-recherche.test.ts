@@ -43,7 +43,7 @@ describe("Recherche globale : pages accessibles selon la vue (D-083)", () => {
 describe("Menu : libellés des portails (D-083 point 6)", () => {
   it("collaborateur : « Mes absences » ; RH et manager : « Absences » (menu bureau et barre du bas)", () => {
     expect(entreesLaterales("COLLABORATEUR", null).find((e) => e.href === "/absences")?.libelle).toBe("Mes absences");
-    expect(entreesBas("COLLABORATEUR", null).find((e) => e.href === "/absences")?.libelle).toBe("Congés");
+    expect(entreesBas("COLLABORATEUR", null).find((e) => e.href === "/absences")?.libelle).toBe("Mes absences");
     for (const r of ["RH_ADMIN", "MANAGER"] as const) {
       expect(entreesLaterales(r, null).find((e) => e.href === "/absences")?.libelle).toBe("Absences");
       expect(entreesBas(r, null).find((e) => e.href === "/absences")?.libelle).toBe("Absences");
