@@ -1,0 +1,17 @@
+# Recette externe du 15/12/2026 — triage (7 anomalies, J01 à J07)
+
+Source : rapport « jules. | Recette fonctionnelle du 15 décembre 2026 » (fichier remis par Éloïse SCHMIT). Aucune anomalie ne concerne le module C (entretiens et performance). Triage fait par la session principale ; **aucune correction appliquée** tant que l'équipe n'a pas dit qui corrige quoi (règle : ne pas écraser le travail des autres modules).
+
+| Id | Priorité | Sujet | Module / propriétaire probable | Fichier(s) d'entrée |
+|---|---|---|---|---|
+| J01 | P1 | People Analytics : « Voir le détail » perd le filtre service (93 au lieu de 9) | People Analytics (tableau de bord RH) | `src/components/tableau-de-bord-rh/SyntheseDashboard.tsx`, `src/lib/tableau-de-bord-rh/` |
+| J02 | P2 | Liens « Filtrer sur… » pointent vers `/` au lieu d'Effectifs | People Analytics | `GraphiquesSynthese.tsx`, `EvolutionEffectifs.tsx` |
+| J03 | P2 | Jules : la bulle « Toi » remplace la question saisie | Assistant Jules (lots Jules expert) | `src/lib/assistant/`, `src/components/jules/` |
+| J04 | P2 | Jules : ne sait pas orienter vers le suivi d'une demande d'absence | Assistant Jules / GTA (nouveau sujet à écrire, règle rh-metier) | `src/lib/assistant/sujets-gta.ts` |
+| J05 | P2 | Accueil RH : « Tes tâches sont à jour » malgré une candidature à trier | Accueil | `src/components/accueil/AccueilCopilote.tsx:76` (`toutEstFait`) |
+| J06 | P2 | Onboarding : « Prochaine tâche : Aucune » masque le suivi à 90 jours | Onboarding | `src/lib/recrutement/` (liste onboardings) |
+| J07 | P2 | CV : SQL et Power BI non reconnus | Recrutement (extraction CV) | `src/lib/cv/` |
+
+Irritants notés : première connexion RH lente (≈ 20 s, échantillon unique) ; libellé « total de l'année figure dans le turnover » ; décimales de « Sources de recrutement » (`54.8` sous une en-tête en %).
+
+Remarque : J03 et J04 touchent `src/lib/assistant/`, en cours de modification par le lot Jules expert (D-467 à D-471) ; à coordonner avec Elsa PAYAN avant tout changement. J04 est un nouveau sujet Jules : nouvelle règle, donc validation humaine.
