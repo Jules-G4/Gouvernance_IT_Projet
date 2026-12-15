@@ -8,7 +8,7 @@ describe("Menu M3 (D-076)", () => {
     expect(lat.map((e) => e.libelle)).toContain("Collaborateurs");
     expect(lat.map((e) => e.libelle)).not.toContain("Imports");
     expect(lat.some((e) => e.href === "/imports")).toBe(false);
-    expect(lat.some((e) => e.groupe)).toBe(false);
+    expect(lat.some((e) => e.groupe)).toBe(true);   // navigation globale (PR #427) : le menu bureau du RH est organisé en groupes
     expect(entreesBas("RH_ADMIN", 3).map((e) => e.libelle)).not.toContain("Admin");
     expect(lat.find((e) => e.href === "/collaborateurs")?.compteur).toBe(3);
     expect(entreesLaterales("MANAGER", 3).find((e) => e.href === "/collaborateurs")?.compteur).toBeUndefined();
@@ -20,7 +20,7 @@ describe("Menu M3 (D-076)", () => {
     // la page /imports reste valable et « Collaborateurs » reste allumée dessus
     expect(estActive("/collaborateurs", "/imports", ["/collaborateurs"])).toBe(true);
     expect(entreesBas("MANAGER", null).map((e) => e.libelle)).toEqual(["Accueil", "Absences", "Mes offres", "Entretiens et performance", "Équipe"]);
-    expect(entreesBas("COLLABORATEUR", null).map((e) => e.libelle)).toEqual(["Accueil", "Congés", "Offres ouvertes", "Entretiens et performance"]);
+    expect(entreesBas("COLLABORATEUR", null).map((e) => e.libelle)).toEqual(["Accueil", "Mes absences", "Offres ouvertes", "Entretiens et performance"]);
   });
   it("les anciens noms d'onglets mènent au bon onglet", () => {
     expect(ongletDepuis("incoherences")).toBe("a-traiter");
