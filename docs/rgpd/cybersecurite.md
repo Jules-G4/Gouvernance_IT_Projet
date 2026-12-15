@@ -17,7 +17,7 @@ Statuts du relevé : ✅ présent (vérifié dans le code ou les migrations) · 
 | Réf | Exigence | Relevé (code) | État |
 |---|---|---|---|
 | SEC-01 | **Contrôle d'accès serveur** sur chaque page, action et route ; refus neutre (`AccesRefuse`) | Couches `services.ts` / `adaptateurs.ts`, `proxy.ts` renvoie vers `/connexion` sans session ; P-01 à P-07 validées | ✅ |
-| SEC-02 | **RLS sur toutes les tables**, écritures sensibles par fonction SQL | 33 migrations contiennent `ENABLE ROW LEVEL SECURITY` ; objets listés dans `supabase/controle-migrations.sql`. Pas de test automatique « aucune table `public` sans RLS » | 🟡 |
+| SEC-02 | **RLS sur toutes les tables**, écritures sensibles par fonction SQL | **D-466** : test `tests/securite-rls-toutes-tables.test.ts` (PGlite, toutes les migrations) : échoue si une table `public` n'a pas la RLS, ou si une table RLS sans policy n'est pas déclarée « serveur seulement » (45 déclarées au 15/12/2026, à relire par `rgpd-securite`). Objets listés dans `supabase/controle-migrations.sql` | ✅ |
 | SEC-03 | **Authentification** : mots de passe hachés (Supabase Auth), message unique si e-mail inconnu ou mot de passe faux, compte inactif refusé | `connexion/actions.ts` (D-024, RG-GTA-29) | ✅ |
 | SEC-04 | **Politique de mot de passe** (longueur minimale, refus des mots courants) à la création / activation | Activation par jeton (`activer/[jeton]`, D-265) ; la règle exacte n'est pas documentée ici ; réglage Supabase Auth à confirmer | ❔ |
 | SEC-05 | **Limitation des tentatives** de connexion, d'activation, de dépôt de candidature public, de création de créneaux | Aucun compteur applicatif dans le code ; seule la limite native de Supabase Auth s'applique (à confirmer) ; dépôt public `/carrieres` sans limite ni anti-bot | ❌ |
@@ -45,7 +45,7 @@ Statuts du relevé : ✅ présent (vérifié dans le code ou les migrations) · 
 |---|---|---|---|---|
 | E-1 | Aucune limitation des tentatives ni anti-bot (connexion, dépôt public de candidature) | SEC-05 | Majeure | Réglages Supabase Auth + limite applicative sur `/carrieres/*/postuler` (table de compteurs ou Vercel Firewall) |
 | E-2 | Pas de CSP globale ni `Permissions-Policy` ; HSTS non vérifié | SEC-12 | Majeure | CSP en mode `Report-Only` d'abord (Next 16 : nonce), puis blocage |
-| E-3 | Test automatique « toute table `public` a la RLS et au moins une policy » absent | SEC-02 | Majeure | Test Vitest/PGlite ou requête dans `controle-migrations.sql` |
+| E-3 | ~~Test automatique « toute table `public` a la RLS » absent~~ **Traité (D-466)** | SEC-02 | ~~Majeure~~ Traité | Relire les 45 tables sans policy (liste dans le test) |
 | E-4 | Comptes de démo : règle de rotation et de désactivation après le 13/01/2027 | SEC-20 | Majeure | Décision équipe + ligne dans le README |
 | E-5 | Pas de journal des connexions ni d'alertes | SEC-15 | Mineure | Table de traces + page RH_ADMIN (nouvel écran : validation) |
 | E-6 | Politique de mot de passe et MFA admin non confirmés | SEC-04, 21 | Majeure | Vérifier la console Supabase / GitHub / Vercel et le consigner |
