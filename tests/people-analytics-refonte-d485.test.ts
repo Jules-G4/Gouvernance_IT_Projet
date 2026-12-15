@@ -1,4 +1,4 @@
-/** D-482 : refonte People analytics (RG-PA-RAP-08, RG-PA-RAP-09), valeurs sur les graphiques, onglets Général / Talent / Gestion. */
+/** D-485 : refonte People analytics (RG-PA-RAP-08, RG-PA-RAP-09), valeurs sur les graphiques, onglets Général / Talent / Gestion. */
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, MESURES_EFFECTIFS, MESURE
 const rapport: Rapport = { lignes: [{ libelle: "Informatique & Co", valeur: 12.5, effectif: 20 }, { libelle: "RH", valeur: null, effectif: 6 }], total: { libelle: "Total", valeur: 10, effectif: 26 }, masques: 0, unite: "ans", libelleMesure: "Ancienneté moyenne", libelleDimension: "Service", perimetre: "Actifs" };
 const texte = (u: Uint8Array) => new TextDecoder().decode(u);
 
-describe("D-482 valeurs sur les graphiques", () => {
+describe("D-485 valeurs sur les graphiques", () => {
   it("la courbe écrit la valeur de chaque point", () => {
     const h = renderToStaticMarkup(createElement(CourbeEffectifs, { points: [{ libelle: "janv.", valeur: 41 }, { libelle: "févr.", valeur: 44 }, { libelle: "mars", valeur: 47 }], resume: "r" }));
     for (const v of ["41", "44", "47"]) expect(h).toMatch(new RegExp(`valeurPoint[^>]*>${v}<`));
@@ -23,7 +23,7 @@ describe("D-482 valeurs sur les graphiques", () => {
   });
 });
 
-describe("D-482 onglets", () => {
+describe("D-485 onglets", () => {
   const src = readFileSync("src/app/(app)/people-analytics/page.tsx", "utf8");
   it("trois tableaux de bord puis Rapports, anciennes adresses en alias", () => {
     for (const l of ['libelle: "Général"', 'libelle: "Talent"', 'libelle: "Gestion"', 'libelle: "Rapports"']) expect(src).toContain(l);
@@ -34,7 +34,7 @@ describe("D-482 onglets", () => {
   });
 });
 
-describe("D-482 rapports prêts à l'emploi (RG-PA-RAP-09)", () => {
+describe("D-485 rapports prêts à l'emploi (RG-PA-RAP-09)", () => {
   it("12 rapports, 6 Talent et 6 Gestion, codes uniques, dimension et mesure existantes", () => {
     expect(RAPPORTS_PREDEFINIS).toHaveLength(12);
     expect(new Set(RAPPORTS_PREDEFINIS.map((r) => r.code)).size).toBe(12);
@@ -48,7 +48,7 @@ describe("D-482 rapports prêts à l'emploi (RG-PA-RAP-09)", () => {
   });
 });
 
-describe("D-482 export Excel (RG-PA-RAP-08)", () => {
+describe("D-485 export Excel (RG-PA-RAP-08)", () => {
   const z = rapportXlsx(rapport);
   const t = texte(z);
   it("archive zip valide : signature, fin de répertoire, crc32 connu", () => {
