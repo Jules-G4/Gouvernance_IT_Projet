@@ -16,13 +16,23 @@ describe("RG-GTA-185 panneau de demande", () => {
     const e = { ...d, cp: 3, enAttente: [{ type: "CP" as const, debut: "2026-12-14", fin: "2026-12-15", debutApresMidi: false, finAMidi: false }] };
     expect(soldeInsuffisantPour("CP", 2, e)).toBe(true);
   });
-  it("affiche les types fréquents, jamais Maladie, et le lien vers le formulaire complet", () => {
+  it("affiche les types fréquents, Maladie dans son propre bouton (arrêt déclaré dans le panneau, RG-GTA-196)", () => {
     const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-17" as never} donnees={d} onFait={() => {}} />).replaceAll("<!-- -->", "");
     expect(h).toContain("Solde insuffisant");
     expect(h).toContain("Télétravail");
     expect(h).not.toContain("Un clic envoie la demande"); // RG-GTA-191
     expect(h.indexOf("Solde insuffisant")).toBeGreaterThan(h.indexOf("Télétravail")); // motifs grisés sous leur rubrique
-    expect(h).not.toContain("Maladie");
+    expect(h).toContain("Maladie");
+    expect(h).not.toContain("formulaire complet");
+  });
+  it("RG-GTA-196 : panneau sans jour choisi = invitation à choisir un jour ; bouton Fermer ; un jour passé ne propose que le circuit RH", () => {
+    const vide = renderToString(<PanneauDemande debut="" fin="" donnees={d} onFait={() => {}} onFermer={() => {}} />).replaceAll("<!-- -->", "");
+    expect(vide).toContain("Choisis un jour dans le calendrier");
+    expect(vide).toContain("Fermer");
+    const passe = renderToString(<PanneauDemande debut={"2026-12-10" as never} fin={"2026-12-10" as never} aujourdhui={"2026-12-15" as never} donnees={d} onFait={() => {}} />).replaceAll("<!-- -->", "");
+    expect(passe).toContain("Maladie");
+    expect(passe).not.toContain("Télétravail");
+    expect(passe).not.toContain("Congés payés");
   });
 });
 

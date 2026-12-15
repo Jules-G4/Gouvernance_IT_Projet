@@ -21,7 +21,7 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui }: { cp
     <div className={s.soldeCompteur}>
       <span className={s.soldeCompteurTitre}>{titre}</span>
       <span className={`${s.soldeChiffre} ${v < 0 ? s.soldeNegatif : ""}`}>{soldeTexte(v)}</span>
-      <span className="texte-2">{v < 0 ? ECRAN.soldeNegatif : note ?? ECRAN.joursOuvres}</span>
+      <span className="texte-2">{v < 0 ? ECRAN.soldeNegatif : note ?? ""}</span>
     </div>
   );
   return (
