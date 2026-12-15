@@ -98,3 +98,14 @@ export function plagesAbsence(a: { debut: string; fin: string; debutApresMidi: b
   }
   return out;
 }
+
+/** Agenda de programmation (RG-ENT-72) : lundi de la semaine d'une date, et les cinq jours ouvrés qui suivent. Calcul pur, en UTC (jours calendaires). */
+export function lundiDe(jour: string): string {
+  const d = new Date(`${jour}T00:00:00Z`);
+  const dow = (d.getUTCDay() + 6) % 7;   // lundi = 0
+  return new Date(d.getTime() - dow * 86400000).toISOString().slice(0, 10);
+}
+export const joursOuvresDeLaSemaine = (lundi: string): string[] => [0, 1, 2, 3, 4].map((n) => new Date(Date.parse(`${lundi}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10));
+export const decalerJours = (jour: string, n: number): string => new Date(Date.parse(`${jour}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+/** Demi-heures affichées dans l'agenda : de 8 h 00 à 17 h 30 (créneau de 30 min). */
+export const DEMI_HEURES: string[] = Array.from({ length: 20 }, (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);

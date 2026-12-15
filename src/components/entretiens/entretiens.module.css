@@ -420,3 +420,24 @@
 .entretienSigneNom { display: flex; flex-direction: column; gap: 2px; }
 .lienPdf { color: var(--jules-action); font-weight: 600; white-space: nowrap; }
 @media (max-width: 639px) { .entretienSigne { grid-template-columns: 1fr auto; } .entretienSigne .lienPdf { grid-column: 1 / -1; } }
+
+/* Agenda « Programmer l'entretien » (RG-ENT-72) : plages libres cliquables ; occupé et indisponible ne reposent pas sur la seule couleur (mot affiché) */
+.agendaBarre { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.agendaSemaine { min-width: 12rem; text-align: center; }
+.agendaLegende { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-4); font-size: var(--jules-t-md); }
+.agendaLegende li { display: inline-flex; align-items: center; gap: var(--jules-esp-2); }
+.agendaPastille { width: 1rem; height: 1rem; border-radius: 4px; border: 1px solid var(--jules-bordure-douce); display: inline-block; }
+.agendaDefilant { overflow-x: auto; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.agenda { width: 100%; min-width: 38rem; border-collapse: collapse; table-layout: fixed; font-size: var(--jules-t-md); }
+.agenda th { padding: var(--jules-esp-2); background: var(--jules-surface-2); font-weight: 600; text-align: center; position: sticky; top: 0; }
+.agendaHeure { width: 4.5rem; text-align: right !important; color: var(--jules-texte-2); font-weight: 400 !important; background: var(--jules-blanc) !important; vertical-align: top; }
+.agendaCase { border: 1px solid var(--jules-bordure-douce); height: 1.9rem; padding: 0; text-align: center; font-size: 0.8rem; }
+.agendaCase button { width: 100%; height: 100%; min-height: 1.9rem; border: 0; background: transparent; cursor: pointer; font: inherit; color: inherit; }
+.agendaCase button:focus-visible { outline: 3px solid var(--jules-action); outline-offset: -3px; }
+.agendaLibre { background: var(--jules-blanc); }
+.agendaLibre button:hover { background: var(--jules-action-doux); }
+.agendaMoi { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.agendaAutre { background: repeating-linear-gradient(135deg, var(--jules-surface-2), var(--jules-surface-2) 6px, var(--jules-blanc) 6px, var(--jules-blanc) 12px); color: var(--jules-texte-2); }
+.agendaChoisi { background: var(--jules-action); color: var(--jules-blanc); font-weight: 600; }
+.agendaPasse { background: var(--jules-surface-2); opacity: 0.5; }
+.actionsLigne { display: inline-flex; flex-wrap: wrap; gap: var(--jules-esp-2); justify-content: flex-end; }

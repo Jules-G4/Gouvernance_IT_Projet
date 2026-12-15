@@ -9,17 +9,19 @@ import { actionChoisirCreneau, actionOccupationsAgenda, actionProposerCreneaux, 
 import { Badge, Bouton, Champ, Selecteur } from "@/components/ui/base";
 import { conflitsDe, DUREES_CRENEAU, LIBELLE_PLANIFICATION, MAX_CRENEAUX, MAX_MOTIF_REFUS, phraseConflit, statutPlanification, type CreneauSaisie, type CreneauVue, type Occupation, type Planification } from "@/lib/entretiens/creneaux";
 import { dateFr } from "@/lib/entretiens/regles";
+import ProgrammerEntretien from "./ProgrammerEntretien";
 import c from "./entretiens.module.css";
 
-interface Props { entretienId: string; creneaux: CreneauVue[]; role: "evalue" | "evaluateur" | "lecture"; ouvert: boolean; motifRefus?: string; apres: () => Promise<void> | void }
+interface Props { entretienId: string; evalueNom?: string; creneaux: CreneauVue[]; role: "evalue" | "evaluateur" | "lecture"; ouvert: boolean; motifRefus?: string; apres: () => Promise<void> | void }
 const VIDE: CreneauSaisie = { jour: "", heure: "09:00", duree: 60 };
 const libelle = (x: { jour: string; heure: string }) => `${dateFr(x.jour)} à ${x.heure.replace(":", " h ")}`;
 const STYLE_PLANIF: Record<Planification, "succes" | "info" | "attention" | "neutre"> = { planifie: "succes", propose: "info", reprogramme: "info", refuse: "attention", a_proposer: "neutre" };
 
-export default function CreneauxEntretien({ entretienId, creneaux, role, ouvert, motifRefus, apres }: Props) {
+export default function CreneauxEntretien({ entretienId, evalueNom = "la personne évaluée", creneaux, role, ouvert, motifRefus, apres }: Props) {
   const [saisie, setSaisie] = useState<CreneauSaisie[]>([{ ...VIDE }]);
   const [message, setMessage] = useState("");
   const [refus, setRefus] = useState(false);
+  const [agenda, setAgenda] = useState(false);
   const [motif, setMotif] = useState("");
   const [occupations, setOccupations] = useState<Occupation[]>([]);
   const choisi = creneaux.find((x) => x.statut === "choisi");
@@ -90,6 +92,8 @@ export default function CreneauxEntretien({ entretienId, creneaux, role, ouvert,
       )}
       {peutProposer && (
         <div className={c.pile}>
+          <span className={c.actionsProposition}><Bouton compact onClick={() => setAgenda(true)}>Programmer avec l&apos;agenda</Bouton></span>
+          {agenda && <ProgrammerEntretien entretienId={entretienId} evalueNom={evalueNom} onFermer={() => setAgenda(false)} apres={apres} />}
           <p className="legende">{choisi ? "Tu peux proposer de nouveaux créneaux : ils remplacent le créneau accepté (reprogrammation)." : "Propose jusqu'à 5 créneaux : la personne en acceptera un. Les conflits d'agenda sont signalés."}</p>
           {saisie.map((x, i) => (
             <div key={i}>

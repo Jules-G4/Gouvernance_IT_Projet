@@ -1,5 +1,6 @@
 "use client";
 /** Liste d'entretiens (à réaliser, équipe, les miens) : un clic ouvre l'entretien dans un panneau latéral (pas de nouvelle page). */
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Badge, Bouton, Carte, Champ, EtatVide, Tableau, type ColonneTableau } from "@/components/ui/base";
 import type { LigneListe } from "@/lib/entretiens/entretien";
@@ -7,17 +8,20 @@ import { dateFr } from "@/lib/entretiens/regles";
 import { filtrerEntretiens, phraseResultats } from "@/lib/entretiens/filtre";
 import s from "./entretiens.module.css";
 import PanneauEntretien from "./PanneauEntretien";
+import ProgrammerEntretien from "./ProgrammerEntretien";
 import PastilleStatut from "./PastilleStatut";
 import { LIBELLE_PLANIFICATION } from "@/lib/entretiens/creneaux";
 import { carteAction, carteCreneauEvalue, carteCreneauRefuse } from "@/lib/entretiens/carte-action";
 
 export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = false, montrerEvalue = true }: { lignes: LigneListe[]; vide: string; montrerEvaluateur?: boolean; montrerEvalue?: boolean }) {
   // Lien d'une notification (?ouvrir=<id>) : ouvre directement l'entretien ; le droit est relu côté serveur à l'ouverture.
+  const router = useRouter();
   const [ouvert, setOuvert] = useState<string | null>(null);
   useEffect(() => {
     const demande = new URLSearchParams(window.location.search).get("ouvrir");
     if (demande && lignes.some((l) => l.id === demande)) setOuvert(demande);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [programme, setProgramme] = useState<{ id: string; nom: string } | null>(null);
   const [recherche, setRecherche] = useState("");
   const id = useId();
   if (!lignes.length) return <EtatVide titre={vide} />;
@@ -89,10 +93,16 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
             ) : "—",
             pistes: l.pistes?.length ? l.pistes.join(", ") : "—",
             date: l.dateEntretien ? `${dateFr(l.dateEntretien.slice(0, 10))} à ${l.dateEntretien.slice(11).replace(":", " h ")}` : "—",
-            ouvrir: <Bouton variante="secondaire" compact onClick={() => setOuvert(l.id)} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton>,
+            ouvrir: (
+              <span className={s.actionsLigne}>
+                {l.evaluateurEstMoi && (l.statut === "brouillon" || l.statut === "en_cours") && <Bouton compact onClick={() => setProgramme({ id: l.id, nom: l.evalue })} aria-label={`Programmer l'entretien de ${l.evalue}`}>Programmer</Bouton>}
+                <Bouton variante="secondaire" compact onClick={() => setOuvert(l.id)} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton>
+              </span>
+            ),
           },
         }))}
       /></div>}
+      {programme && <ProgrammerEntretien entretienId={programme.id} evalueNom={programme.nom} onFermer={() => setProgramme(null)} apres={() => router.refresh()} />}
       {ouvert && <PanneauEntretien id={ouvert} onFermer={() => setOuvert(null)} />}
     </>
   );

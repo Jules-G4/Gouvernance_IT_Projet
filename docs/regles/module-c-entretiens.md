@@ -1341,8 +1341,8 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 **Argumentation** : même parcours, même code, aucun coût de plus ; B ferait des cas particuliers.
 
 ### RG-ENT-71 — Réponse au créneau : accepter, refuser, reprogrammer
-**Statut** : Proposée
-**Validation** : non validée (questions Q-ENT-17a à 17e)
+**Statut** : Validée
+**Validation** : 15/12/2026 (D-473 : Q-ENT-17a à 17e tranchées « oui », recommandation A pour chacune)
 **Source** : demande d'Éloïse SCHMIT du 15/12/2026 ; RG-ENT-62, RG-ENT-63 ; **ajout de l'équipe, non prévu par le CDC §8**
 **Règle** : sous les réserves de Q-ENT-17a à 17e (recommandation A) : la personne évaluée répond aux créneaux proposés par **Accepter** un créneau (l'entretien est « Planifié ») ou **Aucun ne me convient** (motif facultatif, 200 caractères au plus, visible de l'évaluateur seulement) ; les créneaux refusés sont conservés avec leur statut ; l'évaluateur repropose sans limite ni relance automatique ; seul l'évaluateur reprogramme un créneau accepté ; la RH lit le statut et la date seulement ; tout est figé dès que l'entretien est soumis ou signé ; l'invitation `.ics` ne contient aucun contenu d'évaluation ni le motif.
 **Rôles concernés** : MANAGER (évaluateur : propose, reprogramme, lit le motif), COLLABORATEUR (évalué : accepte ou refuse), RH_ADMIN (lecture du statut et de la date).
@@ -1364,4 +1364,65 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 - **Pour rgpd-securite** : le motif est une donnée libre (200 caractères) : visible de l'évaluateur seulement, pas de RH, pas de `.ics`, journalisé en volume seulement ; RLS sur la nouvelle colonne.
 - **Pour ux-ui** : bloc « Date de l'entretien » existant (boutons « Accepter ce créneau » / « Aucun ne me convient ») ; badges Proposé · Planifié · Refusé · Reprogrammé ; cartes d'action des deux côtés ; pas de nouvel écran.
 - **Pour qa-e2e** : accord, refus avec et sans motif, motif de 201 caractères, refus sur entretien signé, appel direct par 1091 et 1002, lecture du motif par la RH.
-- **Décision à consigner (proposée)** : D-473, Q-ENT-17a à 17e.
+- **Décision consignée** : D-473 (Q-ENT-17a à 17e, 15/12/2026).
+
+
+### RG-ENT-72 — Agenda « Programmer l'entretien » croisé avec les autres modules
+**Statut** : Proposée
+**Validation** : non validée (demande d'Éloïse SCHMIT du 15/12/2026 : « un bouton à part à côté du formulaire… ça ouvre l'agenda et on programme… l'agenda doit mettre s'il est dispo avec ses événements prévus + dire que l'autre n'est pas dispo »)
+**Source** : RG-ENT-62, RG-ENT-71 ; ajout de l'équipe (hors CDC §8) ; D-473
+**Règle** : un bouton « Programmer » (liste) et « Programmer avec l'agenda » (panneau de l'entretien) ouvre l'agenda de la semaine de l'**évaluateur** (lundi à vendredi, 8 h à 18 h, plages de 30 min). Pour les 90 prochains jours, il y voit : ses **absences validées** (GTA), ses **autres entretiens planifiés** (module C), ses **événements personnels** du calendrier de recrutement (module B), et la **personne évaluée « Indisponible »** quand elle a une absence validée ou un autre entretien planifié. Aucun titre, type d'absence ni motif n'est affiché (« Absence » ou « Occupé » pour soi, « Indisponible » pour l'autre). L'évaluateur clique les plages **libres** (1 à 5 créneaux, durée 30, 45, 60 ou 90 min) puis « Proposer ces créneaux ». Un créneau qui chevauche une plage occupée est signalé et ne peut pas être proposé. Côté personne évaluée, les créneaux en conflit avec son propre agenda sont signalés d'un avertissement. Accès réservé à l'évaluateur et à la personne évaluée de cet entretien ; calculé et relu côté serveur ; aucune écriture dans les autres modules.
+**Rôles concernés** : MANAGER (évaluateur), COLLABORATEUR (avertissements sur ses créneaux), RH_ADMIN (refusée, ne conduit pas l'entretien).
+**Cas limites** : absence en demi-journée (début l'après-midi, fin à midi) ; créneau sur un jour passé (grisé) ; week-end (non affiché) ; événement de recrutement dont l'heure est en UTC (converti à l'heure de Paris) ; absence « Maladie » : jamais le type, seulement « Indisponible ».
+**Critères d'acceptation** :
+- **Étant donné** 1042 avec une absence validée du 04/01/2027 (après-midi) au 06/01/2027 (midi), **quand** son évaluateur ouvre l'agenda, **alors** le 04/01 à 10 h est libre, le 04/01 à 15 h et le 05/01 toute la journée sont « Indisponible », le 06/01 à 14 h est libre.
+- **Étant donné** 1091 (RH), **quand** elle appelle les occupations de cet entretien, **alors** refus neutre.
+- **Étant donné** une absence « Maladie » de 1042, **quand** l'évaluateur ouvre l'agenda, **alors** aucun mot « Maladie » n'apparaît.
+**Simplification assumée** : pas de synchronisation avec Google Agenda ni Outlook (OAuth mis de côté) ; seules les absences validées comptent ; le calendrier de recrutement de l'évaluateur n'est lu que par lui.
+
+### Compte rendu rh-metier (agenda)
+- **Règle créée** : RG-ENT-72 (Proposée). **Pour rgpd-securite** : l'indisponibilité de l'autre personne est une donnée dérivée d'une absence (peut révéler un arrêt maladie) : affichée sans type ni durée, uniquement entre les deux parties ; jamais journalisée en détail. **Pour qa-e2e** : critères ci-dessus, plus appel direct par 1004 et 1091.
+
+---
+
+## Fiche PDF « Préparer mes entretiens » — révision du 15/12/2026
+
+### RG-ENT-64 — révision (Proposée, remplace la mise en forme initiale)
+**Règle (complément)** : le PDF contient d'abord **une page de synthèse** (tableau personne, poste, date de l'entretien, statut, triée par date puis par clôture), puis **une page par entretien** : bandeau personne et poste, campagne, clôture, statut, date de l'entretien (« à planifier » sinon), dernier entretien signé et souhait exprimé, **objectifs en tableau** (poids, réalisé sur cible, barre d'avancement, échéance), **compétences du poste à cocher**, **points à aborder** (suggestions de conduite d'entretien), **zones de notes et d'actions**. Mention « Confidentiel : réservé à l'évaluateur ». Aucune puce illisible (cases dessinées), toujours aucun potentiel, 9-box ni évaluation chiffrée.
+**Critère d'acceptation** : **étant donné** 1046 évaluateur de 3 entretiens ouverts, **quand** il télécharge le PDF, **alors** il compte 4 pages (synthèse + 3), chaque page porte « Points à aborder » et « Mes notes et décisions », aucun mot « potentiel ».
+**Simplification assumée** : points à aborder identiques pour tous (pas de personnalisation).
+
+---
+
+## Mi-année et parcours professionnel : les voir sur tous les profils (15/12/2026)
+
+> Constat d'Éloïse SCHMIT (captures du 15/12/2026) : « on ne retrouve pas mi-année et entretien pro ». Cause : la campagne « Entretiens de mi-année 2026 » ne vise que le service LOG (11 entretiens) et aucune campagne « parcours professionnel » n'existe. Cela **revient sur la recommandation A de Q-ENT-15e** (D-471 e).
+
+### Q-ENT-18a — Mi-année 2026 : étendre à tous ?
+- **A (recommandée)** : **étendre** la campagne mi-année 2026 à tous les éligibles (comme l'annuel), avec un point d'étape signé pour la moitié des personnes et les autres en « En cours », pour que chaque profil (collaborateur, manager, RH) voie l'entretien dans « Mes entretiens ».
+- **B** : laisser LOG seul et expliquer « Reconduire » : peu visible en démo.
+**Argumentation** : la démo doit montrer les trois types ; données fictives, sans suppression.
+### Q-ENT-18b — Parcours professionnel : créer une campagne ?
+- **A (recommandée)** : créer « Entretien de parcours professionnel 2026 » pour les personnes **dues** (RG-ENT-27 : embauchées depuis plus d'un an ou sans parcours depuis 4 ans), avec quelques entretiens signés (2022 à 2026 selon l'ancienneté) et quelques-uns « En cours ».
+- **B** : une seule campagne 2027 en brouillon, sans historique.
+**Argumentation** : A montre l'obligation légale L6315-1 et son suivi ; B ne montre rien aux autres profils.
+**Recommandation** : A, A. Décision proposée **D-474** (à consigner si validée).
+
+---
+
+## Chargement de démonstration : plan de succession et 9-box (15/12/2026)
+
+> Demande d'Éloïse SCHMIT : « demander à la RH de préparer un chargement pour la succession + 9-box ». État en base le 15/12/2026 : **47 potentiels** (17 à 1, 17 à 2, 13 à 3), **0 poste clé**, 0 décision de succession.
+
+### Q-ENT-19a — Postes clés et successeurs
+- **A (recommandée)** : **6 postes clés à titulaire unique** (ids réels du CSV) : Directeur ou directrice achats (1098, ACHAT), Responsable logistique (1073, LOG), Directeur ou directrice marketing (1076, MKT), Responsable digital (1079, MKT), Responsable commerciale (1052, VENTES), Responsable grands comptes (1056, VENTES) ; **1 à 3 successeurs** par poste, choisis parmi les actifs (hors freelances, stagiaires et titulaire) du **même service** ayant un potentiel ≥ 2 et une évaluation signée ≥ 3, sinon d'un service voisin ; horizons « maintenant » (potentiel 3 et évaluation ≥ 4), « 1 à 2 ans » (potentiel ≥ 2), « 3 ans et plus » (sinon) ; **au moins un poste sans successeur « maintenant »** (cas d'alerte) et un poste **sans aucun successeur retenu**.
+- **B** : 3 postes seulement, 1 successeur chacun.
+### Q-ENT-19b — 9-box
+- **A (recommandée)** : conserver les 47 potentiels existants ; **compléter** pour que **chaque case** ait au moins 2 personnes (performance issue de l'évaluation signée la plus récente), puis ajouter 3 **cas limites** : un haut potentiel peu performant (potentiel 3, évaluation ≤ 2), une personne sans entretien signé (non positionnée, raison affichée), une personne embauchée en 2026 (non évaluée).
+- **B** : ne rien changer aux potentiels.
+### Q-ENT-19c — Historique des décisions
+- **A (recommandée)** : décisions datées des 30 derniers jours, auteur **1091** (RH), sans commentaire libre ni donnée sensible ; l'historique est immuable (trigger).
+### Q-ENT-19d — Remise à zéro avant la soutenance
+- **A (recommandée)** : fonction `succ_charger_demo` **idempotente** (ne recrée rien si un poste clé existe) et fonction `succ_purger_demo` (supprime postes clés et décisions de démonstration ; l'historique immuable est purgé par migration dédiée avec accord de l'équipe).
+- **B** : pas de purge, effacement à la main depuis l'écran.
+**Recommandation** : A, A, A, A. Décision proposée **D-475**. Critères d'acceptation : **étant donné** le jeu chargé, **quand** 1091 ouvre Succession, **alors** 6 postes clés apparaissent dont « Responsable logistique » (titulaire 1073) avec au moins 1 successeur ; **quand** elle ouvre Talents, **alors** les 9 cases contiennent au moins 2 personnes ; **quand** 1004 (collaborateur) appelle Talents ou Succession, **alors** refus neutre.
