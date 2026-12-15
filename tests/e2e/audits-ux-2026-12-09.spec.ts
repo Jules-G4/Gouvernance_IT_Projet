@@ -72,7 +72,7 @@ test.describe("People analytics (D-356 à D-359)", () => {
 });
 
 test.describe("Accueil (D-358)", () => {
-  test("Manager : l'accueil s'ouvre sans bloc « À faire » (supprimé, D-438)", async ({ page }) => {
+  test("Manager : l'accueil s'ouvre sans bloc « À faire » (supprimé, D-439)", async ({ page }) => {
     await seConnecter(page, "manager");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("#titre-faire-maintenant")).toHaveCount(0);
