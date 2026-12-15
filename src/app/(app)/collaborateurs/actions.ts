@@ -6,7 +6,7 @@
  * la même origine (contrôle de l'origine contre le CSRF). Le texte recherché n'est jamais journalisé.
  */
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
-import { changerVue, modifierFiche, rechercherCollaborateurs, reveler, type ReponseModification, type ReponseRecherche, type ReponseRevelation } from "@/lib/collaborateurs/services";
+import { changerVue, etatVue, modifierFiche, rechercherCollaborateurs, reveler, type ReponseModification, type ReponseRecherche, type ReponseRevelation } from "@/lib/collaborateurs/services";
 import type { Vue } from "@/lib/collaborateurs/acces";
 
 export type ReponseAction<T> = T | { statut: "session" } | { statut: "erreur" };
@@ -30,6 +30,17 @@ export async function actionReveler(id: string, champ: string): Promise<ReponseA
     return await reveler(c.ctx, id, champ);
   } catch {
     return { statut: "erreur" };
+  }
+}
+
+/** Vue active relue sur le serveur (la vue est enregistrée par personne : un autre onglet ou appareil a pu la changer). null si session ou lecture indisponible. */
+export async function actionVueCourante(): Promise<Vue | null> {
+  const c = await contexteServeur();
+  if (c.etat !== "actif") return null;
+  try {
+    return (await etatVue(c.ctx)).vue;
+  } catch {
+    return null;
   }
 }
 
