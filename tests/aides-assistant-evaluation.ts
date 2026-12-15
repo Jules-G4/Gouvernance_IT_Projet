@@ -28,8 +28,13 @@ export const JEU_EVALUATION: QuestionEval[] = [
   q("Entretiens", "quels talents à fort potentiel", RH, "TALENTS_FORT_POTENTIEL"),
   // Onboarding et People analytics : mesure de départ (lots L1 et L2 les feront monter)
   q("Onboarding", "comment préparer l'arrivée d'un nouveau salarié", RH, "*"),
-  q("Onboarding", "où voir les tâches d'onboarding", RH, "*"),
-  q("Onboarding", "comment fonctionne l'onboarding", MG, "*"),
-  q("People analytics", "où voir les statistiques du recrutement", RH, "*"),
+  q("Onboarding", "où voir les tâches d'onboarding", RH, "*", "PRECISION"),
+  q("Onboarding", "comment fonctionne l'onboarding", RH, "*"),
+    q("People analytics", "où voir les statistiques du recrutement", RH, "*"),
   q("People analytics", "comment lire les indicateurs de people analytics", RH, "*"),
+  q("People analytics", "pourquoi je vois autres effectifs réduits", RH, "J-PA-03"),
+  q("People analytics", "comment est calculée la rotation", RH, "J-PA-06"),
+  q("People analytics", "à quelle étape les candidats attendent le plus", RH, "J-PA-10"),
+  q("People analytics", "comment exporter un rapport en csv", RH, "J-PA-12"),
+  q("People analytics", "y a-t-il une prédiction de départ", RH, "J-PA-15"),
 ];

@@ -65,8 +65,8 @@ describe("Jules : jeu de questions de référence", () => {
     }
     const lignes = Object.entries(parModule).map(([m, v]) => `${m}: ${v.ok}/${v.total}`);
     console.info(`Reconnaissance Jules : ${lignes.join(" | ")}`);
-    // Onboarding et People analytics : mesure de départ seulement ; les lots L1 et L2 y ajoutent leur seuil.
-    for (const [m, v] of Object.entries(parModule)) if (!["Onboarding", "People analytics"].includes(m)) expect(v.ok / v.total, m).toBeGreaterThanOrEqual(0.9);
+    // Seuil de reconnaissance par module (les lots L1 et L2 ont fait monter Onboarding et People analytics).
+    for (const [m, v] of Object.entries(parModule)) expect(v.ok / v.total, m).toBeGreaterThanOrEqual(0.9);
   });
   it("part de questions non comprises (aucun sujet) sous le seuil de 20 % de D-340", () => {
     const non = resultat.filter((r) => r.code === null && !r.attendu.includes("*")).length;

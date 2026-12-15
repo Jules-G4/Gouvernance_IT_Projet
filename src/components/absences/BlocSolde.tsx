@@ -12,7 +12,7 @@ import { dateParDefaut, soldeALaDate, type DemandeEnAttente } from "@/lib/absenc
 import type { DateIso } from "@/lib/absences/calendrier";
 import s from "./absences.module.css";
 
-export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui }: { cp: number; rtt: number; cpN1: number; enAttente: DemandeEnAttente[]; /** Date du jour (serveur) : sans elle, pas de « Voir le détail ». */ aujourdhui?: DateIso }) {
+export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integre = false }: { /** Rangé dans le panneau « Absences et congés » : pas de carte propre (RG-GTA-197). */ integre?: boolean; cp: number; rtt: number; cpN1: number; enAttente: DemandeEnAttente[]; /** Date du jour (serveur) : sans elle, pas de « Voir le détail ». */ aujourdhui?: DateIso }) {
   const [detail, setDetail] = useState(false);
   const [date, setDate] = useState<DateIso>(dateParDefaut(aujourdhui ?? "2026-01-01" as DateIso));
   const [inclure, setInclure] = useState(false);
@@ -24,8 +24,7 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui }: { cp
       <span className="texte-2">{v < 0 ? ECRAN.soldeNegatif : note ?? ""}</span>
     </div>
   );
-  return (
-    <Carte as="section" aria-labelledby="titre-soldes">
+  const corps = (
       <div className={s.soldeDetail}>
         <h2 id="titre-soldes">{ECRAN.soldesTitre}</h2>
         <div className={s.soldeGrille}>
@@ -50,6 +49,6 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui }: { cp
           </div>
         )}
       </div>
-    </Carte>
   );
+  return integre ? <section aria-labelledby="titre-soldes">{corps}</section> : <Carte as="section" aria-labelledby="titre-soldes">{corps}</Carte>;
 }

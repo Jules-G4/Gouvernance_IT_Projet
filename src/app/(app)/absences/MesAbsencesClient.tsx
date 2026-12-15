@@ -105,25 +105,30 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
     .map((l) => ({ debut: l.debut, fin: l.fin, statut: l.statut as MarqueAbsence["statut"], teletravail: l.type === "TELETRAVAIL" }));
   // RG-GTA-196 : « Faire une demande d'absence » ouvre le panneau à droite du calendrier (plus de seconde page)
   const ouvrirDemande = () => { setDemandeOuverte(true); document.getElementById("calendrier")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  // RG-GTA-197 (retour du 15/12) : « Absences et congés », « Mes soldes » et « Faire une demande d'absence » forment UN seul panneau, en haut de la page
   const blocSoldes = salarie ? (
     <div id="solde">
       <BlocSolde
-        cp={d.soldes.cp ?? 0} rtt={d.soldes.rtt ?? 0} cpN1={d.soldes.cpN1 ?? 0} aujourdhui={aujourdhui as never}
+        integre cp={d.soldes.cp ?? 0} rtt={d.soldes.rtt ?? 0} cpN1={d.soldes.cpN1 ?? 0} aujourdhui={aujourdhui as never}
         enAttente={d.aVenir.filter((l) => l.statut === "en_attente").map((l) => ({ type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi }))}
       />
     </div>
   ) : (
-    <div id="solde"><Carte><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></Carte></div>
+    <div id="solde"><p>Soldes : {ECRAN.nonApplicable(d.contrat)}</p></div>
   );
   const vide = d.aVenir.length === 0 && d.brouillons.length === 0 && d.historique.length === 0;
   return (
     <div className={s.pile}>
-      <EnTetePage titre={ECRAN.absences} actions={peutPoser ? <Bouton type="button" icone="ajouter" pleineLargeurMobile onClick={ouvrirDemande}>{ECRAN.poser}</Bouton> : undefined} />
-
-      {!aujourdhui && blocSoldes}
+      <Carte as="div">
+        <div className={s.pile}>
+          <EnTetePage titre={ECRAN.absences} />
+          {blocSoldes}
+          {peutPoser && <div><Bouton type="button" icone="ajouter" pleineLargeurMobile onClick={ouvrirDemande}>{ECRAN.poser}</Bouton></div>}
+        </div>
+      </Carte>
 
       {aujourdhui && <CalendrierMesAbsences
-        marques={marques} aujourdhui={aujourdhui as never} peutPoser={peutPoser} soldes={blocSoldes} demandeOuverte={demandeOuverte}
+        marques={marques} aujourdhui={aujourdhui as never} peutPoser={peutPoser} demandeOuverte={demandeOuverte}
         onDemandeFermee={(envoyee) => { setDemandeOuverte(false); if (envoyee) setToast({ type: "succes", texte: ECRAN.panneauEnvoyee }); }}
         panneau={salarie ? { contrat: d.contrat, cp: d.soldes.cp, rtt: d.soldes.rtt, enAttente: d.aVenir.filter((l) => l.statut === "en_attente").map((l) => ({ type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi })) } : undefined}
       />}
