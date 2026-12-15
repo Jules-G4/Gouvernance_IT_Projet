@@ -11,7 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { poserQuestionTiroirAction, rejouerCodeAction, restaurerFilAction } from "@/app/(app)/assistant/actions";
 import { avecTextes, depuisEntrees, epurerFil, versEntrees, type Echange, type EtatEchange } from "@/lib/assistant/fil";
 import {
-  CLE_RECENTES, catalogueDepuis, ecrireFil, enregistrerRecente, lireFil, lireJetonCookie, lireRecentes, purger, stocksNavigateur,
+  CLE_RECENTES, catalogueDepuis, ecrireFil, ecrireOuvert, enregistrerRecente, lireFil, lireOuvert, lireJetonCookie, lireRecentes, purger, stocksNavigateur,
   type ContexteMemoire, type Recente, type Stocks,
 } from "@/lib/assistant/memoire";
 import { cibleDepuisEvenement } from "@/lib/raccourci-recherche";
@@ -126,15 +126,18 @@ export function FournisseurJules({
   /** Relit les questions récentes (30 jours et 10 au plus vérifiés à CHAQUE lecture). Si la mémoire n'est plus valable, vide l'état. */
   const relire = useCallback((): boolean => {
     const ctx = verifier();
-    if (!ctx) { vider(); return false; }
+    // Jeton absent côté serveur : la mémoire locale reste éteinte, mais la conversation en cours n'est pas touchée (le tiroir reste ouvert)
+    if (!ctx) { if (jeton) vider(); return false; }
     setRecentes(afficher(lireRecentes(stocks.current, ctx, Date.now())));
     return true;
-  }, [verifier, vider, afficher]);
+  }, [verifier, vider, afficher, jeton]);
 
   // Au premier affichage : contrôle du jeton, puis relecture du fil de l'onglet et des questions récentes (rien n'est écrit)
   useEffect(() => {
     const ctx = verifier();
     if (!ctx) { vider(); return; }
+    // Changement d'écran avec rechargement complet : le tiroir ouvert dans cet onglet se rouvre (rien d'autre n'est lu)
+    if (lireOuvert(stocks.current)) setOuvert(true);
     setRecentes(afficher(lireRecentes(stocks.current, ctx, Date.now())));
     const entrees = lireFil(stocks.current, ctx);
     if (entrees.length) {
@@ -148,7 +151,7 @@ export function FournisseurJules({
 
   // Retour sur l'onglet, page restaurée, autre onglet : si le jeton a changé, purge complète avant tout affichage
   useEffect(() => {
-    const controle = () => { if (!relire()) setOuvert(false); };
+    const controle = () => { if (!relire() && jeton) setOuvert(false); }; // fermé seulement si le jeton a changé (autre compte, déconnexion)
     const stockage = (e: StorageEvent) => {
       if (e.key !== null && e.key !== CLE_RECENTES) return;
       if (e.newValue === null) {
@@ -168,7 +171,7 @@ export function FournisseurJules({
       window.removeEventListener("storage", stockage);
       document.removeEventListener("visibilitychange", visibilite);
     };
-  }, [relire, vider]);
+  }, [relire, vider, jeton]);
 
   // Le fil de l'onglet est réécrit après une question posée seulement
   useEffect(() => {
@@ -180,11 +183,13 @@ export function FournisseurJules({
 
   const ouvrir = useCallback((d?: HTMLElement | null) => {
     declencheur.current = d ?? boutonJulesVisible();
-    relire();
+    const ok = relire();
     setOuvert(true);
+    if (ok) ecrireOuvert(stocks.current, true);
   }, [relire]);
   const fermer = useCallback(() => {
     setOuvert(false);
+    ecrireOuvert(stocksNavigateur(), false);
     // À la fermeture, ce qui n'est pas mémorisable disparaît (réponse sensible, de donnée, erreur) ; le contenu d'une réponse de donnée aussi
     setFil((f) => epurerFil(f));
     setConfirmation(null);
@@ -264,6 +269,7 @@ export function FournisseurJules({
     setSuite({ chemin, etape, silencieux, depart: Date.now() });
     // sur tous les formats le tiroir se replie : le bandeau « étape n sur 2 » et le halo restent lisibles ; il se rouvre par le bouton Jules, le fil est conservé
     setOuvert(false);
+    ecrireOuvert(stocksNavigateur(), false);
     setFil((f) => epurerFil(f));
   }, [cheminsPermis]);
   const arreter = useCallback(() => setSuite(null), []);

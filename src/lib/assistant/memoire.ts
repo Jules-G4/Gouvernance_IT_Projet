@@ -13,6 +13,8 @@
  */
 export const CLE_RECENTES = "jules.tiroir.recentes";
 export const CLE_FIL = "jules.tiroir.fil";
+/** Tiroir resté ouvert d'un écran à l'autre (onglet seulement) : un simple « 1 », aucune donnée de personne. Purgé avec le reste. */
+export const CLE_OUVERT = "jules.tiroir.ouvert";
 export const MAX_RECENTES = 10;
 export const MAX_FIL = 20;
 export const JOURS_MAX = 30;
@@ -46,8 +48,13 @@ const esc = (f: () => void) => { try { f(); } catch { /* stockage indisponible o
 export function purger(s: Stocks): void {
   esc(() => s.local?.removeItem(CLE_RECENTES));
   esc(() => s.session?.removeItem(CLE_FIL));
+  esc(() => s.session?.removeItem(CLE_OUVERT));
   esc(() => s.local?.removeItem(CLE_FIL)); // filet : une copie mal placée ne survit pas non plus
 }
+
+/** Le tiroir était-il ouvert avant le changement d'écran ? (onglet seulement) */
+export const lireOuvert = (s: Stocks): boolean => { try { return s.session?.getItem(CLE_OUVERT) === "1"; } catch { return false; } };
+export const ecrireOuvert = (s: Stocks, ouvert: boolean): void => esc(() => { if (ouvert) s.session?.setItem(CLE_OUVERT, "1"); else s.session?.removeItem(CLE_OUVERT); });
 
 /** Stockages réels du navigateur (peuvent être absents : navigation privée, blocage). */
 export function stocksNavigateur(): Stocks {
