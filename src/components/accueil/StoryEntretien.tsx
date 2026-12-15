@@ -1,6 +1,6 @@
 "use client";
 /**
- * D-438 : une « story » du bandeau « Entretien prévu » de l'accueil. Le clic ouvre la fiche du candidat en panneau, sur la grille d'évaluation de l'entretien
+ * D-440 : une « story » du bandeau « Entretien prévu » de l'accueil. Le clic ouvre la fiche du candidat en panneau, sur la grille d'évaluation de l'entretien
  * (même panneau que le calendrier, D-178). Les droits sont relus par le serveur à l'ouverture (RG-GTA-187) ; le navigateur n'envoie que l'identifiant.
  */
 import { useState } from "react";

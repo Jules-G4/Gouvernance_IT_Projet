@@ -26,7 +26,7 @@ describe("Entretien prévu de l'accueil (RG-GTA-187)", () => {
     expect(libelleJourEvenement("2026-12-14", "2026-12-14")).toBe("Aujourd'hui");
     expect(libelleJourEvenement("2026-12-15", "2026-12-14")).toBe("mar. 15/12");
   });
-  it("entretiens triés par date puis heure, heure, candidat et poste affichés, bouton qui ouvre la fiche et la grille (D-438)", async () => {
+  it("entretiens triés par date puis heure, heure, candidat et poste affichés, bouton qui ouvre la fiche et la grille (D-440)", async () => {
     H.creneaux = [cr("2", "2026-12-16", "10:00", "Zoé Martin", "Chargé de paie"), cr("1", "2026-12-14", "09:30", "Léa Durand", "Développeur")];
     const { default: Ev } = await import("@/components/accueil/EvenementsAccueil");
     const h = await rendu((await Ev())!);
