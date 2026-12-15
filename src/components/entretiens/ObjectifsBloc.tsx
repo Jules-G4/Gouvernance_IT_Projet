@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionDeciderAvancement, actionMajAvancement, actionMajObjectif } from "@/app/(app)/entretiens/actions";
 import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
+import { Icone } from "@/components/ui/Icone";
 import type { BlocEntretiensFiche, ObjectifSuivi } from "@/lib/entretiens/objectifs";
 import { dateFr, FLECHE, LIBELLE_OBJECTIF, NIVEAUX_QUALITATIF, STATUTS_OBJECTIF, type StatutObjectif } from "@/lib/entretiens/regles";
 import { dateHeure } from "@/lib/format";
@@ -180,7 +181,14 @@ export default function ObjectifsBloc({ bloc, titre = "Objectifs en cours" }: { 
       <h2 id="titre-objectifs">{titre}</h2>
       {!ob ? <EtatVide titre="Aucun objectif fixé." /> : (
         <>
-          <p className={s.meta}>Fixés lors de l&apos;entretien « {ob.campagne} », signé le {dateFr(ob.signeLe)}.</p>
+          <div className={s.encartFixes}>
+            <span className={s.encartFixesIcone} aria-hidden="true"><Icone nom="coche" taille={20} /></span>
+            <p>
+              <span className={s.encartFixesLibelle}>Objectifs fixés lors de l&apos;entretien</span>
+              <strong>{ob.campagne}</strong>
+            </p>
+            <Badge statut="succes" icone={null}>Signé le {dateFr(ob.signeLe)}</Badge>
+          </div>
           <ul className={s.cartesObjectifs}>{ob.liste.map((o) => <Objectif key={o.id} o={o} modifiable={ob.peutMettreAJour} role={ob.role} />)}</ul>
         </>
       )}
@@ -192,7 +200,7 @@ export default function ObjectifsBloc({ bloc, titre = "Objectifs en cours" }: { 
               <span className={s.entretienSigneNom}><strong>{h.campagne}</strong><span className="legende">Signé le {dateFr(h.signeLe)}</span></span>
               {h.evaluation && (
                 <Badge statut={/am[ée]liorer/i.test(h.evaluation) ? "attention" : /d[ée]passe|atteint/i.test(h.evaluation) ? "succes" : "neutre"} icone={null}>
-                  {h.evaluation}{h.evolution ? <span aria-label={h.evolution === "hausse" ? "en hausse" : h.evolution === "baisse" ? "en baisse" : "stable"}> {FLECHE[h.evolution]}</span> : null}
+                  {h.evaluation}{h.evolution ? <span title="Par rapport à l'entretien annuel précédent"> {FLECHE[h.evolution]} {h.evolution === "hausse" ? "en hausse" : h.evolution === "baisse" ? "en baisse" : "stable"}</span> : null}
                 </Badge>
               )}
               <a className={s.lienPdf} href={`/entretiens/${h.entretienId}/pdf`} download aria-label={`Télécharger le PDF de ${h.campagne}`}>Télécharger le PDF</a>
