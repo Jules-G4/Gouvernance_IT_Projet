@@ -12,7 +12,7 @@ const DEPARTS = lienMenu("/onboarding/departs", "Ouvrir les départs", "/onboard
 export const SUJETS_ONB: Sujet[] = [
   definir({
     id: "J-ONB-01", exemple: "Quelles sont les phases de l'onboarding ?", droits: RH_SEUL, sources: ["RG-REC-121"], sensible: true, chemin: "onboarding", lien: ONB,
-    plus: ["les étapes de l'intégration d'un nouvel arrivant", "comment est organisée la checklist d'accueil", "avant l'arrivée, premier jour, premier mois", "quelles tâches pour un nouveau"],
+    plus: ["comment fonctionne l'onboarding", "présentation de l'onboarding", "les étapes de l'intégration d'un nouvel arrivant", "comment est organisée la checklist d'accueil", "avant l'arrivée, premier jour, premier mois", "quelles tâches pour un nouveau"],
     texte: "La checklist est rangée en quatre phases : Avant l'arrivée pour les accès informatiques, Premier jour pour l'accueil, la remise du matériel et la présentation de l'équipe, Premier mois pour la formation d'intégration, et Période d'essai pour sa fin. Chaque tâche a une échéance calculée par l'application. Ouvre une fiche d'onboarding pour les voir dans cet ordre.",
   }),
   definir({
@@ -83,7 +83,7 @@ export const SUJETS_ONB: Sujet[] = [
   // ---- Offboarding : départs ----
   definir({
     id: "J-OFF-01", exemple: "Comment ouvrir un dossier de départ ?", droits: RH_SEUL, sources: ["RG-OFF-01", "RG-OFF-02"], sensible: true, chemin: "onboarding", lien: DEPARTS,
-    plus: ["enregistrer le départ d'un collaborateur", "démarrer un offboarding", "déclarer une sortie", "qui voit la raison du départ"],
+    plus: ["comment ouvrir le départ d'un salarié", "départ d'un salarié", "enregistrer le départ d'un collaborateur", "démarrer un offboarding", "déclarer une sortie", "qui voit la raison du départ"],
     texte: "Seul le service RH gestionnaire ouvre un dossier de départ : tu choisis le collaborateur, la date de départ et la raison dans une liste fermée. Il ne peut y avoir qu'un dossier ouvert par collaborateur. La raison n'est visible que du service RH, ni du manager ni du collaborateur, et elle ne figure pas dans le journal.",
   }),
   definir({
