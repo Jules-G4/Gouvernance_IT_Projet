@@ -1227,3 +1227,77 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 - **Pour ux-ui** : écran Campagnes (2 cartes d'historique), message d'explication de la mi-année limitée à LOG.
 - **Pour qa-e2e** : parcours manager « Mes objectifs » avec statuts variés ; mi-année reconduite pour IT avec objectifs repris ; 9-box à 9 cases remplies ; collaborateur sans accès à la 9-box.
 - **Décision à consigner** (proposée) : D-471, historique fictif A/A/A/A/A.
+
+
+---
+
+## Historique fictif : mode de mesure par nature d'objectif et anciens dossiers VENTES (instruction rh-metier du 15/12/2026)
+
+**Constat** : les 30 objectifs types des 10 modèles de formulaire (3 par famille) sont **presque tous des ratios, des délais ou des nombres** (« tickets résolus dans les délais / tickets reçus », « délai moyen en jours », « nombre de nouveaux clients »). Le jeu fictif RG-ENT-69 leur applique un mode **par rang** (1 chiffre, 2 étapes, 3 qualitatif) : « Disponibilité des applications » (un pourcentage) se retrouve en « étapes ». **Ce que dit le CDC §8** : un objectif porte « un indicateur, une échéance, un poids » ; le **mode de mesure** (chiffre, étapes, qualitatif) est un choix de l'équipe (E-02a, RG-ENT-40). Aucun calcul nouveau : RG-ENT-40 et RG-ENT-45 (sens « réduire » : (départ − réalisé) ÷ (départ − cible)) restent valables.
+
+### Q-ENT-16a — Comment choisir le mode de mesure des objectifs types du jeu fictif ?
+- **A (recommandée)** : **par nature de l'indicateur** : un taux, un nombre, un délai ou un montant → **chiffre** (avec unité, cible et sens) ; un projet ou un livrable à phases → **étapes** (3 à 5 jalons) ; un comportement ou une contribution non mesurable → **qualitatif** (0, 25, 50, 75, 100 %). Les 3 modes restent visibles en démonstration (étapes : 3 objectifs ; qualitatif : 2 objectifs ; sens « réduire » : 8 objectifs).
+- **B** : garder l'attribution par rang : simple, mais incohérente avec l'indicateur affiché (jugée « illogique » par un jury).
+- **C** : tout en « chiffre » : cohérent mais n'illustre ni les étapes ni le qualitatif.
+**Argumentation** : A respecte le libellé de l'indicateur du formulaire, sans règle nouvelle, et garde la démonstration des 3 modes. **Critère (A)** : **étant donné** 1013 (IT) avec l'annuel 2026 signé, **quand** son manager ouvre « Mes objectifs », **alors** « Disponibilité des applications » est mesuré en chiffre (cible 99 %) et « Projets livrés à la date prévue » en étapes (Cadrage, Développement, Recette, Mise en production).
+
+**Tableau final (à coder)** : cibles fictives plausibles ; « départ » sert au sens « réduire » (RG-ENT-45).
+
+| Famille | Objectif type | Mode | Cible | Unité | Sens (départ) |
+|---|---|---|---|---|---|
+| ACHAT | Économies réalisées | chiffre | 5 | % | augmenter |
+| ACHAT | Respect des délais de commande | chiffre | 95 | % | augmenter |
+| ACHAT | Fournisseurs évalués | étapes | 4 jalons : Liste des fournisseurs actifs · Grille d'évaluation validée · Évaluations réalisées · Plan d'action présenté | | |
+| COMPTA | Délai de clôture mensuelle | chiffre | 5 | jours | réduire (départ 8) |
+| COMPTA | Taux d'erreurs de saisie | chiffre | 2 | % | réduire (départ 5) |
+| COMPTA | Délai de paiement fournisseurs | chiffre | 30 | jours | réduire (départ 45) |
+| DIR | Atteinte du budget de la direction | chiffre | 100 | % | augmenter |
+| DIR | Projets stratégiques livrés | étapes | 4 jalons : Cadrage · Lancement · Premier livrable · Bilan | | |
+| DIR | Rétention des talents clés | chiffre | 90 | % | augmenter |
+| GENERIQUE | Qualité du travail livré | qualitatif | niveaux 0 à 100 % | | |
+| GENERIQUE | Respect des délais | chiffre | 90 | % | augmenter |
+| GENERIQUE | Contribution à la vie d'équipe | qualitatif | niveaux 0 à 100 % | | |
+| IT | Tickets résolus dans les délais | chiffre | 90 | % | augmenter |
+| IT | Disponibilité des applications | chiffre | 99 | % | augmenter |
+| IT | Projets livrés à la date prévue | étapes | 4 jalons : Cadrage · Développement · Recette · Mise en production | | |
+| JUR | Délai de réponse aux demandes | chiffre | 3 | jours | réduire (départ 6) |
+| JUR | Contrats revus dans les délais | chiffre | 95 | % | augmenter |
+| JUR | Dossiers de litige clôturés | chiffre | 80 | % | augmenter |
+| LOG | Livraisons à l'heure | chiffre | 97 | % | augmenter |
+| LOG | Erreurs de préparation | chiffre | 1 | % | réduire (départ 3) |
+| LOG | Situations dangereuses remontées et traitées | chiffre | 95 | % | augmenter |
+| MKT | Leads qualifiés générés | chiffre | 120 | nombre | augmenter |
+| MKT | Taux de conversion des campagnes | chiffre | 4 | % | augmenter |
+| MKT | Respect du budget marketing | chiffre | 100 | % | réduire (départ 120) |
+| RH | Taux de postes pourvus | chiffre | 90 | % | augmenter |
+| RH | Délai moyen de recrutement | chiffre | 45 | jours | réduire (départ 70) |
+| RH | Taux de période d'essai validée | chiffre | 85 | % | augmenter |
+| VENTES | Chiffre d'affaires réalisé | chiffre | 120000 | € | augmenter |
+| VENTES | Nouveaux clients | chiffre | 12 | nombre | augmenter |
+| VENTES | Taux de transformation | chiffre | 30 | % | augmenter |
+
+Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du statut de suivi : atteint = cible (100 %), en cours ≈ 70 %, non atteint ≈ 60 %, non démarré = vide (formule RG-ENT-45 pour « réduire »).
+
+### Q-ENT-16b — Que faire des 3 anciens dossiers démo VENTES (1048, 1052, 1055) ?
+- **A (recommandée)** : les **aligner sur le modèle Ventes** (objectifs types copiés, trois objectifs « Chiffre d'affaires réalisé », « Nouveaux clients », « Taux de transformation », compétences du modèle) **en conservant leurs statuts de suivi et leurs évaluations** : 1048 Dépasse puis Atteint ; 1052 Atteint puis Dépasse ; 1055 À améliorer puis Atteint (exemples du CDC §8). Cohérent avec l'instruction « respecter les formulaires mis en place ».
+- **B** : les laisser tels quels (objectifs génériques de l'ancienne démo) : aucun risque, mais ils contredisent le modèle Ventes affiché dans l'écran Formulaires.
+- **C** : les supprimer : refusé (suppression de données et perte des exemples du CDC §8).
+**Argumentation** : A est une mise à jour de **données fictives** sans suppression ; les exemples du CDC §8 gardent leurs notes. **Critère (A)** : **étant donné** 1048, **quand** son manager ouvre l'annuel 2026 signé, **alors** il voit les trois objectifs du modèle Ventes, la note « Atteint » inchangée et les statuts de suivi d'origine.
+
+### RG-ENT-70 — Mode de mesure des objectifs types du jeu fictif (Proposée)
+**Statut** : Proposée
+**Validation** : non validée (questions Q-ENT-16a et 16b)
+**Source** : CDC §8.2 ; RG-ENT-35, RG-ENT-40, RG-ENT-45, RG-ENT-69
+**Règle** : dans le jeu fictif, le mode de mesure, la cible, l'unité et le sens de chaque objectif type suivent le **tableau de la question Q-ENT-16a** ; les poids restent 40 / 30 / 30 ; aucun mode n'est tiré du rang.
+**Rôles concernés** : RH_ADMIN, MANAGER (évaluateur), COLLABORATEUR (évalué, consultation de ses objectifs).
+**Cas limites** : famille sans modèle → modèle Générique ; objectif « réduire » avec réalisé supérieur au départ → 0 % (RG-ENT-45) ; objectif « non démarré » → pas de valeur réalisée.
+**Critères d'acceptation** : voir Q-ENT-16a (1013) et Q-ENT-16b (1048).
+**Simplification assumée** : cibles et valeurs réalisées fictives, déterministes.
+
+### Compte rendu rh-metier
+- **Règle créée** : RG-ENT-70 (Proposée). **Questions** : Q-ENT-16a (recommandation A) et Q-ENT-16b (recommandation A).
+- **Simplification** : cibles fictives ; aucune règle de calcul modifiée.
+- **Pour rgpd-securite** : rien de nouveau (données fictives, mêmes droits).
+- **Pour ux-ui** : afficher l'unité et le sens (« à réduire ») sur les cartes d'objectifs ; jalons lisibles.
+- **Pour qa-e2e** : 1013 (mode chiffre 99 % et étapes IT) ; 1048 (modèle Ventes et notes inchangées) ; un objectif « réduire » (COMPTA, délai de clôture) affiche un % calculé avec le départ.
+- **Décision à consigner (proposée)** : D-472, Q-ENT-16a et 16b.
