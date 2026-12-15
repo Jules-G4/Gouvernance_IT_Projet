@@ -1321,6 +1321,12 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** une demande acceptée par 1091, **quand** un autre RH_ADMIN ouvre l'onglet Demandes, **alors** elle n'y figure pas ; **quand** 1091 l'ouvre, **alors** elle y figure.
 **Simplification assumée** : aucune.
 
+### RG-REC-DEM-06 — Demande réalisée quand la personne est recrutée (D-472)
+
+- Une demande acceptée dont l'offre est **pourvue** (un candidat intégré) s'affiche « Réalisée » côté manager et RH. Statut **calculé** à la lecture, non stocké.
+- Étant donné une demande acceptée liée à une offre pourvue, quand le manager ouvre « Mes demandes », alors le statut est « Réalisée » et le filtre « Réalisées » la liste.
+- Une offre annulée garde « Offre annulée » ; le bouton « Faire une demande » est dans l'en-tête de l'onglet (manager).
+
 ### RG-REC-DEM-05 — Le manager rédige l'offre dans sa demande ; le RH relit et valide
 **Statut** : Validée (demande d'Elsa PAYAN du 14/12/2026, D-424)
 **Source** : écart au CDC §7.1 (D-244) ; gain de temps pour le service RH (plus de ressaisie)
