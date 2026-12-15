@@ -21,11 +21,11 @@ export default function EditeurParcours({ etapes, onChange, memoriser, onMemoris
   const deplacer = (i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= etapes.length) return; const c = [...etapes]; [c[i], c[j]] = [c[j], c[i]]; onChange(c); };
   return (
     <div>
-      <p className="legende">Étapes fixes : Nouveau, Présélectionné, Entretien, Offre envoyée, Intégré, Refusé (non supprimables). Tu choisis ici le nombre et le nom des entretiens (1 à {NB_ENTRETIENS_MAX}).</p>
+      <p className="legende">Colonnes de base fixes (non supprimables) : Nouveau, Présélectionné, Entretien planifié, Offre envoyée (puis Intégré et Refusé). Entre la présélection et l&apos;offre, tu ajoutes, renommes, ordonnes ou retires tes propres colonnes d&apos;entretien ou de test (1 à {NB_ENTRETIENS_MAX}).</p>
       <ol className={s.listeParcours}>
         {etapes.map((e, i) => (
           <li key={i} className={s.ligneParcours}>
-            <Champ id={`parcours-${i}`} libelle={`Entretien ${i + 1}`} value={e} maxLength={LONGUEUR_ENTRETIEN_MAX} onChange={(ev) => maj(i, ev.target.value)} />
+            <Champ id={`parcours-${i}`} libelle={`Colonne ${i + 1}`} value={e} maxLength={LONGUEUR_ENTRETIEN_MAX} onChange={(ev) => maj(i, ev.target.value)} />
             <Bouton type="button" variante="discret" compact disabled={i === 0} onClick={() => deplacer(i, -1)} aria-label={`Monter l'entretien ${i + 1}`}>↑</Bouton>
             <Bouton type="button" variante="discret" compact disabled={i === etapes.length - 1} onClick={() => deplacer(i, 1)} aria-label={`Descendre l'entretien ${i + 1}`}>↓</Bouton>
             <Bouton type="button" variante="discret" compact disabled={etapes.length <= 1} onClick={() => onChange(etapes.filter((_, k) => k !== i))} aria-label={`Retirer l'entretien ${i + 1}`}>Retirer</Bouton>
@@ -34,7 +34,7 @@ export default function EditeurParcours({ etapes, onChange, memoriser, onMemoris
       </ol>
       {erreur && <MessageErreurChamp id="parcours-erreur">{erreur}</MessageErreurChamp>}
       <div className={s.actions}>
-        <Bouton type="button" variante="secondaire" compact disabled={etapes.length >= NB_ENTRETIENS_MAX} onClick={() => onChange([...etapes, ""])}>Ajouter un entretien</Bouton>
+        <Bouton type="button" variante="secondaire" compact disabled={etapes.length >= NB_ENTRETIENS_MAX} onClick={() => onChange([...etapes, ""])}>Ajouter une colonne</Bouton>
       </div>
       {typeContrat && (
         <Choix checked={memoriser} onChange={(e) => onMemoriser(e.target.checked)}>Enregistrer ce parcours comme celui des offres en {typeContrat}</Choix>

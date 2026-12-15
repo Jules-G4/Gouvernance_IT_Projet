@@ -64,7 +64,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [menu, setMenu] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: "succes" | "erreur" | "info"; actualiser?: boolean; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue; modeles?: CarteVue } | null>(null);
   const [annonce, setAnnonce] = useState("");
-  const [survol, setSurvol] = useState<Colonne | null>(null);
+  const [survol, setSurvol] = useState<string | null>(null);
   const [refus, setRefus] = useState<CarteVue | null>(null);
   const [integre, setIntegre] = useState<CarteVue | null>(null);
   const [saisie, setSaisie] = useState(false);
@@ -196,6 +196,17 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     const aller = (j: number) => { const c = ordre[j]; if (c) setFiche({ carte: c }); };
     return { position: i + 1, total: ordre.length, precedent: i > 0 ? () => aller(i - 1) : null, suivant: i < ordre.length - 1 ? () => aller(i + 1) : null, voisins: [ordre[i - 1]?.id, ordre[i + 1]?.id].filter((x): x is string => !!x) };
   };
+  /** D-483 (RG-REC-161) : « Entretien planifié » se découpe en une colonne par étape du parcours (4 colonnes de base fixes + étapes ajoutées par le RH). */
+  const etapesParcours = kanban.etapesEntretien ?? ["Entretien"];
+  const colonnesVisuelles = COLONNES_KANBAN.flatMap((c) => c === "Entretien planifié" && etapesParcours.length > 1 ? etapesParcours.map((t, i) => ({ cle: `${c}#${i + 1}`, col: c, etape: i + 1, titre: t })) : [{ cle: c as string, col: c, etape: 0, titre: c as string }]);
+  const dansColonne = (x: CarteVue, d: { col: Colonne; etape: number }) => x.colonne === d.col && (!d.etape || (x.etapeEntretien ?? 1) === d.etape);
+  /** Dépôt d'une carte sur une colonne visuelle : déplacement de colonne, puis choix de l'étape du parcours si besoin. */
+  async function deposer(c: CarteVue, d: { col: Colonne; etape: number }) {
+    if (!d.etape) { demander(c, d.col); return; }
+    if (c.colonne === "Entretien planifié") { if ((c.etapeEntretien ?? 1) !== d.etape) { const r = await actionChangerEtapeEntretien(c.id, d.etape).catch(() => null); if (r && "statut" in r && r.statut === "ok") routeur.refresh(); else setToast({ type: "erreur", texte: r && "statut" in r && r.statut === "echec" ? r.message : ERREUR_RESEAU }); } return; }
+    const ok = await envoyer(c, "Entretien planifié");
+    if (ok && d.etape > 1) { await actionChangerEtapeEntretien(c.id, d.etape).catch(() => null); routeur.refresh(); }
+  }
   const totalColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c).length;
   const retenuesColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && retenus !== null && retenus.has(x.id)).length;
 
@@ -395,22 +406,25 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         </Selecteur>
       </div>
       <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures" onDragOver={(e) => { if (ouverte) defilerPendantGlisser(e); }}>
-        {COLONNES_KANBAN.map((col) => {
-          const cartes = parColonne(col);
+        {colonnesVisuelles.map((d) => {
+          const col = d.col;
+          const cartes = kanban.cartes.filter((x) => dansColonne(x, d) && visible(x));
+          const nbTot = kanban.cartes.filter((x) => dansColonne(x, d)).length;
+          const nbRet = kanban.cartes.filter((x) => dansColonne(x, d) && retenus !== null && retenus.has(x.id)).length;
           return (
-            <div key={col} className={s.colonneEtTri} data-etape-active={col === etapeMobile ? "oui" : "non"}>
+            <div key={d.cle} className={s.colonneEtTri} data-etape-active={col === etapeMobile ? "oui" : "non"}>
             <section
-              aria-label={annonceColonne(col, retenuesColonne(col), totalColonne(col), filtreActif)}
-              className={`${s.colonne} ${survol === col ? s.colonneSurvol : ""}`}
-              onDragOver={(e) => { if (ouverte) { e.preventDefault(); setSurvol(col); } }}
+              aria-label={annonceColonne(d.titre, nbRet, nbTot, filtreActif)}
+              className={`${s.colonne} ${survol === d.cle ? s.colonneSurvol : ""}`}
+              onDragOver={(e) => { if (ouverte) { e.preventDefault(); setSurvol(d.cle); } }}
               onDragLeave={() => setSurvol(null)}
               onDrop={(e) => {
                 e.preventDefault(); setSurvol(null);
                 const c = kanban.cartes.find((x) => x.id === e.dataTransfer.getData("text/plain"));
-                if (c && ouverte) demander(c, col);
+                if (c && ouverte) void deposer(c, d);
               }}
             >
-              <h3><span>{col}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(retenuesColonne(col), totalColonne(col), filtreActif)}</Badge></span></h3>
+              <h3><span>{d.titre}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(nbRet, nbTot, filtreActif)}</Badge></span></h3>
               {/* D-389 : rangée d'actions de hauteur fixe, identique dans toutes les colonnes (boutons « Trier » alignés) */}
               {estRh && <div className={s.actionsColonne} data-actions-colonne="">
 {estRh && !kanban.autrui && col === "Refusé" && kanban.cartes.some((x) => x.colonne === "Refusé" && x.motifAPreciser) && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire" compact aria-label={`Refus à préciser (${kanban.cartes.filter((x) => x.colonne === "Refusé" && x.motifAPreciser).length})`}>À préciser</LienBouton>}
