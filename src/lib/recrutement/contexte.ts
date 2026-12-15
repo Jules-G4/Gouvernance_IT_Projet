@@ -70,7 +70,7 @@ export interface LigneOffreDroit { id: string; id_manager: number | null; statut
 export const ACTIONS_RESERVEES_RH: ReadonlySet<string> = new Set(["candidat_saisie", "candidat_message", "offre_contrat", "onboarding_page", "onboarding_ecriture", "approbation_demande", "kanban_mouvement", "entretien_ecriture"]);
 
 export const ACTIONS_ECRITURE_OFFRE: ReadonlySet<string> = new Set([
-  "approbation_demande", "candidat_saisie", "candidat_message", "cv_ecriture", "entretien_ecriture", "kanban_mouvement", "motif_ecriture", "note_ecriture", "offre_contrat", "refus_retrait",
+  "approbation_demande", "candidat_saisie", "candidat_message", "cv_ecriture", "entretien_ecriture", "kanban_etape_entretien", "kanban_mouvement", "motif_ecriture", "note_ecriture", "offre_contrat", "refus_retrait",
 ]);
 
 /**

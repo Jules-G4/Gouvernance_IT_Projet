@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { actionBasculerFavori, actionAnalyserOffre, actionDeplacer, actionEnvoyerMessageCandidat, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
+import { actionChangerEtapeEntretien, actionBasculerFavori, actionAnalyserOffre, actionDeplacer, actionEnvoyerMessageCandidat, actionRechercheKanban, actionSaisirCandidat } from "@/app/(app)/recrutement/actions";
 import { modelesEtape } from "@/lib/recrutement/modeles-messages";
 import { Badge, Banniere, Bouton, BoutonIcone, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, Tableau, ZoneTexte } from "@/components/ui/base";
 import BoutonExport from "@/components/ui/BoutonExport";
@@ -28,6 +28,8 @@ import TriNouveaux from "./TriNouveaux";
 import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
 import PropositionsVivier from "./PropositionsVivier";
 import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
+import PanneauParcours from "./PanneauParcours";
+import { libelleEtapeEntretien } from "@/lib/recrutement/parcours-regles";
 import PanneauCandidat from "./PanneauCandidat";
 import { prechargerFiche } from "./prechargement-fiche";
 import s from "./recrutement.module.css";
@@ -386,6 +388,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           <Bouton variante="secondaire" compact onClick={() => setSelection(new Set())}>Tout désélectionner</Bouton>
         </div>
       )}
+      {estRh && !kanban.autrui && kanban.offre.statut !== "pourvue" && kanban.offre.statut !== "annulee" && <PanneauParcours key={(kanban.etapesEntretien ?? []).join("|")} offreId={offre.id} etapes={kanban.etapesEntretien ?? ["Entretien"]} typeContrat={offre.typeContrat ?? ""} />}
       <div className={s.etapeMobile}>
         <Selecteur id="etape-mobile" libelle="Étape affichée" value={etapeMobile} onChange={(e) => setEtapeMobile(e.target.value as Colonne)}>
           {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
@@ -457,6 +460,18 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {c.colonne === "Présélectionné" && ouverte && (
                           <Bouton variante="secondaire" compact enCours={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
                         )}
+                        {c.colonne === "Entretien planifié" && (kanban.etapesEntretien?.length ?? 1) > 1 && (() => {
+                          const etapes = kanban.etapesEntretien ?? []; const n = c.etapeEntretien ?? 1; const aller = async (vers: number) => { const r = await actionChangerEtapeEntretien(c.id, vers).catch(() => null); if (r && "statut" in r && r.statut === "ok") routeur.refresh(); else setToast({ type: "erreur", texte: r && "statut" in r && r.statut === "echec" ? r.message : ERREUR_RESEAU }); };
+                          return (
+                            <>
+                              <Badge statut="information" icone={null}>{libelleEtapeEntretien(etapes, n)}</Badge>
+                              {ouverte && <span>
+                                {n > 1 && <Bouton variante="discret" compact enCours={occupe} onClick={() => aller(n - 1)}>Retour : {etapes[n - 2]}</Bouton>}
+                                {n < etapes.length && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => aller(n + 1)}>Passer à : {etapes[n]}</Bouton>}
+                              </span>}
+                            </>
+                          );
+                        })()}
                         {c.colonne === "Offre envoyée" && ouverte && estRh && (
                           <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Intégrer</Bouton>
                         )}

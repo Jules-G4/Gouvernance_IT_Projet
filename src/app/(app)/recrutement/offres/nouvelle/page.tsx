@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import FormulaireOffre from "@/components/recrutement/FormulaireOffre";
 import { managersActifs, postesDeReference } from "@/lib/recrutement/offres";
+import { parcoursParContrat } from "@/lib/recrutement/parcours-offre";
 import { posteLibere } from "@/lib/recrutement/cycle";
 import { tracerRefus } from "@/lib/recrutement/contexte";
 import { ouvrirRec, pageErreurRec } from "../../garde";
@@ -15,7 +16,7 @@ export default async function PageNouvelleOffre({ searchParams }: { searchParams
   if (!("ctx" in g)) return g.page;
   if (!g.ctx.estRh) { await tracerRefus(g.ctx, "offre_page", null, null); return <AccesRefuse />; }
   try {
-    return <FormulaireOffre offre={null} posteLibere={libere ? await posteLibere(g.ctx, libere) : null} managers={await managersActifs(g.ctx)} postes={await postesDeReference(g.ctx)} />;
+    return <FormulaireOffre offre={null} posteLibere={libere ? await posteLibere(g.ctx, libere) : null} managers={await managersActifs(g.ctx)} postes={await postesDeReference(g.ctx)} parcoursContrats={await parcoursParContrat().catch(() => ({}))} />;
   } catch {
     return pageErreurRec();
   }
