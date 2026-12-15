@@ -13,6 +13,8 @@ import { TOUTES_FICHES } from "./catalogue";
 import { varianteDe } from "./conversation";
 import { SUJETS_IDENTITE, type SujetIdentite } from "./identite";
 import { comprendre } from "./moteur";
+import { RH_MANAGER } from "./intentions";
+import { choisirCible, declencheRecrutement, diagnosticOffres, hrefCandidat, hrefOffre, recommandations, reponseCandidat, reponseOffre, veutUneRecommandation } from "./recrutement-regles";
 import { LONGUEUR_MAX, designeUneAutrePersonne, estQuestionSurSoi, typeDeSolde } from "./normalisation";
 import type { CodeChemin, ContexteAssistant, LienReponse, LigneListe, MemoireReponse, ProfilAssistant, ReponseAssistant, ReponseTiroir, VueAssistant } from "./types";
 
@@ -46,6 +48,35 @@ function repondreFiche(c: ContexteAssistant, f: Fiche): ReponseAssistant {
   return reponse("ok", x.texte, x.lignes ?? [], lienAutorise(x.lien, c.moi.profil, c.vue));
 }
 const neutre = () => reponse("refuse", MESSAGES.neutre);
+/** L3 : « Y aller avec moi » vers la fiche ou l'offre ; l'adresse est construite par le serveur à partir d'identifiants du périmètre de la personne. */
+const ALLER = "Y aller avec moi";
+
+/**
+ * L3 (D-467) : questions sur UNE offre ou UNE personne du périmètre (« Où en est Marie Dupont ? », « Conseille-moi sur l'offre Chef de projet »).
+ * Rôle et vue sont contrôlés AVANT toute lecture ; les offres viennent des services (droit par offre) ; le texte tapé ne fait que choisir parmi elles.
+ * Retourne null quand rien n'est désigné : la question suit alors le chemin habituel (fiches, intentions). Jamais de décision, de refus ni de note.
+ */
+async function repondreRecrutementCible(c: ContexteAssistant, texte: string): Promise<{ code: string; r: ReponseAssistant } | null> {
+  const S = c.sources.recrutement;
+  if (!S || !estAutorisee({ droits: RH_MANAGER }, c.moi.profil, c.vue) || !declencheRecrutement(texte)) return null;
+  const offres = await S.offres().catch(() => null);
+  if (!offres) return null;
+  const cible = choisirCible(texte, offres);
+  if (!cible) return null;
+  if (cible.genre === "ambigu") return { code: "REC_AMBIGU", r: reponse("ok", "Je veux être sûr de te répondre sur la bonne cible. Précise :", cible.lignes) };
+  if (cible.genre === "candidat") {
+    const f = await S.fiche(cible.carte.id).catch(() => null);
+    const x = reponseCandidat(cible.carte, cible.offre, f, c.vue === "rh");
+    return { code: "REC_CANDIDAT", r: reponse("ok", x.texte, x.lignes, { href: hrefCandidat(cible.offre, cible.carte), libelle: ALLER }) };
+  }
+  const lien = { href: hrefOffre(cible.offre), libelle: ALLER };
+  if (veutUneRecommandation(texte)) {
+    const x = recommandations(cible.offre);
+    return { code: "REC_RECO", r: reponse("ok", x.texte, x.lignes, lien) };
+  }
+  const x = reponseOffre(cible.offre);
+  return { code: "REC_OFFRE", r: reponse("ok", x.texte, x.lignes, lien) };
+}
 
 async function noter(c: ContexteAssistant, code: string, statut: ReponseAssistant["statut"]) {
   try {
@@ -117,6 +148,14 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       const ecran = vues.filter((x) => !x.confirmable).map((x) => x.texte);
       const note = ecran.length ? (actions.length ? " Celles-ci se traitent à l'écran (solde, télétravail, réserve ou arrêt) :" : " Elles se traitent à l'écran :") : "";
       return { ...reponse("ok", `Demandes à valider : ${l.length}${plus}.${note}`, ecran, lien, MAX_A_FAIRE), ...(actions.length ? { actions } : {}) };
+    }
+    case "OFFRES_DIAGNOSTIC": {
+      // L3 : retards et goulots des offres du périmètre (seuils RG-REC-116) ; une ligne par offre, jamais de nom de candidat
+      if (!S.recrutement) return reponse("ok", MESSAGES.pasEncore);
+      const o = await S.recrutement.offres();
+      if (!o) return neutre();
+      const x = diagnosticOffres(o);
+      return reponse("ok", x.texte, x.lignes, { href: "/recrutement", libelle: "Y aller avec moi" }, MAX_A_FAIRE);
     }
     case "CANDIDATS_ATTENTE_ENTRETIEN": {
       const k = await S.candidatsEnAttenteEntretien();
@@ -205,6 +244,16 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
     const r = f ? reponse("ok", f.texte, f.lignes) : reponseAide("inconnue", "Je ne connais pas ce code. Décris-moi ce qui s'affiche à l'écran, avec tes mots.", c);
     await noter(c, "CODE_ERREUR", r.statut);
     return sansMemoire(r);
+  }
+  // 3 ter. L3 : une offre ou une personne du périmètre est désignée (aucune lecture avant le contrôle de rôle et de vue)
+  try {
+    const cible = await repondreRecrutementCible(c, texte);
+    if (cible) {
+      await noter(c, cible.code, cible.r.statut);
+      return sansMemoire(cible.r);
+    }
+  } catch {
+    /* une panne de lecture ne bloque jamais Jules : la question suit le chemin habituel */
   }
   // 4. compréhension : petites phrases, fiches, intentions, identité (aucune lecture à ce stade)
   const choix = comprendre(texte, c.moi.profil, c.vue);
