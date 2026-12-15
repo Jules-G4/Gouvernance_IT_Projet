@@ -43,8 +43,8 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
         ]);
         return (
           <>
-            {k.kanban.estRh && <CoutOffre offreId={id} cout={cout} candidatures={k.kanban.cartes.length} embauches={k.kanban.cartes.filter((x) => x.colonne === "Intégré").length} />}
             <KanbanClient questions={questions} demandeId={demandeId} kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />
+            {k.kanban.estRh && <CoutOffre offreId={id} cout={cout} candidatures={k.kanban.cartes.length} embauches={k.kanban.cartes.filter((x) => x.colonne === "Intégré").length} />}
           </>
         );
       }
