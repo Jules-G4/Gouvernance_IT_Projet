@@ -25,6 +25,19 @@ export default function ModelesGrilleClient({ modeles }: { modeles: ModeleGrille
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [occupe, setOccupe] = useState(false);
 
+  function modifierQuestions(questions: string[], index: number) {
+    if (!edition) return;
+    setEdition({ ...edition, questions });
+    requestAnimationFrame(() => document.getElementById("modele-q-" + index)?.focus());
+  }
+
+  function deplacer(i: number, destination: number) {
+    if (!edition || destination < 0 || destination >= edition.questions.length) return;
+    const questions = [...edition.questions];
+    [questions[i], questions[destination]] = [questions[destination], questions[i]];
+    modifierQuestions(questions, destination);
+  }
+
   async function envoyer(b: Brouillon): Promise<{ reaffecte: string | null } | null> {
     setOccupe(true); setErreur(null);
     try {
@@ -91,12 +104,16 @@ export default function ModelesGrilleClient({ modeles }: { modeles: ModeleGrille
               <section className={s.blocFiche} aria-labelledby="mod-questions">
                 <h3 id="mod-questions">Questions ({edition.questions.length} sur {MAX_QUESTIONS_MODELE})</h3>
                 {edition.questions.map((q, i) => (
-                  <div key={i} className={s.ligneQuestionModele}>
-                    <Champ id={`modele-q-${i}`} libelle={`Question ${i + 1}`} value={q} maxLength={100} onChange={(e) => setEdition({ ...edition, questions: edition.questions.map((x, k) => (k === i ? e.target.value : x)) })} />
-                    {edition.questions.length > 1 && <Bouton variante="danger" compact onClick={() => setEdition({ ...edition, questions: edition.questions.filter((_, k) => k !== i) })}>Retirer</Bouton>}
+                  <div key={i} style={{ display: "grid", gap: "var(--jules-esp-2)", borderTop: "1px solid var(--jules-bordure-douce)", paddingTop: "var(--jules-esp-3)" }}>
+                    <Champ id={`modele-q-${i}`} libelle={`Question ${i + 1}`} aide={`${q.length} / 100 caractères`} value={q} maxLength={100} onChange={(e) => setEdition({ ...edition, questions: edition.questions.map((x, k) => (k === i ? e.target.value : x)) })} />
+                    {edition.questions.length > 1 && <div className={s.actions}>
+                      {i > 0 && <Bouton compact variante="secondaire" aria-label={`Monter la question ${i + 1}`} onClick={() => deplacer(i, i - 1)}>Monter</Bouton>}
+                      {i < edition.questions.length - 1 && <Bouton compact variante="secondaire" aria-label={`Descendre la question ${i + 1}`} onClick={() => deplacer(i, i + 1)}>Descendre</Bouton>}
+                      <Bouton variante="danger" compact aria-label={`Retirer la question ${i + 1}`} onClick={() => modifierQuestions(edition.questions.filter((_, k) => k !== i), Math.min(i, edition.questions.length - 2))}>Retirer</Bouton>
+                    </div>}
                   </div>
                 ))}
-                {edition.questions.length < MAX_QUESTIONS_MODELE && <div><Bouton variante="secondaire" compact icone="ajouter" onClick={() => setEdition({ ...edition, questions: [...edition.questions, ""] })}>Ajouter une question</Bouton></div>}
+                {edition.questions.length < MAX_QUESTIONS_MODELE && <div><Bouton variante="secondaire" compact icone="ajouter" onClick={() => modifierQuestions([...edition.questions, ""], edition.questions.length)}>Ajouter une question</Bouton></div>}
               </section>
             </div>
             <div className={s.actions}>
