@@ -65,7 +65,7 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
     l.push(h);
     evenements.set(h.candidature_id, l);
   }
-  // D-483 : parcours et entretien en cours ; lecture tolérante (colonne absente avant la migration 56 : un seul entretien)
+  // D-483 : parcours et entretien en cours ; lecture tolérante (colonne absente avant la migration 59 : un seul entretien)
   const etapesEntretien = await parcoursDeOffre(d.offre.id).catch(() => ["Entretien"]);
   const etapeDe = new Map<string, number>();
   if (etapesEntretien.length > 1) { const e = await a.from("candidatures").select("id, etape_entretien").eq("offre_id", d.offre.id).eq("colonne", "Entretien planifié").limit(2000); if (!e.error) for (const x of e.data ?? []) etapeDe.set(x.id as string, etapeBornee(x.etape_entretien, etapesEntretien.length)); }
