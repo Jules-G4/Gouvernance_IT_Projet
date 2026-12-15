@@ -3,13 +3,9 @@
  * Accueil collaborateur : fil « Jules te rappelle » (A-01, A-06 ; QD-09 ; RJ-01, RJ-06 ; RG-GTA-50, 61, 84, 85).
  * Dépôt en mémoire ; le fil est calculé à la volée, sans rien mémoriser.
  */
-import { renderToString as rendre } from "react-dom/server";
-import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/" }));
-const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
 
-import CarteFaireMaintenant from "@/components/accueil/CarteFaireMaintenant";
 import { composerCarte, ligneRappel, sourceOk } from "@/lib/accueil-faire-maintenant";
 import { texteRappel } from "@/lib/absences/rappels";
 import type { RappelCollab } from "@/lib/absences/services";
@@ -27,8 +23,11 @@ const monde = () => {
   const m = fabriquerDepotAbs();
   return { ...m, ctx: (id: number, date = J, vue?: "rh" | "manager" | "collaborateur") => contexteAbs(m.depot, id, date, vue) };
 };
-// D-091 : le fil « Jules te rappelle » est fusionné dans la carte « Mes tâches » (mêmes textes, même service)
-const carte = (rappels: RappelCollab[]) => renderToString(<CarteFaireMaintenant carte={composerCarte([sourceOk(rappels.map(ligneRappel))])} />);
+// Le bloc « À faire » de l'accueil est supprimé (D-4xx) : les rappels restent des lignes de la cloche ; on vérifie ici leur texte et leur lien.
+const carte = (rappels: RappelCollab[]) => {
+  const c = composerCarte([sourceOk(rappels.map(ligneRappel))]);
+  return c.etat === "lignes" ? c.lignes.map((l) => `${l.texte} ${l.lien.libelle} ${l.lien.href}`).join("\n") : "Tout est à jour.";
+};
 const html = (r: Awaited<ReturnType<typeof rappelsCollaborateur>>) => carte(ok(r).rappels);
 
 describe("Rappels de l'accueil collaborateur", () => {
@@ -39,7 +38,6 @@ describe("Rappels de l'accueil collaborateur", () => {
     expect(r.rappels).toHaveLength(1);
     expect(texteRappel(r.rappels[0])).toBe("Ta demande du 04/01 au 05/01/2027 attend la réponse d'Adrien FRANCOIS (manager).");
     const h = carte(r.rappels);
-    expect(h).toContain("À faire");
     expect(h).toContain("Voir ma demande");
     expect(h).toContain(`/absences/demande/${e.id}`);
     expect(h).not.toContain("Tout est à jour.");

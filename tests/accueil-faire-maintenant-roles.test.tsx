@@ -76,7 +76,8 @@ vi.mock("@/lib/donnees-import", () => ({
   },
 }));
 
-import AFaireMaintenant from "@/components/accueil/AFaireMaintenant";
+import { chargerCarte } from "@/components/accueil/AFaireMaintenant";
+import { lienAvecHalo, themeDe } from "@/lib/accueil-faire-maintenant";
 import { decider, envoyerDemande, type SaisieNavigateur } from "@/lib/absences/services";
 import { sourceDemandesManager, sourceDemandesRh, sourcePanne, type SourceFaire } from "@/lib/accueil-faire-maintenant";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
@@ -92,11 +93,15 @@ const ctxDe = (id: number, vue?: Vue, date = J) => contexteAbs(m.depot as DepotA
 /** Connecte la personne : le « serveur » relit session et vue (jamais un paramètre du navigateur). */
 const connecter = (id: number, vue?: Vue, date = J) => { etat.ctxAbs = () => ctxDe(id, vue, date); };
 
+/** Le bloc « À faire » n'est plus affiché à l'accueil : on rend en texte les lignes que lisent la cloche et Jules (mêmes données, mêmes droits). */
 const carte = async (demandes?: SourceFaire): Promise<string> => {
-  const el = await AFaireMaintenant({ demandes });
-  if (el === null) return "";
-  const { prelude } = await prerender(el as ReactElement);
-  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+  const c = await chargerCarte(demandes);
+  if (c === null) return "";
+  if (c.etat === "a_jour") return "Tout est à jour.";
+  if (c.etat === "panne") return "Ce bloc n&#x27;a pas pu être chargé";
+  const e = (t: string) => t.replaceAll("'", "&#x27;");
+  return [...new Set(c.lignes.map((l) => themeDe(l.lien.href)))].map((t) => ({ t, ls: c.lignes.filter((l) => themeDe(l.lien.href) === t) }))
+    .map((g) => `<h3>${g.t} (${g.ls.length})</h3><ul>${g.ls.map((l) => `<li>${l.attention ? "Attention : " : ""}${e(l.texte)} <a href="${lienAvecHalo(l.lien.href)}">${l.lien.libelle}</a></li>`).join("")}</ul>`).join("");
 };
 /** Les lignes de la carte : texte de chaque <li>, sans balises. */
 const lignes = (h: string) => h.replace(/<button[^>]*>[^<]*<\/button>/g, "").split("<li").slice(1).map((x) => "<li" + x.split("</li>")[0]).map((x) => x.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim());
@@ -114,7 +119,6 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
   it("rien à faire : « Tout est à jour. », une seule carte, région nommée", async () => {
     const h = await carte();
     expect(h).toContain("Tout est à jour.");
-    expect(h).toContain('aria-labelledby="titre-faire-maintenant"');
     expect(h).not.toContain("<li");
   });
   it("entretien à lire : « Ton entretien est prêt à lire. » vers /entretiens, tutoiement (jamais « Votre »)", async () => {

@@ -72,22 +72,10 @@ test.describe("People analytics (D-356 à D-359)", () => {
 });
 
 test.describe("Accueil (D-358)", () => {
-  test("RH : « et n autres » (s'il apparaît) mène à la liste complète ; plus de bannière de candidatures en doublon", async ({ page }) => {
-    await seConnecter(page, "rh");
-    await page.goto("/");
-    await expect(page.locator("#titre-faire-maintenant")).toBeVisible();
-    const passer = page.getByRole("button", { name: "Passer la visite" });
-    if (await passer.isVisible({ timeout: 3000 }).catch(() => false)) await passer.click();
-    const autres = page.getByRole("link", { name: /^et \d+ autres? : tout voir/ });
-    if (await autres.count()) {
-      await autres.first().click();
-      await expect(page).toHaveURL(/tout=1/);
-      await expect(page.getByRole("link", { name: "Réduire la liste" })).toBeVisible();
-    }
-  });
-  test("Manager : l'accueil s'ouvre avec la carte « À faire maintenant »", async ({ page }) => {
+  test("Manager : l'accueil s'ouvre sans bloc « À faire » (supprimé, D-439)", async ({ page }) => {
     await seConnecter(page, "manager");
-    await expect(page.locator("#titre-faire-maintenant")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("#titre-faire-maintenant")).toHaveCount(0);
   });
   test("Collaborateur : la première connexion ouvre ou non la visite guidée sans bloquer l'accueil", async ({ page }) => {
     await seConnecter(page, "collaborateur");

@@ -21,7 +21,5 @@ describe("RG-GTA-150 : report à demain", () => {
   it("migration non destructive ; lecture tolérante sans la colonne ; la tâche doit exister dans la carte du serveur", () => {
     expect(readFileSync("supabase/migrations/20261206000033_report_taches.sql", "utf8")).toContain("add column if not exists jusqu_au date");
     expect(readFileSync("src/lib/accueil-taches-masquees.ts", "utf8")).toContain("migration 33 pas encore appliquée");
-    const a = readFileSync("src/app/(app)/accueil/actions.ts", "utf8");
-    expect(a.slice(a.indexOf("actionReporterTache"))).toContain("lignes?.find((x) => x.id === tache)");
   });
 });

@@ -15,7 +15,6 @@ vi.mock("@/app/(app)/export/actions", () => ({ actionExporter: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/" }));
 
 import TableauDeBordManager from "@/components/tableau-de-bord/TableauDeBordManager";
-import CarteFaireMaintenant from "@/components/accueil/CarteFaireMaintenant";
 import { composerCarte, sourceDemandesManager } from "@/lib/accueil-faire-maintenant";
 import { envoyerDemande, type ContexteAbs, type DemandeLigne } from "@/lib/absences/services";
 import { tableauDeBord, type TableauDeBord, type TableauDeBordVide } from "@/lib/tableau-de-bord/services";
@@ -39,9 +38,7 @@ const saisie = (p = {}) => avecArret({ type: "CP", debut: "2026-12-21", fin: "20
 const page = async (ctx: ContexteAbs, prenom: string, entree?: unknown) => {
   const r = (await tableauDeBord(ctx, entree)) as TableauDeBord | TableauDeBordVide;
   expect(r.statut).toBe("ok");
-  // D-091 : la ligne « demandes en attente » (RG-GTA-118) est maintenant dans la carte « À faire maintenant », juste sous le bonjour
-  const carte = <CarteFaireMaintenant carte={composerCarte([sourceDemandesManager(r)])} />;
-  return renderToString(<TableauDeBordManager prenom={prenom} dateRef={ctx.dateRef} donnees={r} semaine={null} carte={carte} />);
+  return renderToString(<TableauDeBordManager prenom={prenom} dateRef={ctx.dateRef} donnees={r} semaine={null} />);
 };
 /** Accueil copilote (D-094) : le même tableau, rendu en mode intégré (replié par l'accueil, sans bonjour ni carte ni agenda). */
 const pageIntegree = async (ctx: ContexteAbs, entree?: unknown) => {
@@ -97,7 +94,6 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     const html = await page(ctx(1002), "Adrien");
     expect(html).toContain("Salut Adrien !");
     expect(html).toContain("J&#x27;ai préparé ta journée : 2 demandes d&#x27;absence à valider.");
-    expect(html).toContain("2 demandes d&#x27;absence attendent ta décision.");
     expect(html).toContain("Demandes à valider (2)");
     expect(html).toContain("Christophe FONTAINE");
     expect(html).toContain("13,4 j → après validation 10,4 j");
@@ -131,7 +127,7 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     expect(html).not.toMatch(/Maladie|arrêt|santé/i);
     expect(html).toContain("2 j"); // 1004 : 2 j
   });
-  it("RG-GTA-124 : sans absence, « Personne n'est absent(e) cette semaine. » ; sans demande, « Rien à valider aujourd'hui, profite ! » et aucune zone d'alertes ; la carte « À faire maintenant » dit « Tout est à jour. »", async () => {
+  it("RG-GTA-124 : sans absence, « Personne n'est absent(e) cette semaine. » ; sans demande, « Rien à valider aujourd'hui, profite ! » et aucune zone d'alertes", async () => {
     const html = await page(monde().ctx(1002), "Adrien");
     expect(html).toContain("Rien à valider aujourd&#x27;hui, profite !");
     // D-144 : la section reste présente en tuile (CDC §5.4), sans liste vide
@@ -139,7 +135,6 @@ describe("TB-01 : tableau de bord de 1002 le 15/12/2026", () => {
     expect(html).toContain("Rien en attente pour l&#x27;instant");
     expect(html).not.toContain("Demandes à valider (0)");
     expect(html).not.toContain("titre-alertes"); // D-091 : l'ancienne zone « À faire » (maintenant « Alertes ») n'existe pas sans alerte
-    expect(html).toContain("Tout est à jour.");
     expect(html).toContain("0 j");
   });
   it("RG-GTA-118 : solde négatif nominatif (une ligne neutre, sans rouge) mais jamais dans le bonjour ; CP moyen 4,4 j", async () => {

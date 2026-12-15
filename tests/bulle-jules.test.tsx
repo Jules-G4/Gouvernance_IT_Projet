@@ -8,7 +8,6 @@ vi.mock("@/app/(app)/assistant/actions", () => ({ poserQuestionTiroirAction: vi.
 import BulleJules from "@/components/jules/BulleJules";
 import { FournisseurJules } from "@/components/jules/ContexteJules";
 import TiroirJules from "@/components/jules/TiroirJules";
-import EtatDuJour from "@/components/accueil/EtatDuJour";
 import BarreRecherche from "@/app/(app)/collaborateurs/BarreRecherche";
 
 const css = readFileSync("src/app/theme.css", "utf8");
@@ -39,12 +38,6 @@ describe("Où Jules parle, il parle dans sa bulle", () => {
     expect(a).toContain("data-bulle-jules");
     expect(a).toContain('alt=""');
     expect(html(<BulleJules sansAvatar queue="droite">Salut</BulleJules>)).not.toContain("<img");
-  });
-  it("état du jour : dit dans la bulle, icône et mot", () => {
-    const h = html(<EtatDuJour etat={{ genre: "a_jour" }} />);
-    expect(h).toContain("data-bulle-jules");
-    expect(h).toContain("Tout est à jour");
-    expect(html(<EtatDuJour etat={{ genre: "panne" }} />)).toContain("Je n'arrive pas à tout lire");
   });
   it("tiroir : réponse, attente et réponse neutre dans la bulle", () => {
     const h = html(<FournisseurJules config={{ exemples: ["Q"] }} ouvertInitial filInitial={[
