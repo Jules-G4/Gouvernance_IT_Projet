@@ -25,6 +25,8 @@ interface Props {
   fin: DateIso | "";
   /** Premier jour sélectionnable (aujourd'hui, sauf Maladie). */
   premierJour: DateIso;
+  /** « statuts » : seules les marques des absences posées (D-439) ; « complete » : légende complète (formulaires). */
+  legende?: "complete" | "statuts";
   aujourdhui: DateIso;
   onChange: (debut: DateIso | "", fin: DateIso | "") => void;
   /** « Mes absences » : mes propres absences à afficher (jamais celles d'une autre personne). Ces jours ne sont pas sélectionnables. */
@@ -47,7 +49,7 @@ function libelleAccessible(jour: DateIso, o: { passe: boolean; borne: "debut" | 
 
 const MARQUE = { validee: ["marqueValidee", "legendeValidee", "jourValidee"], en_attente: ["marqueAttente", "legendeAttente", "jourAttente"], brouillon: ["marqueBrouillon", "legendeBrouillon", "jourBrouillon"] } as const;
 
-export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChange, marques, moisDepart }: Props) {
+export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChange, marques, moisDepart, legende = "complete" }: Props) {
   const marqueDe = (j: DateIso) => (estWeekEnd(j) || estFerie(j) ? undefined : marques?.find((m) => j >= m.debut && j <= m.fin)?.statut);
   const depart = moisDepart || debut || (premierJour > aujourdhui ? premierJour : aujourdhui);
   const [mois, setMois] = useState(() => moisDe(depart < DATE_MIN ? DATE_MIN : depart > DATE_MAX ? DATE_MAX : depart));
@@ -148,17 +150,28 @@ export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChan
         {dessiner(mois.a, mois.m, false)}
         {dessiner(suivant.a, suivant.m, true)}
       </div>
-      <ul className={s.legendeListe} aria-label={ECRAN.legende}>
-        <li><span className={`${s.echantillon} ${s.echAujourdhui}`} aria-hidden="true">12</span>{ECRAN.legendeAujourdhui}</li>
-        <li><span className={`${s.echantillon} ${s.echPeriode}`} aria-hidden="true">12</span>{ECRAN.legendePeriode}</li>
-        <li><span className={`${s.echantillon} ${s.echFerie}`} aria-hidden="true">12</span>{ECRAN.legendeFerie}</li>
-        <li><span className={`${s.echantillon} ${s.echIndisponible}`} aria-hidden="true">12</span>{ECRAN.legendeIndisponible}</li>
-        {marques?.some((m) => m.teletravail) && <li><span className={`${s.echantillon} ${s.echTeletravail}`} aria-hidden="true">12</span>{ECRAN.legendeTeletravail}</li>}
-        {marques && (["validee", "en_attente", "brouillon"] as const).map((k) => (
-          <li key={k}><span className={`${s.echantillon} ${s[MARQUE[k][2]]}`} aria-hidden="true">12</span>{ECRAN[MARQUE[k][1]]}</li>
-        ))}
-      </ul>
-      <p className={s.legende}>{ECRAN.legende}</p>
+      {legende === "complete" ? (
+        <>
+          <ul className={s.legendeListe} aria-label={ECRAN.legende}>
+            <li><span className={`${s.echantillon} ${s.echAujourdhui}`} aria-hidden="true">12</span>{ECRAN.legendeAujourdhui}</li>
+            <li><span className={`${s.echantillon} ${s.echPeriode}`} aria-hidden="true">12</span>{ECRAN.legendePeriode}</li>
+            <li><span className={`${s.echantillon} ${s.echFerie}`} aria-hidden="true">12</span>{ECRAN.legendeFerie}</li>
+            <li><span className={`${s.echantillon} ${s.echIndisponible}`} aria-hidden="true">12</span>{ECRAN.legendeIndisponible}</li>
+            {marques?.some((m) => m.teletravail) && <li><span className={`${s.echantillon} ${s.echTeletravail}`} aria-hidden="true">12</span>{ECRAN.legendeTeletravail}</li>}
+            {marques && (["validee", "en_attente", "brouillon"] as const).map((k) => (
+              <li key={k}><span className={`${s.echantillon} ${s[MARQUE[k][2]]}`} aria-hidden="true">12</span>{ECRAN[MARQUE[k][1]]}</li>
+            ))}
+          </ul>
+          <p className={s.legende}>{ECRAN.legende}</p>
+        </>
+      ) : marques && marques.length > 0 ? (
+        <ul className={s.legendeListe} aria-label="Absences posées">
+          {marques.some((m) => m.teletravail) && <li><span className={`${s.echantillon} ${s.echTeletravail}`} aria-hidden="true">12</span>{ECRAN.legendeTeletravail}</li>}
+          {(["validee", "en_attente", "brouillon"] as const).filter((k) => marques.some((m) => m.statut === k)).map((k) => (
+            <li key={k}><span className={`${s.echantillon} ${s[MARQUE[k][2]]}`} aria-hidden="true">12</span>{ECRAN[MARQUE[k][1]]}</li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
