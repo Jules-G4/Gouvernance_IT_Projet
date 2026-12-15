@@ -365,7 +365,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
               ) : e.souhaits !== undefined ? <SouhaitsLecture s={e.souhaits} /> : null}
               {e.souhaits !== undefined && e.pistes !== undefined && (
                 <PistesSouhaits
-                  entretienId={e.id} souhait={e.droits.editerEvalue ? sh : (e.souhaits ?? { type: "", horizon: "", poste: "", competences: "", commentaire: "" })} retenues={e.pistes}
+                  entretienId={e.id} souhait={{ ...(e.droits.editerEvalue ? sh : (e.souhaits ?? { type: "", horizon: "", poste: "", competences: "", commentaire: "" })), ...(e.ecartPoste && (e.droits.editerEvalue ? sh.poste : e.souhaits?.poste) === e.souhaits?.poste ? { manquantes: e.ecartPoste } : {}) }} retenues={e.pistes}
                   peutRetenir={(e.droits.editerEvalue || e.droits.editerEvaluateur) && e.vuLe === null} peutSuivre={e.role === "evalue"} apres={charger}
                 />
               )}

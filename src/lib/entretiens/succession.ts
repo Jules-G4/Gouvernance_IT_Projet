@@ -13,6 +13,12 @@ export const MIN_COMMUNES = 1;
 
 const cle = (c: string) => normaliser(c.trim());
 
+/** Compétences du poste que la personne n'a pas (sans casse ni accents), dans l'ordre du poste ; E-03 / Q-ENT-12 : écart qui oriente les pistes. */
+export function competencesManquantes(poste: readonly string[], personne: readonly string[]): string[] {
+  const a = new Set(personne.map(cle));
+  return poste.filter((c) => cle(c) && !a.has(cle(c)));
+}
+
 /** Compétences du poste = union (sans casse ni accents, dans l'ordre d'apparition) des compétences des titulaires et des offres du poste. */
 export function competencesDuPoste(sources: readonly (readonly string[])[]): string[] {
   const vu = new Map<string, string>();

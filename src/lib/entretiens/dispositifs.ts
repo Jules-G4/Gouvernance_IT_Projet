@@ -27,7 +27,7 @@ export const SUIVIS = { a_lancer: "À lancer", en_cours: "En cours", fait: "Fait
 export type SuiviPiste = keyof typeof SUIVIS;
 export const MAX_PISTES = 4;
 
-export interface SouhaitPourPistes { type: string | null; horizon: string | null; poste: string; competences: string; commentaire: string }
+export interface SouhaitPourPistes { type: string | null; horizon: string | null; poste: string; competences: string; commentaire: string; /** Q-ENT-12 : compétences du poste visé que la personne n'a pas (calculées par le serveur) */ manquantes?: readonly string[] }
 export interface Piste { dispositif: Dispositif; pourquoi: string }
 
 const TYPE_LIBELLE: Record<string, string> = {
@@ -52,6 +52,14 @@ export function pistesPourSouhait(s: SouhaitPourPistes): Piste[] {
   const sujet = TYPE_LIBELLE[s.type];
   const choisies = new Map<string, string>();
   const ajoute = (id: string, pourquoi: string) => { if (!choisies.has(id) && PAR_ID.has(id)) choisies.set(id, pourquoi); };
+  // 0. écart de compétences avec le poste visé (Q-ENT-12, D-459) : on oriente d'abord vers ce qui transfère ces compétences
+  const manque = (s.manquantes ?? []).slice(0, 3);
+  if (manque.length > 0 && ["evoluer_metier", "changer_metier", "responsabilites_manageriales", "monter_competences"].includes(s.type)) {
+    const liste = manque.join(", ");
+    ajoute("tutorat", `Il te manque pour le poste visé : ${liste}. Un tutorat avec un titulaire du poste transmet ces compétences.`);
+    ajoute("mission", `Il te manque pour le poste visé : ${liste}. Un projet hors de ton périmètre te permet de les pratiquer.`);
+    ajoute("formation_interne", `Il te manque pour le poste visé : ${liste}. Une formation interne sur ces sujets est à définir avec la RH.`);
+  }
   // 1. mots du souhait (les plus précis d'abord)
   if (contient(texte, "etranger", "international", "expatri", "abroad", "pays")) ajoute("mobilite_internationale", "Tu parles de l'étranger ou de l'international dans ton souhait.");
   if (contient(texte, "anglais", "langue", "allemand", "espagnol", "etranger", "international")) ajoute("langues", "Ton souhait évoque une langue ou l'international.");

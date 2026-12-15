@@ -29,3 +29,23 @@ describe("RG-ENT-55 : pistes selon le souhait", () => {
     expect(dispositifPar("vae")?.nom).toMatch(/VAE/);
   });
 });
+
+describe("RG-ENT-68 : pistes orientées par l'écart de compétences avec le poste visé (Q-ENT-12)", () => {
+  it("compétences manquantes : sans casse ni accents, dans l'ordre du poste", async () => {
+    const { competencesManquantes } = await import("@/lib/entretiens/succession");
+    expect(competencesManquantes(["Négociation", "Reporting", "Excel"], ["negociation", "EXCEL"])).toEqual(["Reporting"]);
+    expect(competencesManquantes(["Excel"], ["excel"])).toEqual([]);
+  });
+  it("évoluer vers un poste avec 2 compétences manquantes : tutorat, mission et formation interne en tête, avec la liste dans le « pourquoi »", () => {
+    const p = pistesPourSouhait({ type: "evoluer_metier", horizon: "1_2_ans", poste: "Responsable logistique", competences: "", commentaire: "", manquantes: ["Négociation", "Reporting"] });
+    expect(p.slice(0, 3).map((x) => x.dispositif.id)).toEqual(["tutorat", "mission", "formation_interne"]);
+    expect(p[0].pourquoi).toContain("Négociation, Reporting");
+    expect(p.length).toBeLessThanOrEqual(4);
+  });
+  it("sans écart, ou pour une mobilité géographique, les pistes restent celles de RG-ENT-55", () => {
+    const sans = pistesPourSouhait({ type: "evoluer_metier", horizon: "1_2_ans", poste: "", competences: "", commentaire: "" });
+    expect(sans.map((x) => x.pourquoi).join(" ")).not.toContain("Il te manque");
+    const geo = pistesPourSouhait({ type: "mobilite_geographique", horizon: null, poste: "", competences: "", commentaire: "", manquantes: ["Excel"] });
+    expect(geo.map((x) => x.pourquoi).join(" ")).not.toContain("Il te manque");
+  });
+});

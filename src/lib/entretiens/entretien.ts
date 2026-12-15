@@ -3,6 +3,7 @@
  * et à la personne évaluée (les siennes). Le rôle est RECALCULÉ ici depuis la base (jamais depuis le navigateur) ; la vue active
  * plafonne les droits (RG-GTA-98). Le potentiel et la case 9-box n'apparaissent JAMAIS ici (C3).
  */
+import { ecartVersPoste } from "./ecart-competences";
 import { admin, echec, idOpaque, ligneDe, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Organisation, type Refus } from "./contexte";
 import { familleDe } from "./familles";
 import { dispositifPar, SUIVIS } from "./dispositifs";
@@ -100,6 +101,8 @@ export interface EntretienVue {
   /** E-01b (RG-ENT-39) : souhaits structurés de la personne évaluée (null si pas encore saisis) et, pour elle seule en saisie, la liste des postes proposés. */
   souhaits?: SouhaitsStructures | null;
   /** E-07 (RG-ENT-67) : préparation du collaborateur par compétence (« à l'aise » / « à développer »), jamais une note ; annuel seulement. Absent si la migration n'est pas appliquée. */
+  /** Q-ENT-12 : compétences du poste visé que la personne évaluée n'a pas (intitulés seulement), pour orienter les pistes. */
+  ecartPoste?: string[];
   autoEval?: { rang: number; competence: string; ressenti: "a_laise" | "a_developper" | null; commentaire: string }[];
   postesProposes?: string[];
   /** E-01c (RG-ENT-58) : point d'étape de mi-année : objectifs de l'annuel SIGNÉ de la personne, avec leur avancement validé (lecture seule). Vide si aucun annuel signé. */
@@ -198,6 +201,8 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
   const sx = await a.from("entretien_souhaits").select("type_souhait, horizon, poste_vise, competences, commentaire").eq("entretien_id", e.id).maybeSingle();
   // Migration des souhaits pas encore appliquée : pas de souhaits structurés, les champs libres existants restent seuls
   if (!sx.error) souhaits = sx.data ? { type: sx.data.type_souhait, horizon: sx.data.horizon, poste: sx.data.poste_vise ?? "", competences: sx.data.competences ?? "", commentaire: sx.data.commentaire ?? "" } : null;
+  let ecartPoste: string[] | undefined;
+  if (souhaits?.poste && d.role !== "lecture") { try { ecartPoste = await ecartVersPoste(e.id_evalue, souhaits.poste); } catch { ecartPoste = undefined; } }
   // E-07 (RG-ENT-67) : la personne évaluée voit et remplit sa préparation dès le brouillon ; l'évaluateur et la RH la lisent seulement quand l'entretien n'est plus un brouillon
   let autoEval: EntretienVue["autoEval"];
   if (type === "annuel" && (evalue || (avant !== "brouillon" && (eval_ || role === "lecture")))) {
@@ -228,7 +233,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
       souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
       evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
-      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(autoEval ? { autoEval } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(autoEval ? { autoEval } : {}), ...(ecartPoste && ecartPoste.length ? { ecartPoste } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
       droits: {
         editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
         commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",

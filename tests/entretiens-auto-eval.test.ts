@@ -77,3 +77,15 @@ describe("Préparation par compétence (RG-ENT-67)", () => {
     expect(r[0]).toMatchObject({ x: false, y: false });
   });
 });
+
+describe("Écart de compétences vers le poste visé (RG-ENT-68)", () => {
+  it("ne renvoie que des intitulés de compétence ; poste inconnu ou vide : pas d'écart", async () => {
+    const { ecartVersPoste } = await import("@/lib/entretiens/ecart-competences");
+    expect(await ecartVersPoste(e.evalue, "")).toBeUndefined();
+    expect(await ecartVersPoste(e.evalue, "Poste qui n'existe pas")).toBeUndefined();
+    const r = await q("select i.poste from collaborateurs i where i.id_collaborateur <> $1 and i.poste is not null limit 1", [e.evalue]).catch(() => []);
+    const poste = (r[0]?.poste as string | undefined) ?? "";
+    const ecart = poste ? await ecartVersPoste(e.evalue, poste) : undefined;
+    if (ecart) for (const c of ecart) expect(typeof c).toBe("string");
+  });
+});
