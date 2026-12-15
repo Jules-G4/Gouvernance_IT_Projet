@@ -28,11 +28,12 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
   const [occupe, setOccupe] = useState(false);
   const [lien, setLien] = useState("");
   const [modeleId, setModeleId] = useState<string>("");
+  const [apercuId, setApercuId] = useState("");
   const [choixGrille, setChoixGrille] = useState(false);
 
   useEffect(() => {
     actionGrille(entretienId).then((r) => {
-      if ("statut" in r && r.statut === "ok") { setG(r.grille); setLien(r.grille.lienVisio ?? ""); setCriteres(r.grille.criteres); setModeleId(r.grille.modeleId ?? ""); setQuestions(r.grille.questions); setSynthese(r.grille.synthese); setAvis(r.grille.recommandation); }
+      if ("statut" in r && r.statut === "ok") { setChoixGrille(false); setApercuId(""); setG(r.grille); setLien(r.grille.lienVisio ?? ""); setCriteres(r.grille.criteres); setModeleId(r.grille.modeleId ?? ""); setQuestions(r.grille.questions); setSynthese(r.grille.synthese); setAvis(r.grille.recommandation); }
       else setMessage({ statut: "erreur", texte: "Oups, la grille n'a pas pu être ouverte." });
     }).catch(() => setMessage({ statut: "erreur", texte: "Oups, la grille n'a pas pu être ouverte. Vérifie ta connexion, puis réessaie." }));
   }, [entretienId]);
@@ -41,11 +42,20 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
   const maj = (i: number, p: Partial<CritereGrille>) => setCriteres((l) => l.map((c, k) => (k === i ? { ...c, ...p } : c)));
 
   /** D-200 : changer de modèle recompose la grille ; les réponses déjà saisies à une question identique sont gardées. */
-  function changerModele(id: string) {
-    const m = g?.modeles.find((x) => x.id === id);
-    if (!m || !g) return;
-    setModeleId(id);
-    setCriteres((actuels) => critereDepuisModele(m.questions, g.competencesOffre, actuels));
+  const modele = choixGrille ? g?.modeles.find((m) => m.id === apercuId) : undefined;
+  const apercu = modele && g ? critereDepuisModele(modele.questions, g.competencesOffre, criteres).map((c) => {
+    if (c.type !== "competence") return c;
+    const ancien = criteres.find((x) => x.type === c.type && x.libelle === c.libelle);
+    return ancien ? { ...c, note: ancien.note } : c;
+  }) : [];
+  const pertes = criteres.filter((c) => (c.note.trim() || c.appreciation) && !apercu.some((x) =>
+    x.libelle === c.libelle && x.note === c.note && x.appreciation === c.appreciation));
+  function appliquerModele() {
+    if (!modele || !modifiable || occupe) return;
+    if (pertes.length && !window.confirm("Ces réponses seront retirées de la grille en cours :\n" + pertes.map((c) => c.libelle).join("\n") + "\nAppliquer ce modèle ?")) return;
+    setCriteres(apercu);
+    setModeleId(modele.id);
+    setChoixGrille(false);
   }
 
   async function enregistrerLien() {
@@ -102,11 +112,22 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
             </section>
             {modifiable && g.modeles.length > 0 && !g.terminee && (
               choixGrille ? (
-                <Selecteur id="grille-modele" libelle="Changer de grille" value={modeleId} onChange={(e) => { changerModele(e.target.value); setChoixGrille(false); }}>
+                <section className={s.blocFiche} aria-label="Aperçu de la grille">
+                <Selecteur id="grille-modele" libelle="Choisir un modèle" value={apercuId} onChange={(e) => setApercuId(e.target.value)}>
                   <option value="">À choisir</option>
                   {g.modeles.map((m) => <option key={m.id} value={m.id}>{m.nom}{m.typeContrat ? ` (${m.typeContrat})` : ""}{m.favori ? " ★" : ""}</option>)}
                 </Selecteur>
-              ) : <div className={s.actions}><Bouton variante="secondaire" compact onClick={() => setChoixGrille(true)}>Changer de grille</Bouton></div>
+                {modele && <>
+                  <p role="status">{apercu.length} critères dans la grille proposée</p>
+                  <ol>{apercu.map((c, i) => <li key={i}>{c.libelle}</li>)}</ol>
+                  {pertes.length > 0 && <p role="alert">Réponses qui seront retirées si tu appliques ce modèle · {pertes.map((c) => c.libelle).join(" · ")}</p>}
+                </>}
+                <div className={s.actions}>
+                  {modele && <Bouton compact enCours={occupe} onClick={appliquerModele}>Appliquer à la grille</Bouton>}
+                  <Bouton variante="secondaire" compact onClick={() => setChoixGrille(false)}>Annuler</Bouton>
+                </div>
+                </section>
+              ) : <div className={s.actions}><Bouton variante="secondaire" compact onClick={() => { setApercuId(modeleId); setChoixGrille(true); }}>Changer de grille</Bouton></div>
             )}
             {questions && <ZoneTexte id="grille-questions" libelle="Questions à poser (préparation)" value={questions} disabled={!modifiable} onChange={(e) => setQuestions(e.target.value)} aide={`${questions.length} / 2 000 caractères`} />}
             {criteres.map((c, i) => (

@@ -66,7 +66,7 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
     { cle: "niveau", titre: "Niveau" },
     { cle: "offre", titre: "Offre d'origine" },
     { cle: "etape", titre: "Étape atteinte" },
-    { cle: "jusqua", titre: "Jusqu'au" },
+    { cle: "jusqua", titre: "Expiration" },
     { cle: "etat", titre: "État", obligatoire: true },
   ];
   const lignes = (liste?.lignes ?? []).map((l) => {
@@ -93,7 +93,7 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
 
   return (
     <div className={s.pile}>
-      <EnTetePage titre="Vivier" sousTitre="Les profils à garder en tête pour de prochaines offres." />
+      <EnTetePage titre="Vivier" sousTitre="Recherche par nom ou compétence, puis sélectionne un profil pour ouvrir sa fiche." />
 
       {indispo && (
         <div className={s.indispo}>
@@ -120,6 +120,7 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
                 noteEtiquette="Une personne doit correspondre à toutes les cases cochées." suggestions sansTextesAide
               />
               <div className={s.tableau} aria-busy={chargement}>
+                {!chargement && !message && lignes.length === 0 && <p role="status">Aucun profil trouvé. Retire un filtre ou essaie une autre compétence.</p>}
                 {lignes.length > 0 && <TableauInteractif legende="Fiches du vivier" colonnes={colonnes} lignes={lignes} masqueesParDefaut={["etape"]} parPage={25} />}
               </div>
             </>

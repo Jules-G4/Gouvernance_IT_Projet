@@ -78,7 +78,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
             { cle: "statut", titre: "Statut" }, { cle: "poste", titre: "Poste" }, { cle: "service", titre: "Service" }, { cle: "contrat", titre: "Contrat" },
             ...(rh ? [{ cle: "manager", titre: "Manager" }] : []), { cle: "date", titre: "Déposée le" }, { cle: "actions", titre: "" },
           ]}
-          vide={{ titre: demandes.length > 0 ? "Aucune demande avec ce statut." : rh ? "Aucune demande pour le moment." : "Tu n'as encore déposé aucune demande.", action: !rh && demandes.length === 0 ? <LienBouton compact variante="principal" href="/recrutement/demandes/nouvelle">Faire une demande</LienBouton> : undefined }}
+          vide={{ titre: demandes.length > 0 ? "Aucune demande avec ce statut pour le moment." : rh ? "Aucune demande pour le moment." : "Tu n'as encore déposé aucune demande.", action: demandes.length > 0 && filtre !== "toutes" ? <Bouton compact variante="secondaire" onClick={() => setFiltre("toutes")}>Voir toutes les demandes ({demandes.length})</Bouton> : !rh && demandes.length === 0 ? <LienBouton compact variante="principal" href="/recrutement/demandes/nouvelle">Faire une demande</LienBouton> : undefined }}
           lignes={visibles.map((d) => ({
             cle: d.id,
             cellules: {
