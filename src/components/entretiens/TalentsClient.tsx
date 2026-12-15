@@ -193,16 +193,14 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
           )}
         </section>
       )}
-      <h3>Talents à fort potentiel</h3>
-      {grille.talents.length ? <p className={c.jetons}>{grille.talents.map((p) => <Jeton key={p.id} p={p} />)}</p> : <p className="vide">Personne pour l&apos;instant.</p>}
       <details className={c.groupeSuivi} open={panneauInitial !== undefined}>
-        <summary><span>Non positionnés</span><span className={c.compteur}>{grille.nonPositionnes.length}</span></summary>
+        <summary><span>Non positionnés</span><span className={c.compteur}>{grille.nonPositionnes.length}</span><span className={c.voirListe}>Voir la liste</span></summary>
         <p className="legende">Il manque l&apos;entretien annuel signé ou le potentiel. Filtre la colonne « Donnée manquante » pour choisir la raison.</p>
         <TableauNonPositionnes grille={grille} lot={lot} basculer={basculer} panneauInitial={panneauInitial} />
       </details>
       {grille.saisie && (
         <details ref={saisieRef} className={c.groupeSuivi}>
-          <summary><span>Saisir le potentiel</span>{nbLot > 0 && <span className={c.compteur}>{nbLot}</span>}</summary>
+          <summary><span>Saisir le potentiel</span>{nbLot > 0 && <span className={c.compteur}>{nbLot}</span>}<span className={c.voirListe}>Ouvrir</span></summary>
           <LotPotentiel lot={lot} noms={noms} onChange={setLot} onFini={() => {}} />
           <p className="legende">Choisis 1 (faible), 2 (moyen) ou 3 (fort), puis clique sur « Enregistrer ».</p>
           <TableauPotentiel saisie={grille.saisie} lot={lot} basculer={basculer} />

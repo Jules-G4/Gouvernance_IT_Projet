@@ -36,6 +36,13 @@ describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
     const h = renderToString(<OngletsEntretiens actif="talents" disponibles={["campagnes", "talents", "mes"]} />);
     for (const l of ["Campagnes", "Talents", "Mes entretiens"]) expect(h).toContain(l);
   });
+  it("D-458 : « Mes évaluations à conduire » masqué à zéro, visible avec compteur sinon, toujours visible quand on est dessus", () => {
+    const dispo = ["campagnes", "formulaires", "a_realiser", "talents", "succession"] as const;
+    expect(renderToString(<OngletsEntretiens actif="campagnes" disponibles={[...dispo]} aConduire={0} />)).not.toContain("Mes évaluations à conduire");
+    const h = renderToString(<OngletsEntretiens actif="campagnes" disponibles={[...dispo]} aConduire={2} />);
+    expect(h).toContain("Mes évaluations à conduire");
+    expect(renderToString(<OngletsEntretiens actif="a_realiser" disponibles={[...dispo]} aConduire={0} />)).toContain("Mes évaluations à conduire");
+  });
   it("menu : une seule entrée « Entretiens et performance » (D-235) pour les trois rôles, sur écran large et sur téléphone", () => {
     for (const role of ["RH_ADMIN", "MANAGER", "COLLABORATEUR"] as const) {
       expect(entreesLaterales(role, 0).filter((e) => e.libelle === "Entretiens et performance")).toHaveLength(1);

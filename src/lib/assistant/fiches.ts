@@ -119,7 +119,7 @@ const FICHE_02 = fiche({
     if (vue === "manager") {
       return { texte: "Ouvre Entretiens, puis choisis l'onglet :", lien: l, lignes: ["« Mon équipe » : toute ta ligne hiérarchique ; le filtre « À faire » montre les entretiens que tu conduis.", "Ton propre entretien : change de vue (Collaborateur) avec le sélecteur en haut à gauche."] };
     }
-    return { texte: "Ouvre Entretiens, puis choisis l'onglet :", lien: l, lignes: ["« Campagnes » : le suivi des campagnes.", "« À réaliser » : les entretiens que tu conduis.", "Ton propre entretien : change de vue (Collaborateur) avec le sélecteur en haut à gauche."] };
+    return { texte: "Ouvre Entretiens, puis choisis l'onglet :", lien: l, lignes: ["« Campagnes » : le suivi des campagnes.", "« Mes évaluations à conduire » (visible seulement s'il y en a) : les entretiens que tu conduis.", "Ton propre entretien : change de vue (Collaborateur) avec le sélecteur en haut à gauche."] };
   },
 });
 

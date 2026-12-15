@@ -1102,3 +1102,10 @@ Aucune règle « Validée » n'est modifiée. Ces 4 questions sont à trancher p
 - **Vers rgpd-securite** : visibilité de l'auto-évaluation (manager seulement, après passage « En cours », exclue de la 9-box) ; N+2 sans accès à la succession.
 - **Vers ux-ui** : libellés « à l'aise / à développer » et message d'aide sous la section 1.
 - **Vers qa-e2e** : les critères Q-ENT-07 (modification refusée) et Q-ENT-08 (N+2 en lecture seule, succession refusée).
+
+### RG-ENT-66 — Onglet « Mes évaluations à conduire » (RH)
+**Statut** : Proposée
+**Validation** : non validée (D-458)
+**Règle** : pour le RH_ADMIN en vue RH, l'ancien onglet « À réaliser » devient « Mes évaluations à conduire » : il liste les entretiens dont la personne connectée est l'évaluatrice (RG-ENT-04) et n'apparaît dans la barre d'onglets que s'il y en a au moins un, avec le nombre en pastille. Quand la RH est sur cet onglet (lien de l'accueil, relance), il reste visible même à zéro. Aucun droit ne change : les contrôles serveur sont ceux d'avant.
+**Rôles concernés** : RH_ADMIN (vue RH). Les managers gardent « Mon équipe », filtre « À faire » (D-439).
+**Critère d'acceptation** : **Étant donné** une RH sans entretien à son nom, **quand** elle ouvre « Entretiens », **alors** la barre affiche Campagnes, Formulaires, Talents, Succession ; **étant donné** 2 entretiens à son nom, **alors** « Mes évaluations à conduire » apparaît avec la pastille 2.

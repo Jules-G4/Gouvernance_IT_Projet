@@ -8,8 +8,8 @@ export default function KitPreparation({ kit, role }: { kit: NonNullable<Entreti
   const p = kit.precedent;
   return (
     <details className={s.kitPrepa}>
-      <summary>{role === "evalue" ? "Prépare ton entretien" : "Fiche de préparation"}</summary>
-      <div className={s.pile}>
+      <summary><span>{role === "evalue" ? "Prépare ton entretien" : "Fiche de préparation"}</span><span className={s.kitOuvrir}>{role === "evalue" ? "4 questions pour t'aider" : "Voir"}</span></summary>
+      <div className={s.kitCorps}>
         {p ? (
           <p>Dernier entretien signé : <strong>{p.campagne}</strong> le {dateFr(p.signeLe.slice(0, 10))}{p.evaluation ? ` · évaluation globale : ${p.evaluation}` : ""}.</p>
         ) : <p className="legende">Pas encore d&apos;entretien précédent.</p>}
@@ -34,8 +34,8 @@ export default function KitPreparation({ kit, role }: { kit: NonNullable<Entreti
         {role === "evaluateur" && kit.competencesPoste.length > 0 && <p>Compétences du poste : {kit.competencesPoste.join(", ")}.</p>}
         {role === "evalue" && (
           <>
-            <h4>4 questions pour préparer ton bilan</h4>
-            <ol>{kit.questions.map((q) => <li key={q}>{q}</li>)}</ol>
+            <h4 className={s.kitTitreQuestions}>{kit.questions.length} questions pour préparer ton bilan</h4>
+            <ol className={s.kitQuestions}>{kit.questions.map((q) => <li key={q}>{q}</li>)}</ol>
           </>
         )}
       </div>

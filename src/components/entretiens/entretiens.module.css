@@ -346,9 +346,19 @@
 .carteEvaluateur { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); border-left: 6px solid var(--jules-attention-texte); }
 
 /* Kit de préparation (E-08) */
-.kitPrepa { padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); }
-.kitPrepa > summary { cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action-doux-texte); }
-.kitPrepa[open] > summary { margin-bottom: var(--jules-esp-3); }
+.kitPrepa { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-left: 4px solid var(--jules-action); border-radius: var(--jules-radius-carte); padding: 0; overflow: hidden; }
+.kitPrepa > summary { display: flex; align-items: center; gap: var(--jules-esp-3); min-height: var(--jules-cible-tactile); padding: var(--jules-esp-2) var(--jules-esp-4); cursor: pointer; list-style: none; font-weight: var(--jules-poids-action); font-size: var(--jules-t-lg); color: var(--jules-action-doux-texte); background: var(--jules-action-doux); }
+.kitPrepa > summary::-webkit-details-marker { display: none; }
+.kitPrepa > summary::after { content: ""; margin-left: auto; width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--jules-action); border-bottom: 2px solid var(--jules-action); transform: rotate(45deg); transition: transform 0.15s; flex: none; }
+.kitPrepa[open] > summary::after { transform: rotate(-135deg); }
+.kitOuvrir { font-weight: 500; font-size: var(--jules-t-sm); color: var(--jules-action); }
+.kitPrepa[open] .kitOuvrir { display: none; }
+.kitCorps { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-4) var(--jules-esp-4); }
+.kitCorps p, .kitCorps h4 { margin: 0; }
+.kitTitreQuestions { font-size: var(--jules-t-base); color: var(--jules-action-doux-texte); margin-top: var(--jules-esp-2) !important; }
+.kitQuestions { list-style: none; counter-reset: q; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.kitQuestions li { counter-increment: q; display: flex; gap: var(--jules-esp-3); align-items: flex-start; padding: var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); font-size: var(--jules-t-md); line-height: 1.45; }
+.kitQuestions li::before { content: counter(q); flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); font-size: var(--jules-t-sm); }
 
 /* E-09 : équité des évaluations (RH seule) */
 .equite { display: flex; flex-direction: column; gap: var(--jules-esp-2); margin-top: var(--jules-esp-4); }
@@ -368,3 +378,12 @@
 /* Titre de la page Campagnes : plus marquant, centré, en tête (retour d'Éloïse 15/12/2026) */
 .enteteCampagnes { display: flex; flex-direction: column; align-items: center; gap: var(--jules-esp-3); text-align: center; padding: var(--jules-esp-5) var(--jules-esp-4); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-carte); border-bottom: 4px solid var(--jules-action); }
 .enteteCampagnes h2 { margin: 0; font-size: var(--jules-t-2xl); line-height: 1.2; letter-spacing: -0.01em; color: var(--jules-action-doux-texte); }
+
+/* Groupes repliables du suivi (Non positionnés, Saisir le potentiel) : on voit tout de suite qu'on peut les ouvrir (retour d'Éloïse 15/12/2026) */
+.groupeSuivi > summary { list-style: none; }
+.groupeSuivi > summary::-webkit-details-marker { display: none; }
+.groupeSuivi > summary::after { content: ""; margin-left: var(--jules-esp-2); width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--jules-action); border-bottom: 2px solid var(--jules-action); transform: rotate(45deg); transition: transform 0.15s; flex: none; }
+.groupeSuivi[open] > summary::after { transform: rotate(-135deg); }
+.groupeSuivi > summary:hover { background: var(--jules-action-doux); }
+.voirListe { margin-left: auto; font-weight: 500; color: var(--jules-action); font-size: var(--jules-t-sm); }
+.groupeSuivi[open] .voirListe { visibility: hidden; }

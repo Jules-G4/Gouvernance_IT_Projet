@@ -11,7 +11,7 @@ const MESSAGE_PROPRE = "Ton propre entretien se consulte en vue Collaborateur. C
 const MESSAGE_INCONNU = "Cet onglet n'existe pas dans ta vue actuelle.";
 
 const ONGLETS: Record<"rh" | "manager" | "collaborateur", string[]> = {
-  rh: ["Campagnes", "À réaliser", "Talents"],
+  rh: ["Campagnes", "Talents"],
   manager: ["À réaliser", "Mon équipe", "Talents"],
   collaborateur: [],
 };

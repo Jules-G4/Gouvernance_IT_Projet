@@ -57,6 +57,8 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
   }
   const onglet = (brut as OngletId | undefined) ?? dispo[0];
   try {
+    // D-458 : nombre d'entretiens à conduire par la RH (onglet masqué à zéro)
+    const aConduire = dispo.includes("a_realiser" as OngletId) ? (await compteursEntretiens(ctx)).aTraiter : undefined;
     let contenu;
     if (onglet === "campagnes") {
       const r = await listeCampagnes(ctx);
@@ -92,14 +94,14 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const relances = await relancesRecues(ctx);
       contenu = (
         <div className={s.pile}>
-          <h2>Entretiens à réaliser</h2>
+          <h2>Mes évaluations à conduire</h2>
           {relances.map((x) => (
             <Banniere key={x.campagne} statut="attention" titre={`Le service RH te relance : ${x.nombre} entretien${x.nombre > 1 ? "s" : ""} en retard`}>
               <p>Campagne « {x.campagne} » : la date de clôture est dépassée. Relance du {dateFr(x.jour)}.</p>
             </Banniere>
           ))}
           {n.aTraiter > 0 && <Banniere statut={n.enRetard > 0 ? "attention" : "info"} titre={`Entretiens à traiter : ${n.aTraiter}`}>{n.enRetard > 0 && <p>{n.enRetard} en retard (date de clôture dépassée).</p>}</Banniere>}
-          <ListeEntretiens lignes={r.lignes} vide="Aucun entretien à réaliser pour l'instant." />
+          <ListeEntretiens lignes={r.lignes} vide="Aucune évaluation à conduire pour l'instant." />
         </div>
       );
     } else if (onglet === "equipe") {
@@ -140,7 +142,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
         </div>
       );
     }
-    return <><EnTetePage titre="Entretiens et performance" /><OngletsEntretiens actif={onglet} disponibles={dispo} />{contenu}</>;
+    return <><EnTetePage titre="Entretiens et performance" /><OngletsEntretiens actif={onglet} disponibles={dispo} aConduire={aConduire} />{contenu}</>;
   } catch {
     return pageErreurRec();
   }
