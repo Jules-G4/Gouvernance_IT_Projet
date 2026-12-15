@@ -62,7 +62,7 @@ export interface Sources {
   /** D-342 (J4) : demandes d'absence à valider (service demandesAValider, valideur ou délégataire) ; `confirmable` faux = à traiter à l'écran. */
   absencesAValider?(): Promise<{ id: string; texte: string; confirmable: boolean }[] | null>;
   /** L3 (D-467) : offres et candidatures du périmètre (kanbanDe, droit relu par offre) et résumé de fiche (ficheCandidat en aperçu). Absent = « pas encore disponible ». */
-  recrutement?: { offres(): Promise<OffreSuivi[] | null>; fiche(carteId: string): Promise<FicheResume | null> };
+  recrutement?: { /** D-472 : postes de référence (RH en vue RH seulement) pour préparer une offre. */ postes?(): Promise<string[] | null>; offres(): Promise<OffreSuivi[] | null>; fiche(carteId: string): Promise<FicheResume | null> };
   /** Plan Jules expert L4/L7 : onboardings en cours avec une tâche à faire ou en retard (RH en vue RH seulement). `tache` = la prochaine tâche cochable depuis Jules après « Confirmer » (null = à traiter à l'écran). */
   onboardingsARelever?(): Promise<{ id: string; texte: string; href: string; tache: { numero: number; libelle: string } | null }[] | null>;
   /** Module C (branché quand ses services existent). Absent = « pas encore disponible ». */
@@ -83,6 +83,8 @@ export interface ContexteAssistant {
   /** Identité, rôle et vue RELUS côté serveur (jamais envoyés par le navigateur). */
   moi: { id: number; profil: ProfilAssistant };
   vue: VueAssistant;
+  /** D-472 : date du jour (AAAA-MM-JJ, Paris) relue côté serveur ; sert à lire les dates écrites dans la phrase. Absent : date du jour du serveur. */
+  dateRef?: string;
   limiteur: { consommer(cle: string, max: number): Promise<boolean> };
   journal: JournalAssistant;
   sources: Sources;

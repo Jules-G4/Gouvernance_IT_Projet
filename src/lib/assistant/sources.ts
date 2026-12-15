@@ -16,7 +16,7 @@ import { listeEntretiens } from "@/lib/entretiens/entretien";
 import { syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { dateFr } from "@/lib/entretiens/regles";
 import { grille9box } from "@/lib/entretiens/talents";
-import { listeOffres } from "@/lib/recrutement/offres";
+import { listeOffres, postesDeReference } from "@/lib/recrutement/offres";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { TACHES } from "@/lib/recrutement/regles";
 import { tachesRecrutement } from "@/lib/recrutement/a-faire";
@@ -156,6 +156,7 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
      * kanbanDe refuse une offre non rattachée au manager. La fiche est lue en aperçu (le repère « non consultée » n'est pas vidé) et réduite à des comptes.
      */
     recrutement: {
+      async postes() { return rec.estRh ? postesDeReference(rec) : null; },
       async offres() {
         if (!rec.estRh && !(rec.moi.profil === "MANAGER" && rec.vue === "manager")) return null;
         const r = await listeOffres(rec);
