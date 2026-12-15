@@ -20,7 +20,11 @@ export interface ReponseAssistant {
 }
 
 /** D-342 : action confirmable (liste fermée) ; `id` = identifiant opaque de la demande, `recap` = ce qui sera fait, relu avant « Confirmer ». */
-export interface ActionJules { type: "valider-absence" | "cocher-tache-onboarding"; id: string; libelle: string; recap: string }
+export interface ActionJules {
+  type: "valider-absence" | "cocher-tache-onboarding" | "deplacer-candidat" | "planifier-entretien"; id: string; libelle: string; recap: string;
+  /** D-473 : phrase avant le récap et phrase de réussite propres à l'action (sinon celles de la validation d'absence). */
+  introduction?: string; reussite?: string;
+}
 
 /**
  * Ce que le SERVEUR autorise le navigateur à garder (D-101) : le code de la question (liste fermée), la question écrite par le serveur, et si c'est une
@@ -38,7 +42,7 @@ export type ReponseTiroir = ReponseAssistant & { memoire: MemoireReponse | null;
 /** L3 (D-467) : carte candidat telle que l'écran la montre (nombres et étape seulement ; jamais note, motif, coordonnées). */
 export interface CarteSuivi { id: string; prenom: string; nom: string; colonne: import("@/lib/recrutement/regles").Colonne; joursEtape: number | null; correspondance: number | null; nonConsultee: boolean; motifAPreciser: boolean }
 /** Offre et ses cartes, dans le périmètre de la personne (RH en vue RH ; manager de l'offre en vue Manager). */
-export interface OffreSuivi { id: string; intitule: string; statut: string; clotureDepassee: boolean; cartes: CarteSuivi[] }
+export interface OffreSuivi { id: string; intitule: string; statut: string; clotureDepassee: boolean; /** Offre publiée que la personne peut modifier (écritures possibles) ; faux = lecture seule. */ ouverte: boolean; cartes: CarteSuivi[] }
 /** Comptes tirés de la fiche candidat (mêmes droits que la fiche) : aucun texte libre, aucune note, aucune coordonnée. */
 export interface FicheResume { cv: boolean; entretiensAVenir: number; entretiensRealises: number; grillesTerminees: number; grillesEnCours: number; criteresNonRemplis: number }
 
