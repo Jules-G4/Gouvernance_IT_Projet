@@ -196,6 +196,25 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       const note = ecran.length ? (actions.length ? " Celles-ci se traitent à l'écran :" : " Elles se traitent à l'écran :") : "";
       return { ...reponse("ok", `Onboardings à suivre : ${l.length}${plus}.${note}`, ecran, lien, MAX_A_FAIRE), ...(actions.length ? { actions } : {}) };
     }
+    case "ARRIVEES_MOIS": {
+      // L4 : dossiers dont l'arrivée tombe dans le mois en cours (RH en vue RH, relu par le service d'onboarding)
+      if (!S.arriveesDuMois) return reponse("ok", MESSAGES.pasEncore);
+      const l = await S.arriveesDuMois();
+      if (!l) return neutre();
+      const lien = { href: "/onboarding", libelle: "Ouvrir l'onboarding" };
+      if (l.length === 0) return reponse("ok", "Aucune arrivée prévue ce mois-ci.", [], lien);
+      const plus = l.length > MAX_A_FAIRE ? ` (${MAX_A_FAIRE} affichées)` : "";
+      return reponse("ok", `Arrivées ce mois-ci : ${l.length}${plus}.`, l.map((x) => x.texte), lien, MAX_A_FAIRE);
+    }
+    case "DELAI_EMBAUCHE": {
+      // L4 : même chiffre que la carte Recrutement du tableau de bord RH (publication → intégré, RG-REC-36), jamais par offre ni par personne
+      if (!S.delaiEmbauche) return reponse("ok", MESSAGES.pasEncore);
+      const d = await S.delaiEmbauche();
+      if (!d) return neutre();
+      const lien = { href: "/people-analytics?onglet=recrutement", libelle: "Ouvrir People analytics" };
+      if (d.jours === null) return reponse("ok", "Pas encore assez d'offres pourvues pour calculer un délai d'embauche moyen.", [], lien);
+      return reponse("ok", `Le délai d'embauche moyen est de ${String(d.jours).replace(".", ",")} jours, de la publication de l'offre à l'intégration, sur ${d.offres} offre${d.offres > 1 ? "s" : ""} pourvue${d.offres > 1 ? "s" : ""}.`, [], lien);
+    }
     case "CANDIDATS_ATTENTE_ENTRETIEN": {
       const k = await S.candidatsEnAttenteEntretien();
       if (!k) return neutre();
@@ -360,7 +379,7 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
   }
   await noter(c, i.code, r.statut);
   // D-270 : « Y aller » vers l'écran de l'étape, seulement si la réponse est « ok » avec lien
-  const CHEMINS: Partial<Record<CodeIntention, CodeChemin>> = { RECRUTEMENT_A_FAIRE: "recrutement", ABSENCES_A_VALIDER: "valider", ONBOARDING_A_FAIRE: "onboarding" };
+  const CHEMINS: Partial<Record<CodeIntention, CodeChemin>> = { RECRUTEMENT_A_FAIRE: "recrutement", ABSENCES_A_VALIDER: "valider", ONBOARDING_A_FAIRE: "onboarding", ARRIVEES_MOIS: "onboarding" };
   const chemin = CHEMINS[i.code];
   return { ...memoireIntention(r, i), ...(chemin && r.statut === "ok" && r.lien ? { chemin } : {}) };
 }

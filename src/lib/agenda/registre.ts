@@ -1,5 +1,5 @@
 /**
- * Registre des fournisseurs de l'agenda commun (lot 1, option D, D-485). Chaque module publie SES événements, déjà filtrés par SES règles de droits ;
+ * Registre des fournisseurs de l'agenda commun (lot 1, option D, D-492). Chaque module publie SES événements, déjà filtrés par SES règles de droits ;
  * l'agenda ne relit jamais les données d'un autre module et n'écrit rien. Une panne d'un fournisseur n'empêche pas les autres (module signalé « indisponible »).
  */
 import { JOURS_FERIES } from "@/lib/absences/calendrier";
@@ -19,7 +19,7 @@ const absences: Fournisseur = async (abs, du, au, equipe) => {
     if (r.statut !== "ok") throw new Error("absences");
     for (const c of r.creneaux) {
       const id = `abs-${c.idCollaborateur}-${c.debut}-${c.fin}`;
-      // D-486 : par défaut, seulement MES absences ; celles des autres (équipe) seulement sur demande « Mon équipe », jamais pour un collaborateur
+      // D-493 : par défaut, seulement MES absences ; celles des autres (équipe) seulement sur demande « Mon équipe », jamais pour un collaborateur
       if (c.fin < du || c.debut > au || vus.has(id) || (c.idCollaborateur !== abs.moi.id && !equipe)) continue;
       vus.set(id, {
         id, module: "absences", debut: c.debut, fin: c.fin,

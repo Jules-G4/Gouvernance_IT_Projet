@@ -1,5 +1,5 @@
 /**
- * Agenda commun (lot 1, D-485, option D) : page à part, ouverte dans une nouvelle fenêtre depuis l'accueil. Lecture seule.
+ * Agenda commun (lot 1, D-492, option D) : page à part, ouverte dans une nouvelle fenêtre depuis l'accueil. Lecture seule.
  * Toute personne connectée y accède ; chaque module publie ses événements selon SES droits (relus côté serveur). Paramètres : vue, date, modules.
  */
 import type { Metadata } from "next";
@@ -19,7 +19,7 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
   const vue = lireVue(p.vue);
   const date = lireDate(p.date, aujourdhui);
   const modules = lireModules(p.modules);
-  // D-487 : c'est la VUE active qui décide (un RH en vue collaborateur n'a pas d'équipe), pas le profil réel
+  // D-494 : c'est la VUE active qui décide (un RH en vue collaborateur n'a pas d'équipe), pas le profil réel
   const peutVoirEquipe = g.ctx.vue !== "collaborateur";
   const equipe = peutVoirEquipe && p.equipe === "1";
   const { du, au } = periode(vue, date);

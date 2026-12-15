@@ -7,10 +7,13 @@ import { dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
 import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { actionEnregistrerCddOffre, actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionAjouterPosteReference, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionEnregistrerCanauxOffre, actionEnregistrerCddOffre, actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionAjouterPosteReference, actionEnregistrerOffre, actionEnregistrerParcoursOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
+import { CANAUX, CANAUX_PAR_DEFAUT, normaliserCanaux } from "@/lib/recrutement/canaux-regles";
+import EditeurParcours from "./EditeurParcours";
+import { PARCOURS_DEFAUT, validerParcours } from "@/lib/recrutement/parcours-regles";
 import ChoixCompetences from "./ChoixCompetences";
 import ChampsCdd, { type ValeursChampsCdd } from "./ChampsCdd";
 import type { CddVue } from "@/lib/recrutement/demandes";
@@ -32,6 +35,11 @@ interface Props {
   questions?: QuestionOffre[];
   /** D-420 : fourchette de salaire brut mensuel (RH, interne). */
   fourchette?: { min: number | null; max: number | null };
+  /** D-490 : canaux de diffusion déjà choisis (modification d'une offre). */
+  canaux?: string[];
+  /** D-491 : parcours d'entretiens de l'offre (modification) et parcours mémorisés par type de contrat. */
+  parcours?: string[] | null;
+  parcoursContrats?: Record<string, string[]>;
   /** D-327, D-422 : motif légal du CDD, saisi dans le formulaire (juste après le type de contrat) et visible pour un CDD seulement. */
   cdd?: CddVue | null;
   /** D-428 : salariés proposables comme « salarié remplacé » (RH : tous les actifs). */
@@ -42,13 +50,17 @@ interface Props {
 /** D-349 : date de clôture proposée (aujourd'hui + 30 jours, heure de Paris), modifiable. */
 const cloturePropose = () => ajouterJours(dateDuJourParis(), 30);
 
-export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null, fourchette, cdd = null, salaries = [] }: Props) {
+export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null, fourchette, cdd = null, salaries = [], canaux = CANAUX_PAR_DEFAUT, parcours = null, parcoursContrats = {} }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
   const [avert, setAvert] = useState<string[]>([]);
   const [occupe, setOccupe] = useState(false);
   const [relu, setRelu] = useState(false);
+  const [canauxChoisis, setCanauxChoisis] = useState<string[]>(normaliserCanaux(canaux)); // D-490 (RG-REC-160)
+  const [etapes, setEtapes] = useState<string[]>(parcours ?? parcoursContrats[offre?.typeContrat ?? ""] ?? [...PARCOURS_DEFAUT]); // D-491 (RG-REC-161)
+  const [etapesModifiees, setEtapesModifiees] = useState(parcours !== null);
+  const [memoParcours, setMemoParcours] = useState(false);
   const [cout, setCout] = useState(""); // D-404 : coût de diffusion saisi à la publication
   const [salMin, setSalMin] = useState(fourchette?.min != null ? String(fourchette.min).replace(".", ",") : ""); // D-420 (RG-REC-151)
   const [salMax, setSalMax] = useState(fourchette?.max != null ? String(fourchette.max).replace(".", ",") : "");
@@ -141,6 +153,18 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       const f = await actionEnregistrerFourchetteOffre(r.id, salMin, salMax).catch(() => null);
       if (!f || !("statut" in f) || f.statut !== "ok") { setOccupe(false); setGlobal("L'offre est enregistrée, mais la fourchette de salaire ne l'est pas : saisis des montants bruts mensuels en euros (le minimum ne dépasse pas le maximum), puis réessaie."); setErreurs({ salaireMin: " " }); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
     }
+    // D-491 : parcours d'entretiens (jumelé au type de contrat si demandé) ; erreur de saisie : la personne reste sur le formulaire
+    {
+      const v = validerParcours(etapes);
+      if (!v.ok) { setOccupe(false); setErreurs({ parcours: "Définis de 1 à 5 entretiens nommés, sans doublon." }); setGlobal("L'offre est enregistrée, mais le parcours d'entretiens est à corriger."); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
+      const c = await actionEnregistrerParcoursOffre(r.id, v.etapes, memoParcours).catch(() => null);
+      if (!c || !("statut" in c) || c.statut !== "ok") { setOccupe(false); setGlobal(c && "statut" in c && c.statut === "echec" ? c.message : "L'offre est enregistrée, mais le parcours d'entretiens ne l'est pas : réessaie."); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
+    }
+    // D-490 : canaux de diffusion (information de suivi) ; en cas d'échec, l'offre est enregistrée et les canaux se corrigent depuis « Modifier »
+    {
+      const c = await actionEnregistrerCanauxOffre(r.id, canauxChoisis).catch(() => null);
+      if (!c || !("statut" in c) || c.statut !== "ok") { setOccupe(false); setGlobal("L'offre est enregistrée, mais les canaux de diffusion ne le sont pas : réessaie."); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
+    }
     // D-404 : coût de diffusion saisi au moment de publier (facultatif) ; en cas d'échec, l'offre est publiée et le coût se renseigne depuis sa page
     if (publier && cout.trim()) {
       const c = await actionEnregistrerCoutOffre(r.id, cout).catch(() => null);
@@ -189,7 +213,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         <Selecteur id="service" libelle="Service" value={v.codeService} onChange={(e) => maj("codeService", e.target.value)} erreur={erreurs.codeService}>
           <option value="">À choisir</option>{CODES_SERVICE.map((c) => <option key={c} value={c}>{DOMAINES.find((d) => d.code === c)?.libelle ? `${DOMAINES.find((d) => d.code === c)!.libelle} (${c})` : c}</option>)}
         </Selecteur>
-        <Selecteur id="contrat" libelle="Type de contrat" value={v.typeContrat} onChange={(e) => maj("typeContrat", e.target.value)} erreur={erreurs.typeContrat}>
+        <Selecteur id="contrat" libelle="Type de contrat" value={v.typeContrat} onChange={(e) => { maj("typeContrat", e.target.value); if (!etapesModifiees) setEtapes(parcoursContrats[e.target.value] ?? [...PARCOURS_DEFAUT]); }} erreur={erreurs.typeContrat}>
           <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
         </Selecteur>
         <Selecteur id="niveau" libelle="Niveau de classification cible" value={v.niveau} onChange={(e) => maj("niveau", e.target.value)} erreur={erreurs.niveau}>
@@ -224,6 +248,19 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           {erreurRelu && <MessageErreurChamp id="relu-erreur">Pour publier, coche d'abord cette case : les textes de l'offre seront lisibles par tout le monde.</MessageErreurChamp>}
         </div>
       )}
+      {/* D-491 (RG-REC-161) : parcours d'entretiens, selon le type de contrat */}
+      <section className={s.blocFiche} aria-labelledby="h-parcours">
+        <h2 id="h-parcours">Entretiens</h2>
+        <EditeurParcours etapes={etapes} onChange={(e) => { setEtapes(e); setEtapesModifiees(true); }} memoriser={memoParcours} onMemoriser={setMemoParcours} typeContrat={v.typeContrat} erreur={erreurs.parcours} />
+      </section>
+      {/* D-490 (RG-REC-160) : canaux sous « Diffusion » ; le site carrière est toujours coché */}
+      <fieldset className={s.blocFiche} aria-labelledby="h-canaux">
+        <legend id="h-canaux"><h2>Diffusion : canaux</h2></legend>
+        <p className="legende">Le site carrière est toujours inclus. Les autres canaux servent au suivi (aucun envoi automatique) et aux statistiques.</p>
+        {CANAUX.map((c) => (
+          <Choix key={c.code} checked={canauxChoisis.includes(c.code)} disabled={c.code === "site_carriere"} onChange={(e) => setCanauxChoisis((x) => normaliserCanaux(e.target.checked ? [...x, c.code] : x.filter((y) => y !== c.code)))}>{c.libelle}</Choix>
+        ))}
+      </fieldset>
       {(!offre || offre.statut === "brouillon") && (
         <Champ id="cout-diffusion" libelle="Coût de diffusion, à renseigner si tu diffuses sur des canaux payants (facultatif)" aide="Montant HT total en euros (annonces, cabinet…). Pris en compte à la publication ; modifiable ensuite sur la page de l'offre." inputMode="decimal" value={cout} onChange={(e) => setCout(e.target.value)} />
       )}

@@ -1,4 +1,4 @@
-/* Agenda commun (lot 1, D-485). Mois : grille ≥ 48 em ; en dessous, la liste par jour prend le relais. */
+/* Agenda commun (lot 1, D-492). Mois : grille ≥ 48 em ; en dessous, la liste par jour prend le relais. */
 .page { display: flex; flex-direction: column; gap: 16px; }
 .entetePeriode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .periode { margin: 0; font-size: var(--jules-t-xl); line-height: 1.2; text-transform: capitalize; }

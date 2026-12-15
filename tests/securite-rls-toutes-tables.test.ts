@@ -95,6 +95,7 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "rec_cooptations",
   "rec_liens_creneaux",
   "rec_relances_pieces",
+  "parcours_contrat", // D-491 : parcours d'entretiens mémorisés par type de contrat, lus et écrits par le serveur seulement
   "references_externes",
   "regularisations_rh",
   "reponses_candidature",
