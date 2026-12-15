@@ -5281,3 +5281,93 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 119 : Relance du lendemain, vérification du déploiement, aperçus Vercel
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Relancer le chantier après la coupure, vérifier le déploiement et comprendre pourquoi le dernier déploiement Vercel affiché ne montre pas les modifications du module C.
+
+**Prompt initial** : « on est le lendemain tu peux relancer » · « vérifie si le déploiement est passé » · « pourquoi quand je clique sur le dernier déploiement je ne vois pas mes modications, c'est elui d'elsa mais nos modif doivent se croiser ? » (avec capture Vercel)
+
+**Résultat brut** : Déploiement manuel du commit 46cd947 (décision D-457 : questions Q-ENT-07 à 10 tranchées A) passé READY. Explication : chaque déploiement correspond à une branch, et la branch d'Elsa (ux/navigation-globale) ne contient pas le module C. Essai de fusion des deux branches dans un worktree temporaire (supprimé) : fusion automatique sans conflit.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 120 : Retours visuels : boutons de campagne, titre, saisie du potentiel, plan de succession
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Corriger l'affichage des cartes de campagne, du titre de section, de la saisie du potentiel et du plan de succession d'après des captures.
+
+**Prompt initial** : « modifier reconduire et l'autre bouton je l'ai veux vraiment sur le coter visuel courleur différente » (capture) · « le titre campagne et entretien plus marquant centrer visuel en tête » (capture) · « ça on doit pouvoir le dérouleer » (capture Saisie du potentiel) · « enlève le commentaire en petit » (capture plan de succession) · « c'ets des postes présent dans la boite ? » (capture liste des postes)
+
+**Résultat brut** : Boutons Modifier (ambre), Reconduire (vert) et Voir le suivi (indigo) ; titre « Campagnes d'entretiens » dans un bandeau centré (commit 7efc5a3) ; saisie du potentiel repliable et légende de la succession retirée (875c6c1) ; postes clés suggérés à titulaire unique, listés en tête de la liste des postes (c6973f2, RG-ENT-65, D-456).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 121 : Onglet « À réaliser » de la RH, doublon dans Talents, kit de préparation
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire revoir l'onglet « À réaliser » côté RH, supprimer le doublon dans Talents et redessiner le kit « Prépare ton entretien ».
+
+**Prompt initial** : « dans quel situation la rh vas réaliser des entretiens » (2 captures) · « sois plus visuel et compréhensibe dans le déroulement » · « l'onglet est pas explicite sois il n'est pas utile sois il est a repenser » · « Option A, masque l'onglet quand il est vide » · « la je trouve dans talents c'est répétion avec ce qui est en bas de plus je trouve ça pas beau et c'est pas évident qu'on peut ouvrir la liste des collaborateurs » (capture) · « c'ets laid refais » (capture « Prépare ton entretien »)
+
+**Résultat brut** : Onglet renommé « Mes évaluations à conduire » et masqué à zéro pour la RH (RG-ENT-66, D-458) ; bloc « Talents à fort potentiel » supprimé et listes repliables avec « Voir la liste » ; kit de préparation redessiné en cartes numérotées (commit 9217272).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 122 : Outils d'évolution, fausses formations, tutorat et départs : cadrage
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Cadrer avec le skill rh-metier la présentation des dispositifs d'évolution, les formations fictives, la mise en relation de salariés et l'anticipation des départs.
+
+**Prompt initial** : « mais ducoup on a mis en place les outils ? c'est quoi le CDC » (capture section 4 souhaits) · « juste question en plus on propose des outils a utiliser pour qu'il puisse evoluer vers leurs souhait est ce qu'on creer des outils fictifs vraiment existant ou c'est trop pousser » · « faut réfléchir avec skil RH mais si on leurs donne accès a des outils possibles SELON ce qu'ils veulent faire il faut creer un onglets en plus, ou, de quel manière comment on fait pour que ce soit clair et pas brouillon avec les outils possibles en vracs, si on creer des fausses formations pour faire lien aussi, ect c'est chantier pour convrir tous les choix d'envie d'évolution, même mettre en lien des salariés si le salariés veut évoluer vers un postes et qu'on veut metter en place tu tutorat. autre question est-ce qu'on prévois les départ ?» · « oui mais ça alourdie pas l'entretien ? réfléchis plus » · « donc on réponds pas au besoin de monter en compétences on le combles juste par cpf ect.. » · « on garde en tête alors » · « Pour anticipé le transfert en compétences » · « tu me dis si on fait du hors sujet n'hésite pas » · « Pour moi c'est une continuité pas un hors sujet genre me dire on se fait chier a faire un entretien NICKEL et que y'a pas de suite c'est bizarre mais oui je vois »
+
+**Résultat brut** : Questions Q-ENT-11 à 14 instruites dans docs/regles/module-c-entretiens.md (commit dcfdb6e) ; cadrage consigné en D-459 : tutorat (Q-ENT-13) et départs (Q-ENT-14) gardés « en tête » pour après la recette, avant le gel du 10/01/2027 si le temps le permet.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 123 : Pistes repliées, auto-évaluation, phrase d'aide, pistes par écart de compétences
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire réaliser la suite légère de l'entretien (pistes repliées, auto-évaluation, aide sur le type de campagne, pistes liées à l'écart de compétences) et faire corriger les tests de menu.
+
+**Prompt initial** : « oui vas-y commence par les pistes repliées » · « vas-y avec l'auto-évaluation » · « vas-y avec la phrase d'aide du type de campagne » · « ceux la [parcours / mi-année] … tu a creer les formulaires pour » · « on attaque ça » · « ok très bien » · « oui le libéllé a changer prends le en compte et relance » · « arrete de me demander les questions au prof je te le demanderai moi on essaye de boucler un max de choses aujourd'hui » · « n'écrase jamais ce qu'on font les filles »
+
+**Résultat brut** : Pistes repliées (cba3ad4, D-459) ; auto-évaluation par compétence (cd37717, RG-ENT-67, D-460, migration 190 appliquée en prod) ; phrase d'aide du type de campagne (2b1b935) ; pistes selon l'écart de compétences (cb06a7f, RG-ENT-68, D-461) ; 2 tests de menu alignés sur le nouveau libellé (2b9c551). Vérification du diff avec main : aucun fichier des autres modules modifié hors exceptions minimales signalées. 8 tests d'accueil en échec déjà présents sur main, non corrigés.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
