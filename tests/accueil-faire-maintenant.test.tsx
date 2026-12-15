@@ -7,7 +7,6 @@ import { renderToString as rendre } from "react-dom/server";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/" }));
-import CarteFaireMaintenant from "@/components/accueil/CarteFaireMaintenant";
 import { composerCarte, MAX_LIGNES_FAIRE, ordonner, sourceOk, sourcePanne, type LigneFaire } from "@/lib/accueil-faire-maintenant";
 
 const rendu = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "");
@@ -50,9 +49,6 @@ describe("Carte « Mes tâches » : ordre et plafond", () => {
 describe("Carte « Mes tâches » : états", () => {
   it("RG-GTA-137 : tout est lu et vide : « Tout est à jour. »", () => {
     expect(composerCarte([sourceOk(), sourceOk()])).toEqual({ etat: "a_jour" });
-    const h = rendu(<CarteFaireMaintenant carte={{ etat: "a_jour" }} />);
-    expect(h).toContain("À faire");
-    expect(h).toContain("Tout est à jour.");
   });
   it("une source en panne n'efface pas les autres", () => {
     const c = composerCarte([sourcePanne, sourceOk([l("a", 1)])]);
@@ -61,26 +57,12 @@ describe("Carte « Mes tâches » : états", () => {
   it("une source en panne et rien d'autre : jamais « Tout est à jour. », mais « Ce bloc n'a pas pu être chargé »", () => {
     const c = composerCarte([sourcePanne, sourceOk()]);
     expect(c).toEqual({ etat: "panne" });
-    const h = rendu(<CarteFaireMaintenant carte={c} />);
-    expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé");
-    expect(h).toContain("Réessayer");
-    expect(h).not.toContain("Tout est à jour");
   });
   it("toutes les sources en panne : même message, jamais un faux « Tout est à jour. »", () => {
     expect(composerCarte([sourcePanne, sourcePanne])).toEqual({ etat: "panne" });
   });
   it("aucune source : « Tout est à jour. » (rien à lire, rien en panne)", () => {
     expect(composerCarte([])).toEqual({ etat: "a_jour" });
-  });
-  it("accessibilité : région nommée par son titre, liste de lignes, un seul lien par ligne, retard annoncé par un mot", () => {
-    const h = rendu(<CarteFaireMaintenant carte={{ etat: "lignes", lignes: [l("a", 1, { attention: true }), l("b", 2)] }} />);
-    expect(h).toContain('aria-labelledby="titre-faire-maintenant"');
-    expect(h).toContain('id="titre-faire-maintenant"');
-    expect(h).toContain("<ul");
-    expect(h.match(/<li/g)).toHaveLength(2);
-    for (const li of h.split("<li").slice(1)) expect(li.split("</li>")[0].match(/<a /g)).toHaveLength(1);
-    expect(h).toContain("Attention : ");
-    expect(h).toContain("Texte a.");
   });
 });
 
@@ -103,38 +85,14 @@ describe("D-141 : tâches du rôle et case « C'est fait » (RG-GTA-150 à 152)"
     r = appliquerMasques([l("candidatures-nouveau", 2)], masques);
     expect(r.visibles).toEqual([]); // 3 → 2 : rien de nouveau
   });
-  it("RG-GTA-150 : chaque ligne a une case « C'est fait » nommée ; les tâches masquées sont annoncées avec « Tout réafficher »", () => {
-    const ligne = { id: "candidatures-nouveau", ordre: 1, nombre: 2, texte: "2 candidatures attendent.", lien: { href: "/recrutement", libelle: "Voir" } };
-    const h = rendu(<CarteFaireMaintenant carte={{ etat: "lignes", lignes: [ligne], masquees: 1 }} />);
-    expect(h).toContain('type="checkbox"');
-    expect(h).toContain("C&#x27;est fait : masquer « 2 candidatures attendent. »");
-    expect(h).toContain("1 tâche masquée. Elles reviennent dès qu&#x27;il y a du nouveau.");
-    expect(h).toContain("Tout réafficher");
-    expect(rendu(<CarteFaireMaintenant carte={{ etat: "a_jour", masquees: 2 }} />)).toContain("2 tâches masquées");
-  });
-  it("D-146 : un seul affichage, par onglet (plus de bascule)", () => {
-    const ligne = { id: "x", ordre: 1, texte: "T.", lien: { href: "/absences", libelle: "Voir" } };
-    const h = rendu(<CarteFaireMaintenant carte={{ etat: "lignes", lignes: [ligne] }} />);
-    expect(h).toContain("Absences (1)");
-    expect(h).not.toMatch(/Par tâche|Par onglet|Par urgence|Par thème/);
-  });
 });
 
-describe("ANO-CF-02 et ANO-CF-03 : message d'erreur de la carte et lignes au-delà du plafond", () => {
-  it("RG-GTA-137 : la carte en panne dit exactement « Ce bloc n'a pas pu être chargé. Recharge la page. », sans autre phrase", () => {
-    const h = rendu(<CarteFaireMaintenant carte={{ etat: "panne" }} />);
-    expect(h).toContain("Ce bloc n&#x27;a pas pu être chargé. Recharge la page.</p>");
-    expect(h).not.toContain("Aucune décision");
-  });
+describe("ANO-CF-02 et ANO-CF-03 : lignes au-delà du plafond", () => {
   it("RG-GTA-137 (v2) : 7 lignes pleines donnent 5 lignes puis « et 2 autres » en lien vers la liste complète (D-358) ; 6 lignes donnent « et 1 autre »", () => {
     const sept = composerCarte([sourceOk(["a", "b", "c", "d", "e", "f", "g"].map((x, i) => l(x, i + 1)))]);
     expect(sept).toMatchObject({ autres: 2 });
-    const h = rendu(<CarteFaireMaintenant carte={sept} />);
-    expect(h).toContain(">et 2 autres : tout voir</a></p>");
-    expect((h.match(/<a /g) ?? []).length).toBe(6); // 5 lignes + le lien « et n autres »
     const six = composerCarte([sourceOk(["a", "b", "c", "d", "e", "f"].map((x, i) => l(x, i + 1)))]);
     expect(six).toMatchObject({ autres: 1 });
-    expect(rendu(<CarteFaireMaintenant carte={six} />)).toContain(">et 1 autre : tout voir</a></p>");
     expect(composerCarte([sourceOk(["a", "b", "c", "d", "e"].map((x, i) => l(x, i + 1)))])).not.toHaveProperty("autres");
   });
 });

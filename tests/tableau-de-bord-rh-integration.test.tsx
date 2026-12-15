@@ -61,7 +61,7 @@ describe("RG-TBRH-01 : le bloc n'existe que pour un RH_ADMIN en Vue RH", () => {
     expect(pa).toContain("if (!g.ctx.estRh) return <AccesRefuse />");
     expect(page).not.toContain("<RappelEntretiens");
     const accueil = readFileSync("src/components/accueil/AccueilCopilote.tsx", "utf8");
-    expect(accueil.indexOf("<CarteFaireMaintenant")).toBeLessThan(accueil.indexOf("{p.contexte"));
+    expect(accueil).not.toContain("<CarteFaireMaintenant");
   });
 });
 

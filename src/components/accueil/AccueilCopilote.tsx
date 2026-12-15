@@ -1,18 +1,19 @@
 /**
  * Mise en page de l'accueil « copilote » (D-094, D-095) pour les trois vues. Composant de présentation : toutes les données
- * (carte « À faire maintenant », solde, questions du rôle) arrivent déjà lues et contrôlées par la page ; rien n'est lu ici.
+ * (carte chargée pour la phrase de Jules, solde, questions du rôle) arrivent déjà lues et contrôlées par la page ; rien n'est lu ici.
  * Ordre (identique pour les trois rôles, section 1 de la spécification) :
- * barre fine, bandeau « Bonjour », « Comment puis-je t'aider ? », « À faire maintenant », puis cartes de contexte (l'agenda n'est plus affiché : voir docs/produit/roadmap.md), pied.
+ * barre fine, bandeau « Bonjour », « Comment puis-je t'aider ? », puis cartes de contexte (l'agenda n'est plus affiché : voir docs/produit/roadmap.md), pied.
  * L'ordre du DOM est l'ordre visuel : l'ordre de focus au clavier le suit.
  * D-141 : plus de lien « Revoir la visite » (la visite s'ouvre seule à la première connexion) ; la progression « Où tu en es » est retirée
- * des pages (la propriété reste pour compatibilité, plus aucun appelant ne la donne).
+
+ * Le bloc « À faire » (carte, rappels, « Masquer », « Tout réafficher ») est supprimé de l'accueil (D-4xx) ; la cloche « À faire » du header reste.
+ * Des pages (la propriété reste pour compatibilité, plus aucun appelant ne la donne).
  */
 import type { ReactNode } from "react";
 import BandeauJules from "./BandeauJules";
 import BlocAide from "./BlocAide";
-import CarteFaireMaintenant from "./CarteFaireMaintenant";
 import VisiteGuidee from "./VisiteGuidee";
-import { cartesVisite, etatDuJour, introJules, phraseJules, poseAccueil, toutEstFait, type VueAccueil } from "@/lib/accueil-phrases";
+import { cartesVisite, introJules, phraseJules, poseAccueil, toutEstFait, type VueAccueil } from "@/lib/accueil-phrases";
 import type { CarteFaire } from "@/lib/accueil-faire-maintenant";
 import st from "./accueil.module.css";
 
@@ -43,7 +44,6 @@ export interface PropsAccueilCopilote {
 }
 
 export default function AccueilCopilote(p: PropsAccueilCopilote) {
-  const etat = etatDuJour(p.carte);
   return (
     <div className={st.accueil}>
       {p.barre}
@@ -56,7 +56,7 @@ export default function AccueilCopilote(p: PropsAccueilCopilote) {
       <BlocAide questions={p.questions} />
       {p.sousAide}
       {p.avant}
-      {p.carte ? <CarteFaireMaintenant carte={p.carte} etat={etat} progression={p.progression} /> : p.progression ? <div className={st.contexteBloc}>{p.progression}</div> : null}
+      {p.progression && <div className={st.contexteBloc}>{p.progression}</div>}
       {p.contexte && <div className={st.contexteBloc}>{p.contexte}</div>}
       {p.signature}
       <VisiteGuidee cartes={cartesVisite(p.vue, p.questions)} />

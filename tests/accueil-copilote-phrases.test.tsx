@@ -13,7 +13,6 @@ const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "")
 
 import BandeauJules from "@/components/accueil/BandeauJules";
 import BlocAide from "@/components/accueil/BlocAide";
-import EtatDuJour from "@/components/accueil/EtatDuJour";
 import VisiteGuidee from "@/components/accueil/VisiteGuidee";
 import {
   actionsAide, cartesVisite, etatDuJour, heureParis, introJules, jourDeAnnee, phraseEtape, phraseJules, phraseSignes, poseAccueil, toutEstFait, varianteDuJour,
@@ -123,26 +122,6 @@ describe("État du jour (section 3) : le nombre égale le total des lignes, y co
     expect(etatDuJour({ etat: "panne" })).toEqual({ genre: "panne" });
     expect(etatDuJour(composerCarte([sourcePanne]))).toEqual({ genre: "panne" });
     expect(etatDuJour(null)).toBeNull();
-  });
-  const html = (c: CarteFaire | null) => renderToString(<EtatDuJour etat={etatDuJour(c)} />);
-  it("rendu : région role=status, icône + mot, singulier et pluriel", () => {
-    expect(html(aJour)).toContain('role="status"');
-    expect(html(aJour)).toContain("Tout est à jour");
-    expect(html(composerCarte([lignes(1)]))).toContain("1 tâche t&#x27;attend");
-    expect(html(composerCarte([lignes(7)]))).toContain("7 tâches t&#x27;attendent");
-    expect(html(composerCarte([lignes(1)]))).toContain("<svg"); // icône ET mot : jamais la couleur seule
-    expect(html(carte(sourceOk(lignesEntretiensGestion(e({ aTraiter: 2, enRetard: 1 }), 2))))).toContain("dont 1 en retard");
-  });
-  it("rendu en panne : message honnête, lien « Réessayer », aucun « Tout est à jour »", () => {
-    const h = html({ etat: "panne" });
-    expect(h).toContain("Je n&#x27;arrive pas à tout lire pour l&#x27;instant.");
-    expect(h).toContain("Réessayer");
-    expect(h).not.toContain("Tout est à jour");
-  });
-  it("rendu sans carte : conteneur de statut vide et masqué, aucune affirmation", () => {
-    const h = html(null);
-    expect(h).toContain("hidden");
-    expect(h).not.toContain("Tout est à jour");
   });
 });
 

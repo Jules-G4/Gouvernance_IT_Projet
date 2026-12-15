@@ -39,7 +39,6 @@ import {
   lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
   type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
-import CarteFaireMaintenant from "./CarteFaireMaintenant";
 
 /** Lit une source ; toute erreur devient une panne de CETTE source seulement. */
 async function proteger(f: () => Promise<SourceFaire>): Promise<SourceFaire> {
@@ -244,9 +243,4 @@ export async function chargerCarte(demandes?: SourceFaire, tout = false, avecNot
     if (perimes.length) await effacerMasques(l.moiId, l.vue, perimes).catch(() => false);
   }
   return composerCarte(l.sources, masques, aujourdhui, tout);
-}
-
-export default async function AFaireMaintenant({ demandes }: { demandes?: SourceFaire } = {}) {
-  const carte = await chargerCarte(demandes);
-  return carte && <CarteFaireMaintenant carte={carte} />;
 }

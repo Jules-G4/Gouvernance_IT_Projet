@@ -41,7 +41,6 @@ describe("R9 : plus de caractère décoratif à la place d'une icône sur les é
     "src/app/(app)/absences/MesAbsencesClient.tsx",
     "src/app/(app)/absences/nouvelle/FormulairePose.tsx",
     "src/components/absences/Calendrier.tsx",
-    "src/components/accueil/CarteFaireMaintenant.tsx",
     "src/components/ui/TableauInteractif.tsx",
   ])("%s", (f) => {
     expect(lire(f)).not.toMatch(/[◄▸⚠‹›▲▼↕↺]/);
@@ -79,7 +78,6 @@ describe("Exception unique documentée : la barre de Jules est en pilule", () =>
 describe("Accueil : « Où tu en es » a la même typographie que « À faire » (retour d'Elsa)", () => {
   const a = lire("src/components/accueil/accueil.module.css");
   it("les deux titres portent la classe commune titreGroupe, définie une seule fois", () => {
-    expect(lire("src/components/accueil/CarteFaireMaintenant.tsx")).toMatch(/<h3 id=\{id\} className=\{st\.titreGroupe\}>/);
     expect((a.match(/\.titreGroupe \{/g) ?? []).length).toBe(1);
   });
   it("la classe fixe taille, graisse, interlignage, couleur et marge ; aucune règle ne les redéfinit sur .progression h3 ni .tacheGroupe h3", () => {
@@ -132,7 +130,5 @@ describe("Blocs vides compacts (retour d'Elsa, D-099)", () => {
     expect(t).toMatch(/\.carteVide \{[^}]*padding: var\(--jules-esp-3\) var\(--jules-esp-4\)/);
     const carte = lire("src/components/tableau-de-bord-rh/CarteTbrh.tsx");
     expect(carte).toContain("st.carteVide");
-    const faire = lire("src/components/accueil/CarteFaireMaintenant.tsx");
-    expect(faire).toContain("st.tacheGroupeVide");
   });
 });
