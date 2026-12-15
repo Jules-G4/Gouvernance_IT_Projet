@@ -1,4 +1,10 @@
 import type { NextConfig } from "next";
+import { construireCsp, HSTS, PERMISSIONS_POLICY } from "./src/lib/csp";
+
+// SEC-12 (D-465) : politique de sécurité du contenu ; CSP_REPORT_ONLY=1 la passe en observation seule (sans blocage) en cas de souci en production.
+const CLE_CSP = process.env.CSP_REPORT_ONLY === "1" ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
+const dev = process.env.NODE_ENV !== "production";
+const csp = (cadre: "none" | "self" = "none") => ({ key: CLE_CSP, value: construireCsp({ cadre, dev }) });
 
 const config: NextConfig = {
   // Import (1 Mo, RG-GTA-38), CV de candidat (2 Mo, RG-REC-18) et justificatifs d'arrivée (5 Mo, RG-REC-112) : marge pour que notre propre
@@ -21,12 +27,15 @@ const config: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "same-origin" },
+          { key: "Strict-Transport-Security", value: HSTS },
+          { key: "Permissions-Policy", value: PERMISSIONS_POLICY },
+          csp(),
         ],
       },
       // Point 16 : illustrations publiques de Jules (aucune donnée personnelle) gardées en cache, contrairement aux pages
       { source: "/jules/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
       // D-174 : seul l'aperçu d'un CV peut être affiché dans une page de l'application (sur-couche) ; le reste reste en DENY
-      { source: "/recrutement/cv/:id", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
+      { source: "/recrutement/cv/:id", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }, csp("self")] },
       // D-303 (RG-REC-136) : lien de créneaux : même protection que l'activation (jeton dans l'adresse)
       {
         source: "/creneaux/:path*",
@@ -48,7 +57,7 @@ const config: NextConfig = {
         source: "/carrieres/:path*",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          csp(),
           { key: "Cache-Control", value: "no-store, max-age=0" },
         ],
       },
