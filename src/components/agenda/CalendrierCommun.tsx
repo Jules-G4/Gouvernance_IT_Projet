@@ -3,7 +3,9 @@
  * Un événement porte toujours un mot (module) : jamais la couleur seule. Les événements arrivent déjà filtrés par les droits de chaque module.
  */
 import Link from "next/link";
-import { Badge, Banniere, Carte, EtatVide } from "@/components/ui/base";
+import { Badge, Banniere, Carte, EtatVide, LienBouton } from "@/components/ui/base";
+import { classeBouton } from "@/components/ui/bouton-classes";
+import { Icone } from "@/components/ui/Icone";
 import { evenementsDuJour, jourLong, LIBELLE_MODULE, libellePeriode, lienAgenda, MODULES, navigation, periode, type EvenementAgenda, type ModuleAgenda, type VueAgenda } from "@/lib/agenda/regles";
 import s from "./agenda.module.css";
 
@@ -30,12 +32,20 @@ export default function CalendrierCommun({ vue, date, modules, equipe, peutVoirE
   const avecEvenements = jours.filter((j) => evenementsDuJour(evenements, j).length > 0 && (vue === "semaine" || j.startsWith(mois)));
   return (
     <div className={s.page}>
-      <nav className={s.barre} aria-label="Période affichée">
-        {nav.precedent ? <Link href={lienAgenda(vue, nav.precedent, modules, equipe)} rel="prev">Précédent</Link> : <span aria-disabled="true">Précédent</span>}
-        <Link href={lienAgenda(vue, aujourdhui, modules, equipe)}>Aujourd&apos;hui</Link>
-        {nav.suivant ? <Link href={lienAgenda(vue, nav.suivant, modules, equipe)} rel="next">Suivant</Link> : <span aria-disabled="true">Suivant</span>}
+      <div className={s.entetePeriode}>
         <h2 className={s.periode} aria-live="polite">{libellePeriode(vue, date)}</h2>
-        <Link href={lienAgenda(autre, date, modules, equipe)}>{autre === "mois" ? "Vue mois" : "Vue semaine"}</Link>
+        <LienBouton href={lienAgenda(autre, date, modules, equipe)} variante="discret" compact>{autre === "mois" ? "Vue mois" : "Vue semaine"}</LienBouton>
+      </div>
+      <nav className={s.barre} aria-label="Période affichée">
+        <div className={s.fleches}>
+          {nav.precedent
+            ? <LienBouton href={lienAgenda(vue, nav.precedent, modules, equipe)} variante="secondaire" icone="retour" rel="prev">Précédent</LienBouton>
+            : <span className={`${classeBouton({ variante: "secondaire" })} ${s.inactif}`} aria-disabled="true">Précédent</span>}
+          {nav.suivant
+            ? <LienBouton href={lienAgenda(vue, nav.suivant, modules, equipe)} variante="secondaire" rel="next">Suivant <Icone nom="suivant" /></LienBouton>
+            : <span className={`${classeBouton({ variante: "secondaire" })} ${s.inactif}`} aria-disabled="true">Suivant</span>}
+        </div>
+        <LienBouton href={lienAgenda(vue, aujourdhui, modules, equipe)} variante="principal" icone="calendrier">Aujourd&apos;hui</LienBouton>
       </nav>
       <ul className={s.filtres} aria-label="Modules affichés">
         {MODULES.map((m) => {

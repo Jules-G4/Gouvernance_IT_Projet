@@ -1,9 +1,10 @@
 /* Agenda commun (lot 1, D-479). Mois : grille ≥ 48 em ; en dessous, la liste par jour prend le relais. */
 .page { display: flex; flex-direction: column; gap: 16px; }
-.barre { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.barre a, .barre span { padding: 6px 12px; border: 1px solid var(--jules-bordure-douce); border-radius: 8px; font-size: 14px; }
-.barre span[aria-disabled="true"] { opacity: 0.5; }
-.periode { margin: 0; font-size: 18px; flex: 1; min-width: 200px; text-transform: capitalize; }
+.entetePeriode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.periode { margin: 0; font-size: 28px; line-height: 1.2; text-transform: capitalize; }
+.barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.fleches { display: flex; gap: 8px; }
+.inactif { opacity: 0.45; cursor: not-allowed; }
 .filtres { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .filtre, .filtreActif { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--jules-bordure-douce); font-size: 14px; }
 .filtreActif { background: var(--jules-action-doux); border-color: var(--jules-action); font-weight: 600; }
