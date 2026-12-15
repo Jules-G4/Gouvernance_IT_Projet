@@ -136,7 +136,18 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
             </Banniere>
           ))}
           {aFaire
-            ? <ListeEntretiens lignes={r.lignes} vide="Aucun entretien à faire pour l'instant." />
+            ? (
+              <>
+                {/* « À faire » = ce qui demande une action (même règle que le compteur) ; les signés sont repliés */}
+                <ListeEntretiens lignes={r.lignes.filter((l) => l.statut !== "signe")} vide="Aucun entretien à faire pour l'instant." />
+                {r.lignes.some((l) => l.statut === "signe") && (
+                  <details>
+                    <summary>Déjà signés ({r.lignes.filter((l) => l.statut === "signe").length})</summary>
+                    <ListeEntretiens lignes={r.lignes.filter((l) => l.statut === "signe")} vide="" />
+                  </details>
+                )}
+              </>
+            )
             : <ListeEntretiens lignes={r.lignes} vide="Aucun entretien dans ton équipe pour l'instant." montrerEvaluateur />}
           {n.aTraiter > 0 && <LienBouton href="/entretiens/preparation" variante="secondaire" compact download>Préparer mes entretiens (PDF)</LienBouton>}
           <ExportEquipe lignes={r.lignes} />
