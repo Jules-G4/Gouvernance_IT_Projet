@@ -3,7 +3,7 @@
  * Recrutement (statistiques du CDC §7.6, D-140) et People Insights (aide à la lecture, D-107). RH_ADMIN en vue RH seulement :
  * tout autre profil ou vue reçoit « Accès refusé » (contrôle serveur, comme chaque sous-composant qui relit aussi les droits).
  * Aucun calcul ici : chaque onglet réutilise son composant et ses contrôles.
- * D-482 (Elsa, 15/12) : refonte en trois tableaux de bord (Général, Talent, Gestion) puis une section Rapports. Les anciennes adresses (synthese, effectifs,
+ * D-485 (Elsa, 15/12) : refonte en trois tableaux de bord (Général, Talent, Gestion) puis une section Rapports. Les anciennes adresses (synthese, effectifs,
  * recrutement, insights) restent valides et ouvrent l'onglet qui les contient (ALIAS) : liens de Jules, signets, tests.
  * D-273 : en-tête commun (EnTetePage), titres des blocs = nom de l'onglet, People Insights ouvert d'emblée dans son onglet.
  */
@@ -14,7 +14,7 @@ import StatistiquesRecrutement from "@/components/recrutement/StatistiquesRecrut
 import EvolutionEffectifs from "@/components/tableau-de-bord-rh/EvolutionEffectifs";
 import VigilanceRetention from "@/components/tableau-de-bord-rh/VigilanceRetention";
 import RapportsPa from "@/components/tableau-de-bord-rh/RapportsPa";
-import { comparaisonMarche, listerRapportsEnregistres } from "@/lib/tableau-de-bord-rh/rapports";
+import { comparaisonInterne, comparaisonMarche, listerRapportsEnregistres } from "@/lib/tableau-de-bord-rh/rapports";
 import SyntheseDashboard from "@/components/tableau-de-bord-rh/SyntheseDashboard";
 import BlocEffectifsRh from "@/components/tableau-de-bord-rh/BlocEffectifsRh";
 import { EnTetePage, Onglets } from "@/components/ui/base";
@@ -65,7 +65,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
     ? { services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) }
     : { services: serviceCommun ?? undefined, offres: undefined, statuts: undefined, du: commun.periode === 12 ? annee.du : debutFenetre(jour, commun.periode), au: commun.periode === 12 ? annee.au : jour };
   // D-389 : les deux lectures de l'onglet Rapports partent ensemble (elles étaient enchaînées)
-  const rapports = o === "rapports" ? await Promise.all([comparaison(g.ctx), listerRapportsEnregistres(g.ctx).catch(() => [])]) : null;
+  const rapports = o === "rapports" ? await Promise.all([comparaison(g.ctx), listerRapportsEnregistres(g.ctx).catch(() => []), interne(g.ctx)]) : null;
   return (
     <div className={s.pile}>
       <EnTetePage ariane={[{ href: "/", libelle: "Accueil" }, { libelle: "People analytics" }]} titre="People analytics" sousTitre="Tableau de bord, effectifs, recrutement et indicateurs RH de l'entreprise." />
@@ -82,7 +82,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
       {o === "general" && <SyntheseDashboard ctx={g.ctx} q={q} />}
       {o === "gestion" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><EvolutionEffectifs /><VigilanceRetention /><AideALaLecture integre /></>}
       {o === "talent" && <StatistiquesRecrutement searchParams={Promise.resolve(filtreRecrutement)} />}
-      {o === "rapports" && <RapportsPa comparaison={rapports![0]} choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={rapports![1]} />}
+      {o === "rapports" && <RapportsPa comparaison={rapports![0]} choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={rapports![1]} interne={rapports![2]} />}
     </div>
   );
 }
@@ -91,4 +91,9 @@ const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : u
 /** D-331 : comparaison avec les références saisies ; en cas d'erreur de lecture, la page reste utilisable (tableau vide, indicateurs « n.d. »). */
 async function comparaison(ctx: Parameters<typeof comparaisonMarche>[0]) {
   try { const r = await comparaisonMarche(ctx); return r.statut === "ok" ? r.lignes : []; } catch { return []; }
+}
+
+/** D-487 : comparaison avec l'an dernier ; en cas d'erreur de lecture, la page reste utilisable (tableau vide). */
+async function interne(ctx: Parameters<typeof comparaisonInterne>[0]) {
+  try { const r = await comparaisonInterne(ctx); return r.statut === "ok" ? r.lignes : []; } catch { return []; }
 }

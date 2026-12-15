@@ -1,5 +1,5 @@
 /**
- * D-482 (RG-PA-RAP-08) : export Excel (.xlsx) d'un rapport de People analytics, avec son graphique en colonnes (valeurs affichées). Calcul PUR, sans bibliothèque :
+ * D-485 (RG-PA-RAP-08) : export Excel (.xlsx) d'un rapport de People analytics, avec son graphique en colonnes (valeurs affichées). Calcul PUR, sans bibliothèque :
  * un .xlsx est une archive zip de fichiers XML ; on l'écrit « sans compression » (méthode 0), ce qu'Excel et LibreOffice lisent sans réserve.
  * Les textes sont écrits en chaînes en ligne (jamais interprétés comme formule). Le rapport reçu est déjà confidentialisé (groupes < 5 réunis ou masqués) : rien n'est recalculé ici.
  */
@@ -35,25 +35,36 @@ const col = (i: number) => String.fromCharCode(65 + i);
 const texte = (ref: string, t: string, style = 0) => `<c r="${ref}" t="inlineStr"${style ? ` s="${style}"` : ""}><is><t xml:space="preserve">${esc(t)}</t></is></c>`;
 const nombre = (ref: string, v: number | null, style = 0) => (v === null ? texte(ref, "n.d.", style) : `<c r="${ref}"${style ? ` s="${style}"` : ""}><v>${v}</v></c>`);
 
-/** Classeur d'une feuille « Rapport » : en-tête (titre, périmètre, unité, confidentialité), tableau, total et graphique en colonnes. */
+export interface ClasseurDonnees { titre: string; perimetre?: string; libelleDimension: string; libelleEffectif: string; colonnes: { libelle: string; unite: string }[]; lignes: { libelle: string; valeurs: (number | null)[]; effectif: number }[]; total: { libelle: string; valeurs: (number | null)[]; effectif: number } }
+
+/** Rapport simple (une mesure) : même classeur que le sur mesure à une colonne. */
 export function rapportXlsx(r: Rapport): Uint8Array {
-  const titre = `${r.libelleMesure} par ${r.libelleDimension.toLowerCase()}`;
-  const effLib = r.libelleEffectif ?? "Nombre de personnes";
+  return classeurXlsx({ titre: `${r.libelleMesure} par ${r.libelleDimension.toLowerCase()}`, perimetre: r.perimetre, libelleDimension: r.libelleDimension, libelleEffectif: r.libelleEffectif ?? "Nombre de personnes", colonnes: [{ libelle: r.libelleMesure, unite: r.unite }],
+    lignes: r.lignes.map((l) => ({ libelle: l.libelle, valeurs: [l.valeur], effectif: l.effectif })), total: { libelle: "Total", valeurs: [r.total.valeur], effectif: r.total.effectif } });
+}
+
+/** D-486 : classeur d'une feuille « Rapport » : en-tête (titre, périmètre, unités, confidentialité), tableau à N colonnes, total et graphique en colonnes (une série par colonne, valeurs affichées). */
+export function classeurXlsx(d: ClasseurDonnees): Uint8Array {
+  const { titre, libelleDimension, colonnes } = d;
+  const nc = colonnes.length, cEff = col(nc + 1);
   const lignes: string[] = [];
-  const meta: [string, string][] = [["Rapport", titre], ["Périmètre", r.perimetre ?? ""], ["Unité", r.unite], ["Confidentialité", "Les groupes de moins de 5 sont regroupés ou masqués (n.d.)."]];
+  const meta: [string, string][] = [["Rapport", titre], ["Périmètre", d.perimetre ?? ""], ["Unités", colonnes.map((c) => `${c.libelle} : ${c.unite}`).join(" · ")], ["Confidentialité", "Les groupes de moins de 5 sont regroupés ou masqués (n.d.)."]];
   meta.forEach(([k, v], i) => lignes.push(`<row r="${i + 1}">${texte(`A${i + 1}`, k, 1)}${texte(`B${i + 1}`, v)}</row>`));
   const h = 6;
-  lignes.push(`<row r="${h}">${texte(`A${h}`, r.libelleDimension, 1)}${texte(`B${h}`, `${r.libelleMesure} (${r.unite})`, 1)}${texte(`C${h}`, effLib, 1)}</row>`);
-  r.lignes.forEach((l, i) => { const n = h + 1 + i; lignes.push(`<row r="${n}">${texte(`A${n}`, l.libelle)}${nombre(`B${n}`, l.valeur)}${nombre(`C${n}`, l.effectif)}</row>`); });
-  const nt = h + 1 + r.lignes.length;
-  lignes.push(`<row r="${nt}">${texte(`A${nt}`, "Total", 1)}${nombre(`B${nt}`, r.total.valeur, 1)}${nombre(`C${nt}`, r.total.effectif, 1)}</row>`);
-  const a = h + 1, b = h + r.lignes.length;
+  lignes.push(`<row r="${h}">${texte(`A${h}`, libelleDimension, 1)}${colonnes.map((c, k) => texte(`${col(k + 1)}${h}`, `${c.libelle} (${c.unite})`, 1)).join("")}${texte(`${cEff}${h}`, d.libelleEffectif, 1)}</row>`);
+  const cellules = (n: number, valeurs: (number | null)[], effectif: number, style = 0) => valeurs.map((v, k) => nombre(`${col(k + 1)}${n}`, v, style)).join("") + nombre(`${cEff}${n}`, effectif, style);
+  d.lignes.forEach((l, i) => { const n = h + 1 + i; lignes.push(`<row r="${n}">${texte(`A${n}`, l.libelle)}${cellules(n, l.valeurs, l.effectif)}</row>`); });
+  const nt = h + 1 + d.lignes.length;
+  lignes.push(`<row r="${nt}">${texte(`A${nt}`, "Total", 1)}${cellules(nt, d.total.valeurs, d.total.effectif, 1)}</row>`);
+  const a = h + 1, b = h + d.lignes.length;
+  const r = { lignes: d.lignes };
   const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   const avecGraph = r.lignes.length > 0;
-  const feuille = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${NS}><cols><col min="1" max="1" width="34" customWidth="1"/><col min="2" max="3" width="28" customWidth="1"/></cols><sheetData>${lignes.join("")}</sheetData>${avecGraph ? '<drawing r:id="rId1"/>' : ""}</worksheet>`;
+  const feuille = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${NS}><cols><col min="1" max="1" width="34" customWidth="1"/><col min="2" max="${nc + 2}" width="28" customWidth="1"/></cols><sheetData>${lignes.join("")}</sheetData>${avecGraph ? '<drawing r:id="rId1"/>' : ""}</worksheet>`;
   const cats = r.lignes.map((l, i) => `<c:pt idx="${i}"><c:v>${esc(l.libelle)}</c:v></c:pt>`).join("");
-  const vals = r.lignes.map((l, i) => (l.valeur === null ? "" : `<c:pt idx="${i}"><c:v>${l.valeur}</c:v></c:pt>`)).join("");
-  const graphique = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>${esc(titre)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>Rapport!$B$${h}</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>${esc(`${r.libelleMesure} (${r.unite})`)}</c:v></c:pt></c:strCache></c:strRef></c:tx><c:dLbls><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls><c:cat><c:strRef><c:f>Rapport!$A$${a}:$A$${b}</c:f><c:strCache><c:ptCount val="${r.lignes.length}"/>${cats}</c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Rapport!$B$${a}:$B$${b}</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="${r.lignes.length}"/>${vals}</c:numCache></c:numRef></c:val></c:ser><c:gapWidth val="80"/><c:axId val="111"/><c:axId val="112"/></c:barChart><c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="112"/></c:catAx><c:valAx><c:axId val="112"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines/><c:crossAx val="111"/></c:valAx></c:plotArea><c:plotVisOnly val="1"/></c:chart></c:chartSpace>`;
+  const serie = (k: number) => { const L = col(k + 1); const vals = d.lignes.map((l, i) => (l.valeurs[k] === null ? "" : `<c:pt idx="${i}"><c:v>${l.valeurs[k]}</c:v></c:pt>`)).join(""); return `<c:ser><c:idx val="${k}"/><c:order val="${k}"/><c:tx><c:strRef><c:f>Rapport!$${L}$${h}</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>${esc(`${colonnes[k].libelle} (${colonnes[k].unite})`)}</c:v></c:pt></c:strCache></c:strRef></c:tx><c:dLbls><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls><c:cat><c:strRef><c:f>Rapport!$A$${a}:$A$${b}</c:f><c:strCache><c:ptCount val="${r.lignes.length}"/>${cats}</c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Rapport!$${L}$${a}:$${L}$${b}</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="${r.lignes.length}"/>${vals}</c:numCache></c:numRef></c:val></c:ser>`; };
+  const series = colonnes.map((_, k) => serie(k)).join("");
+  const graphique = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>${esc(titre)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>${series}<c:gapWidth val="80"/><c:axId val="111"/><c:axId val="112"/></c:barChart><c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="112"/></c:catAx><c:valAx><c:axId val="112"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines/><c:crossAx val="111"/></c:valAx></c:plotArea>${nc > 1 ? '<c:legend><c:legendPos val="b"/></c:legend>' : ""}<c:plotVisOnly val="1"/></c:chart></c:chartSpace>`;
   const dessin = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><xdr:twoCellAnchor><xdr:from><xdr:col>4</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${h - 1}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>13</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${h + 19}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Graphique"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`;
   const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
   const rels = (items: [string, string, string][]) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${items.map(([id, type, cible]) => `<Relationship Id="${id}" Type="${type}" Target="${cible}"/>`).join("")}</Relationships>`;
