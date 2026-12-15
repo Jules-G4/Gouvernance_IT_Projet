@@ -142,8 +142,13 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
 
   const libelleOffre = (m: PersonneChoix) => `${m.prenom} ${m.nom} (${m.service})`;
   return (
-    <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); envoyer(false); }} noValidate>
+    <form className={s.formulaire} style={{ maxWidth: "56rem" }} onSubmit={(e) => { e.preventDefault(); envoyer(false); }} noValidate>
       <h1>{offre ? "Modifier l'offre" : "Nouvelle offre"}</h1>
+      <nav aria-label="Rubriques de l’offre" style={{ display: "flex", flexWrap: "wrap", gap: "var(--jules-esp-2)" }}>
+        {[["poste-offre", "Poste"], ["suivi-offre", "Suivi interne"], ["annonce-offre", "Annonce"], ["fin-offre", "Finalisation"]].map(([id, titre], index) => (
+          <a key={id} href={"#" + id} style={{ display: "inline-flex", alignItems: "center", minHeight: 44, paddingInline: "var(--jules-esp-3)", borderRadius: "var(--jules-radius-champ)", background: "var(--jules-action-doux)", color: "var(--jules-action-doux-texte)", fontWeight: 600 }}>{index + 1} · {titre}</a>
+        ))}
+      </nav>
       {demandeId && <p><LienBouton compact variante="secondaire" href={`/recrutement/demandes#demande-${demandeId}`}>Voir la demande du manager</LienBouton></p>}
       {demandeId && offre?.statut === "brouillon" && <Banniere statut="info"><p>Le manager a rédigé une partie de l'offre (description, profil, compétences, questions). Relis : garde, modifie ou retire chaque élément, puis publie.</p></Banniere>}
       {global && (
@@ -153,9 +158,9 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         </Banniere>
       )}
       {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}
-      <section className={s.blocFiche} aria-labelledby="h-poste-ref">
-        <h2 id="h-poste-ref">Partir d'un poste existant (facultatif)</h2>
-        <Selecteur id="poste" libelle="Poste de référence : pré-remplit l'offre" value={v.posteReference} onChange={(e) => { maj("posteReference", e.target.value); if (e.target.value) void preRemplir(e.target.value); }} erreur={erreurs.posteReference}>
+      <section id="poste-offre" tabIndex={-1} style={{ scrollMarginTop: 80 }} className={s.blocFiche} aria-labelledby="h-poste-ref">
+        <h2 id="h-poste-ref">Poste et contrat</h2>
+        <Selecteur id="poste" libelle="Préremplir depuis un poste existant (facultatif)" value={v.posteReference} onChange={(e) => { maj("posteReference", e.target.value); if (e.target.value) void preRemplir(e.target.value); }} erreur={erreurs.posteReference}>
           <option value="">Aucun (partir de zéro)</option>
           {dedoublonnerPostes(postes).map((p) => <option key={p} value={p}>{p}</option>)}
           {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
@@ -183,6 +188,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           <ChampsCdd v={vCdd} onChange={(k, val) => setVCdd((x) => ({ ...x, [k]: val }))} erreurs={erreurs} prefixe="o-cdd" salaries={salaries} />
         </section>
       )}
+      <h2 tabIndex={-1} id="suivi-offre" style={{ scrollMarginTop: 80 }}>Suivi interne</h2>
       {/* D-420 (RG-REC-151) : fourchette interne, jamais affichée aux candidats ; elle cadre l'entretien et la négociation de salaire */}
       <div className={s.grille2}>
         <Champ id="salaire-min" libelle="Fourchette de salaire : minimum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMin} onChange={(e) => setSalMin(e.target.value)} erreur={erreurs.salaireMin?.trim() || undefined} />
@@ -191,11 +197,14 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       <Selecteur id="manager" libelle="Manager qui suit les candidatures" value={manager} onChange={(e) => setManager(e.target.value)} erreur={erreurs.idManager}>
         <option value="">À choisir</option>{managers.map((m) => <option key={m.id} value={m.id}>{libelleOffre(m)}</option>)}
       </Selecteur>
+      <h2 tabIndex={-1} id="annonce-offre" style={{ scrollMarginTop: 80 }}>Annonce et critères de sélection</h2>
       <ZoneTexte id="description" libelle="Description du poste" value={v.description} onChange={(e) => maj("description", e.target.value)} aide={`${v.description.length} / 2 000 caractères`} erreur={erreurs.description} />
       <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
       {/* D-157, RG-REC-54 : liste déroulante issue du référentiel, avec ajout possible d'une compétence absente */}
       <ChoixCompetences id="competences" valeur={v.competences} onChange={(c) => maj("competences", c)} erreur={erreurs.competences} />
       <EditeurQuestions questions={qs} onChange={setQs} erreur={erreurs.questions} />
+      <h2 tabIndex={-1} id="fin-offre" style={{ scrollMarginTop: 80 }}>Finalisation</h2>
+      {(!offre || offre.statut === "brouillon") && <p className="legende">Enregistre un brouillon pour reprendre plus tard. Seul « Enregistrer et publier » diffuse l’offre.</p>}
       {(!offre || offre.statut === "brouillon") && (
         <div>
           <Choix checked={relu} onChange={(e) => { setRelu(e.target.checked); setErreurRelu(false); }} aria-describedby={erreurRelu ? "relu-erreur" : undefined}>J'ai relu : aucun nom de personne, aucun numéro, aucune donnée interne.</Choix>
