@@ -32,7 +32,8 @@ export function datesDansLaPhrase(texte: string, dateRef: string): { debut: stri
     else {
       // jour seul (« du 21 au 24 décembre ») : accepté seulement derrière « du », « au », « le »… ; « 3 jours » n'est pas une date
       const avant = t.slice(0, m.index).trim().split(/[^a-z]+/).filter(Boolean).pop() ?? "";
-      if (MOTS_AVANT_JOUR.has(avant)) trouves.push({ jour: Number(m[10]), mois: null, annee: null });
+      const apres = t.slice((m.index ?? 0) + m[0].length);
+      if (Number(m[10]) <= 31 && !/^\s*(min|minute|heure|h\b|jour|semaine|mois|an\b)/.test(apres) && MOTS_AVANT_JOUR.has(avant)) trouves.push({ jour: Number(m[10]), mois: null, annee: null });
     }
   }
   if (trouves.length === 0 || trouves.length > 2) return null;

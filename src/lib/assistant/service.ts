@@ -15,7 +15,7 @@ import { SUJETS_IDENTITE, type SujetIdentite } from "./identite";
 import { comprendre } from "./moteur";
 import { RH_MANAGER } from "./intentions";
 import { adresseAbsence, adresseOffre, datesDansLaPhrase, posteDemande, veutPoserUneAbsence } from "./prefill-regles";
-import { choisirCible, declencheRecrutement, diagnosticOffres, hrefCandidat, hrefOffre, recommandations, reponseCandidat, reponseOffre, veutUneRecommandation } from "./recrutement-regles";
+import { choisirCible, declencheRecrutement, diagnosticOffres, actionPlanification, actionPreselection, entretienDansLaPhrase, hrefCandidat, hrefOffre, recommandations, reponseCandidat, reponseOffre, veutUneRecommandation } from "./recrutement-regles";
 import { LONGUEUR_MAX, designeUneAutrePersonne, estQuestionSurSoi, typeDeSolde } from "./normalisation";
 import type { CodeChemin, ContexteAssistant, LienReponse, LigneListe, MemoireReponse, ProfilAssistant, ReponseAssistant, ReponseTiroir, VueAssistant } from "./types";
 
@@ -89,7 +89,10 @@ async function repondreRecrutementCible(c: ContexteAssistant, texte: string): Pr
   if (cible.genre === "candidat") {
     const f = await S.fiche(cible.carte.id).catch(() => null);
     const x = reponseCandidat(cible.carte, cible.offre, f, c.vue === "rh");
-    return { code: "REC_CANDIDAT", r: reponse("ok", x.texte, x.lignes, { href: hrefCandidat(cible.offre, cible.carte), libelle: ALLER }) };
+    // L7 (D-473) : actions proposées, exécutées seulement après « Confirmer » par l'action serveur de l'écran (droits relus). Planifier : service RH en vue RH.
+    const demande = c.vue === "rh" && c.moi.profil === "RH_ADMIN" ? entretienDansLaPhrase(texte, c.dateRef ?? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" })) : null;
+    const action = (demande && actionPlanification(cible.carte, cible.offre, demande)) || actionPreselection(cible.carte, cible.offre);
+    return { code: "REC_CANDIDAT", r: { ...reponse("ok", x.texte, x.lignes, { href: hrefCandidat(cible.offre, cible.carte), libelle: ALLER }), ...(action ? { actions: [action] } : {}) } };
   }
   const lien = { href: hrefOffre(cible.offre), libelle: ALLER };
   if (veutUneRecommandation(texte)) {
