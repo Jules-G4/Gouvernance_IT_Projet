@@ -1,9 +1,9 @@
 /** Onglets du module : une seule entrée de menu « Entretiens » (M3), des onglets selon le rôle et la vue active. */
 import { Onglets } from "@/components/ui/base";
 
-export type OngletId = "campagnes" | "formulaires" | "a_realiser" | "equipe" | "talents" | "succession" | "mes";
+export type OngletId = "campagnes" | "pilotage" | "formulaires" | "a_realiser" | "equipe" | "talents" | "succession" | "mes";
 export const LIBELLE_ONGLET: Record<OngletId, string> = {
-  campagnes: "Campagnes", formulaires: "Formulaires", a_realiser: "Mes évaluations à conduire", equipe: "Mon équipe", talents: "Talents", succession: "Succession", mes: "Mes entretiens",
+  campagnes: "Campagnes", pilotage: "Pilotage", formulaires: "Formulaires", a_realiser: "Mes évaluations à conduire", equipe: "Mon équipe", talents: "Talents", succession: "Succession", mes: "Mes entretiens",
 };
 
 // D-458 : pour la RH, « Mes évaluations à conduire » n'apparaît que s'il y a au moins un entretien à son nom (ou si on est dessus) ; `aConduire` = son nombre.

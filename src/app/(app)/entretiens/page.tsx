@@ -31,6 +31,8 @@ import { listeModeles, ouvrirModele } from "@/lib/entretiens/formulaires";
 import { listeParcoursDus } from "@/lib/entretiens/parcours-dus";
 import { grille9box } from "@/lib/entretiens/talents";
 import { vueSuccession } from "@/lib/entretiens/succession-service";
+import { vuePilotage } from "@/lib/entretiens/pilotage-service";
+import PilotageEntretiens from "@/components/entretiens/PilotageEntretiens";
 import SuccessionClient from "@/components/entretiens/SuccessionClient";
 import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
 import s from "@/components/entretiens/entretiens.module.css";
@@ -83,6 +85,10 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       if (r.statut !== "ok") return <AccesRefuse />;
       const eq = await vueEquite(ctx);
       contenu = <><TalentsClient grille={r.grille} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
+    } else if (onglet === "pilotage") {
+      const r = await vuePilotage(ctx);
+      if (r.statut !== "ok") return <AccesRefuse />;
+      contenu = <PilotageEntretiens vue={r.vue} />;
     } else if (onglet === "succession") {
       const r = await vueSuccession(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;

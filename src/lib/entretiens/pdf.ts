@@ -34,18 +34,49 @@ export function couper(t: string, max: number): string[] {
   return res.length ? res : [""];
 }
 
-class Document {
+/** Palette « jules. » (charte-graphique.md : action indigo #3F4C8C, fond doux #E4E8F5, texte secondaire) en RVB 0 à 1 pour le PDF. */
+export type Rvb = readonly [number, number, number];
+export const COULEURS = {
+  indigo: [0.247, 0.298, 0.549] as Rvb, fonce: [0.153, 0.188, 0.361] as Rvb, doux: [0.894, 0.91, 0.961] as Rvb, papier: [0.984, 0.965, 0.949] as Rvb,
+  encre: [0.2, 0.15, 0.12] as Rvb, gris: [0.38, 0.35, 0.31] as Rvb, filet: [0.8, 0.8, 0.85] as Rvb, blanc: [1, 1, 1] as Rvb,
+  vert: [0.18, 0.5, 0.3] as Rvb, ambre: [0.8, 0.5, 0.05] as Rvb, rouge: [0.71, 0.28, 0.16] as Rvb,
+};
+const rg = (c: Rvb) => `${c[0]} ${c[1]} ${c[2]}`;
+
+export class Document {
   pages: Uint8Array[][] = [[]];
   y = 800;
   cur() { return this.pages[this.pages.length - 1]; }
   place(h: number) { if (this.y - h < 60) { this.pages.push([]); this.y = 800; } }
-  texte(x: number, t: string, taille = 10, gras = false) {
-    this.cur().push(octets(`BT /${gras ? "F2" : "F1"} ${taille} Tf ${x} ${this.y} Td (`, echapper(enWinAnsi(t)), ") Tj ET\n"));
+  texte(x: number, t: string, taille = 10, gras = false, couleur?: Rvb) {
+    this.cur().push(octets(`BT ${couleur ? `${rg(couleur)} rg ` : ""}/${gras ? "F2" : "F1"} ${taille} Tf ${x} ${this.y} Td (`, echapper(enWinAnsi(t)), `) Tj ${couleur ? "0 g " : ""}ET\n`));
+  }
+  /** Rectangle plein en couleur. */
+  fondRvb(x: number, y: number, l: number, h: number, c: Rvb) { this.cur().push(octets(`${rg(c)} rg ${x} ${y} ${l} ${h} re f 0 g\n`)); }
+  /** Bandeau d'en-tête pleine largeur (haut de la première page) : titre blanc sur indigo foncé, filet indigo, mention fictive. */
+  entete(entreprise: string, titre: string, sousTitre: string, mention: string) {
+    this.fondRvb(0, 742, 595, 100, COULEURS.fonce);
+    this.fondRvb(0, 738, 595, 4, COULEURS.indigo);
+    this.y = 818; this.texte(40, entreprise.toUpperCase(), 8, true, COULEURS.doux);
+    this.y = 794; this.texte(40, titre, 21, true, COULEURS.blanc);
+    this.y = 774; this.texte(40, sousTitre, 11, false, COULEURS.doux);
+    this.y = 754; this.texte(40, mention, 8, true, COULEURS.doux);
+    this.y = 722;
+  }
+  /** Pastille de statut : fond doux et texte foncé (le mot porte l'information, jamais la couleur seule). */
+  pastille(x: number, t: string, c: Rvb = COULEURS.doux, texte: Rvb = COULEURS.fonce) {
+    const l = Math.max(36, t.length * 5 + 12);
+    this.fondRvb(x, this.y - 4, l, 14, c); this.texte(x + 6, t, 8, true, texte);
+    return l;
   }
   ligneH(ep = 0.6) { this.cur().push(octets(`${ep} w 40 ${this.y} m 555 ${this.y} l S\n`)); }
   rect(x: number, y: number, l: number, h: number, ep = 0.6) { this.cur().push(octets(`${ep} w ${x} ${y} ${l} ${h} re S\n`)); }
   saut(h: number) { this.y -= h; }
-  titre(t: string) { this.place(40); this.saut(22); this.texte(40, t, 12, true); this.saut(6); this.ligneH(0.8); }
+  titre(t: string) {
+    this.place(40); this.saut(22);
+    this.fondRvb(40, this.y - 6, 515, 20, COULEURS.doux); this.fondRvb(40, this.y - 6, 4, 20, COULEURS.indigo);
+    this.texte(52, t, 12, true, COULEURS.fonce); this.saut(8);
+  }
   paragraphe(t: string | null, x = 40, max = 100, taille = 10) {
     for (const l of couper(t && t.trim() ? t : "—", max)) { this.place(14); this.saut(14); this.texte(x, l, taille); }
   }
@@ -54,10 +85,10 @@ class Document {
   /** Case à cocher dessinée (aucun caractère spécial : le PDF est en Helvetica WinAnsi). */
   caseACocher(x: number, y: number) { this.rect(x, y, 8, 8, 0.7); }
   nouvellePage() { if (this.cur().length) this.pages.push([]); this.y = 800; }
-  champ(k: string, v: string) { this.place(14); this.saut(14); this.texte(40, `${k} :`, 10, true); this.texte(200, v.length > 70 ? `${v.slice(0, 67)}...` : v, 10); }
+  champ(k: string, v: string) { this.place(14); this.saut(14); this.texte(40, `${k} :`, 10, true, COULEURS.gris); this.texte(200, v.length > 70 ? `${v.slice(0, 67)}...` : v, 10); }
 }
 
-function assembler(pages: Uint8Array[][]): Uint8Array {
+export function assembler(pages: Uint8Array[][]): Uint8Array {
   const parts: Uint8Array[] = [];
   const offsets: number[] = [];
   let pos = 0;
@@ -71,7 +102,10 @@ function assembler(pages: Uint8Array[][]): Uint8Array {
   objet(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
   objet(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
   pages.forEach((p, i) => {
-    const pied = octets(`BT /F1 9 Tf 250 30 Td (Page ${i + 1} / ${n}) Tj ET\n`);
+    const pied = octets(
+      `${rg(COULEURS.indigo)} RG 0.8 w 40 46 m 555 46 l S 0 G\n`,
+      `BT ${rg(COULEURS.gris)} rg /F2 8 Tf 40 32 Td (jules.) Tj /F1 8 Tf (`, echapper(enWinAnsi(` · ${FICTIF_BANDEAU}`)), `) Tj ET\n`,
+      `BT ${rg(COULEURS.gris)} rg /F1 8 Tf 505 32 Td (Page ${i + 1} / ${n}) Tj 0 g ET\n`);
     const contenu = octets(...p, pied);
     objet(idPage(i), `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${idPage(i) + 1} 0 R >>`);
     objet(idPage(i) + 1, `<< /Length ${contenu.length} >>\nstream\n`, contenu, "\nendstream");
@@ -88,12 +122,7 @@ const COMPT = (n: number | null) => (n === null ? "—" : `${n} / 5`);
 
 export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "Entreprise fictive (projet SIRH M2)"): Uint8Array {
   const d = new Document();
-  d.texte(40, entreprise, 11, true);
-  d.saut(22); d.texte(40, "Compte rendu d'entretien", 18, true);
-  d.saut(18); d.texte(40, `${e.campagne.typeLibelle} — ${e.campagne.nom}`, 11, true);
-  d.saut(15); d.texte(40, FICTIF_BANDEAU, 10, true);
-  d.saut(14); d.texte(40, `Édité le ${dateHeure(edite.toISOString())}`, 9);
-  d.saut(10); d.ligneH(1);
+  d.entete(entreprise, "Compte rendu d'entretien", `${e.campagne.typeLibelle} — ${e.campagne.nom}`, `${FICTIF_BANDEAU} · Édité le ${dateHeure(edite.toISOString())}`);
   d.champ("Personne évaluée", e.evalue.nom);
   d.champ("Poste", e.evalue.poste);
   d.champ("Évaluateur", e.evaluateur.nom);
@@ -157,7 +186,7 @@ export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "
   d.saut(20);
   for (const [i, nom] of [`${e.evalue.nom} (personne évaluée)`, `${e.evaluateur.nom} (évaluateur)`].entries()) {
     const x = 40 + i * 260;
-    d.rect(x, d.y - 60, 250, 70);
+    d.fondRvb(x, d.y - 60, 250, 70, COULEURS.papier); d.rect(x, d.y - 60, 250, 70);
     d.cur().push(octets(`BT /F2 9 Tf ${x + 6} ${d.y} Td (`, echapper(enWinAnsi(nom)), ") Tj ET\n"));
     d.cur().push(octets(`BT /F1 7 Tf ${x + 6} ${d.y - 54} Td (Date et signature) Tj ET\n`));
   }
@@ -205,38 +234,37 @@ export function genererPdfPreparation(fiches: EntretienVue[], edite: Date, entre
     return da ? -1 : db ? 1 : a.campagne.dateCloture.localeCompare(b.campagne.dateCloture);
   });
   // ---- Page de synthèse : l'agenda de l'évaluateur d'un coup d'œil ----
-  d.texte(40, entreprise, 10, true);
-  d.saut(24); d.texte(40, "Préparer mes entretiens", 20, true);
-  d.saut(14); d.texte(40, FICTIF_BANDEAU, 9, true);
-  d.saut(13); d.texte(40, `Édité le ${dateHeure(edite.toISOString())} · ${ordre.length} entretien${ordre.length > 1 ? "s" : ""} à conduire`, 9);
-  d.saut(10); d.ligneH(1);
+  d.entete(entreprise, "Préparer mes entretiens", `${ordre.length} entretien${ordre.length > 1 ? "s" : ""} à conduire`,
+    `Confidentiel : réservé à l'évaluateur · ${FICTIF_BANDEAU} · Édité le ${dateHeure(edite.toISOString())}`);
   if (ordre.length === 0) { d.saut(24); d.texte(40, "Aucun entretien à préparer pour l'instant.", 11); return assembler(d.pages); }
   d.saut(8);
   const colonnes: [string, number][] = [["Personne", 40], ["Poste", 190], ["Date de l'entretien", 330], ["Statut", 460]];
-  d.saut(12); d.fond(40, d.y - 5, 515, 17, 0.9);
-  for (const [t, x] of colonnes) d.texte(x + 3, t, 9, true);
+  d.saut(12); d.fondRvb(40, d.y - 5, 515, 17, COULEURS.indigo);
+  for (const [t, x] of colonnes) d.texte(x + 4, t, 9, true, COULEURS.blanc);
+  let rang = 0;
   for (const e of ordre) {
     d.place(22); d.saut(20);
+    if (rang++ % 2 === 0) d.fondRvb(40, d.y - 6, 515, 20, COULEURS.papier);
     const cx = date(e);
-    d.texte(43, couper(e.evalue.nom, 28)[0], 9, true);
-    d.texte(193, couper(e.evalue.poste, 26)[0], 9);
-    d.texte(333, cx ? `${dateFr(cx.jour)} · ${cx.heure.replace(":", " h ")}` : "À planifier", 9, !cx);
-    d.texte(463, e.statutLibelle, 9);
-    d.ligneH(0.3);
+    d.texte(44, couper(e.evalue.nom, 28)[0], 9, true, COULEURS.fonce);
+    d.texte(194, couper(e.evalue.poste, 26)[0], 9);
+    d.texte(334, cx ? `${dateFr(cx.jour)} · ${cx.heure.replace(":", " h ")}` : "À planifier", 9, !cx, cx ? undefined : COULEURS.rouge);
+    d.texte(464, e.statutLibelle, 9);
   }
-  d.saut(24); d.texte(40, "Une page de préparation par entretien suit, dans cet ordre : date d'abord, puis clôture de la campagne.", 9);
-  d.saut(12); d.texte(40, "Confidentiel : ce document est réservé à l'évaluateur. Ne le transmets pas à la personne évaluée.", 9, true);
+  d.saut(28); d.texte(40, "Une page de préparation par entretien suit, dans cet ordre : date d'abord, puis clôture de la campagne.", 9, false, COULEURS.gris);
+  d.saut(12); d.texte(40, "Confidentiel : ne transmets pas ce document à la personne évaluée.", 9, true, COULEURS.rouge);
 
   // ---- Une page par entretien ----
   for (const e of ordre) {
     d.nouvellePage();
     const cx = date(e);
-    d.fond(40, 772, 515, 46, 0.9);
-    d.y = 800; d.texte(50, couper(e.evalue.nom, 40)[0], 15, true);
-    d.y = 783; d.texte(50, couper(e.evalue.poste, 60)[0], 10);
-    d.y = 800; d.texte(400, `Clôture : ${dateFr(e.campagne.dateCloture)}`, 9, true);
-    d.y = 762;
-    d.saut(0); d.texte(40, e.campagne.nom, 10, true); d.texte(400, `Statut : ${e.statutLibelle}`, 10);
+    d.fondRvb(0, 764, 595, 78, COULEURS.fonce); d.fondRvb(0, 760, 595, 4, COULEURS.indigo);
+    d.y = 812; d.texte(40, couper(e.evalue.nom, 40)[0], 17, true, COULEURS.blanc);
+    d.y = 792; d.texte(40, couper(e.evalue.poste, 60)[0], 11, false, COULEURS.doux);
+    d.y = 774; d.texte(40, e.campagne.nom, 9, true, COULEURS.doux);
+    d.y = 812; d.texte(400, `Clôture : ${dateFr(e.campagne.dateCloture)}`, 9, true, COULEURS.doux);
+    d.y = 740;
+    d.texte(40, `Statut : ${e.statutLibelle}`, 10, true, COULEURS.fonce);
     d.saut(15); d.texte(40, "Date de l'entretien :", 10, true);
     d.texte(150, cx ? jourFr(cx) : "à planifier (propose des créneaux depuis l'entretien)", 10, !cx);
     const k = e.kit;
@@ -258,7 +286,7 @@ export function genererPdfPreparation(fiches: EntretienVue[], edite: Date, entre
         d.texte(250, o.poids ? `${o.poids} %` : "—", 9);
         d.texte(290, o.mode === "chiffre" && o.cible !== null ? `${o.realise ?? 0} / ${o.cible} ${o.unite ?? ""}`.trim() : o.mode === "etapes" ? "par étapes" : "qualitatif", 8);
         const pct = Math.max(0, Math.min(100, o.pct));
-        d.rect(375, d.y - 1, 80, 8, 0.5); d.fond(375, d.y - 1, (80 * pct) / 100, 8, 0.55);
+        d.fondRvb(375, d.y - 1, 80, 8, COULEURS.doux); d.fondRvb(375, d.y - 1, (80 * pct) / 100, 8, pct >= 100 ? COULEURS.vert : COULEURS.indigo);
         d.texte(460, `${o.pct} %`, 9, true);
         d.texte(500, o.echeance ? dateFr(o.echeance) : "—", 8);
         d.saut(4); d.ligneH(0.3);

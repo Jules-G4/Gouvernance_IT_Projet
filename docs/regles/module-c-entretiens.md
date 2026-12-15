@@ -1426,3 +1426,49 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 - **A (recommandée)** : fonction `succ_charger_demo` **idempotente** (ne recrée rien si un poste clé existe) et fonction `succ_purger_demo` (supprime postes clés et décisions de démonstration ; l'historique immuable est purgé par migration dédiée avec accord de l'équipe).
 - **B** : pas de purge, effacement à la main depuis l'écran.
 **Recommandation** : A, A, A, A. Décision proposée **D-475**. Critères d'acceptation : **étant donné** le jeu chargé, **quand** 1091 ouvre Succession, **alors** 6 postes clés apparaissent dont « Responsable logistique » (titulaire 1073) avec au moins 1 successeur ; **quand** elle ouvre Talents, **alors** les 9 cases contiennent au moins 2 personnes ; **quand** 1004 (collaborateur) appelle Talents ou Succession, **alors** refus neutre.
+
+### RG-ENT-73 — Cockpit RH « Pilotage des entretiens »
+**Statut** : Validée
+**Validation** : 15/12/2026 (D-478 : « développe », Éloïse SCHMIT)
+**Source** : CDC §8.1 et §8.5 (suivi des campagnes) ; RG-ENT-12, 24, 28 à 30 ; docs/produit/module-c-point-etape-2026-12-15.md §4 (chantier 1)
+**Règle** : un onglet « Pilotage », placé après « Campagnes » et réservé au RH_ADMIN en vue RH, répond en une page à six questions : (1) combien de campagnes sont ouvertes ; (2) quel pourcentage d'entretiens est signé ; (3) combien sont en retard ; (4) combien n'ont aucune date (statut Brouillon ou En cours sans créneau accepté) ; (5) quels services sont les moins avancés ; (6) quels cinq évaluateurs relancer en premier. Une campagne « ouverte » est suivie ; une campagne clôturée n'est suivie que s'il reste des retardataires. Chaque campagne affiche son avancement, son délai (« Clôture dans N jours », « Clôture dépassée de N jours ») et un état avec **mot et icône** : « Dans les temps », « Clôture proche » (14 jours ou moins), « En retard ». Les entretiens annulés ou « Non réalisés » sortent des comptes. **Aucun contenu d'entretien, aucune note, aucun potentiel, aucun commentaire.**
+**Rôles concernés** : RH_ADMIN en vue RH seulement ; refus serveur tracé pour tout autre profil ou vue, même par appel direct (`?onglet=pilotage`).
+**Cas limites** :
+- Aucune campagne ouverte → message « Aucune campagne ouverte » avec renvoi vers l'onglet Campagnes.
+- Campagne clôturée le 10/12/2026 avec 1 entretien En cours, jour 15/12/2026 → suivie, « Clôture dépassée de 5 jours », état « En retard ».
+- Un évaluateur sans entretien restant n'apparaît jamais dans « À relancer en premier ».
+**Critères d'acceptation** :
+- **Étant donné** « Entretien annuel 2027 » (66 brouillons) et « Entretiens de mi-année 2026 » ouverts, **quand** 1091 ouvre Pilotage, **alors** « Campagnes ouvertes » est supérieur ou égal à 2 et chaque campagne affiche un pourcentage signé et un délai.
+- **Étant donné** 1002 (manager), 1004 (collaborateur) ou 1091 en vue collaborateur, **quand** l'un appelle `/entretiens?onglet=pilotage`, **alors** il est refusé et l'onglet n'existe pas dans sa liste.
+- **Étant donné** la réponse du serveur, **alors** elle ne contient ni bilan, ni note, ni potentiel.
+**Simplification assumée** : aucune.
+
+### RG-ENT-74 — Rappels d'entretien dans la cloche
+**Statut** : Validée
+**Validation** : 15/12/2026 (D-478 : « oui », Éloïse SCHMIT)
+**Source** : CDC §11 (alertes visibles dès la connexion) ; RG-ENT-62, 71 ; D-141 (étape de l'entretien dans « En cours »)
+**Règle** : (1) une ligne de rappel apparaît dans la cloche et dans « À faire maintenant » pour tout entretien **planifié** (créneau accepté) dont la date tombe **dans les 7 prochains jours** (aujourd'hui compris), tant que l'entretien n'est pas signé : « Ton entretien avec X a lieu demain à 10 h 00 (16/12/2026) » pour la personne évaluée, « Entretien avec Y dans 3 jours à 14 h 30 » pour l'évaluateur. Accent « attention » (mot et icône) à J-1 et le jour même. (2) L'évaluateur reçoit aussi un rappel de **clôture de campagne** à 7 jours ou moins : « La campagne « C » se clôture dans N jours : M entretiens à finaliser », un seul rappel par campagne. Le lien ouvre l'entretien (`?ouvrir=<id>`) ou la liste à réaliser ; les droits sont relus à l'ouverture. Rappels dans l'application seulement : aucun e-mail (D-116).
+**Rôles concernés** : COLLABORATEUR et évalué (en vue collaborateur), MANAGER et RH en tant qu'évaluateur (RG-ENT-28 : jamais son propre entretien en vue de gestion).
+**Cas limites** :
+- Entretien daté dans 8 jours, passé, signé ou sans créneau accepté → aucun rappel.
+- Plusieurs entretiens le même jour → une ligne chacun, triés par date.
+- Une campagne dont l'évaluateur n'a plus d'entretien ouvert → aucun rappel de clôture.
+**Critères d'acceptation** :
+- **Étant donné** un entretien planifié le 16/12/2026 à 10 h et le jour 15/12/2026, **quand** la personne évaluée ouvre la cloche, **alors** elle lit « Ton entretien avec <évaluateur> a lieu demain à 10 h 00 (16/12/2026) » avec un lien vers l'entretien.
+- **Étant donné** une campagne qui se clôture le 18/12/2026 avec 2 entretiens ouverts pour l'évaluateur, **quand** il ouvre la cloche le 15/12/2026, **alors** il lit « se clôture dans 3 jours : 2 entretiens à finaliser ».
+**Simplification assumée** : pas d'e-mail ni de notification push.
+
+### RG-ENT-75 — PDF du plan de succession et habillage des PDF du module C
+**Statut** : Validée
+**Validation** : 15/12/2026 (D-478 : « yes » et « le PDF en général, il faut le pimper à chaque fois car c'est très fade », Éloïse SCHMIT)
+**Source** : CDC §11 (au moins un PDF lié au module) ; RG-ENT-10, 50 à 54, 64 ; docs/charte-graphique.md
+**Règle** : (1) l'onglet Succession propose « Télécharger le PDF » (RH_ADMIN en vue RH seulement, confidentiel) : bandeau d'en-tête, trois indicateurs (postes clés, sans successeur retenu, prêts maintenant), puis une carte par poste clé (titulaires, successeurs retenus regroupés par horizon avec pastille, alerte « Aucun successeur retenu » ou « Aucun successeur prêt »). **Jamais de potentiel, de note d'évaluation ni de commentaire.** (2) Tous les PDF du module C partagent un même habillage aux couleurs de la charte « jules. » : bandeau d'en-tête indigo foncé avec titre blanc, titres de section sur fond doux avec barre indigo, pied de page avec filet, nom du document et numéro de page. L'entretien signé reste un document **sobre et signable** (cadres de signature, mention « Document fictif — projet pédagogique »).
+**Rôles concernés** : RH_ADMIN (succession) ; évaluateur (préparation) ; évaluateur, évalué et RH autorisés (entretien signé), droits inchangés.
+**Cas limites** :
+- Aucun poste clé → le bouton n'apparaît pas ; l'adresse directe renvoie un PDF « Aucun poste clé n'est marqué pour l'instant ».
+- Appel direct par un manager ou un collaborateur → 404 et refus tracé.
+**Critères d'acceptation** :
+- **Étant donné** les 6 postes clés chargés (dont « Responsable logistique », titulaire 1073), **quand** 1091 télécharge le PDF, **alors** il contient les 6 postes, au moins un successeur « Prêt maintenant » et « Aucun successeur retenu » pour « Directeur ou directrice juridique ».
+- **Étant donné** 1002 ou 1004, **quand** il appelle `/entretiens/succession/pdf`, **alors** il reçoit un refus.
+**Simplification assumée** : aucune.
+

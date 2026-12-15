@@ -1,0 +1,97 @@
+/**
+ * Cockpit RH « Pilotage des entretiens » (RG-ENT-73, D-478) : une page, six réponses. Lecture seule, nombres seulement (aucun contenu d'entretien, aucun potentiel).
+ * L'état n'est jamais porté par la couleur seule : chaque barre a son pourcentage, chaque alerte son mot et son icône.
+ */
+import Link from "next/link";
+import { Badge, Carte, CarteCompteur, EtatVide } from "@/components/ui/base";
+import { dateFr } from "@/lib/entretiens/regles";
+import type { LigneCampagnePil, VuePilotage } from "@/lib/entretiens/pilotage";
+import c from "./entretiens.module.css";
+
+const phraseDelai = (l: LigneCampagnePil) =>
+  l.joursRestants < 0 ? `Clôture dépassée de ${-l.joursRestants} jour${l.joursRestants < -1 ? "s" : ""}` : l.joursRestants === 0 ? "Clôture aujourd'hui"
+  : `Clôture dans ${l.joursRestants} jour${l.joursRestants > 1 ? "s" : ""} (${dateFr(l.dateCloture)})`;
+
+function Barre({ pourcent, urgence }: { pourcent: number; urgence?: LigneCampagnePil["urgence"] }) {
+  return (
+    <div className={c.barrePilotage} role="img" aria-label={`${pourcent} % signés`}>
+      <span className={`${c.remplissagePilotage} ${urgence === "retard" ? c.remplissageRetard : ""}`} style={{ width: `${pourcent}%` }} />
+    </div>
+  );
+}
+
+export default function PilotageEntretiens({ vue }: { vue: VuePilotage }) {
+  const k = vue.kpi;
+  return (
+    <div className={c.pilePilotage}>
+      <div className={c.enteteCampagnes}><h2>Pilotage des entretiens</h2></div>
+      <p className={c.aidePilotage}>Où en sont les campagnes ouvertes, qui bloque, et quoi relancer en premier. Aucun contenu d&apos;entretien n&apos;apparaît ici.</p>
+      <div className={c.statsSuccession}>
+        <CarteCompteur titre="Campagnes ouvertes" chiffre={k.campagnesOuvertes} />
+        <CarteCompteur titre="Entretiens signés" chiffre={`${k.pourcent} %`} statut={k.pourcent >= 80 ? "succes" : undefined} />
+        <CarteCompteur titre="En retard" chiffre={k.retardataires} statut={k.retardataires > 0 ? "erreur" : "succes"} />
+        <CarteCompteur titre="Sans date" chiffre={k.nonPlanifies} note="À planifier, pas de créneau accepté" statut={k.nonPlanifies > 0 ? "attention" : "succes"} />
+        <CarteCompteur titre="Évaluateurs à relancer" chiffre={k.managersEnRetard} statut={k.managersEnRetard > 0 ? "attention" : "succes"} />
+      </div>
+      {vue.campagnes.length === 0 ? (
+        <EtatVide titre="Aucune campagne ouverte" description="Lance une campagne depuis l'onglet Campagnes : son avancement apparaîtra ici." />
+      ) : (
+        <>
+          <section aria-labelledby="pilotage-campagnes" className={c.pilePilotage}>
+            <h3 id="pilotage-campagnes">Avancement par campagne</h3>
+            {vue.campagnes.map((l) => (
+              <Carte key={l.id}>
+                <div className={c.lignePilotage}>
+                  <div>
+                    <Link href={`/entretiens/campagnes/${l.id}`}><strong>{l.nom}</strong></Link>
+                    <span className={c.metaPilotage}> · {l.typeLibelle}</span>
+                    <div className={c.metaPilotage}>{phraseDelai(l)}</div>
+                  </div>
+                  {l.urgence === "retard" ? <Badge statut="erreur">En retard</Badge> : l.urgence === "proche" ? <Badge statut="attention">Clôture proche</Badge> : <Badge statut="succes">Dans les temps</Badge>}
+                </div>
+                <Barre pourcent={l.pourcent} urgence={l.urgence} />
+                <p className={c.metaPilotage}>
+                  <strong>{l.pourcent} %</strong> signés ({l.signes} sur {l.total})
+                  {l.retardataires > 0 && <> · <strong>{l.retardataires}</strong> en retard</>}
+                  {l.nonPlanifies > 0 && <> · <strong>{l.nonPlanifies}</strong> sans date</>}
+                </p>
+              </Carte>
+            ))}
+          </section>
+          <div className={c.deuxColonnesPilotage}>
+            <section aria-labelledby="pilotage-services" className={c.pilePilotage}>
+              <h3 id="pilotage-services">Par service (du moins avancé au plus avancé)</h3>
+              <Carte>
+                <ul className={c.listePilotage}>
+                  {vue.services.map((s) => (
+                    <li key={s.service}>
+                      <span className={c.etiquettePilotage}>{s.service}</span>
+                      <Barre pourcent={s.pourcent} />
+                      <span className={c.valeurPilotage}>{s.pourcent} % <span className={c.metaPilotage}>({s.signes}/{s.total})</span></span>
+                    </li>
+                  ))}
+                </ul>
+              </Carte>
+            </section>
+            <section aria-labelledby="pilotage-managers" className={c.pilePilotage}>
+              <h3 id="pilotage-managers">À relancer en premier</h3>
+              <Carte>
+                {vue.managers.length === 0 ? <p>Tous les évaluateurs sont à jour.</p> : (
+                  <ol className={c.listePilotage}>
+                    {vue.managers.map((m) => (
+                      <li key={m.id}>
+                        <span className={c.etiquettePilotage}>{m.nom}</span>
+                        <span className={c.valeurPilotage}>{m.restants} restant{m.restants > 1 ? "s" : ""} <span className={c.metaPilotage}>sur {m.total}</span></span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <p className={c.metaPilotage}>Relance depuis le suivi de chaque campagne (RG-ENT-24).</p>
+              </Carte>
+            </section>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -25,7 +25,7 @@ const ctx = (profil: CtxRec["moi"]["profil"], vue: CtxRec["vue"]): CtxRec => ({ 
 
 describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
   it("RG-ENT-28 : RH : Campagnes, À réaliser, Talents ; manager : sans Campagnes, avec Mon équipe ; « Mes entretiens » seulement en vue Collaborateur", () => {
-    expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "formulaires", "a_realiser", "talents", "succession"]);
+    expect(ongletsDisponibles(ctx("RH_ADMIN", "rh"))).toEqual(["campagnes", "pilotage", "formulaires", "a_realiser", "talents", "succession"]);
     expect(ongletsDisponibles(ctx("MANAGER", "manager"))).toEqual(["equipe", "talents"]);
     expect(ongletsDisponibles(ctx("COLLABORATEUR", "collaborateur"))).toEqual(["mes"]);
     expect(ongletsDisponibles(ctx("RH_ADMIN", "collaborateur"))).toEqual(["mes"]);
@@ -37,7 +37,7 @@ describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
     for (const l of ["Campagnes", "Talents", "Mes entretiens"]) expect(h).toContain(l);
   });
   it("D-458 : « Mes évaluations à conduire » masqué à zéro, visible avec compteur sinon, toujours visible quand on est dessus", () => {
-    const dispo = ["campagnes", "formulaires", "a_realiser", "talents", "succession"] as const;
+    const dispo = ["campagnes", "pilotage", "formulaires", "a_realiser", "talents", "succession"] as const;
     expect(renderToString(<OngletsEntretiens actif="campagnes" disponibles={[...dispo]} aConduire={0} />)).not.toContain("Mes évaluations à conduire");
     const h = renderToString(<OngletsEntretiens actif="campagnes" disponibles={[...dispo]} aConduire={2} />);
     expect(h).toContain("Mes évaluations à conduire");

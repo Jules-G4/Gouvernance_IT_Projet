@@ -453,3 +453,17 @@
 .chronoPoint { position: absolute; left: calc(-1 * var(--jules-esp-3) - 7px); top: 0.35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--jules-action); border: 2px solid var(--jules-blanc); }
 .chronoContenu { display: flex; flex-direction: column; gap: 2px; }
 .chronoTete { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+
+/* Cockpit RH « Pilotage des entretiens » (RG-ENT-73) */
+.pilePilotage { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.aidePilotage { color: var(--jules-texte-2); margin: 0; }
+.lignePilotage { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--jules-esp-3); flex-wrap: wrap; }
+.metaPilotage { color: var(--jules-texte-2); font-size: 0.875rem; margin: 0; }
+.barrePilotage { height: 0.625rem; border-radius: 999px; background: var(--jules-action-doux); overflow: hidden; flex: 1; min-width: 6rem; }
+.remplissagePilotage { display: block; height: 100%; background: var(--jules-action); border-radius: 999px; }
+.remplissageRetard { background: var(--jules-terracotta, #b5472a); }
+.deuxColonnesPilotage { display: grid; gap: var(--jules-esp-4); grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); align-items: start; }
+.listePilotage { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.listePilotage li { display: flex; align-items: center; gap: var(--jules-esp-3); }
+.etiquettePilotage { min-width: 5.5rem; font-weight: 600; }
+.valeurPilotage { min-width: 6rem; text-align: right; font-weight: 600; }

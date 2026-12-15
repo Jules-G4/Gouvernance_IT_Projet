@@ -83,3 +83,40 @@ Un **registre de sources** : `src/lib/calendrier-commun/` contient le type `Even
 - **rgpd-securite** : ligne de matrice « Calendrier commun » ; cas de contournement : collaborateur qui force `?module=recrutement`, manager hors ligne, paramètre `du`/`au` hors bornes 2026-2027.
 - **ux-ui** : maquette semaine, mois, mobile ; états vide, chargement, erreur ; libellés tutoyés.
 - **qa-e2e** : 3 rôles, 13 pouces et tablette, URL modifiée.
+
+## 9. Complément d'Éloïse (15/12/2026) : un agenda à part, auquel les modules se branchent
+
+« La GTA est à part : il faudrait créer un **agenda à part**, puis on y connecte ce qu'on veut des différents modules. C'est un chantier à part : voir comment on le met en place (Google Calendar, Microsoft, Teams, etc.) ou si on crée notre agenda. »
+
+Ce cadrage **confirme et précise** la variante A : l'agenda est un **module autonome** (propriétaire de ses événements), et GTA, recrutement, module C et onboarding sont de simples **fournisseurs** qui y publient. Aucun module n'est modifié pour lire l'agenda des autres.
+
+### 9.1 Les quatre options
+
+| | Option | Avantages | Limites |
+|---|---|---|---|
+| **A** | **Notre agenda** (table d'événements propre + registre de fournisseurs + export `.ics`) | Aucune dépendance externe ; démo maîtrisée ; droits contrôlés par nous (RLS, 3 rôles) ; déjà posé en partie (D-048 `.ics`, `evenements_calendrier`, agenda RG-ENT-72) | Pas de synchronisation bidirectionnelle ; il faut le construire |
+| **B** | **Google Calendar** (OAuth, API Calendar) | Connu de tous ; notes déjà écrites : `docs/produit/google-agenda-niveau-3.md`, RG-GTA-142 à 148 (statut Proposée, branch `claude/affectionate-pasteur-jp7sd4`) | Écran de consentement OAuth, mode test limité à quelques comptes, jetons à stocker (secret), D-116 l'a mis en « second temps » faute de compte |
+| **C** | **Microsoft 365 / Outlook + Teams** (Graph API ; réunion Teams créée avec l'événement) | Réunion visio native pour les entretiens à distance | Inscription d'application Azure, tenant et licences nécessaires, mêmes enjeux de jetons ; aucun compte Microsoft d'équipe aujourd'hui |
+| **D** | **Hybride (recommandée)** : A comme source de vérité, un champ **« adresse ou lien visio »** libre (Teams, Meet, salle), l'export `.ics` pour tout agenda, et **connecteurs B et C en second temps** si l'équipe le rouvre | Livre vite la valeur visible, sans risque RGPD ni secret ; les connecteurs viennent se brancher sur le même registre | Pas de « bouton Teams » automatique avant le connecteur C |
+
+### 9.2 Pourquoi D
+
+1. **Gel le 10/01/2027** : B et C demandent des comptes, des secrets et une recette que l'équipe ne peut pas garantir ; A livre en un lot.
+2. **RGPD et droits** : sur A, le périmètre est calculé côté serveur avec nos règles (« Absent(e) » seul pour la GTA) ; une synchronisation vers un agenda externe sortirait des données hors de notre contrôle (D-044 : contenu minimal, jamais le motif).
+3. **Rejouable en soutenance** : les données fictives s'affichent sans connexion tierce.
+4. **Réversibilité** : le registre de fournisseurs est le même quelle que soit la suite ; Google ou Microsoft viennent après sans toucher aux modules.
+
+### 9.3 Découpage proposé de ce chantier
+
+| Lot | Contenu | Dépend de |
+|---|---|---|
+| **L1** | Module Agenda : type `EvenementAgenda`, registre de fournisseurs, page `/calendrier` (semaine, mois, filtres), fournisseurs **module C** et **GTA** (lecture seule, adaptateur) | Décisions 1 à 3 du §7 |
+| **L2** | Événements propres à l'agenda (réunion, rappel) + lien visio libre ; fournisseurs recrutement et onboarding ; « Programmer l'entretien » publie dans l'agenda | L1 |
+| **L3** | Export `.ics` de la semaine et du mois (pas d'abonnement, D-048) ; rappels dans la cloche | L2 |
+| **L4 (second temps, D-116)** | Connecteur Google (OAuth niveau 3) et/ou Microsoft Graph + Teams | Comptes de test, validation équipe, secrets en variables d'environnement |
+
+### 9.4 À trancher en plus du §7
+
+5. Option **D** retenue (agenda propre d'abord, connecteurs en second temps) ?
+6. Faut-il **réouvrir D-116** pour le seul lot L4 si l'équipe veut une démo Google ou Teams avant le gel ? (Recommandation : non ; documenter la piste dans les limites connues du rapport.)
+7. Qui possède le module Agenda (autre équipe que moi) afin que l'ajout des adaptateurs GTA se fasse sans conflit ?

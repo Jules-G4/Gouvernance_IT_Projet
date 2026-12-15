@@ -1,0 +1,53 @@
+/**
+ * Rappels d'entretien dans la cloche et « À faire maintenant » (RG-ENT-74, D-478) : calculs PURS.
+ * (1) un entretien PLANIFIÉ (créneau accepté) dans les 7 prochains jours, pour la personne évaluée comme pour l'évaluateur ;
+ * (2) la clôture d'une campagne dans les 7 prochains jours, pour l'évaluateur qui a encore des entretiens à finaliser.
+ * Aucun contenu d'entretien : un prénom-nom, une date, un nombre. La lecture des lignes (droits de RG-ENT-26 et RG-ENT-28) est faite par le service.
+ */
+import type { LigneFaire } from "@/lib/accueil-faire-maintenant";
+import { dateFr } from "./regles";
+
+export const HORIZON_RAPPEL_JOURS = 7;
+/** Une ligne de liste d'entretiens, réduite à ce que le rappel lit. */
+export interface LigneRappel {
+  id: string; evalue: string; evaluateur: string; statut: string; campagne: string; dateEntretien?: string | null; dateCloture?: string; evaluateurEstMoi?: boolean;
+}
+
+const OUVERT = new Set(["brouillon", "en_cours", "soumis"]);
+const jours = (du: string, au: string) => Math.round((Date.parse(`${au}T00:00:00Z`) - Date.parse(`${du}T00:00:00Z`)) / 86400000);
+const quand = (n: number) => (n === 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`);
+
+export function lignesRappels(lignes: readonly LigneRappel[], aujourdhui: string, gestion: boolean): LigneFaire[] {
+  const sortie: LigneFaire[] = [];
+  for (const l of lignes) {
+    if (!OUVERT.has(l.statut) || !l.dateEntretien) continue;
+    const [jour, heure = ""] = l.dateEntretien.split(" ");
+    const n = jours(aujourdhui, jour);
+    if (n < 0 || n > HORIZON_RAPPEL_JOURS) continue;
+    const h = heure ? ` à ${heure.replace(":", " h ").trim()}` : "";
+    const autre = gestion ? l.evalue : l.evaluateur;
+    sortie.push({
+      id: `rappel-entretien-${l.id}`, ordre: 0.5 + n / 100, attention: n <= 1, nombre: 1,
+      texte: gestion ? `Entretien avec ${autre} ${quand(n)}${h} (${dateFr(jour)}).` : `Ton entretien avec ${autre} a lieu ${quand(n)}${h} (${dateFr(jour)}).`,
+      lien: { href: `/entretiens?onglet=${gestion ? "a_realiser" : "mes"}&ouvrir=${encodeURIComponent(l.id)}`, libelle: "Ouvrir l'entretien" },
+    });
+  }
+  if (gestion) {
+    const parCampagne = new Map<string, { n: number; cloture: string }>();
+    for (const l of lignes) {
+      if (!OUVERT.has(l.statut) || !l.dateCloture || l.evaluateurEstMoi === false) continue;
+      const d = jours(aujourdhui, l.dateCloture);
+      if (d < 0 || d > HORIZON_RAPPEL_JOURS) continue;
+      const c = parCampagne.get(l.campagne) ?? { n: 0, cloture: l.dateCloture }; c.n++; parCampagne.set(l.campagne, c);
+    }
+    for (const [campagne, c] of parCampagne) {
+      const n = jours(aujourdhui, c.cloture);
+      sortie.push({
+        id: `rappel-cloture-${campagne}`, ordre: 0.6 + n / 100, attention: n <= 2, nombre: c.n,
+        texte: `La campagne « ${campagne} » se clôture ${quand(n)} : ${c.n} entretien${c.n > 1 ? "s" : ""} à finaliser.`,
+        lien: { href: "/entretiens?onglet=a_realiser", libelle: "Voir mes entretiens" },
+      });
+    }
+  }
+  return sortie.sort((a, b) => a.ordre - b.ordre);
+}

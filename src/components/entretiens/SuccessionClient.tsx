@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { actionDeciderSuccesseur, actionMarquerPosteCle } from "@/app/(app)/entretiens/actions";
 import { Badge, Bouton, Carte, CarteCompteur, EtatVide, Selecteur } from "@/components/ui/base";
 import { LIBELLE_HORIZON, type Horizon, type PosteCle, type Proposition, type VueSuccession } from "@/lib/entretiens/succession";
+import ui from "@/components/ui/ui.module.css";
 import c from "./entretiens.module.css";
 
 const HORIZONS = Object.keys(LIBELLE_HORIZON) as Horizon[];
@@ -35,7 +36,7 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
   const cle = (p: PosteCle, id: number) => `${p.intitule}|${id}`;
   return (
     <div className={c.pileSuccession}>
-      <div className={c.enteteCampagnes}><h2>Plan de succession</h2></div>
+      <div className={c.enteteCampagnes}><h2>Plan de succession</h2>{vue.postes.length > 0 && <a className={`${ui.bouton} ${ui.secondaire}`} href="/entretiens/succession/pdf" download>Télécharger le PDF</a>}</div>
       <div className={c.statsSuccession}>
         <CarteCompteur titre="Postes clés" chiffre={vue.synthese.postesCles} />
         <CarteCompteur titre="Sans successeur" chiffre={vue.synthese.sansSuccesseur} statut={vue.synthese.sansSuccesseur > 0 ? "erreur" : "succes"} />
