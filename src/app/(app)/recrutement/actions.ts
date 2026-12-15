@@ -13,7 +13,8 @@ import { demanderSignature } from "@/lib/recrutement/signature";
 import { genererLienAgenda, revoquerLienAgenda } from "@/lib/recrutement/agenda";
 import { enregistrerCddOffre } from "@/lib/recrutement/cdd-offre";
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
-import { envoyerMessageCandidat } from "@/lib/recrutement/messages-candidat";
+import { envoyerMessageCandidat, mailsEnvoyesDeLaCarte } from "@/lib/recrutement/messages-candidat";
+import { envoyerMailsEnMasse } from "@/lib/recrutement/mails-masse";
 import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
@@ -111,6 +112,17 @@ export async function actionAjouterEchange(carteId: string, canal: string, sens:
 /** RG-REC-126 (D-293) : envoi d'un message au candidat (et invitation .ics pour la confirmation d'entretien). */
 export async function actionEnvoyerMessageCandidat(carteId: string, modeleId: string, texte: string) {
   return avecCtx((ctx) => envoyerMessageCandidat(ctx, carteId, modeleId, texte));
+}
+/** RG-REC-127 (D-437) : mail automatique en un clic (texte du modèle) ; `renvoyer` = renvoi volontaire d'un mail déjà parti. */
+export async function actionEnvoyerMailAuto(carteId: string, modeleId: string, renvoyer: boolean) {
+  return avecCtx((ctx) => envoyerMessageCandidat(ctx, carteId, modeleId, null, renvoyer === true));
+}
+export async function actionMailsEnvoyes(carteId: string) {
+  return avecCtx((ctx) => mailsEnvoyesDeLaCarte(ctx, carteId));
+}
+/** RG-REC-127 : mails automatiques en masse (RH, offres qu'il gère). */
+export async function actionEnvoyerMailsEnMasse(couples: { carteId: string; modeleId: string }[]) {
+  return avecCtx((ctx) => envoyerMailsEnMasse(ctx, couples));
 }
 export async function actionSuivreOffre(carteId: string, delai: string | null, reponse: string | null) {
   return avecCtx((ctx) => suivreOffre(ctx, carteId, delai, reponse));

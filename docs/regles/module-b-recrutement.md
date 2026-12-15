@@ -1576,3 +1576,11 @@ Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille termin�
 2. Le CV est enregistré avec la candidature en une seule opération ; si l'enregistrement échoue, le fichier est supprimé (pas d'orphelin).
 3. Les compétences détectées dans le CV sont proposées au collaborateur (lecture dans son navigateur), qui peut en retirer ou en ajouter ; seule la liste vérifiée est enregistrée (RG-CAR-22), sinon analyse serveur (RG-REC-80 à 83).
 4. La personne recommandée est informée par le RH (art. 14 RGPD) comme avant ; aucune photo ni pièce d'identité.
+
+### RG-REC-153 — Mails automatiques au candidat (D-475)
+
+- **Étant donné** un candidat à une étape (Nouveau, Présélectionné, Entretien planifié, Offre envoyée), **quand** le RH gestionnaire de l'offre clique « Envoyer le mail », **alors** le texte du modèle (RG-REC-120), personnalisé (prénom, nom, poste, entretien, date de réponse) et signé à son nom, part à l'adresse du candidat ; l'écran affiche ensuite « Mail déjà envoyé le … » (le texte reste modifiable avant l'envoi ; un renvoi est possible, explicite, et compté).
+- **Anti double envoi** : la table `mails_candidat_envoyes` (clé unique candidature + modèle) est un verrou posé AVANT l'envoi, retiré si l'envoi échoue. Aucun texte de mail n'y est conservé.
+- **En masse** (onglet « Mails », RH, offres publiées qu'il gère) : 1 à 200 couples (candidature, modèle) après confirmation ; les mails déjà envoyés, sans adresse valable ou avec éléments à compléter (créneaux, adresse) sont signalés et non cochables ; résumé « envoyés / déjà envoyés / à compléter / en échec ».
+- **Courriel non configuré** (COURRIEL_API_CLE et COURRIEL_EXPEDITEUR absents) : mode démonstration, le mail est enregistré dans la boîte d'envoi de démonstration, rien ne part.
+- Droits : RH gestionnaire de l'offre, côté serveur, carte par carte. Refus (mail de refus) : hors lot, modèles de refus inchangés.

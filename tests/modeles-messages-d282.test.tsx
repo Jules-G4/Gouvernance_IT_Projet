@@ -56,12 +56,13 @@ describe("RG-REC-120 : modèles par étape", () => {
 
 describe("RG-REC-120 : affichage et droits", () => {
   const fiche = { id: "x", prenom: "Karim", nom: "BENALI", email: "k.benali@example.org", colonne: "Nouveau", entretiens: [], lectureSeule: false } as unknown as FicheVue;
-  it("mention « Relis avant d'envoyer », bouton Copier nommé, plus de lien messagerie (D-310), envoi depuis la fiche (RG-REC-126)", () => {
+  it("RG-REC-127 : bouton « Envoyer le mail » en un clic, texte consultable, plus de bouton Copier ni de lien messagerie (D-310)", () => {
     const h = renderToString(<ModelesMessages fiche={fiche} poste="Chargé(e) de paie" />);
-    expect(h).toContain("Message au candidat");
-    expect(h).toContain("Copier le message « Accusé de réception »");
+    expect(h).toContain("Mails au candidat");
+    expect(h).toContain("Envoyer le mail « Accusé de réception » au candidat");
+    expect(h).toContain("Voir ou modifier le texte");
+    expect(h).not.toContain("Copier le message");
     expect(h).not.toContain("Ouvrir dans ma messagerie");
-    expect(h).toContain("Envoyer le message « Accusé de réception » au candidat");
   });
   it("rien pour une colonne sans modèle ; réservé au RH sur une fiche modifiable (PanneauCandidat)", () => {
     expect(renderToString(<ModelesMessages fiche={{ ...fiche, colonne: "Refusé" } as FicheVue} poste="P" />)).toBe("");
