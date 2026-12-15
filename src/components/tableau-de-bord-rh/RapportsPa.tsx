@@ -7,7 +7,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { actionEnregistrerReference, actionEnregistrerRapport, actionExecuterRapport, actionSupprimerRapport } from "@/app/(app)/people-analytics/actions";
 import { Banniere, Bouton, Carte, Champ, Selecteur } from "@/components/ui/base";
-import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, INDICATEURS_REFERENCE, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, rapportCsv, type ComparaisonMarche, type Rapport, type RapportEnregistre } from "@/lib/tableau-de-bord-rh/rapports-regles";
+import { rapportXlsx } from "@/lib/tableau-de-bord-rh/export-xlsx";
+import { DIRECTIONS } from "@/lib/tableau-de-bord-rh/effectifs";
+import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, INDICATEURS_REFERENCE, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, RAPPORTS_PREDEFINIS, rapportCsv, type ComparaisonMarche, type Rapport, type RapportEnregistre } from "@/lib/tableau-de-bord-rh/rapports-regles";
 import s from "@/components/recrutement/recrutement.module.css";
 
 const JEUX = {
@@ -35,6 +37,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
   const [rapport, setRapport] = useState<Rapport | null>(null);
   const [du, setDu] = useState("");
   const [au, setAu] = useState("");
+  const [service, setService] = useState("");
   const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [ref, setRef] = useState({ indicateur: "turnover", valeur: "", source: "", annee: String(new Date().getFullYear()) });
@@ -48,10 +51,13 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
   }, [jeu, dim, mesure]);
   useEffect(() => { if (init.auto) void lancer(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   function changerJeu(j: Jeu) { setJeu(j); setDim(JEUX[j].dims[0].code); setMesure(JEUX[j].mesures[0].code); setRapport(null); }
-  async function lancer() {
+  /** D-482 : un rapport prêt à l'emploi remplit le constructeur puis s'affiche d'un clic (le RH peut ensuite le modifier). */
+  function ouvrirPredefini(p: { jeu: Jeu; dimension: string; mesure: string }) { setJeu(p.jeu); setDim(p.dimension); setMesure(p.mesure); void lancer({ jeu: p.jeu, dim: p.dimension, mesure: p.mesure }); }
+  async function lancer(choisi?: { jeu: Jeu; dim: string; mesure: string }) {
     setOccupe(true); setMessage(null);
     try {
-      const r = await actionExecuterRapport(jeu, dim, mesure, du || undefined, au || undefined);
+      const c = choisi ?? { jeu, dim, mesure };
+      const r = await actionExecuterRapport(c.jeu, c.dim, c.mesure, du || undefined, au || undefined, service || undefined);
       if (r.statut === "session") { window.location.assign("/connexion"); return; }
       if (r.statut === "ok") { setRapport(r.rapport); return; }
       setMessage({ type: "erreur", texte: r.statut === "echec" ? r.message ?? "Rapport impossible." : "Oups, cette action n'est pas pour toi." });
@@ -62,6 +68,11 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
     if (!rapport) return;
     const url = URL.createObjectURL(new Blob([rapportCsv(rapport)], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a"); a.href = url; a.download = `rapport-${jeu}-${dim}-${mesure}.csv`; a.click(); URL.revokeObjectURL(url);
+  }
+  function telechargerXlsx() {
+    if (!rapport) return;
+    const url = URL.createObjectURL(new Blob([rapportXlsx(rapport) as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const a = document.createElement("a"); a.href = url; a.download = `rapport-${jeu}-${dim}-${mesure}.xlsx`; a.click(); URL.revokeObjectURL(url);
   }
   async function sauverRapport() {
     setOccupe(true); setMessage(null);
@@ -93,6 +104,24 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
 
   return (
     <div className={s.pile}>
+      <Carte as="section" aria-labelledby="h-predefinis" className={s.pile}>
+        <h2 id="h-predefinis">Rapports prêts à l&apos;emploi</h2>
+        <p className="legende">Un clic affiche le rapport ; filtre ensuite par service ou par période, puis télécharge-le en Excel (avec son graphique) ou en CSV.</p>
+        {(["talent", "gestion"] as const).map((cat) => (
+          <section key={cat} aria-labelledby={`h-pre-${cat}`}>
+            <h3 id={`h-pre-${cat}`}>{cat === "talent" ? "Talent" : "Gestion"}</h3>
+            <ul className={s.actions}>
+              {RAPPORTS_PREDEFINIS.filter((p) => p.categorie === cat).map((p) => (
+                <li key={p.code}><Bouton type="button" variante="secondaire" compact disabled={occupe} title={p.question} onClick={() => ouvrirPredefini({ jeu: p.jeu, dimension: p.dimension, mesure: p.mesure })}>{p.titre}</Bouton></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <Selecteur id="r-service" libelle="Service (filtre)" value={service} onChange={(e) => { setService(e.target.value); setRapport(null); }}>
+          <option value="">Toute l&apos;entreprise</option>
+          {[...DIRECTIONS].sort((x, y) => x.libelle.localeCompare(y.libelle, "fr")).map((d) => <option key={d.code} value={d.code}>{d.libelle}</option>)}
+        </Selecteur>
+      </Carte>
       <Carte as="section" aria-labelledby="h-rapport" className={s.pile}>
         <h2 id="h-rapport">Construire un rapport</h2>
         <p className="legende">Choisis ce que tu veux compter et comment le regrouper. Les groupes de moins de 5 personnes ne sont jamais montrés seuls.</p>
@@ -112,7 +141,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
               <Champ id="r-au" libelle="au (facultatif)" type="date" value={au} onChange={(e) => { setAu(e.target.value); setRapport(null); }} />
             </>
           )}
-          <div className={s.actions}><Bouton type="button" enCours={occupe} onClick={lancer}>Afficher le rapport</Bouton></div>
+          <div className={s.actions}><Bouton type="button" enCours={occupe} onClick={() => lancer()}>Afficher le rapport</Bouton></div>
         </div>
         {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p>{message.texte}</p></Banniere>}
         {/* D-359 : rapports enregistrés (choix seulement, partagés entre les personnes du service RH) */}
@@ -148,7 +177,8 @@ export default function RapportsPa({ comparaison, choix, enregistres = [] }: { c
             </table></div>
             {jeu === "effectifs" && <p className="legende">Population : collaborateurs actifs à ce jour, freelances compris. People Insights ne compte pas les freelances : une moyenne peut donc différer d'un écran à l'autre.</p>}
             {rapport.masques > 0 && <p className="legende">{rapport.masques} personne{rapport.masques > 1 ? "s" : ""} dans des groupes trop petits ne {rapport.masques > 1 ? "sont" : "est"} pas montrée{rapport.masques > 1 ? "s" : ""} (protection des personnes).</p>}
-            <div className={s.actions}><Bouton type="button" variante="secondaire" onClick={telecharger}>Télécharger en CSV</Bouton></div>
+            <div className={s.actions}><Bouton type="button" onClick={telechargerXlsx}>Télécharger en Excel</Bouton>
+              <Bouton type="button" variante="secondaire" onClick={telecharger}>Télécharger en CSV</Bouton></div>
             <div className={s.formulaire}>
               <Champ id="r-nom" libelle="Nom pour enregistrer ce rapport" value={nomRapport} onChange={(e) => setNomRapport(e.target.value)} />
               <div className={s.actions}><Bouton type="button" variante="secondaire" enCours={occupe} disabled={nomRapport.trim().length < 3} onClick={sauverRapport}>Enregistrer ce rapport</Bouton></div>

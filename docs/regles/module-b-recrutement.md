@@ -1321,6 +1321,12 @@ Chaque question est fermée, avec **2 ou 3 options** et une **recommandation**. 
 - **Étant donné** une demande acceptée par 1091, **quand** un autre RH_ADMIN ouvre l'onglet Demandes, **alors** elle n'y figure pas ; **quand** 1091 l'ouvre, **alors** elle y figure.
 **Simplification assumée** : aucune.
 
+### RG-REC-DEM-06 — Demande réalisée quand la personne est recrutée (D-472)
+
+- Une demande acceptée dont l'offre est **pourvue** (un candidat intégré) s'affiche « Réalisée » côté manager et RH. Statut **calculé** à la lecture, non stocké.
+- Étant donné une demande acceptée liée à une offre pourvue, quand le manager ouvre « Mes demandes », alors le statut est « Réalisée » et le filtre « Réalisées » la liste.
+- Une offre annulée garde « Offre annulée » ; le bouton « Faire une demande » est dans l'en-tête de l'onglet (manager).
+
 ### RG-REC-DEM-05 — Le manager rédige l'offre dans sa demande ; le RH relit et valide
 **Statut** : Validée (demande d'Elsa PAYAN du 14/12/2026, D-424)
 **Source** : écart au CDC §7.1 (D-244) ; gain de temps pour le service RH (plus de ressaisie)
@@ -1559,6 +1565,8 @@ Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille termin�
 - **RG-REC-150** Code optionnel (D-337, modifie RG-REC-146 et 147) : à chaque demande de signature, le RH coche ou non « Demander aussi un code de confirmation par courriel » (non coché par défaut). Si coché, RG-REC-146 à 148 s'appliquent ; sinon, l'acceptation exige le nom saisi et la case cochée, sans code, et aucun code n'est envoyé. L'option est figée dans la demande (colonne `code_requis`) ; en cas de doute (colonne absente, erreur), le code est exigé. Le journal d'audit et la page de preuve existent dans les deux cas ; la page de preuve indique si un code était demandé.
 - **RG-PA-RAP-06** Tranches d'âge (D-338) : le jeu Effectifs propose la dimension « Tranche d'âge » (moins de 30, 30-39, 40-49, 50-59, 60 et plus, non renseigné) et la mesure « Part des 55 ans et plus » (calculée sur les âges connus). L'âge est calculé au jour de référence côté serveur ; le seuil de 5 personnes de RG-PA-RAP-02 s'applique (un groupe plus petit est réuni dans « Autres », masqué s'il reste sous 5). Réservé au RH ; aucune date de naissance ni âge individuel n'est exposé.
 - **RG-PA-RAP-07** Taux d'acceptation (D-339) : mesure du jeu Recrutement = offres acceptées ÷ (acceptées + refusées), d'après la réponse saisie par le RH dans le suivi de l'offre ; les candidatures sans réponse ne comptent pas ; valeur masquée (« n.d. ») sous 5 réponses connues dans le groupe ; réservé au RH.
+- **RG-PA-RAP-08** Export Excel (D-482) : le .xlsx contient les mêmes lignes que le rapport affiché (groupes < 5 déjà réunis ou masqués, « n.d. » conservé), son périmètre, son unité et un graphique en colonnes avec valeurs ; aucune formule, aucun nom de personne ; réservé au RH.
+- **RG-PA-RAP-09** Rapports prêts à l'emploi (D-482) : catalogue fermé Talent (6) et Gestion (6), chacun = un jeu, un regroupement, un calcul existants ; filtre Service facultatif (code de direction connu, sinon ignoré) ; le seuil de 5 s'applique au périmètre filtré ; réservé au RH.
 - **RG-JUL-ERR-01** Codes d'erreur (D-344) : un texte qui contient un code du catalogue de messages (préfixes REC, CAR, ENT, IMP, GTA) reçoit la fiche du code : le message officiel de l'écran et 1 à 3 étapes de résolution (fixes, écrites à l'avance). Valable pour tous les rôles et toutes les vues (le message est déjà affiché à l'écran de la personne) ; aucune lecture de donnée ; code inconnu = réponse d'aide ; le journal reçoit « CODE_ERREUR », jamais le code ; non mémorisable.
 
 - **RG-OFF-06** Ouverture automatique : tâche quotidienne ; pour tout CDD ou toute alternance dont la date de fin tombe dans les 30 jours à venir et qui n'a AUCUN dossier de départ (quel que soit son statut), un dossier « en cours » est ouvert (date de départ = date de fin de contrat, motif fin_cdd ou fin_alternance, ouvert_par vide = automatique). Une alternance sans date de fin sur la fiche n'est pas concernée. La RH voit le badge « Automatique » et un bandeau dans la liste des départs.

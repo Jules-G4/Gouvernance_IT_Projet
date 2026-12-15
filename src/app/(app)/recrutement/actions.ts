@@ -8,7 +8,7 @@ import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCrenea
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
 import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
 import { enregistrerFourchetteOffre } from "@/lib/recrutement/fourchette-offre";
-import { cocherDepart, cocherMateriel, clore as cloreDepart, ouvrirDepart } from "@/lib/recrutement/cycle";
+import { cocherDepart, cocherMateriel, clore as cloreDepart, envoyerDocumentsSortie, ouvrirDepart } from "@/lib/recrutement/cycle";
 import { demanderSignature } from "@/lib/recrutement/signature";
 import { genererLienAgenda, revoquerLienAgenda } from "@/lib/recrutement/agenda";
 import { enregistrerCddOffre } from "@/lib/recrutement/cdd-offre";
@@ -37,7 +37,7 @@ import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-reg
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre, reanalyserCv } from "@/lib/recrutement/analyse-cv";
-import { preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
+import { ajouterPosteReference, preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
 
@@ -277,6 +277,9 @@ export async function actionPreciserEnMasse(ids: string[], motif: string, commen
 }
 
 /** D-211 : pré-remplissage de l'offre depuis le poste de référence (RH ; aide à la saisie, rien n'est enregistré). */
+export async function actionAjouterPosteReference(intitule: string) {
+  return avecCtx((ctx) => ajouterPosteReference(ctx, intitule));
+}
 export async function actionPreRemplirOffre(poste: string) {
   return avecCtx((ctx) => preRemplirDepuisPoste(ctx, poste));
 }
@@ -366,6 +369,9 @@ export async function actionOuvrirDepart(saisie: Record<string, unknown>) {
 }
 export async function actionCocherDepart(id: number, code: string, fait: boolean) {
   return avecCtx((ctx) => cocherDepart(ctx, id, code, fait));
+}
+export async function actionEnvoyerDocumentsSortie(id: number) {
+  return avecCtx((ctx) => envoyerDocumentsSortie(ctx, String(id)));
 }
 export async function actionCloreDepart(id: number, statut: string) {
   return avecCtx((ctx) => cloreDepart(ctx, id, statut));

@@ -39,6 +39,13 @@ export function lireMots(brut: unknown): LectureMots {
 }
 
 /**
+ * D-484 (RG-FIL-20) : zones de recherche d'une candidature = nom, prénom, compétences déclarées ET compétences repérées dans le CV.
+ * Les compétences du CV sont des libellés d'un référentiel fermé (jamais le texte du CV, RG-FIL-04 inchangé sur ce point).
+ */
+export const zonesCandidature = (l: { nom: string; prenom: string; competences?: string[] | null; competences_cv?: string[] | null }): string[] =>
+  [l.nom, l.prenom, ...(l.competences ?? []), ...(l.competences_cv ?? [])];
+
+/**
  * RG-FIL-03 : un mot est trouvé s'il est identique à un mot, ou le début d'un mot, des zones données (nom, prénom, compétences, jamais autre chose).
  * Tous les mots saisis doivent être trouvés (ET) ; l'ordre est sans effet.
  */
