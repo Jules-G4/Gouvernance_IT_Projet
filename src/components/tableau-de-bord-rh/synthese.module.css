@@ -25,6 +25,11 @@
 .pEntrees { background: var(--jules-serie-1); }
 .pSorties { background: var(--jules-serie-2); }
 .graph { display: block; width: 100%; height: auto; max-height: 240px; }
+.graphBoite { position: relative; }
+.valeurPoint { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, calc(-100% - 6px)); font-size: var(--jules-t-xs); font-weight: 600; color: var(--jules-texte); line-height: 1; pointer-events: none; white-space: nowrap; }
+.valeurDebut { transform: translate(0, calc(-100% - 6px)); }
+.valeurFin { transform: translate(-100%, calc(-100% - 6px)); }
+.valeurBarreG, .valeurBarreD { transform: translate(-50%, calc(-100% - 2px)); }
 .axe { display: flex; justify-content: space-between; gap: var(--jules-esp-2); margin-top: var(--jules-esp-1); font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
 .courbeLigne { fill: none; stroke: var(--jules-action); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .courbeZone { fill: var(--jules-action-doux); stroke: none; }

@@ -2,7 +2,7 @@
 /** D-402 : documents de sortie pré-remplis à télécharger et signer, préavis calculé, bouton « Ouvrir une offre » ; la checklist ne garde que le suivi (envoi des documents, matériel, accès). D-333 (RG-OFF-02 à 04) : checklist d'un départ, clôture (toutes les étapes obligatoires faites) ou annulation. */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionCloreDepart, actionCocherDepart } from "@/app/(app)/recrutement/actions";
+import { actionCloreDepart, actionCocherDepart, actionEnvoyerDocumentsSortie } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Definitions, LienBouton, Repliable } from "@/components/ui/base";
 import { texteDuree } from "@/lib/recrutement/preavis-regles";
 import { dateFr } from "@/lib/recrutement/regles";
@@ -26,6 +26,15 @@ export default function DepartDossier({ depart }: { depart: Dossier }) {
     } catch { setMessage("Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie."); }
     finally { setOccupe(false); }
   }
+  const enAttente = depart.documents.filter((d) => !depart.taches.find((t) => t.code === CODE_DOC[d.type])?.faite).length;
+  async function envoyer() {
+    setOccupe(true); setMessage(null);
+    try {
+      const r = await actionEnvoyerDocumentsSortie(depart.id);
+      if (r.statut === "ok") routeur.refresh(); else setMessage("message" in r && typeof r.message === "string" ? r.message : "Je n'ai pas pu envoyer les documents. Réessaie.");
+    } catch { setMessage("Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie."); }
+    finally { setOccupe(false); }
+  }
   return (
     <Carte as="section" aria-label="Dossier de départ" className={s.pile}>
       {message && <Banniere statut="erreur"><p>{message}</p></Banniere>}
@@ -40,7 +49,7 @@ export default function DepartDossier({ depart }: { depart: Dossier }) {
         <div className={s.pile}>
         {depart.documents.length === 0 ? <p className="legende">Aucun document de salarié pour ce type de contrat ({depart.contrat ?? "non renseigné"}).</p> : (
           <>
-            <p className="legende">Pré-remplis depuis la fiche et le préavis : télécharge, complète les montants de la paie, signe, puis coche « envoyé ».</p>
+            <p className="legende">Pré-remplis depuis la fiche et le préavis : télécharge, complète les montants de la paie, signe, ou envoie-les directement : l\u2019étape « envoyé » se coche toute seule.</p>
             <ul className={s.listePropositions}>
               {depart.documents.map((d) => (
                 <li key={d.type} className={s.ligneProposition}>
@@ -49,6 +58,7 @@ export default function DepartDossier({ depart }: { depart: Dossier }) {
                 </li>
               ))}
             </ul>
+            {depart.statut === "en_cours" && <div className={s.actions}><Bouton type="button" enCours={occupe} disabled={enAttente === 0} onClick={envoyer}>{enAttente === 0 ? "Documents déjà envoyés" : `Envoyer les documents (${enAttente})`}</Bouton></div>}
             <ListeTachesCycle etiquette="Documents envoyés" lecture={depart.statut !== "en_cours"} taches={depart.taches.filter((t) => Object.values(CODE_DOC).includes(t.code))} cocher={(code, fait) => actionCocherDepart(depart.id, code, fait)} />
           </>
         )}

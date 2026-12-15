@@ -8,7 +8,11 @@ import {
   avancement, MOTIFS_DEPART, obligatoiresDepart, TACHES_DEPART, tachesArrivee, validerDepart, vueCycle, type TacheVueCycle,
 } from "./cycle-regles";
 import { calculerPreavis, type Preavis } from "./preavis-regles";
-import { documentsDeSortie, estTypeDocumentSortie, type DocumentSortie, type DonneesSortie } from "./documents-sortie";
+import { documentsDeSortie, estTypeDocumentSortie, genererDocumentSortie, type DocumentSortie, type DonneesSortie } from "./documents-sortie";
+import { envoyerCourriels } from "./courriel";
+
+/** Étape de la checklist cochée par l'envoi d'un document de sortie. */
+const TACHE_DE_DOCUMENT = { certificat_travail: "certificat", recapitulatif_france_travail: "attestation", solde_tout_compte: "solde_tout_compte" } as const;
 
 // ---------------------------------------------------------------------------
 // Matériel et accès IT d'une arrivée
@@ -125,6 +129,38 @@ export async function donneesDocumentSortie(ctx: CtxRec, id: unknown, type: unkn
     categorie: (p.data.categorie as string | null) ?? null, embauche: p.data.date_embauche as string, depart: d.data.date_depart as string, motif: d.data.motif as string,
     soldeCp: typeof p.data.solde_cp === "number" ? p.data.solde_cp : null, preavis: preavisDe(d.data, p.data),
   } };
+}
+
+/**
+ * Offboarding : envoie en une fois les documents de sortie du contrat à l'adresse de la personne, puis coche seule l'étape « envoyé » de chacun (RH seulement, départ en cours).
+ * Le courriel part avant toute coche : en cas d'échec d'envoi, rien n'est coché. Chaque PDF envoyé est tracé comme un téléchargement.
+ */
+export async function envoyerDocumentsSortie(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; envoyes: number } | Refus | Echec> {
+  if (!ctx.estRh || typeof id !== "string" || !/^\d{1,6}$/.test(id)) { await tracerRefus(ctx, "depart_ecriture", null, null); return refuse; }
+  const n = Number(id);
+  const { d, p } = await chargerSortie(admin(), n);
+  if (d.error || !d.data || !p.data) return refuse;
+  if (d.data.statut !== "en_cours") return echec("REC_ERREUR");
+  const email = await admin().from("collaborateurs").select("email").eq("id_collaborateur", n).maybeSingle();
+  const destinataire = (email.data?.email as string | null) ?? "";
+  const docs = documentsDeSortie((p.data.type_contrat as string | null) ?? null);
+  if (!destinataire || docs.length === 0) return echec("REC_ERREUR");
+  const faites = new Set(((await admin().from("departs_taches").select("code").eq("id_collaborateur", n)).data ?? []).map((x) => x.code as string));
+  const aEnvoyer = docs.filter((x) => !faites.has(TACHE_DE_DOCUMENT[x.type]));
+  if (aEnvoyer.length === 0) return { statut: "ok", envoyes: 0 };
+  const liste = [];
+  for (const doc of aEnvoyer) {
+    const r = await donneesDocumentSortie(ctx, id, doc.type);
+    if (r.statut !== "ok") return refuse;
+    const pdf = Buffer.from(genererDocumentSortie(doc.type, r.donnees, new Date())).toString("base64");
+    liste.push({ destinataire, objet: `${doc.libelle}`, corps: `Bonjour ${p.data.prenom},\n\nTu trouveras en pièce jointe ton document : ${doc.libelle}.\n\nLe service RH`, pieceJointe: { nom: r.nomFichier, type: "application/pdf", contenu: pdf, base64: true } });
+  }
+  if (!(await envoyerCourriels({ departId: n }, liste))) return echec("REC_ERREUR");
+  for (const doc of aEnvoyer) {
+    const c = await rpc("rec_depart_cocher", { p_collaborateur: n, p_code: TACHE_DE_DOCUMENT[doc.type], p_fait: true, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+    if (!c.ok) return echec(String(c.code));
+  }
+  return { statut: "ok", envoyes: aEnvoyer.length };
 }
 
 /** D-402 : poste qui se libère, pour préremplir une offre (RH seulement). Retourne les valeurs du partant, que la RH relit et corrige avant d'enregistrer. */

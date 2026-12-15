@@ -6,10 +6,11 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Badge, BadgeInactif, Banniere, Bouton, Carte, EnTetePage, EtatVide, LienBouton, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
+import { Badge, BadgeInactif, Banniere, Bouton, Carte, EnTetePage, EtatVide, LienBouton, Repliable, type ColonneTableau, type LigneTableau } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
 import BarreRecherche from "./BarreRecherche";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
+import { CODES_SERVICE } from "@/lib/import/constantes";
 import { URL_IMPORTS } from "@/lib/liens";
 import { dateCourte, nombreFrancais } from "@/lib/format";
 import { BADGES, EXPORT, FICHE, LISTE, RECHERCHE } from "@/lib/libelles";
@@ -18,6 +19,8 @@ import type { LigneListe, NiveauListe } from "@/lib/collaborateurs/liste";
 import { etiquetteFiltre, filtreVide, type FiltreListe } from "@/lib/collaborateurs/filtres-liste";
 import { CLE_RECHERCHE_ACCUEIL } from "./constantes";
 import { COLONNES_PAR_DEFAUT, colonnesListe } from "./colonnes";
+import { resumerPerimetre } from "@/lib/collaborateurs/perimetre";
+import { adresseListe } from "@/lib/collaborateurs/filtres-liste";
 import { texteListe, triListe } from "@/lib/collaborateurs/cellules";
 import s from "./collaborateurs.module.css";
 
@@ -95,6 +98,7 @@ export default function ListeClient({ niveau, lignes, panneauInitial, filtre = {
   const filtreActif = !filtreVide(rh ? filtre : { ...filtre, statut: undefined });
   const actifs = lignes.filter((l) => l.actif !== false).length;
   const titre = rh ? LISTE.titreRh : LISTE.titreManager;
+  const perimetre = useMemo(() => resumerPerimetre(lignes.map((l) => ({ service: l.service, actif: l.actif !== false }))), [lignes]);
   const equipeVide = !rh && lignes.filter((l) => !l.toi).length === 0;
 
   return (
@@ -115,6 +119,21 @@ export default function ListeClient({ niveau, lignes, panneauInitial, filtre = {
         <Banniere statut="info" action={<LienBouton href="/collaborateurs" variante="secondaire" compact>{LISTE.retirerFiltre}</LienBouton>}>
           <p>{LISTE.filtreApplique(etiquetteFiltre(rh ? filtre : { ...filtre, statut: undefined }))}</p>
         </Banniere>
+      )}
+      {/* D-482 : qui est dans mon périmètre (lignes déjà limitées par le serveur) ; chaque service filtre la liste */}
+      {(rh || !equipeVide) && (
+        <Carte>
+          <Repliable id="perimetre" resume={<strong>{rh ? LISTE.perimetreRh(perimetre.actifs) : LISTE.perimetreManager(perimetre.actifs)}</strong>}>
+            <p className="legende">{rh ? LISTE.perimetreRhAide : LISTE.perimetreManagerAide}{perimetre.inactifs > 0 ? ` ${LISTE.perimetreInactifs(perimetre.inactifs)}` : ""}</p>
+            <ul style={{ display: "flex", flexWrap: "wrap", gap: "var(--espace-2, 8px)", listStyle: "none", padding: 0, margin: 0 }}>
+              {perimetre.services.map((x) => (
+                <li key={x.service}>{rh && (CODES_SERVICE as readonly string[]).includes(x.service)
+                  ? <Link href={adresseListe({ service: x.service })}>{x.service} · {x.actifs}</Link>
+                  : <span>{x.service} · {x.actifs}</span>}</li>
+              ))}
+            </ul>
+          </Repliable>
+        </Carte>
       )}
       {equipeVide && <EtatVide icone="info" titre={LISTE.equipeVide} />}
       <Carte>
