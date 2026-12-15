@@ -111,7 +111,7 @@ describe("Diagnostic des offres (OFFRES_DIAGNOSTIC)", () => {
 
 describe("Calculs purs (RG-REC-116, D-179)", () => {
   const carte = (o: Partial<CarteSuivi>): CarteSuivi => ({ id: "c", prenom: "A", nom: "B", colonne: "Nouveau", joursEtape: 1, correspondance: null, nonConsultee: false, motifAPreciser: false, ...o });
-  const offre = (cartes: CarteSuivi[], o: Partial<OffreSuivi> = {}): OffreSuivi => ({ id: "o", intitule: "Chef de projet", statut: "publiee", clotureDepassee: false, cartes, ...o });
+  const offre = (cartes: CarteSuivi[], o: Partial<OffreSuivi> = {}): OffreSuivi => ({ id: "o", intitule: "Chef de projet", statut: "publiee", clotureDepassee: false, ouverte: true, cartes, ...o });
   it("retards au-delà des seuils de l'étape et goulot nommé en nombres", async () => {
     const { pointsOffre } = await import("@/lib/assistant/recrutement-regles");
     const p = pointsOffre(offre([carte({ joursEtape: 9 }), carte({ id: "d", joursEtape: 2 }), carte({ id: "e", colonne: "Offre envoyée", joursEtape: 8 }), carte({ id: "f", colonne: "Entretien planifié", joursEtape: 14 })]));
@@ -143,5 +143,30 @@ describe("Calculs purs (RG-REC-116, D-179)", () => {
     expect(declencheRecrutement("Combien de congés me reste-t-il ?")).toBe(false);
     expect(declencheRecrutement("Comment ouvrir la fiche d'un candidat ?")).toBe(false);
     expect(declencheRecrutement("Où en est Ana Roux ?")).toBe(true);
+  });
+});
+
+describe("Actions après « Confirmer » (L7, D-473)", () => {
+  it("RH : une candidature « Nouveau » propose « Présélectionner » avec récap ; rien n'est écrit par Jules", async () => {
+    const { r } = await demander(1091, "Où en est Karim Dubois ?");
+    expect(r.actions).toEqual([{ type: "deplacer-candidat", id: KARIM, libelle: "Présélectionner", recap: "Karim DUBOIS : passer de « Nouveau » à « Présélectionné »", introduction: expect.any(String), reussite: expect.any(String) }]);
+    expect(m.tables.candidatures.find((x) => x.id === KARIM)?.colonne).toBe("Nouveau");
+  });
+  it("une candidature déjà présélectionnée ne propose pas de déplacement ; le manager reçoit « Présélectionner » mais jamais « Planifier »", async () => {
+    expect((await demander(1091, "Où en est Léa Marchand ?")).r.actions).toBeUndefined();
+    const r = (await demander(1002, "Planifie un entretien avec Karim Dubois le 18/12 à 14h")).r;
+    expect(r.actions?.map((a) => a.type)).toEqual(["deplacer-candidat"]);
+  });
+  it("RH : « Planifie un entretien… le 18/12 à 14h30 » propose « Planifier » avec type, durée et interlocuteur dans le récap", async () => {
+    const r = (await demander(1091, "Planifie un entretien téléphonique avec Léa Marchand le 18/12 à 14h30, 45 minutes")).r;
+    expect(r.actions).toEqual([expect.objectContaining({ type: "planifier-entretien", id: expect.stringMatching(/\|2026-12-18\|14:30\|Téléphonique\|45$/), libelle: "Planifier" })]);
+    expect(r.actions?.[0].recap).toContain("avec toi comme interlocuteur");
+  });
+  it("sans heure ou sans date, durée invalide : aucune planification devinée", async () => {
+    const { entretienDansLaPhrase } = await import("@/lib/assistant/recrutement-regles");
+    expect(entretienDansLaPhrase("Planifie un entretien le 18/12", "2026-12-16")).toBeNull();
+    expect(entretienDansLaPhrase("Planifie un entretien à 14h", "2026-12-16")).toBeNull();
+    expect(entretienDansLaPhrase("Planifie un entretien le 18/12 à 14h, 50 minutes", "2026-12-16")).toBeNull();
+    expect(entretienDansLaPhrase("Planifie un entretien le 18/12 à 9h, une heure", "2026-12-16")).toEqual({ date: "2026-12-18", heure: "09:00", type: "Visio", duree: 60 });
   });
 });

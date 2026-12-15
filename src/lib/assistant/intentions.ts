@@ -56,7 +56,7 @@ export const INTENTIONS: Intention[] = [
     groupes: [["combien", "demande", "valider"], ["quel", "demande", "valider"], ["dois", "valider"], ["demande", "attente", "equipe"], ["demande", "valider"], ["absence", "valider"], ["conge", "valider"]] },
   // L3 (D-467) : diagnostic des offres du périmètre (retards, goulots) ; nombres et intitulés d'offre, jamais de nom
   { code: "OFFRES_DIAGNOSTIC", exemple: "Quelles offres sont en retard ?", droits: RH_MANAGER,
-    groupes: [["offre", "retard"], ["recrutement", "retard"], ["recrutement", "goulot"], ["offre", "goulot"], ["recrutement", "bloqu"], ["offre", "attention"], ["diagnostic", "recrutement"], ["diagnostic", "offre"], ["goulot"]] },
+    groupes: [["offre", "retard"], ["recrutement", "retard"], ["recrutement", "bloqu"], ["offre", "attention"], ["diagnostic", "recrutement"], ["diagnostic", "offre"]] },
   // Plan Jules expert L4/L7 : ce qui reste à faire en onboarding (RH en vue RH seulement, D-248) ; une tâche peut être cochée après « Confirmer »
   { code: "ONBOARDING_A_FAIRE", exemple: "Quelles tâches d'onboarding sont en retard ?", droits: RH_SEUL,
     groupes: [["reste", "faire", "onboarding"], ["onboarding", "urgent"], ["quel", "onboarding", "retard"], ["onboarding", "faire", "aujourd"]] },
