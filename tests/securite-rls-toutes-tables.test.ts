@@ -58,11 +58,13 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "candidature_favoris",
   "carriere_consultations",
   "carriere_ecartes",
+  "postes_reference",
   "carriere_limites",
   "carriere_textes_information",
   "carriere_traces_anonymes",
   "cdd_informations",
   "courriels_demo",
+  "mails_candidat_envoyes",
   "demandes_droits_candidat",
   "demandes_recrutement",
   "departs",
@@ -89,7 +91,7 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "rec_cooptations",
   "rec_liens_creneaux",
   "rec_relances_pieces",
-  "parcours_contrat", // D-483 : parcours d'entretiens mémorisés par type de contrat, lus et écrits par le serveur seulement
+  "parcours_contrat", // D-491 : parcours d'entretiens mémorisés par type de contrat, lus et écrits par le serveur seulement
   "references_externes",
   "regularisations_rh",
   "reponses_candidature",

@@ -1,5 +1,5 @@
 /**
- * D-483 (RG-REC-161 à 164) : lecture et écriture du parcours d'entretiens d'une offre. SERVEUR UNIQUEMENT.
+ * D-491 (RG-REC-161 à 164) : lecture et écriture du parcours d'entretiens d'une offre. SERVEUR UNIQUEMENT.
  * Écriture du parcours : RH sur ses offres (offrePourEdition). Changement d'entretien d'une carte : RH ou manager de l'offre (droitSurCarte).
  * Lecture tolérante : sans la migration 59, un seul entretien par défaut. Écritures = fonctions SQL tracées.
  */

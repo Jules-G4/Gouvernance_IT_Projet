@@ -606,7 +606,7 @@ form.barreFiltresOffres > ul button { min-height: var(--jules-cible-tactile); ma
 .agendaConflit { border-color: var(--jules-attention-texte) !important; border-width: 2px !important; }
 @media (max-width: 640px) { .agendaJour > li { grid-template-columns: 1fr; gap: var(--jules-esp-1); } }
 
-/* D-483 : éditeur du parcours d'entretiens */
+/* D-491 : éditeur du parcours d'entretiens */
 .listeParcours { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
 .ligneParcours { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-2); }
 .ligneParcours > :first-child { flex: 1 1 14rem; }

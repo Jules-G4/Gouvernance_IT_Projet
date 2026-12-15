@@ -1,6 +1,6 @@
 "use client";
 /**
- * D-483 (RG-REC-161 à 164) : éditeur du parcours d'entretiens d'une offre (1 à 5 entretiens nommés). Les colonnes du Kanban restent fixes.
+ * D-491 (RG-REC-161 à 164) : éditeur du parcours d'entretiens d'une offre (1 à 5 entretiens nommés). Les colonnes du Kanban restent fixes.
  * Utilisé dans le formulaire de l'offre (contrôlé) et dans la vue de l'offre (avec enregistrement). Aucune règle ici : validation dans parcours-regles, serveur revérifie.
  */
 import { Bouton, Champ, Choix, MessageErreurChamp } from "@/components/ui/base";

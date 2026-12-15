@@ -60,8 +60,8 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
           <select id="onb-statut" name="statut" defaultValue={filtre.statut} className={s.rechercheChamp}>
             <option value="">Tous les statuts</option>
             <option value="arrivee_a_venir">Arrivée à venir</option>
-            <option value="en_cours">En cours</option>
             <option value="collaborateur_cree">Collaborateur créé</option>
+            <option value="en_cours">En cours</option>
           </select>
           <button type="submit" className={classeBouton({ variante: "secondaire" })}>Filtrer</button>
           {(filtre.q || filtre.statut) && <Link href="/onboarding">Effacer le filtre</Link>}

@@ -8,7 +8,7 @@ const CLES = ["services", "offres", "statuts", "du", "au"] as const;
 
 export default async function AncienneAdresseStatistiques({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const q = await searchParams;
-  const p = new URLSearchParams({ onglet: "recrutement" });
+  const p = new URLSearchParams({ onglet: "talent" });
   for (const k of CLES) { const v = q[k]; if (typeof v === "string" && v.length <= 400) p.set(k, v); }
   redirect(`/people-analytics?${p.toString()}`);
 }

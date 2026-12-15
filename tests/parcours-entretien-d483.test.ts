@@ -1,4 +1,4 @@
-// D-483 (RG-REC-161 à 164) : parcours d'entretiens par offre et par type de contrat
+// D-491 (RG-REC-161 à 164) : parcours d'entretiens par offre et par type de contrat
 import { describe, expect, it } from "vitest";
 import { etapeBornee, libelleEtapeEntretien, parcoursEffectif, validerParcours } from "@/lib/recrutement/parcours-regles";
 

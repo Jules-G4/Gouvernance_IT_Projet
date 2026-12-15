@@ -196,7 +196,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     const aller = (j: number) => { const c = ordre[j]; if (c) setFiche({ carte: c }); };
     return { position: i + 1, total: ordre.length, precedent: i > 0 ? () => aller(i - 1) : null, suivant: i < ordre.length - 1 ? () => aller(i + 1) : null, voisins: [ordre[i - 1]?.id, ordre[i + 1]?.id].filter((x): x is string => !!x) };
   };
-  /** D-483 (RG-REC-161) : « Entretien planifié » se découpe en une colonne par étape du parcours (4 colonnes de base fixes + étapes ajoutées par le RH). */
+  /** D-491 (RG-REC-161) : « Entretien planifié » se découpe en une colonne par étape du parcours (4 colonnes de base fixes + étapes ajoutées par le RH). */
   const etapesParcours = kanban.etapesEntretien ?? ["Entretien"];
   const colonnesVisuelles = COLONNES_KANBAN.flatMap((c) => c === "Entretien planifié" && etapesParcours.length > 1 ? etapesParcours.map((t, i) => ({ cle: `${c}#${i + 1}`, col: c, etape: i + 1, titre: t })) : [{ cle: c as string, col: c, etape: 0, titre: c as string }]);
   const dansColonne = (x: CarteVue, d: { col: Colonne; etape: number }) => x.colonne === d.col && (!d.etape || (x.etapeEntretien ?? 1) === d.etape);
@@ -401,7 +401,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       )}
       {estRh && !kanban.autrui && kanban.offre.statut !== "pourvue" && kanban.offre.statut !== "annulee" && <PanneauParcours key={(kanban.etapesEntretien ?? []).join("|")} offreId={offre.id} etapes={kanban.etapesEntretien ?? ["Entretien"]} typeContrat={offre.typeContrat ?? ""} />}
       <div className={s.etapeMobile}>
-        <Selecteur id="etape-mobile" libelle="Étape affichée" value={etapeMobile} onChange={(e) => setEtapeMobile(e.target.value as Colonne)}>
+        <Selecteur ordreFixe id="etape-mobile" libelle="Étape affichée" value={etapeMobile} onChange={(e) => setEtapeMobile(e.target.value as Colonne)}>
           {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
         </Selecteur>
       </div>

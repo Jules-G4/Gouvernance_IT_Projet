@@ -18,7 +18,7 @@ import {
   type Colonne, type StatutOffre,
 } from "./regles";
 
-export interface CarteVue { /** D-382 : favori du manager de l'offre (le sien pour le manager, « un manager l'a marqué » pour le RH). */ favori?: boolean; id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** D-483 : numéro (à partir de 1) de l'entretien en cours, dans « Entretien planifié ». */ etapeEntretien?: number; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean; /** D-188 : refus enregistré sans motif (« Motif à préciser »). */ motifAPreciser?: boolean; /** D-179 : pourcentage de correspondance des compétences avec l'offre (null : non calculable) ; aide à la lecture, jamais un classement. */ correspondance?: number | null; /** RG-REC-116 : jours depuis l'entrée dans l'étape active (calcul serveur) ; absent pour Intégré et Refusé. */ joursEtape?: number }
+export interface CarteVue { /** D-382 : favori du manager de l'offre (le sien pour le manager, « un manager l'a marqué » pour le RH). */ favori?: boolean; id: string; nom: string; prenom: string; dateCandidature: string; source: string; colonne: Colonne; /** D-491 : numéro (à partir de 1) de l'entretien en cours, dans « Entretien planifié ». */ etapeEntretien?: number; /** Candidature interne : message du candidat (extrait sur la carte). */ message?: string | null; /** Site carrière (RG-CAR-14) : la personne connectée n'a pas encore ouvert cette fiche. */ nonConsultee?: boolean; /** D-188 : refus enregistré sans motif (« Motif à préciser »). */ motifAPreciser?: boolean; /** D-179 : pourcentage de correspondance des compétences avec l'offre (null : non calculable) ; aide à la lecture, jamais un classement. */ correspondance?: number | null; /** RG-REC-116 : jours depuis l'entrée dans l'étape active (calcul serveur) ; absent pour Intégré et Refusé. */ joursEtape?: number }
 
 export interface KanbanVue {
   offre: { id: string; intitule: string; statut: StatutOffre; clotureDepassee: boolean; datePublication: string | null; dateCloture: string | null; /** D-231 : récapitulatif du poste pour le tri. */ typeContrat?: string | null; niveau?: string | null; profil?: string | null; competences?: string[] };
@@ -29,7 +29,7 @@ export interface KanbanVue {
   /** D-206 : offre d'une autre personne du service RH : lecture seule (fiches candidats ouvertes, aucune écriture). */
   autrui?: boolean;
   cartes: CarteVue[];
-  /** D-483 (RG-REC-161) : noms des entretiens du parcours de l'offre (un seul : « Entretien »). */
+  /** D-491 (RG-REC-161) : noms des entretiens du parcours de l'offre (un seul : « Entretien »). */
   etapesEntretien?: string[];
 }
 
@@ -65,7 +65,7 @@ export async function kanbanDe(ctx: CtxRec, offreId: unknown): Promise<ReponseKa
     l.push(h);
     evenements.set(h.candidature_id, l);
   }
-  // D-483 : parcours et entretien en cours ; lecture tolérante (colonne absente avant la migration 59 : un seul entretien)
+  // D-491 : parcours et entretien en cours ; lecture tolérante (colonne absente avant la migration 59 : un seul entretien)
   const etapesEntretien = await parcoursDeOffre(d.offre.id).catch(() => ["Entretien"]);
   const etapeDe = new Map<string, number>();
   if (etapesEntretien.length > 1) { const e = await a.from("candidatures").select("id, etape_entretien").eq("offre_id", d.offre.id).eq("colonne", "Entretien planifié").limit(2000); if (!e.error) for (const x of e.data ?? []) etapeDe.set(x.id as string, etapeBornee(x.etape_entretien, etapesEntretien.length)); }

@@ -1,4 +1,4 @@
--- D-483 (RG-REC-161 à 164) : parcours d'entretiens par offre, mémorisable par type de contrat.
+-- D-491 (RG-REC-161 à 164) : parcours d'entretiens par offre, mémorisable par type de contrat.
 -- Les colonnes du Kanban restent fixes (Nouveau, Présélectionné, Entretien planifié, Offre envoyée, Intégré, Refusé : non supprimables) ;
 -- seul le nombre et le nom des entretiens dans « Entretien planifié » varient (1 à 5). Sans parcours enregistré : un seul entretien (comportement actuel).
 -- Fichier IDEMPOTENT, NON destructif.

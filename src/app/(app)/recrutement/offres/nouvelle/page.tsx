@@ -10,13 +10,16 @@ import { ouvrirRec, pageErreurRec } from "../../garde";
 
 export const metadata: Metadata = { title: "Nouvelle offre" };
 
-export default async function PageNouvelleOffre({ searchParams }: { searchParams: Promise<{ poste_libere?: string }> }) {
-  const { poste_libere: libere } = await searchParams; // D-402 : identifiant relu côté serveur, RH seulement
+export default async function PageNouvelleOffre({ searchParams }: { searchParams: Promise<{ poste_libere?: string; poste?: string }> }) {
+  const { poste_libere: libere, poste } = await searchParams; // D-402 : identifiant relu côté serveur, RH seulement
   const g = await ouvrirRec();
   if (!("ctx" in g)) return g.page;
   if (!g.ctx.estRh) { await tracerRefus(g.ctx, "offre_page", null, null); return <AccesRefuse />; }
   try {
-    return <FormulaireOffre offre={null} posteLibere={libere ? await posteLibere(g.ctx, libere) : null} managers={await managersActifs(g.ctx)} postes={await postesDeReference(g.ctx)} parcoursContrats={await parcoursParContrat().catch(() => ({}))} />;
+    const postes = await postesDeReference(g.ctx);
+    // D-472 (Jules, formulaire prérempli) : `poste` n'est retenu que s'il figure dans la liste des postes de référence ; il reprend le préremplissage du poste qui se libère (rien n'est enregistré)
+    const depuisJules = !libere && poste && postes.includes(poste) ? { intitule: poste, codeService: null, typeContrat: null, niveau: null, idManager: null } : null;
+    return <FormulaireOffre offre={null} posteLibere={libere ? await posteLibere(g.ctx, libere) : depuisJules} managers={await managersActifs(g.ctx)} postes={postes} parcoursContrats={await parcoursParContrat().catch(() => ({}))} />;
   } catch {
     return pageErreurRec();
   }

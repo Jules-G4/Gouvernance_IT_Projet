@@ -126,7 +126,7 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
                     </fieldset>
                   )}
                   {unJour ? (
-                    <Selecteur id="panneau-demi" libelle={ECRAN.demiJournee} value={demi} onChange={(e) => { const v = e.target.value as typeof demi; setDemi(v); setDebutApresMidi(v === "apres_midi"); setFinAMidi(v === "matin"); }}>
+                    <Selecteur ordreFixe id="panneau-demi" libelle={ECRAN.demiJournee} value={demi} onChange={(e) => { const v = e.target.value as typeof demi; setDemi(v); setDebutApresMidi(v === "apres_midi"); setFinAMidi(v === "matin"); }}>
                       <option value="journee">{ECRAN.journeeEntiere}</option>
                       <option value="matin">{ECRAN.matinSeulement}</option>
                       <option value="apres_midi">{ECRAN.apresMidiSeulement}</option>

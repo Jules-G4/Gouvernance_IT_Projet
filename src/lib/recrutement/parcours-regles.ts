@@ -1,5 +1,5 @@
 /**
- * D-483 (RG-REC-161 à 164) : parcours d'entretiens d'une offre. Calcul PUR.
+ * D-491 (RG-REC-161 à 164) : parcours d'entretiens d'une offre. Calcul PUR.
  * Les colonnes du Kanban sont fixes ; le parcours ne définit que le nombre (1 à 5) et le nom des entretiens dans « Entretien planifié ».
  */
 export const PARCOURS_DEFAUT: readonly string[] = ["Entretien"];

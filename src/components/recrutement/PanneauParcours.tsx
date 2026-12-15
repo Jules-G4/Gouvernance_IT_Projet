@@ -1,6 +1,6 @@
 "use client";
 /**
- * D-483 (RG-REC-161, 163) : parcours d'entretiens modifiable depuis la vue de l'offre (RH sur ses offres). Retirer un entretien occupé est refusé par le serveur.
+ * D-491 (RG-REC-161, 163) : parcours d'entretiens modifiable depuis la vue de l'offre (RH sur ses offres). Retirer un entretien occupé est refusé par le serveur.
  */
 import { useRouter } from "next/navigation";
 import { useState } from "react";

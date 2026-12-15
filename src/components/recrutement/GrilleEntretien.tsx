@@ -115,7 +115,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
               ) : (
                 <section key={i} className={s.blocFiche} aria-label={c.libelle}>
                   <h3>{c.libelle}</h3>
-                  <Selecteur id={`grille-app-${i}`} libelle="Appréciation" value={c.appreciation} disabled={!modifiable} onChange={(e) => maj(i, { appreciation: e.target.value as CritereGrille["appreciation"] })}>
+                  <Selecteur ordreFixe id={`grille-app-${i}`} libelle="Appréciation" value={c.appreciation} disabled={!modifiable} onChange={(e) => maj(i, { appreciation: e.target.value as CritereGrille["appreciation"] })}>
                     {Object.entries(APPRECIATION_LIBELLE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </Selecteur>
                   {c.type === "competence" && modifiable && (
@@ -129,7 +129,7 @@ export default function GrilleEntretien({ entretienId, candidat, onFermer, onCha
                 </section>
               )
             ))}
-            <Selecteur id="grille-avis" libelle="Mon avis sur ce candidat" value={avis} disabled={!modifiable} onChange={(e) => setAvis(e.target.value as GrilleVue["recommandation"])} aide="Ton avis compte pour un : la décision se prend ensemble, après les entretiens.">
+            <Selecteur ordreFixe id="grille-avis" libelle="Mon avis sur ce candidat" value={avis} disabled={!modifiable} onChange={(e) => setAvis(e.target.value as GrilleVue["recommandation"])} aide="Ton avis compte pour un : la décision se prend ensemble, après les entretiens.">
               {Object.entries(AVIS_LIBELLE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </Selecteur>
             <ZoneTexte id="grille-synthese" libelle="Synthèse" value={synthese} disabled={!modifiable} onChange={(e) => setSynthese(e.target.value)} aide={`${synthese.length} / 2 000 caractères`} />
