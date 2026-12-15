@@ -1019,7 +1019,7 @@ export const FAIRE = {
   objectifsEnRetard: (n: number) => `Tu as ${n} ${pluriel(n, "objectif", "objectifs")} en retard.`,
   lienObjectifs: "Mettre à jour",
   entretiensATraiter: (n: number, enRetard: number) =>
-    `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter (entretiens annuels de ton équipe)${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
+    `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter (annuels, mi-année et parcours de ton équipe)${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
   relanceEntretiens: (n: number) => `Le service RH te relance : ${n} ${pluriel(n, "entretien", "entretiens")} en retard.`,
   lienEntretiens: "Voir les entretiens",
   arretsAVerifier: (n: number) => (n > 1 ? `${n} arrêts à vérifier : justificatif non reçu ou non vérifié après 48 h.` : "1 arrêt à vérifier : justificatif non reçu ou non vérifié après 48 h."), // RG-GTA-166

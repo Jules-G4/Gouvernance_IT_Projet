@@ -107,7 +107,14 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
             </Banniere>
           ))}
           {n.aTraiter > 0 && <Banniere statut={n.enRetard > 0 ? "attention" : "info"} titre={`Entretiens à traiter : ${n.aTraiter}`}>{n.enRetard > 0 && <p>{n.enRetard} en retard (date de clôture dépassée).</p>}</Banniere>}
-          <ListeEntretiens lignes={r.lignes} vide="Aucune évaluation à conduire pour l'instant." />
+          {/* J08 : « À réaliser » = ce qui demande une action ; les entretiens signés sont séparés, repliés */}
+          <ListeEntretiens lignes={r.lignes.filter((l) => l.statut !== "signe")} vide="Aucune évaluation à conduire pour l'instant." />
+          {r.lignes.some((l) => l.statut === "signe") && (
+            <details>
+              <summary>Déjà signés ({r.lignes.filter((l) => l.statut === "signe").length})</summary>
+              <ListeEntretiens lignes={r.lignes.filter((l) => l.statut === "signe")} vide="" />
+            </details>
+          )}
         </div>
       );
     } else if (onglet === "equipe") {

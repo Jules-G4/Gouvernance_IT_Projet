@@ -27,3 +27,12 @@ Remarque : J03 et J04 touchent `src/lib/assistant/`, en cours de modification pa
 - **J07** : liste `OUTILS_USUELS_CV` (SQL, Power BI, Tableau, VBA, DSN…) cherchée dans le CV en plus du référentiel (`competences-cv.ts`), référentiel des offres inchangé. Le 75 % (3 critères sur 4) n'est pas un bug de calcul.
 
 Reste en échec hors de ces correctifs : `J-PA-10` (conflit entre la fiche People analytics et l'intention « diagnostic des offres » pour « goulot de mon recrutement »).
+
+## v2 (J08 à J13 et « nombre de postes ») — traitées le 15/12/2026
+- **J08** (module C) : « À réaliser » ne montre plus que les entretiens à traiter ; les signés sont dans un bloc replié « Déjà signés (n) » ; le raccourci d'accueil dit « annuels, mi-année et parcours ».
+- **J09** : « Voir l'agenda de l'équipe » mène à `/absences/planning`.
+- **J10** : mention visible « contient des noms de candidats » à côté de l'export .ics ponctuel (le fichier n'est pas anonymisé : décision à prendre ; le fuseau des horaires n'a pas été vérifié).
+- **J11** : aide des champs date = « Saisis une date ou choisis-la dans le calendrier. ».
+- **J12** : le message de solde insuffisant nomme « Autre motif » (cherche « anticipé »).
+- **Nombre de postes** : `min=1`, `max=20` et aide « Entre 1 et 20. » ; le serveur rejetait déjà hors de 1 à 20 (`demandes.ts`).
+- **J13 et connexion lente** : **non traités**, il faut des mesures à froid et à chaud sur l'environnement en ligne ; le code lu (`preparerFormulaire`) ne montre pas de boucle évidente.

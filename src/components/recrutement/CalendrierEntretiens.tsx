@@ -42,7 +42,8 @@ export default function CalendrierEntretiens({ vue, du, au, reference, aujourdhu
           {suiv <= DATE_MAX ? <LienBouton href={lien(vue, suiv)} variante="secondaire" compact aria-label="Période suivante"><Icone nom="suivant" /></LienBouton> : null}
           <h2 className={c.titrePeriode} aria-live="polite">{titre}</h2>
         </nav>
-        <LienBouton href={`/recrutement/calendrier/ics?vue=${vue}&date=${reference}`} variante="secondaire" compact download>Exporter vers mon agenda (.ics)</LienBouton>
+        <LienBouton href={`/recrutement/calendrier/ics?vue=${vue}&date=${reference}`} variante="secondaire" compact download aria-describedby="ics-nominatif">Exporter vers mon agenda (.ics)</LienBouton>
+        <small id="ics-nominatif" className="legende">Fichier ponctuel : contient des noms de candidats. Ne le partage pas ; l'abonnement « Mon agenda externe » est sans nom.</small>
         <BoutonNouvelEvenement dateDefaut={reference} />
         <div className={c.vues} role="group" aria-label="Choisir la vue">
           {(["jour", "semaine", "mois"] as const).map((v) => (
