@@ -43,7 +43,7 @@ export default function ModelesGrilleClient({ modeles }: { modeles: ModeleGrille
       <EnTetePage retour={{ href: "/recrutement", libelle: "Retour aux offres" }} titre="Modèles de grille d'entretien" actions={<Bouton icone="ajouter" onClick={() => { setErreur(null); setEdition(vide()); }}>Nouveau modèle</Bouton>} />
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
       {modeles.length === 0 ? <EtatVide titre="Aucun modèle pour le moment." /> : (
-        <ul className={s.cartesOffres}>
+        <ul className={s.cartesOffres} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 24rem), 1fr))", alignItems: "start" }}>
           {modeles.map((m) => (
             <li key={m.id} className={s.caseEtoile}>
               {/* D-246 : le favori se choisit avec l'étoile en haut à droite de la case (plus de gros bouton) ; un seul favori : l'étoile pleine est celle du modèle actuel */}
@@ -53,14 +53,20 @@ export default function ModelesGrilleClient({ modeles }: { modeles: ModeleGrille
                 <span aria-hidden="true">{m.favori ? "★" : "☆"}</span>
               </button>
               <Carte as="article" className={s.offre}>
-                <h2>{m.nom}</h2>
+                <h2 style={{ overflowWrap: "anywhere" }}>{m.nom}</h2>
                 <div className={s.badges}>
-                                    {m.typeContrat ? <Badge statut="information" icone="info">{`Par défaut pour : ${m.typeContrat}`}</Badge> : <Badge statut="neutre">Modèle libre</Badge>}
+                                    {m.favori && <Badge statut="succes">Favori</Badge>}
+                  {m.typeContrat ? <Badge statut="information" icone="info">{`Par défaut pour : ${m.typeContrat}`}</Badge> : <Badge statut="neutre">Modèle libre</Badge>}
                 </div>
-                <ol className={s.meta}>{m.questions.map((q, i) => <li key={i}>{q}</li>)}</ol>
+                <details style={{ background: "var(--jules-surface-2)", borderRadius: "var(--jules-radius-champ)", paddingInline: "var(--jules-esp-3)" }}>
+                  <summary style={{ cursor: "pointer", paddingBlock: "var(--jules-esp-3)", fontWeight: 600, color: "var(--jules-action-doux-texte)" }}>
+                    {m.questions.length} question{m.questions.length > 1 ? "s" : ""}<span className="sr-only"> pour {m.nom}</span>
+                  </summary>
+                  <ol style={{ margin: 0, paddingInlineStart: "1.5rem", paddingBottom: "var(--jules-esp-3)", overflowWrap: "anywhere" }}>{m.questions.map((q, i) => <li key={i} style={{ marginBottom: "var(--jules-esp-2)" }}>{q}</li>)}</ol>
+                </details>
                 <div className={s.actions}>
                   <Bouton variante="secondaire" compact onClick={() => { setErreur(null); setEdition(versBrouillon(m)); }}>Modifier</Bouton>
-                  <Bouton variante="secondaire" compact onClick={() => { setErreur(null); setEdition({ ...versBrouillon(m), id: null, nom: `${m.nom} (copie)`.slice(0, 80), typeContrat: "", favori: false }); }}>Dupliquer</Bouton>
+                  <Bouton variante="secondaire" compact aria-label={"Dupliquer « " + m.nom + " »"} onClick={() => { setErreur(null); setEdition({ ...versBrouillon(m), id: null, nom: `${m.nom} (copie)`.slice(0, 80), typeContrat: "", favori: false }); }}>Dupliquer</Bouton>
                   {!m.favori && <Bouton variante="danger" compact onClick={() => { setErreur(null); setSuppression(m); }}>Supprimer</Bouton>}
                 </div>
               </Carte>
