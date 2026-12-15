@@ -10,6 +10,12 @@ export type Vue = "rh" | "manager" | "collaborateur";
 export const TYPES_CAMPAGNE = ["annuel", "parcours", "mi_annee"] as const;
 export type TypeCampagne = (typeof TYPES_CAMPAGNE)[number];
 export const LIBELLE_TYPE: Record<TypeCampagne, string> = { annuel: "Annuel d'évaluation", parcours: "Parcours professionnel", mi_annee: "Mi-année" };
+/** Phrase d'aide sous le choix du type : l'entretien professionnel (parcours) n'est pas l'entretien annuel d'évaluation (CDC §8.1, C. trav. art. L6315-1). */
+export const AIDE_TYPE: Record<TypeCampagne, string> = {
+  annuel: "Évalue l'année écoulée et fixe les objectifs de la suivante : notes de compétences, objectifs, évaluation globale. Alimente l'historique et la grille 9-box.",
+  parcours: "Porte sur le parcours et l'avenir, sans évaluer : bilan du parcours, souhaits d'évolution et de formation. Aucune note, aucun objectif, rien dans la grille 9-box.",
+  mi_annee: "Point d'étape en cours d'année : bilan et avancement des objectifs de l'annuel. Aucune note, aucune évaluation globale.",
+};
 
 export const STATUTS = ["brouillon", "en_cours", "soumis", "signe", "non_realise_depart", "annule"] as const;
 export type StatutEntretien = (typeof STATUTS)[number];

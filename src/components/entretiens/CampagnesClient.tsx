@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { actionCreerCampagne, actionLancerCampagne } from "@/app/(app)/entretiens/actions";
 import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
 import type { CampagneVue } from "@/lib/entretiens/campagnes";
-import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE } from "@/lib/entretiens/regles";
+import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE, AIDE_TYPE } from "@/lib/entretiens/regles";
 import { MENTION_DATES_SUGGEREES, reconduire, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
 import ModifierCampagne from "./ModifierCampagne";
 import s from "./entretiens.module.css";
@@ -73,7 +73,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
             </fieldset>
           )}
           <Champ id="camp-nom" libelle="Nom" value={f.nom} maxLength={100} placeholder="Entretien annuel 2027" onChange={(x) => setF({ ...f, nom: x.target.value })} erreur={champs.nom} />
-          <Selecteur id="camp-type" libelle="Type" value={f.type} onChange={(x) => setF({ ...f, type: x.target.value })}>
+          <Selecteur id="camp-type" libelle="Type" aide={AIDE_TYPE[f.type as keyof typeof AIDE_TYPE]} value={f.type} onChange={(x) => setF({ ...f, type: x.target.value })}>
             {TYPES_CAMPAGNE.map((t) => <option key={t} value={t}>{LIBELLE_TYPE[t]}</option>)}
           </Selecteur>
           <Champ id="camp-debut" type="date" libelle="Date de début" value={f.debut} onChange={(x) => setF({ ...f, debut: x.target.value })} erreur={champs.debut} />

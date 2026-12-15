@@ -122,3 +122,14 @@ describe("Point d'étape de mi-année (RG-ENT-58)", () => {
     expect(controlerSoumission("annuel", [], [], null)).toMatchObject({ ok: false });
   });
 });
+
+describe("RG-ENT-11 / RG-ENT-16 : phrase d'aide du type de campagne (parcours ≠ annuel d'évaluation)", () => {
+  it("chaque type a une aide ; le parcours dit qu'il n'évalue pas, l'annuel qu'il évalue et alimente la 9-box", async () => {
+    const { AIDE_TYPE, TYPES_CAMPAGNE } = await import("@/lib/entretiens/regles");
+    for (const t of TYPES_CAMPAGNE) expect(AIDE_TYPE[t].length).toBeGreaterThan(20);
+    expect(AIDE_TYPE.parcours).toContain("sans évaluer");
+    expect(AIDE_TYPE.parcours).toContain("Aucune note");
+    expect(AIDE_TYPE.annuel).toContain("Évalue");
+    expect(AIDE_TYPE.annuel).toContain("9-box");
+  });
+});
