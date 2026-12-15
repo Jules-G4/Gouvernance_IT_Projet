@@ -69,6 +69,10 @@ export interface Sources {
   recrutement?: { /** D-472 : postes de référence (RH en vue RH seulement) pour préparer une offre. */ postes?(): Promise<string[] | null>; offres(): Promise<OffreSuivi[] | null>; fiche(carteId: string): Promise<FicheResume | null> };
   /** Plan Jules expert L4/L7 : onboardings en cours avec une tâche à faire ou en retard (RH en vue RH seulement). `tache` = la prochaine tâche cochable depuis Jules après « Confirmer » (null = à traiter à l'écran). */
   onboardingsARelever?(): Promise<{ id: string; texte: string; href: string; tache: { numero: number; libelle: string } | null }[] | null>;
+  /** L4 : arrivées du mois en cours (dossiers d'onboarding, RH en vue RH seulement) ; absent = « pas encore disponible ». */
+  arriveesDuMois?(): Promise<{ id: string; texte: string; href: string }[] | null>;
+  /** L4 : délai moyen de recrutement (carte Recrutement du tableau de bord RH, même seuil et mêmes droits) ; null = refus ; `jours` null = pas assez d'offres pourvues. */
+  delaiEmbauche?(): Promise<{ jours: number | null; offres: number } | null>;
   /** Module C (branché quand ses services existent). Absent = « pas encore disponible ». */
   moduleC?: {
     entretiensARealiser(): Promise<LigneListe[] | null>;
