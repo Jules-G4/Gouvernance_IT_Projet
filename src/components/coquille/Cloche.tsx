@@ -20,6 +20,7 @@ export default function Cloche() {
   const [masquees, setMasquees] = useState(0);
   const [erreur, setErreur] = useState(false);
   const [enCours, setEnCours] = useState(false);
+  const declencheur = useRef<HTMLButtonElement>(null);
   const racine = useRef<HTMLDivElement>(null);
 
   async function charger(force = false) {
@@ -41,7 +42,7 @@ export default function Cloche() {
   useEffect(() => {
     if (!ouvert) return;
     const clic = (e: MouseEvent) => { if (racine.current && !racine.current.contains(e.target as Node)) setOuvert(false); };
-    const touche = (e: KeyboardEvent) => { if (e.key === "Escape") setOuvert(false); };
+    const touche = (e: KeyboardEvent) => { if (e.key === "Escape") { setOuvert(false); declencheur.current?.focus(); } };
     document.addEventListener("mousedown", clic);
     document.addEventListener("keydown", touche);
     return () => { document.removeEventListener("mousedown", clic); document.removeEventListener("keydown", touche); };
@@ -84,19 +85,21 @@ export default function Cloche() {
   );
   return (
     <div className={s.cloche} ref={racine}>
-      <button type="button" className={s.clocheBouton} aria-expanded={ouvert} aria-haspopup="true" aria-controls="cloche-liste"
-        aria-label={actions.length ? `Notifications : ${actions.length} à faire` : "Notifications : rien à faire"}
+      <button type="button" ref={declencheur} className={s.clocheBouton} aria-expanded={ouvert} aria-controls="cloche-liste"
+        aria-label={actions.length ? `Notifications : ${actions.length} à faire` : infos.length ? `Notifications : ${infos.length} en cours, rien à faire` : "Notifications : rien à faire"}
         onClick={() => { setOuvert((o) => !o); if (!ouvert) void charger(true); }}>
         <Icone nom="cloche" taille={20} />
         {actions.length > 0 && <span className={s.clochePastille} aria-hidden="true">{actions.length}</span>}
       </button>
       {ouvert && (
         <div id="cloche-liste" className={s.clocheListe} role="region" aria-label="Notifications">
+          <strong>Notifications</strong>
+          {lignes.length > 0 && <p className="legende">La pastille compte les sujets à traiter. Masquer un sujet ne le clôture pas.</p>}
           {lignes.length === 0 && <p className="legende">Tout est à jour.</p>}
-          {actions.length > 0 && <p className={s.clocheTitre}>À faire</p>}
-          <ul>{actions.map(ligne)}</ul>
-          {infos.length > 0 && <p className={s.clocheTitre}>En cours</p>}
-          <ul>{infos.map(ligne)}</ul>
+          {actions.length > 0 && <p className={s.clocheTitre}>À faire ({actions.length})</p>}
+          {actions.length > 0 && <ul>{actions.map(ligne)}</ul>}
+          {infos.length > 0 && <p className={s.clocheTitre}>En cours ({infos.length})</p>}
+          {infos.length > 0 && <ul>{infos.map(ligne)}</ul>}
           {erreur && <p role="alert" className="legende">{FAIRE.cloche.erreur}</p>}
           {(lignes.length > 0 || masquees > 0) && (
             <div className={s.clochePied}>
