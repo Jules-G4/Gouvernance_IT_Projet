@@ -1,5 +1,5 @@
 /**
- * Agenda commun aux modules (lot 1, D-479) : calculs PURS (périodes, navigation, filtres, regroupement par jour). Aucun accès base ni réseau.
+ * Agenda commun aux modules (lot 1, D-485) : calculs PURS (périodes, navigation, filtres, regroupement par jour). Aucun accès base ni réseau.
  * L'agenda est un module à part : GTA, entretiens et jours fériés y publient des événements en lecture seule (registre de fournisseurs).
  * Dates : « AAAA-MM-JJ », calcul en UTC (jamais dépendant du fuseau). Bornes de l'application : 2026-2027.
  */

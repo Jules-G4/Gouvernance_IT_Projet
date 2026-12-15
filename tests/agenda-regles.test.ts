@@ -1,4 +1,4 @@
-// RG-CAL-01..04 (agenda commun, lot 1, D-479) : calculs purs.
+// RG-CAL-01..04 (agenda commun, lot 1, D-485) : calculs purs.
 import { describe, expect, it } from "vitest";
 import { evenementsDuJour, lireDate, lireModules, lireVue, lienAgenda, lundiDe, MODULES, navigation, periode, type EvenementAgenda } from "@/lib/agenda/regles";
 
@@ -36,7 +36,7 @@ describe("agenda commun : règles pures", () => {
   });
 });
 
-describe("D-480 : absences des autres seulement sur « Mon équipe »", () => {
+describe("D-486 : absences des autres seulement sur « Mon équipe »", () => {
   it("l'adresse porte equipe=1 seulement quand demandé", () => {
     expect(lienAgenda("mois", "2026-12-15", MODULES)).not.toContain("equipe");
     expect(lienAgenda("mois", "2026-12-15", MODULES, true)).toContain("equipe=1");

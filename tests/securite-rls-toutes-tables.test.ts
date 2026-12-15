@@ -68,6 +68,7 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "carriere_traces_anonymes",
   "cdd_informations",
   "courriels_demo",
+  "mails_candidat_envoyes",
   "demandes_droits_candidat",
   "demandes_recrutement",
   "departs",

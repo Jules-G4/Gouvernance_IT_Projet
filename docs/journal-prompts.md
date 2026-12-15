@@ -5535,6 +5535,15 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
+## Entrée 117 : mails automatiques et en masse aux candidats
+
+**Date, auteur et outil** : 15/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Remplacer la catégorie « Message » par un bouton « Envoyer le mail » (mail personnalisé, état « mail déjà envoyé ») avec envoi en masse.
+
+**Prompt initial** : « Mail : j’ai créér une boite mail Jules, il faudrait que les mails soient directement envoyés seul, personnalisé (prenom nom, motif/convocation etc) pour chaque etape. Comme ça on supprime la catégories “Message” et on met juste un bouton “Envoyer le mail” puis “mail déjà envoyé” et forcement action en masse pour envoyer les mails d’un coup sur plusieurs offres/ plusieurzs candidature dans une offre. »
+
+**Résultat brut** : branch feature/send_candidate_emails_in_bulk : D-475, RG-REC-153, migration 20261215000057 (table mails_candidat_envoyes, non appliquée), envoi en un clic avec verrou anti double envoi, onglet « Mails » pour l'envoi en masse, tests Vitest (mails-masse-d437). develop ne compile pas (merge de la PR 451 dans src/lib/assistant) : 59 tests Jules en échec, hors périmètre.
 ## Entrée 117 : Refonte People analytics (valeurs sur les graphiques, Général / Talent / Gestion, rapports Excel)
 
 **Date, auteur et outil** : 15/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)

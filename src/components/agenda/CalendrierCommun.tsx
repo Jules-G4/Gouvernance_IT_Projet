@@ -1,5 +1,5 @@
 /**
- * Agenda commun (lot 1, D-479) : rendu LECTURE SEULE, sans état client. Mois (grille ≥ 48 em, liste par jour sur téléphone) ou semaine (liste par jour).
+ * Agenda commun (lot 1, D-485) : rendu LECTURE SEULE, sans état client. Mois (grille ≥ 48 em, liste par jour sur téléphone) ou semaine (liste par jour).
  * Un événement porte toujours un mot (module) : jamais la couleur seule. Les événements arrivent déjà filtrés par les droits de chaque module.
  */
 import Link from "next/link";

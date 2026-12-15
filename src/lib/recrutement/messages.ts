@@ -83,6 +83,8 @@ export const MSG: Record<string, string> = {
   REC_MESSAGE_MODELE: "Ce modèle ne correspond plus à l'étape du candidat. Ferme puis rouvre la fiche.",
   REC_MESSAGE_ADRESSE: "L'adresse e-mail du candidat n'est pas valide. Corrige-la sur la fiche avant d'envoyer.",
   REC_MESSAGE_ENVOI: "Le courriel n'a pas pu partir. Réessaie dans un instant ; rien n'a été envoyé.",
+  REC_MAIL_DEJA: "Ce mail a déjà été envoyé à cette personne. Rien n'a été renvoyé.",
+  REC_MAIL_SANS_MODELE: "Aucun mail automatique pour cette étape.",
   REC_OFFRE_VALEUR: "Cette date ou cette réponse n'est pas valide. Vérifie-la.",
   REC_OFFRE_NON_ENVOYEE: "Le suivi de l'offre n'est possible que lorsque l'offre est envoyée.",
   REC_NOTE_LONGUE: "Ta note dépasse 2 000 caractères. Raccourcis-la.",
