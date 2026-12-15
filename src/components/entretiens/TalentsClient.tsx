@@ -161,11 +161,12 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
               const active = caseOuverte !== null && caseOuverte[0] === perf && caseOuverte[1] === pot;
               return (
                 <div key={perf} role="cell" className={`${c.case} ${perf === 2 && pot === 2 ? c.caseTalent : ""} ${active ? c.caseActive : ""}`} aria-label={`${LIBELLE_PERF[perf]}, ${LIBELLE_POTENTIEL[pot]} : ${gens.length} ${gens.length > 1 ? "personnes" : "personne"}`}>
-                  {gens.map((p) => <Jeton key={p.id} p={p} />)}
                   <button type="button" className={c.voirCase} aria-pressed={active} aria-label={active ? "Fermer la case" : `Voir la case (${gens.length})`} onClick={() => setCaseOuverte(active ? null : [perf, pot])}>
                     <span className={c.nombreCase} aria-hidden="true">{gens.length}</span>
-                    <span aria-hidden="true">{active ? "Fermer" : gens.length > 1 ? "personnes" : "personne"}</span>
+                    <span className={c.libelleCase} aria-hidden="true">{gens.length > 1 ? "personnes" : "personne"}</span>
+                    <span className={c.actionCase} aria-hidden="true">{active ? "Fermer ×" : "Voir la liste ›"}</span>
                   </button>
+                  <div className={c.jetonsCase}>{gens.map((p) => <Jeton key={p.id} p={p} />)}</div>
                 </div>
               );
             })}

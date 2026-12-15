@@ -24,6 +24,7 @@ function pourquoi(p: Proposition): string {
 export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
   const routeur = useRouter();
   const [choix, setChoix] = useState("");
+  const [ouvert, setOuvert] = useState("");
   const [horizons, setHorizons] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   async function agir(f: () => Promise<{ statut: string; message?: string }>) {
@@ -33,6 +34,12 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
       if (r.statut === "ok") routeur.refresh(); else setMessage(r.message ?? "Oups, ça n'a pas marché. Réessaie dans un instant.");
     } catch { setMessage("Oups, ça n'a pas marché. Réessaie dans un instant."); }
   }
+  // Priorité : les postes sans successeur retenu d'abord ; un seul poste affiché à la fois (page légère)
+  const postes = [...vue.postes].sort((a, b) => Number(b.risque) - Number(a.risque) || a.intitule.localeCompare(b.intitule, "fr"));
+  const courant = postes.find((x) => x.intitule === ouvert) ?? postes[0];
+  const aTraiter = postes.filter((x) => x.risque);
+  const couverts = postes.filter((x) => !x.risque);
+  const option = (x: PosteCle) => <option key={x.intitule} value={x.intitule}>{x.intitule}{x.risque ? " : sans successeur retenu" : ` : ${x.retenus.length} retenu${x.retenus.length > 1 ? "s" : ""}`}</option>;
   const cle = (p: PosteCle, id: number) => `${p.intitule}|${id}`;
   return (
     <div className={c.pileSuccession}>
@@ -52,7 +59,15 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
       </div>
       {message && <p role="alert" className="erreur">{message}</p>}
       {vue.postes.length === 0 && <EtatVide titre="Aucun poste clé pour l'instant">Marque les postes dont l&apos;absence poserait problème : Jules te proposera des successeurs possibles.</EtatVide>}
-      {vue.postes.map((p) => (
+      {postes.length > 1 && (
+        <div className={c.choixPoste}>
+          <Selecteur id="poste-cle-examen" libelle="Poste clé à examiner" value={courant?.intitule ?? ""} onChange={(e) => setOuvert(e.target.value)}>
+            {aTraiter.length > 0 && <optgroup label={`À traiter en priorité (${aTraiter.length})`}>{aTraiter.map(option)}</optgroup>}
+            {couverts.length > 0 && <optgroup label={`Avec successeur retenu (${couverts.length})`}>{couverts.map(option)}</optgroup>}
+          </Selecteur>
+        </div>
+      )}
+      {(courant ? [courant] : []).map((p) => (
         <Carte key={p.intitule} as="article" aria-label={`Poste clé : ${p.intitule}`} className={`${c.cartePosteCle} ${p.risque ? c.posteRisque : c.posteCouvert}`}>
           <header className={c.entetePosteCle}>
             <div>
@@ -61,7 +76,7 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
             </div>
             <div className={c.actionsPosteCle}>
               <Badge statut={p.risque ? "erreur" : "succes"}>{p.risque ? "Sans successeur retenu" : `${p.retenus.length} successeur${p.retenus.length > 1 ? "s" : ""} retenu${p.retenus.length > 1 ? "s" : ""}`}</Badge>
-              <Bouton variante="danger" compact onClick={() => agir(() => actionMarquerPosteCle(p.intitule, false))}>Retirer le poste clé</Bouton>
+              <Bouton variante="discretDanger" compact onClick={() => agir(() => actionMarquerPosteCle(p.intitule, false))}>Retirer le poste clé</Bouton>
             </div>
           </header>
           {p.sansCompetence && <p className="legende">Aucune compétence connue pour ce poste : impossible de proposer des successeurs. Ajoute des compétences dans la fiche des titulaires ou dans une offre.</p>}
@@ -70,7 +85,7 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
               {p.retenus.map((r) => (
                 <li key={r.id} className={c.cartePersonne}>
                   <span className={c.avatarPersonne} aria-hidden="true">{r.nom.split(" ").map((x) => x[0]).join("").slice(0, 2)}</span>
-                  <span className={c.textesPersonne}><strong>{r.nom}</strong><span className="legende">{r.poste} · {LIBELLE_HORIZON[r.horizon]}</span></span>
+                  <span className={c.textesPersonne}><strong>{r.nom}</strong><span className="legende">{r.poste}</span><span className={c.horizonRetenu}><Badge statut="succes" icone={null}>{LIBELLE_HORIZON[r.horizon]}</Badge></span></span>
                   <Bouton variante="secondaire" compact onClick={() => agir(() => actionDeciderSuccesseur(p.intitule, r.id, "lever", null))}>Lever</Bouton>
                 </li>
               ))}
@@ -78,24 +93,30 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
           )}
           {p.propositions.length > 0 && (
             <>
-              <h4>Propositions</h4>
+              <h4 className={c.titrePropositions}>Successeurs proposés <span className="legende">(selon les compétences en commun)</span></h4>
               <ul className={c.cartesPersonnes} aria-label="Successeurs proposés">
                 {p.propositions.map((s) => (
-                  <li key={s.id} className={c.cartePersonne}>
-                    <span className={c.avatarPersonne} aria-hidden="true">{s.nom.split(" ").map((x) => x[0]).join("").slice(0, 2)}</span>
-                    <span className={c.textesPersonne}>
-                      <strong>{s.nom}</strong>
-                      <span className="legende">{s.poste} · {s.service}</span>
-                      <span className="legende">Pourquoi : {pourquoi(s)}</span>
-                      {s.manquantes.length > 0 && <span className="legende">À développer : {s.manquantes.join(", ")}</span>}
-                      <span className={c.actionsProposition}>
-                        <Selecteur id={`h-${p.intitule}-${s.id}`} libelle={`Horizon pour ${s.nom}`} libelleMasque largeur="auto" value={horizons[cle(p, s.id)] ?? (s.niveau === "pret" ? "maintenant" : "1_2_ans")} onChange={(e) => setHorizons((h) => ({ ...h, [cle(p, s.id)]: e.target.value }))}>
-                          {HORIZONS.map((h) => <option key={h} value={h}>{LIBELLE_HORIZON[h]}</option>)}
-                        </Selecteur>
+                  <li key={s.id} className={`${c.cartePersonne} ${c.carteProposition}`}>
+                    <div className={c.teteProposition}>
+                      <span className={c.avatarPersonne} aria-hidden="true">{s.nom.split(" ").map((x) => x[0]).join("").slice(0, 2)}</span>
+                      <span className={c.textesPersonne}>
+                        <strong>{s.nom}</strong>
+                        <span className="legende">{s.poste} · {s.service}</span>
+                      </span>
+                    </div>
+                    <dl className={c.motifsProposition}>
+                      <div><dt>Pourquoi</dt><dd>{pourquoi(s)}</dd></div>
+                      {s.manquantes.length > 0 && <div><dt>À développer</dt><dd>{s.manquantes.join(", ")}</dd></div>}
+                    </dl>
+                    <div className={c.actionsProposition}>
+                      <Selecteur id={`h-${p.intitule}-${s.id}`} libelle={`Horizon pour ${s.nom}`} libelleMasque largeur="auto" value={horizons[cle(p, s.id)] ?? (s.niveau === "pret" ? "maintenant" : "1_2_ans")} onChange={(e) => setHorizons((h) => ({ ...h, [cle(p, s.id)]: e.target.value }))}>
+                        {HORIZONS.map((h) => <option key={h} value={h}>{LIBELLE_HORIZON[h]}</option>)}
+                      </Selecteur>
+                      <div className={c.boutonsProposition}>
                         <Bouton variante="principal" compact onClick={() => agir(() => actionDeciderSuccesseur(p.intitule, s.id, "retenu", horizons[cle(p, s.id)] ?? (s.niveau === "pret" ? "maintenant" : "1_2_ans")))}>Retenir</Bouton>
                         <Bouton variante="secondaire" compact onClick={() => agir(() => actionDeciderSuccesseur(p.intitule, s.id, "ecarte", null))}>Écarter</Bouton>
-                      </span>
-                    </span>
+                      </div>
+                    </div>
                   </li>
                 ))}
               </ul>

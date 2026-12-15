@@ -28,7 +28,7 @@
 .neuf { display: grid; grid-template-columns: 56px repeat(3, minmax(0, 1fr)); gap: var(--jules-esp-1); align-items: stretch; min-width: 0; max-width: 100%; }
 @media (min-width: 640px) { .neuf { grid-template-columns: 90px repeat(3, minmax(120px, 1fr)); gap: var(--jules-esp-2); } }
 .rangeeNeuf { display: contents; }
-.case { min-width: 0; background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); min-height: 84px; padding: var(--jules-esp-2); display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); align-content: flex-start; }
+.case { min-width: 0; background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); min-height: 84px; padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .caseTalent { background: var(--jules-poudre); }
 .axe { font-size: var(--jules-t-xs); overflow-wrap: anywhere; min-width: 0; color: var(--jules-texte-2); display: flex; align-items: center; justify-content: center; text-align: center; }
 @media (min-width: 640px) { .axe { font-size: var(--jules-t-sm); } }
@@ -104,10 +104,14 @@
 
 /* RG-ENT-31 : clic sur une case de la 9-box */
 /* RG-ENT-31 : bouton de case = pastille « N personnes » */
-.voirCase { margin-top: auto; align-self: flex-end; display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); border: 0; border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action-doux-texte); font: inherit; font-size: var(--jules-t-sm); cursor: pointer; }
+.voirCase { display: flex; align-items: baseline; gap: var(--jules-esp-2); width: 100%; min-height: var(--jules-cible-tactile); padding: var(--jules-esp-1) var(--jules-esp-2); border: 0; border-bottom: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ) var(--jules-radius-champ) 0 0; background: transparent; color: var(--jules-action-doux-texte); font: inherit; cursor: pointer; text-align: left; }
+.libelleCase { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.actionCase { margin-left: auto; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); color: var(--jules-action); }
+.voirCase[aria-pressed="true"] .actionCase, .voirCase[aria-pressed="true"] .libelleCase { color: inherit; }
+.jetonsCase { display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); align-content: flex-start; }
 .voirCase:hover { background: var(--jules-action-doux); }
 .voirCase[aria-pressed="true"] { background: var(--jules-action); color: var(--jules-blanc); }
-.nombreCase { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
+.nombreCase { font-size: var(--jules-t-xl, 1.5rem); font-weight: 800; line-height: 1; }
 .voirCase:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .caseActive { border: 2px solid var(--jules-action); background: var(--jules-action-doux); }
 .personnesCase { border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); background: var(--jules-blanc); display: flex; flex-direction: column; gap: var(--jules-esp-3); }
@@ -299,15 +303,16 @@
 .enteteTalents label { color: var(--jules-blanc); }
 
 /* Plan de succession (RH seule) : cartes de poste clé à bande d'état */
-.pileSuccession { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.pileSuccession { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
 .statsSuccession { display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
 .marquerPoste { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
-.cartePosteCle { position: relative; padding-left: var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-3); overflow: hidden; }
+.cartePosteCle { min-width: 0; max-width: 100%; position: relative; padding-left: var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-3); overflow: hidden; }
 .cartePosteCle::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--jules-bordure-douce); }
 .posteRisque::before { background: var(--jules-erreur-texte); }
 .posteCouvert::before { background: var(--jules-action); }
 .entetePosteCle { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--jules-esp-3); align-items: flex-start; }
 .entetePosteCle h3 { margin: 0; }
+.entetePosteCle > div { min-width: 0; }
 .actionsPosteCle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
 .actionsProposition { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); margin-top: var(--jules-esp-2); }
 
@@ -476,3 +481,19 @@
 .encartFixes strong { font-size: var(--jules-t-lg); color: var(--jules-action-doux-texte); }
 .encartFixesLibelle { font-size: var(--jules-t-sm); text-transform: uppercase; letter-spacing: 0.04em; color: var(--jules-action-doux-texte); opacity: 0.85; }
 .encartFixesIcone { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--jules-blanc); color: var(--jules-action); flex: none; }
+
+/* Plan de succession : cartes de proposition en colonne (tête, motifs, actions), de même largeur, rien ne déborde */
+.cartesPersonnes { grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); align-items: stretch; }
+.cartePersonne { min-width: 0; }
+.carteProposition { flex-direction: column; align-items: stretch; gap: var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); background: var(--jules-blanc); }
+.teteProposition { display: flex; align-items: center; gap: var(--jules-esp-3); min-width: 0; }
+.motifsProposition { margin: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); font-size: var(--jules-t-sm); flex: 1; }
+.motifsProposition dt { font-size: var(--jules-t-xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--jules-texte-2); }
+.motifsProposition dd { margin: 0; overflow-wrap: anywhere; }
+.carteProposition .actionsProposition { flex-direction: column; align-items: stretch; margin-top: 0; padding-top: var(--jules-esp-3); border-top: 1px solid var(--jules-bordure-douce); }
+.carteProposition .actionsProposition select { width: 100%; max-width: 100%; }
+.boutonsProposition { display: flex; gap: var(--jules-esp-2); }
+.horizonRetenu { margin-top: var(--jules-esp-1); }
+.titrePropositions { margin: var(--jules-esp-2) 0 0; }
+
+.choixPoste { max-width: 32rem; }
