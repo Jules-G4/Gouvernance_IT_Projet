@@ -42,6 +42,12 @@ export default function CalendrierEntretiens({ vue, du, au, reference, aujourdhu
           {suiv <= DATE_MAX ? <LienBouton href={lien(vue, suiv)} variante="secondaire" compact aria-label="Période suivante"><Icone nom="suivant" /></LienBouton> : null}
           <h2 className={c.titrePeriode} aria-live="polite">{titre}</h2>
         </nav>
+        <form action="/recrutement/calendrier" method="get" aria-label="Aller à une date" style={{ display: "flex", flexWrap: "wrap", gap: "var(--jules-esp-2)", alignItems: "center" }}>
+          <input type="hidden" name="vue" value={vue} />
+          <label htmlFor="date-calendrier">Aller au</label>
+          <input key={reference} id="date-calendrier" type="date" name="date" defaultValue={reference} min={DATE_MIN} max={DATE_MAX} required style={{ minHeight: 44, maxWidth: "100%", font: "inherit", color: "inherit", background: "var(--jules-blanc)", border: "1px solid var(--jules-texte-2)", borderRadius: "var(--jules-radius-champ)", paddingInline: "var(--jules-esp-2)" }} />
+          <button type="submit" className={c.vue}>Afficher</button>
+        </form>
         <LienBouton href={`/recrutement/calendrier/ics?vue=${vue}&date=${reference}`} variante="secondaire" compact download>Exporter vers mon agenda (.ics)</LienBouton>
         <BoutonNouvelEvenement dateDefaut={reference} />
         <div className={c.vues} role="group" aria-label="Choisir la vue">
