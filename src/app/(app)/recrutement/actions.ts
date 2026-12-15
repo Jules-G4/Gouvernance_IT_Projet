@@ -8,6 +8,7 @@ import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCrenea
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
 import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
 import { enregistrerFourchetteOffre } from "@/lib/recrutement/fourchette-offre";
+import { changerEtapeEntretien, enregistrerParcoursOffre } from "@/lib/recrutement/parcours-offre";
 import { enregistrerCanauxOffre } from "@/lib/recrutement/canaux-offre";
 import { cocherDepart, cocherMateriel, clore as cloreDepart, envoyerDocumentsSortie, ouvrirDepart } from "@/lib/recrutement/cycle";
 import { demanderSignature } from "@/lib/recrutement/signature";
@@ -326,6 +327,12 @@ export async function actionEnregistrerFourchetteOffre(offreId: string, min: str
 }
 export async function actionEnregistrerCanauxOffre(offreId: string, canaux: string[]) {
   return avecCtx((ctx) => enregistrerCanauxOffre(ctx, offreId, canaux));
+}
+export async function actionEnregistrerParcoursOffre(offreId: string, etapes: string[], memoriser: boolean) {
+  return avecCtx((ctx) => enregistrerParcoursOffre(ctx, offreId, etapes, memoriser));
+}
+export async function actionChangerEtapeEntretien(carteId: string, etape: number) {
+  return avecCtx((ctx) => changerEtapeEntretien(ctx, carteId, etape));
 }
 export async function actionEnregistrerCoutOffre(offreId: string, cout: string) {
   return avecCtx((ctx) => enregistrerCoutOffre(ctx, offreId, cout));
