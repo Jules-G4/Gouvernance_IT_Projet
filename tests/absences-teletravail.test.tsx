@@ -95,7 +95,7 @@ describe("RG-GTA-177 double accord : manager puis RH", () => {
 });
 
 describe("couleur propre du télétravail dans le calendrier", () => {
-  it("le jour de télétravail est marqué, pas celui d'une absence ; la légende et le mot « télétravail » sont écrits", async () => {
+  it("le jour de télétravail est marqué, pas celui d'une absence ; le mot « télétravail » est écrit (la légende est supprimée, RG-GTA-197)", async () => {
     const marques = [{ debut: "2026-12-14" as const, fin: "2026-12-15" as const, statut: "validee" as const, teletravail: true }, { debut: "2026-12-16" as const, fin: "2026-12-16" as const, statut: "validee" as const }];
     expect(teletravailLeJour("2026-12-14", marques)).toBe(true);
     expect(teletravailLeJour("2026-12-16", marques)).toBe(false);
@@ -104,7 +104,7 @@ describe("couleur propre du télétravail dans le calendrier", () => {
     const html = renderToStaticMarkup(<Calendrier marques={marques} aujourdhui="2026-12-01" peutPoser />);
     expect(html).toMatch(/jourTeletravail/);
     expect(html).toContain(">télétravail<");
-    expect(html).toContain("Télétravail (case bleue");
+    expect(html).not.toContain("Télétravail (case bleue");
     expect(await mesAbsences(contexteAbs(fabriquerDepotAbs().depot, 1004, "2026-12-01"))).toMatchObject({ statut: "ok" });
   });
 });
