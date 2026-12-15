@@ -6,6 +6,7 @@
  */
 import { useState } from "react";
 import { actionDecider } from "@/app/(app)/absences/actions";
+import { actionCocherTache } from "@/app/(app)/recrutement/actions";
 import { Bouton } from "@/components/ui/base";
 import type { ActionJules } from "@/lib/assistant/types";
 import { JULES_ACTIONS as T } from "@/lib/libelles-jules";
@@ -18,7 +19,14 @@ function UneAction({ a }: { a: ActionJules }) {
   const [message, setMessage] = useState<string | null>(null);
   const confirmer = async () => {
     setEtat("en_cours");
-    const r = await actionDecider(a.id, "valider").catch(() => ({ statut: "erreur" as const }));
+    // Même action serveur que l'écran : identité, rôle, vue et droits sont relus par le serveur (Jules n'a aucun droit propre)
+    const r = a.type === "cocher-tache-onboarding"
+      ? await (async () => {
+        const [ob, numero] = a.id.split("|");
+        const x = await actionCocherTache(ob, Number(numero), true).catch(() => null);
+        return !x ? { statut: "erreur" as const } : x.statut === "ok" ? { statut: "ok" as const } : { statut: "echec" as const, message: T.echec };
+      })()
+      : await actionDecider(a.id, "valider").catch(() => ({ statut: "erreur" as const }));
     if (r.statut === "ok") { setEtat("fait"); setMessage(T.fait); return; }
     setEtat("echec");
     setMessage(r.statut === "session" ? T.session : r.statut === "echec" ? r.message : T.echec);

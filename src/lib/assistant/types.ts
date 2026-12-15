@@ -20,7 +20,7 @@ export interface ReponseAssistant {
 }
 
 /** D-342 : action confirmable (liste fermée) ; `id` = identifiant opaque de la demande, `recap` = ce qui sera fait, relu avant « Confirmer ». */
-export interface ActionJules { type: "valider-absence"; id: string; libelle: string; recap: string }
+export interface ActionJules { type: "valider-absence" | "cocher-tache-onboarding"; id: string; libelle: string; recap: string }
 
 /**
  * Ce que le SERVEUR autorise le navigateur à garder (D-101) : le code de la question (liste fermée), la question écrite par le serveur, et si c'est une
@@ -54,6 +54,8 @@ export interface Sources {
   problemes?(): Promise<{ texte: string; href: string; libelle: string }[] | null>;
   /** D-342 (J4) : demandes d'absence à valider (service demandesAValider, valideur ou délégataire) ; `confirmable` faux = à traiter à l'écran. */
   absencesAValider?(): Promise<{ id: string; texte: string; confirmable: boolean }[] | null>;
+  /** Plan Jules expert L4/L7 : onboardings en cours avec une tâche à faire ou en retard (RH en vue RH seulement). `tache` = la prochaine tâche cochable depuis Jules après « Confirmer » (null = à traiter à l'écran). */
+  onboardingsARelever?(): Promise<{ id: string; texte: string; href: string; tache: { numero: number; libelle: string } | null }[] | null>;
   /** Module C (branché quand ses services existent). Absent = « pas encore disponible ». */
   moduleC?: {
     entretiensARealiser(): Promise<LigneListe[] | null>;
