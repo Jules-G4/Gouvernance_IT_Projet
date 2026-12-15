@@ -121,6 +121,7 @@ export const MSG: Record<string, string> = {
   REC_LIEN_INVALIDE: "Ce lien n'est plus valable. Contacte le service RH pour un nouveau créneau.",
   REC_CRENEAU_INVALIDE: "Ce créneau n'est plus proposé. Choisis-en un autre.",
   REC_CRENEAU_PRIS: "Ce créneau n'est plus disponible. Choisis-en un autre.",
+  REC_CANAUX_VALEUR: "Choisis des canaux de la liste (le site carrière est toujours inclus).",
   REC_FOURCHETTE_VALEUR: "Saisis des montants bruts mensuels en euros (par exemple 3000 ou 3000,50), le minimum ne dépassant pas le maximum.",
   REC_COUT_VALEUR: "Saisis un montant en euros, par exemple 1200 ou 1200,50 (1 000 000 € au plus).",
   REC_QUESTIONNAIRE_VALEUR: "Choisis une réponse pour chacune des 5 phrases (commentaire : 1 000 caractères au plus).",
