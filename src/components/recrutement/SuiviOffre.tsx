@@ -50,7 +50,7 @@ export default function SuiviOffre({ fiche, modifiable, apres }: { fiche: FicheV
       ) : (
         <div className={s.pile}>
           <Champ id="offre-delai" libelle="Réponse attendue avant le" type="date" value={delai} onChange={(e) => setDelai(e.target.value)} />
-          <Selecteur id="offre-reponse" libelle="Réponse du candidat" value={reponse} onChange={(e) => setReponse(e.target.value)}>
+          <Selecteur ordreFixe id="offre-reponse" libelle="Réponse du candidat" value={reponse} onChange={(e) => setReponse(e.target.value)}>
             <option value="">Pas encore de réponse</option>
             {Object.entries(LIBELLE_REPONSE_OFFRE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Selecteur>

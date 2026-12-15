@@ -7,7 +7,7 @@ import { dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
 import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { actionEnregistrerCddOffre, actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionEnregistrerCddOffre, actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionAjouterPosteReference, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
@@ -63,6 +63,17 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   });
   const [qs, setQs] = useState<QuestionBrouillon[]>(questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire, attendue: q.attendue ?? "" })));
   const [prerempli, setPrerempli] = useState<string | null>(null);
+  const [listePostes, setListePostes] = useState<string[]>(postes); // postes de référence : liste du serveur + ajouts de la RH
+  const [ajoutPoste, setAjoutPoste] = useState<string | null>(null); // null = zone d'ajout fermée
+  const [erreurAjout, setErreurAjout] = useState<string | null>(null);
+  async function ajouterPoste() {
+    setErreurAjout(null);
+    try {
+      const r = await actionAjouterPosteReference(ajoutPoste ?? "");
+      if (r.statut === "ok") { setListePostes(r.postes); maj("posteReference", r.intitule); setAjoutPoste(null); void preRemplir(r.intitule); }
+      else setErreurAjout(("champs" in r && r.champs && typeof r.champs === "object" ? Object.values(r.champs as Record<string, string>)[0] : null) ?? "Je n'ai pas pu ajouter ce poste. Réessaie.");
+    } catch { setErreurAjout("Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie."); }
+  }
   const [manager, setManager] = useState<string>(offre?.idManager && managers.some((m) => m.id === offre.idManager) ? String(offre.idManager) : posteLibere?.idManager && managers.some((m) => m.id === posteLibere.idManager) ? String(posteLibere.idManager) : "");
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
 
@@ -157,9 +168,20 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         <h2 id="h-poste-ref">Partir d'un poste existant (facultatif)</h2>
         <Selecteur id="poste" libelle="Poste de référence : pré-remplit l'offre" value={v.posteReference} onChange={(e) => { maj("posteReference", e.target.value); if (e.target.value) void preRemplir(e.target.value); }} erreur={erreurs.posteReference}>
           <option value="">Aucun (partir de zéro)</option>
-          {dedoublonnerPostes(postes).map((p) => <option key={p} value={p}>{p}</option>)}
-          {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
+          {dedoublonnerPostes(listePostes).map((p) => <option key={p} value={p}>{p}</option>)}
+          {v.posteReference && !listePostes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
         </Selecteur>
+        {ajoutPoste === null ? (
+          <p><Bouton type="button" variante="secondaire" compact onClick={() => setAjoutPoste("")}>Ajouter un poste de référence</Bouton></p>
+        ) : (
+          <div className={s.grille2}>
+            <Champ id="poste-nouveau" libelle="Intitulé du nouveau poste" value={ajoutPoste} maxLength={120} onChange={(e) => setAjoutPoste(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void ajouterPoste(); } }} erreur={erreurAjout ?? undefined} />
+            <div className={s.actions}>
+              <Bouton type="button" compact onClick={() => void ajouterPoste()} disabled={ajoutPoste.trim().length < 2}>Ajouter</Bouton>
+              <Bouton type="button" variante="secondaire" compact onClick={() => { setAjoutPoste(null); setErreurAjout(null); }}>Annuler</Bouton>
+            </div>
+          </div>
+        )}
         {prerempli && <Banniere statut="info"><p>{prerempli}</p></Banniere>}
       </section>
       <Champ id="intitule" libelle="Intitulé du poste" obligatoire value={v.intitule} maxLength={120} onChange={(e) => maj("intitule", e.target.value)} erreur={erreurs.intitule} />

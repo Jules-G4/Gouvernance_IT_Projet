@@ -15,7 +15,7 @@ export interface SaisieEvaluateur {
 /** Ce qui manque avant de pouvoir soumettre, dans l'ordre des sections ; liste vide = prêt à soumettre. */
 export function elementsManquants(s: SaisieEvaluateur): Manque[] {
   const m: Manque[] = [];
-  if (s.type === "parcours") return m;
+  if (s.type === "parcours" || s.type === "mi_annee") return m;   // RG-ENT-11, RG-ENT-58 : ni note, ni évaluation globale, ni contrôle des poids (comme le serveur)
   const nonNotees = s.notes.filter((n) => n === null).length;
   if (nonNotees) m.push({ section: "s2", texte: `Note ${nonNotees} compétence${nonNotees > 1 ? "s" : ""} (section 2).` });
   const r = controlerSoumission(s.type, s.objectifs, s.notes.map((n) => n ?? 1), 1);
@@ -32,7 +32,7 @@ export function elementsManquants(s: SaisieEvaluateur): Manque[] {
 /** Sommaire des sections avec une coche « complète » (information portée aussi par le texte, jamais par la couleur seule). */
 export function sommaire(s: SaisieEvaluateur): SectionSommaire[] {
   const manque = new Set(elementsManquants(s).map((x) => x.section));
-  const exigees = s.type === "parcours" ? [] : ["s2", "s3", "s5"];
+  const exigees = s.type === "parcours" || s.type === "mi_annee" ? [] : ["s2", "s3", "s5"];
   const liste: [string, string][] = s.type === "parcours"
     ? [["s1", "Bilan du parcours"], ["s4", "Souhaits d'évolution et de formation"], ["s5p", "Actions de formation"]]
     : [["s1", "Bilan de l'année"], ["s2", "Compétences"], ["s3", "Objectifs"], ["s4", "Souhaits d'évolution"], ["s5", "Évaluation globale"]];

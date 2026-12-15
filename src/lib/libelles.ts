@@ -736,6 +736,11 @@ export const LISTE = {
   retirerRecherche: "Retirer la recherche",
   filtreApplique: (texte: string) => `Filtre appliqué : ${texte}`,
   retirerFiltre: "Retirer le filtre",
+  perimetreRh: (n: number) => `Mon périmètre : toute l'entreprise · ${n} ${n > 1 ? "personnes actives" : "personne active"}`,
+  perimetreRhAide: "Tu vois toutes les personnes de l'entreprise. Clique sur un service pour filtrer la liste.",
+  perimetreManager: (n: number) => `Mon périmètre : ma ligne hiérarchique · ${n} ${n > 1 ? "personnes actives" : "personne active"}`,
+  perimetreManagerAide: "Tu vois ton équipe, directe et indirecte, et ta propre fiche.",
+  perimetreInactifs: (n: number) => `${n} ${n > 1 ? "personnes inactives" : "personne inactive"} en plus (statut à choisir dans le tableau).`,
   erreur: "La liste n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page.",
   colonnes: {
     id: "Identifiant", nom: "Nom", prenom: "Prénom", poste: "Poste", service: "Service", contrat: "Type de contrat",

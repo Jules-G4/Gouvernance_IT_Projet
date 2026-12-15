@@ -140,7 +140,7 @@ function Objectif({ o, modifiable, role }: { o: ObjectifSuivi; modifiable: boole
         <div className={s.suiviPanneau}>
           <p className={s.suiviTitre}>Suivi de l&apos;objectif</p>
           <div className={s.actions}>
-            <Selecteur id={`statut-objectif-${o.id}`} libelle={`Statut de l'objectif ${o.intitule}`} libelleMasque largeur="auto" value={statut} onChange={(x) => setStatut(x.target.value as StatutObjectif)}>
+            <Selecteur ordreFixe id={`statut-objectif-${o.id}`} libelle={`Statut de l'objectif ${o.intitule}`} libelleMasque largeur="auto" value={statut} onChange={(x) => setStatut(x.target.value as StatutObjectif)}>
               {STATUTS_OBJECTIF.map((v) => <option key={v} value={v}>{LIBELLE_OBJECTIF[v]}</option>)}
             </Selecteur>
             <Champ id={`commentaire-objectif-${o.id}`} libelle={`Commentaire sur l'objectif ${o.intitule}`} libelleMasque largeur="plein" maxLength={500} placeholder="Un mot sur l'avancement (facultatif)" value={commentaire} onChange={(x) => setCommentaire(x.target.value)} />

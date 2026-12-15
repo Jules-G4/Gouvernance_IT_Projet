@@ -5534,3 +5534,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 117 : Refonte People analytics (valeurs sur les graphiques, Général / Talent / Gestion, rapports Excel)
+
+**Date, auteur et outil** : 15/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Refondre People analytics en trois tableaux de bord et une section Rapports, avec valeurs sur les points des graphiques et rapports exportables.
+
+**Prompt initial** : « People Analytics => sur le graphique je dois voir la valeur au niveau des points. On va refondre people analytics : On va mettre trois catégories avec des Tableaux de bord : Général / Talent / Gestion et ensuite une section Rapport. Dans rapport : on a des rapports par modules Talent / Gestion pré-etablis donc je peux filtrer et ensuite sortir mon fichier. Le fichier doit se télécharger (Excel/CVS) et avec cela récupérer même les graphiques etc… »
+
+**Résultat brut** : branch feature/refactor_people_analytics_dashboards_and_reports : D-482, RG-PA-RAP-08 et 09, étiquettes de valeur sur courbe et barres, onglets Général / Talent / Gestion / Rapports avec alias des anciennes adresses, 12 rapports prêts à l'emploi, filtre Service, export .xlsx maison avec graphique (relu avec openpyxl et converti par LibreOffice), spec des lots 4 et 5 dans docs/produit.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

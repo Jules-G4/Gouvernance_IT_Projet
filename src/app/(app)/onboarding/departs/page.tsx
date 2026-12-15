@@ -51,9 +51,9 @@ export default async function PageDeparts({ searchParams }: { searchParams: Prom
                 <label className={s.rechercheLibelle} htmlFor="dep-statut">Statut</label>
                 <select id="dep-statut" name="statut" defaultValue={filtre.statut} className={s.rechercheChamp}>
                   <option value="">Tous les statuts</option>
+                  <option value="annule">Annulé</option>
                   <option value="en_cours">En cours</option>
                   <option value="termine">Terminé</option>
-                  <option value="annule">Annulé</option>
                 </select>
                 <button type="submit" className={classeBouton({ variante: "secondaire" })}>Filtrer</button>
                 {(filtre.q || filtre.statut) && <Link href="/onboarding/departs">Effacer le filtre</Link>}

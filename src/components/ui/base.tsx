@@ -4,7 +4,8 @@
  * C-12 Bannière (non fermable) · C-16 Tableau · C-04 Onglets · C-18 Étapes · pied de page.
  */
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
+import { trierOptions } from "@/lib/tri-alphabetique";
 import { MARQUE, NIVEAUX } from "@/lib/libelles";
 import { Icone, type NomIcone } from "./Icone";
 import s from "./ui.module.css";
@@ -115,14 +116,24 @@ export function ChampFichier({ id, libelle, ...reste }: { id: string; libelle: R
   );
 }
 
-/** Liste déroulante : même libellé, même bordure et même message d'erreur qu'un champ. */
+const texteDe = (n: ReactNode): string => Children.toArray(n).map((x) => (typeof x === "string" || typeof x === "number" ? String(x) : isValidElement(x) ? texteDe((x.props as { children?: ReactNode }).children) : "")).join("");
+/** Range les `<option>` par ordre alphabétique ; toute autre structure (groupes…) est laissée telle quelle. */
+function optionsTriees(children: ReactNode): ReactNode {
+  const liste = Children.toArray(children);
+  const options = liste.filter((x): x is ReactElement<{ value?: string | number; children?: ReactNode }> => isValidElement(x) && x.type === "option");
+  if (options.length !== liste.length || options.length < 2) return children;
+  const vues = options.map((o) => { const libelle = texteDe(o.props.children); return { o, cle: String(o.key), libelle, valeur: o.props.value === undefined ? libelle : String(o.props.value) }; });
+  return trierOptions(vues).map((v) => v.o);
+}
+
+/** Liste déroulante : même libellé, même bordure et même message d'erreur qu'un champ. Options en ordre alphabétique (D-481), sauf `ordreFixe` (ordre logique : étapes, statuts, notes). */
 export function Selecteur({
-  id, libelle, erreur, aide, obligatoire, largeur, libelleMasque, children, ...reste
-}: PropsEnveloppe & { children: ReactNode; ref?: React.Ref<HTMLSelectElement> } & React.SelectHTMLAttributes<HTMLSelectElement>) {
+  id, libelle, erreur, aide, obligatoire, largeur, libelleMasque, children, ordreFixe, ...reste
+}: PropsEnveloppe & { children: ReactNode; ordreFixe?: boolean; ref?: React.Ref<HTMLSelectElement> } & React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <EnveloppeChamp {...{ id, libelle, erreur, aide, obligatoire, largeur, libelleMasque }}>
       <select id={id} className={s.saisie} aria-invalid={erreur ? true : undefined} aria-describedby={decritPar(id, erreur, aide)} required={obligatoire} {...reste}>
-        {children}
+        {ordreFixe ? children : optionsTriees(children)}
       </select>
     </EnveloppeChamp>
   );

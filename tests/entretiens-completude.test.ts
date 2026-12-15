@@ -30,4 +30,8 @@ describe("Ce qui manque avant de soumettre", () => {
     expect(elementsManquants(p)).toEqual([]);
     expect(sommaire(p).map((x) => x.complete)).toEqual([null, null, null]);
   });
+  it("mi-année : ni note, ni évaluation globale, ni poids exigés (RG-ENT-58)", () => {
+    const m: SaisieEvaluateur = { type: "mi_annee", objectifs: [], notes: [null], evaluation: null };
+    expect(elementsManquants(m)).toEqual([]);
+  });
 });
