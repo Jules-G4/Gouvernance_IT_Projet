@@ -24,6 +24,7 @@ export default function FiltresOffres({ etat, onChange, menus, compte, cleDefaut
   /** « n offres sur m » affiché sous la barre (lu par les lecteurs d'écran). */ compte: string;
 }) {
   const idBase = useId();
+  const declencheur = useRef<HTMLButtonElement>(null);
   const [ouvert, setOuvert] = useState<CleMenu | null>(null);
   const zone = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -37,43 +38,68 @@ export default function FiltresOffres({ etat, onChange, menus, compte, cleDefaut
   const pastilles = menus.flatMap((m) => etat[m.cle].map((v) => ({ cle: `${m.cle}-${v}`, libelle: m.options.find((o) => o.code === v)?.libelle ?? v, retirer: () => basculer(m.cle, v) })));
   return (
     <form className={`${st.barreFiltres} ${r.barreFiltresOffres}`} ref={zone} aria-label="Filtres des offres" onSubmit={(e) => e.preventDefault()}>
-      <div className={st.menus} role="group" aria-label="Filtrer les offres">
-        <button type="button" className={st.boutonMenu} data-actif={pastilles.length ? "oui" : undefined} aria-expanded={deplie} onClick={() => { setDeplie(!deplie); setOuvert(null); }}>
-          <Icone nom="filtre" taille={16} /> Filtres{pastilles.length ? ` (${pastilles.length})` : ""} <Icone nom={deplie ? "chevronHaut" : "chevronBas"} taille={16} />
-        </button>
-        {deplie && menus.map((m) => {
-          const n = etat[m.cle].length;
-          const id = `${idBase}-${m.cle}`;
-          return (
-            <div key={m.cle} className={st.menu} onKeyDown={(ev) => { if (ev.key === "Escape") setOuvert(null); }}>
-              <button type="button" className={st.boutonMenu} data-actif={n ? "oui" : undefined} aria-expanded={ouvert === m.cle} aria-controls={id} onClick={() => setOuvert(ouvert === m.cle ? null : m.cle)}>
-                {m.titre}{n ? ` (${n})` : ""} <Icone nom={ouvert === m.cle ? "chevronHaut" : "chevronBas"} taille={16} />
-              </button>
-              {ouvert === m.cle && (
-                <div id={id} className={st.panneau} role="group" aria-label={m.titre}>
-                  <ListeChoixCherchable options={m.options} titre={m.titre}>
-                    {(vis) => vis.map((o) => (
-                      <label key={o.code} className={st.option}>
-                        <input type="checkbox" checked={etat[m.cle].includes(o.code)} onChange={() => basculer(m.cle, o.code)} />
-                        {o.libelle}
-                      </label>
-                    ))}
-                  </ListeChoixCherchable>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <div className={f.champBarre}>
-        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Rechercher une offre, un manager ou un RH, par ex. : Pa" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
+      <div className={`${f.champBarre} ${r.rechercheOffres}`}>
+        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Offre, manager ou RH" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
           onChange={(e) => onChange({ ...etat, recherche: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
       </div>
+      <button type="button" className={st.boutonMenu} data-actif={pastilles.length ? "oui" : undefined} ref={declencheur} aria-expanded={deplie} aria-controls={deplie ? `${idBase}-criteres` : undefined} onClick={() => { setDeplie(!deplie); setOuvert(null); }}>
+        <Icone nom="filtre" taille={16} /> Filtres{pastilles.length ? ` (${pastilles.length})` : ""} <Icone nom={deplie ? "chevronHaut" : "chevronBas"} taille={16} />
+      </button>
+      {deplie && (
+        <div id={`${idBase}-criteres`} className={`${st.menus} ${r.criteresOffres}`} role="group" aria-label="Filtrer les offres"
+          onKeyDown={(ev) => {
+            if (ev.key === "Escape" && !ev.defaultPrevented) {
+              setDeplie(false);
+              declencheur.current?.focus();
+            }
+          }}>
+          {menus.map((m) => {
+            const n = etat[m.cle].length;
+            const id = `${idBase}-${m.cle}`;
+            return (
+              <div key={m.cle} className={st.menu} onBlur={(ev) => {
+                if (ev.relatedTarget && !ev.currentTarget.contains(ev.relatedTarget) && ouvert === m.cle) setOuvert(null);
+              }}
+              onKeyDown={(ev) => {
+                if (ev.key === "Escape" && !ev.defaultPrevented && ouvert === m.cle) {
+                  ev.preventDefault();
+                  ev.currentTarget.querySelector("button")?.focus();
+                  setOuvert(null);
+                }
+              }}>
+                <button type="button" className={st.boutonMenu} data-actif={n ? "oui" : undefined} aria-expanded={ouvert === m.cle} aria-controls={ouvert === m.cle ? id : undefined} onClick={() => setOuvert(ouvert === m.cle ? null : m.cle)}>
+                  {m.titre}{n ? ` (${n})` : ""} <Icone nom={ouvert === m.cle ? "chevronHaut" : "chevronBas"} taille={16} />
+                </button>
+                {ouvert === m.cle && (
+                  <div id={id} className={st.panneau} role="group" aria-label={m.titre}>
+                    <ListeChoixCherchable options={m.options} titre={m.titre}>
+                      {(vis) => vis.map((o) => (
+                        <label key={o.code} className={st.option}>
+                          <input type="checkbox" checked={etat[m.cle].includes(o.code)} onChange={() => basculer(m.cle, o.code)} />
+                          {o.libelle}
+                        </label>
+                      ))}
+                    </ListeChoixCherchable>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
       {pastilles.length > 0 && (
         <ul className={st.pastilles} aria-label="Filtres choisis">
           {pastilles.map((p) => (
-            <li key={p.cle}><button type="button" className={st.pastille} aria-label={`Retirer le filtre ${p.libelle}`} onClick={p.retirer}>{p.libelle} <Icone nom="croix" taille={14} /></button></li>
+            <li key={p.cle}><button type="button" className={st.pastille} aria-label={`Retirer le filtre ${p.libelle}`} onClick={() => { p.retirer(); declencheur.current?.focus(); }}>{p.libelle} <Icone nom="croix" taille={14} /></button></li>
           ))}
+          {pastilles.length > 1 && (
+            <li>
+              <button type="button" className={r.effacerCriteres} onClick={() => {
+                onChange({ ...FILTRES_OFFRES_VIDES, recherche: etat.recherche });
+                declencheur.current?.focus();
+              }}>Effacer les filtres</button>
+            </li>
+          )}
         </ul>
       )}
       <div className={r.piedFiltresOffres}>
