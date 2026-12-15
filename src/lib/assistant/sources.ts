@@ -16,6 +16,8 @@ import { syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { dateFr } from "@/lib/entretiens/regles";
 import { grille9box } from "@/lib/entretiens/talents";
 import { listeOffres } from "@/lib/recrutement/offres";
+import { listeOnboardings } from "@/lib/recrutement/onboarding";
+import { TACHES } from "@/lib/recrutement/regles";
 import { tachesRecrutement } from "@/lib/recrutement/a-faire";
 import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 import { calculerValideur, delegationEnCours, estActifLe, JAMAIS_DELEGATAIRE, type PersonneAbs } from "@/lib/absences/valideur";
@@ -144,6 +146,20 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
         texte: `${c.demandeur.prenom} ${c.demandeur.nom} : ${libelleType(c.type)} du ${dateAbs(c.debut)} au ${dateAbs(c.fin)} (${nombreJours(c.duree)} j)`,
         confirmable: !c.maladie && !c.solde?.insuffisant && c.etapeTeletravail === null && !c.alerteReserve,
       }));
+    },
+    /**
+     * Plan Jules expert L4/L7 : onboardings en cours avec au moins une tâche en retard ou à faire (listeOnboardings : RH en vue RH seulement, sinon refus).
+     * La tâche proposée à la case à cocher est la prochaine tâche non cochée dont l'échéance est atteinte ; la case reste une écriture de l'écran (cocherTache), relue côté serveur.
+     */
+    async onboardingsARelever() {
+      const r = await listeOnboardings(rec);
+      if (r.statut !== "ok") return null;
+      return r.lignes.filter((l) => l.statut !== "collaborateur_cree" && (l.enRetard > 0 || l.prochaine)).slice(0, 25).map((l) => {
+        const def = l.prochaine ? TACHES.find((t) => t.libelle === l.prochaine!.libelle) : undefined;
+        const atteinte = !!l.prochaine && l.prochaine.echeance <= rec.dateRef;
+        const suite = l.prochaine ? `${l.prochaine.libelle}${l.enRetard > 0 ? " (en retard)" : ` (pour le ${dateFr(l.prochaine.echeance)})`}` : "rien à faire";
+        return { id: l.id, texte: `${l.prenom} ${l.nom} : ${suite}`, href: `/onboarding/${l.id}`, tache: def && atteinte ? { numero: def.numero, libelle: def.libelle } : null };
+      });
     },
     moduleC: {
       /** Entretiens non signés dont la personne est l'évaluateur (onglet « À réaliser »). */

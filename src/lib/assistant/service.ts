@@ -118,6 +118,20 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       const note = ecran.length ? (actions.length ? " Celles-ci se traitent à l'écran (solde, télétravail, réserve ou arrêt) :" : " Elles se traitent à l'écran :") : "";
       return { ...reponse("ok", `Demandes à valider : ${l.length}${plus}.${note}`, ecran, lien, MAX_A_FAIRE), ...(actions.length ? { actions } : {}) };
     }
+    case "ONBOARDING_A_FAIRE": {
+      // Plan Jules expert L4/L7 : 5 onboardings au plus ; « Cocher » proposé pour la tâche arrivée à échéance, exécuté seulement après « Confirmer » (action de l'écran)
+      if (!S.onboardingsARelever) return reponse("ok", MESSAGES.pasEncore);
+      const l = await S.onboardingsARelever();
+      if (!l) return neutre();
+      const lien = { href: "/onboarding", libelle: "Ouvrir l'onboarding" };
+      if (l.length === 0) return reponse("ok", "Rien à faire en onboarding pour le moment : tout est à jour.", [], lien);
+      const vues = l.slice(0, MAX_A_FAIRE);
+      const plus = l.length > MAX_A_FAIRE ? ` (${MAX_A_FAIRE} affichés)` : "";
+      const actions = vues.filter((x) => x.tache).map((x) => ({ type: "cocher-tache-onboarding" as const, id: `${x.id}|${x.tache!.numero}`, libelle: "Cocher", recap: `${x.texte.split(" : ")[0]} : marquer « ${x.tache!.libelle} » comme faite` }));
+      const ecran = vues.filter((x) => !x.tache).map((x) => x.texte);
+      const note = ecran.length ? (actions.length ? " Celles-ci se traitent à l'écran :" : " Elles se traitent à l'écran :") : "";
+      return { ...reponse("ok", `Onboardings à suivre : ${l.length}${plus}.${note}`, ecran, lien, MAX_A_FAIRE), ...(actions.length ? { actions } : {}) };
+    }
     case "CANDIDATS_ATTENTE_ENTRETIEN": {
       const k = await S.candidatsEnAttenteEntretien();
       if (!k) return neutre();
@@ -262,7 +276,7 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
   }
   await noter(c, i.code, r.statut);
   // D-270 : « Y aller » vers l'écran de l'étape, seulement si la réponse est « ok » avec lien
-  const CHEMINS: Partial<Record<CodeIntention, CodeChemin>> = { RECRUTEMENT_A_FAIRE: "recrutement", ABSENCES_A_VALIDER: "valider" };
+  const CHEMINS: Partial<Record<CodeIntention, CodeChemin>> = { RECRUTEMENT_A_FAIRE: "recrutement", ABSENCES_A_VALIDER: "valider", ONBOARDING_A_FAIRE: "onboarding" };
   const chemin = CHEMINS[i.code];
   return { ...memoireIntention(r, i), ...(chemin && r.statut === "ok" && r.lien ? { chemin } : {}) };
 }
