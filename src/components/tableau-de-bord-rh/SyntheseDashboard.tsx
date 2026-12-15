@@ -59,12 +59,12 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
   const dernier = fenetre[fenetre.length - 1];
   const cles = stats?.cles;
   const prec = stats?.precedent?.variations;
-  const lienRec = (suite = "") => `/people-analytics?onglet=recrutement${suite}`;
+  const lienRec = (suite = "") => `/people-analytics?onglet=talent${suite}`;
   const suiteFiltre = (f.service ? `&service=${f.service}` : "") + (f.periode !== 12 ? `&periode=${f.periode}` : "");
   return (
     <div className={st.page}>
       <form method="get" className={st.filtres} role="search" aria-label="Filtrer le tableau de bord">
-        <input type="hidden" name="onglet" value="synthese" />
+        <input type="hidden" name="onglet" value="general" />
         <label>Service
           <select name="service" defaultValue={f.service ?? ""}>
             <option value="">Toute l&apos;entreprise</option>
@@ -78,7 +78,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
         </label>
         <span className={st.filtresActions}>
           <button type="submit" className={classeBouton({ variante: "secondaire" })}>Appliquer</button>
-          {(f.service || f.periode !== 12) && <Link href="/people-analytics?onglet=synthese">Réinitialiser</Link>}
+          {(f.service || f.periode !== 12) && <Link href="/people-analytics?onglet=general">Réinitialiser</Link>}
         </span>
       </form>
       <p className="legende">{nomService} · du {du.slice(8)}/{du.slice(5, 7)}/{du.slice(0, 4)} au {au.slice(8)}/{au.slice(5, 7)}/{au.slice(0, 4)}. Chiffres agrégés : un groupe de moins de 5 personnes n&apos;est jamais détaillé.</p>
@@ -88,13 +88,13 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
           <h3 className={st.tuileTitre}>Effectif actif<Info nom="Effectif actif">Collaborateurs sous contrat en fin de mois, hors personnes parties. Un effectif de moins de 5 personnes n&apos;est pas détaillé.</Info></h3>
           <p className={st.tuileValeur}>{evo.statut === "ok" && dernier ? dernier.effectif : "—"}</p>
           {evo.statut === "ok" && premier && dernier ? <Variation v={variationPct(dernier.effectif, premier.effectif)} suffixe={`depuis ${libMois(premier.mois)}`} /> : <p className={st.variation}>Effectif trop réduit (moins de 5)</p>}
-          <Link className={st.tuileLien} href={`/people-analytics?onglet=effectifs${suiteFiltre}`}>Voir le détail</Link>
+          <Link className={st.tuileLien} href={`/people-analytics?onglet=gestion${suiteFiltre}`}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
           <h3 className={st.tuileTitre}>Turnover sur 12 mois<Info nom="Turnover">Départs des 12 derniers mois divisés par l&apos;effectif moyen. Non calculé en dessous de 5 départs.</Info></h3>
           <p className={st.tuileValeur}>{evo.statut === "ok" && evo.turnoverPct !== null ? <>{fr1(evo.turnoverPct)} <small>%</small></> : "—"}</p>
           <p className={st.variation}>{evo.statut === "ok" && evo.turnoverPct === null ? "Moins de 5 départs : non calculé" : "Départs ÷ effectif moyen"}</p>
-          <Link className={st.tuileLien} href={`/people-analytics?onglet=effectifs${suiteFiltre}`}>Voir le détail</Link>
+          <Link className={st.tuileLien} href={`/people-analytics?onglet=gestion${suiteFiltre}`}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
           <h3 className={st.tuileTitre}>Recrutements<Info nom="Recrutements">Personnes passées en « Intégré » sur la période, comptées à la date de la décision.</Info></h3>
@@ -166,7 +166,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
         )}
       </div>
       <p className="legende">Parcours des candidatures (entonnoir), sources, délais par service : onglet <Link href={lienRec(suiteFiltre)}>Recrutement</Link>.</p>
-      <p className="legende">Répartition par âge, contrat, ancienneté, filtres fins et export : onglet <Link href="/people-analytics?onglet=effectifs">Effectifs</Link>.</p>
+      <p className="legende">Répartition par âge, contrat, ancienneté, filtres fins et export : onglet <Link href="/people-analytics?onglet=gestion">Effectifs</Link>.</p>
     </div>
   );
 }
