@@ -282,7 +282,9 @@
 .titreTalents { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
 .titreTalents h2 { margin: 0; color: var(--jules-action-doux-texte); }
 .sousTitreTalents { margin: 0; color: var(--jules-texte-2); font-size: var(--jules-t-md); }
-.avancementBloc { display: flex; flex-direction: column; gap: var(--jules-esp-2); flex: 1 1 18rem; min-width: 0; }
+.avancementBloc { display: flex; flex-direction: column; gap: var(--jules-esp-2); flex: 0 0 auto; min-width: 0; }
+/* Dans une pile verticale, la jauge garde sa hauteur de 10 px (le flex-basis en rem la faisait grandir en hauteur) */
+.avancementBloc .avancementBarre { flex: 0 0 auto; width: 100%; max-width: 24rem; min-width: 0; height: 10px; }
 .barreTalent { height: 8px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); overflow: hidden; max-width: 28rem; }
 .barreTalent span { display: block; height: 100%; background: var(--jules-action); border-radius: var(--jules-radius-pilule); }
 
