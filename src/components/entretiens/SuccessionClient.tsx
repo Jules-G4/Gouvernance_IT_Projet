@@ -35,7 +35,7 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
   const cle = (p: PosteCle, id: number) => `${p.intitule}|${id}`;
   return (
     <div className={c.pileSuccession}>
-      <h2>Plan de succession</h2>
+      <div className={c.enteteCampagnes}><h2>Plan de succession</h2></div>
       <div className={c.statsSuccession}>
         <CarteCompteur titre="Postes clés" chiffre={vue.synthese.postesCles} />
         <CarteCompteur titre="Sans successeur" chiffre={vue.synthese.sansSuccesseur} statut={vue.synthese.sansSuccesseur > 0 ? "erreur" : "succes"} />

@@ -376,8 +376,8 @@
 .actions .btnSuivi:hover { background: var(--jules-action-survol); color: var(--jules-blanc); }
 
 /* Titre de la page Campagnes : plus marquant, centré, en tête (retour d'Éloïse 15/12/2026) */
-.enteteCampagnes { display: flex; flex-direction: column; align-items: center; gap: var(--jules-esp-3); text-align: center; padding: var(--jules-esp-5) var(--jules-esp-4); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-carte); border-bottom: 4px solid var(--jules-action); }
-.enteteCampagnes h2 { margin: 0; font-size: var(--jules-t-2xl); line-height: 1.2; letter-spacing: -0.01em; color: var(--jules-action-doux-texte); }
+.enteteCampagnes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-carte); }
+.enteteCampagnes h2 { margin: 0; font-size: var(--jules-t-xl); line-height: 1.25; color: var(--jules-action-doux-texte); }
 
 /* Groupes repliables du suivi (Non positionnés, Saisir le potentiel) : on voit tout de suite qu'on peut les ouvrir (retour d'Éloïse 15/12/2026) */
 .groupeSuivi > summary { list-style: none; }
