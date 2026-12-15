@@ -230,7 +230,7 @@ export function FournisseurJules({
       if (ctx) setRecentes(afficher(enregistrerRecente(stocks.current, ctx, memoire.code, Date.now())));
     }
     setFil((f) => f.map((x) => (x.id === id
-      ? { ...x, etat, reponse: etat === "ok" ? reponse : undefined, memoire, ...(memoire ? { question: memoire.question } : {}), chemin: etat === "ok" ? reponse?.chemin : undefined }
+      ? { ...x, etat, reponse: etat === "ok" ? reponse : undefined, memoire, chemin: etat === "ok" ? reponse?.chemin : undefined }
       : x)));
   }, [verifier, afficher]);
 

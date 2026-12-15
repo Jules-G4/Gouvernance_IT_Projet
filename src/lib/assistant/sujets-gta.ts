@@ -39,7 +39,7 @@ export const SUJETS_GTA: Sujet[] = [
   }),
   definir({
     id: "J-GTA-09", exemple: "Où en est ma demande d'absence ?", droits: T6, sources: ["RG-GTA-65", "RG-GTA-71", "RG-GTA-76"], chemin: "suivre-absences",
-    plus: ["mon congé est validé ?", "statut de ma demande", "ma demande est refusée pourquoi", "suivre ma demande", "ma demande est toujours en attente"],
+    plus: ["mon congé est validé ?", "statut de ma demande", "ma demande est refusée pourquoi", "suivre ma demande", "ma demande est toujours en attente", "où vérifier si ma demande d'absence a été validée", "vérifier le statut de ma demande d'absence", "statut d'une demande d'absence déjà envoyée", "où voir le statut d'une demande d'absence", "où voir si mon congé est accepté"],
     lien: (p, v) => (estC(p, v) ? lienMenu("/absences", "Ouvrir « Mes absences »", "/absences") : null),
     texte: (p, v) => apresVueC(p, v, "ouvre Mes absences : la liste de tes demandes montre l'état de chacune, brouillon, en attente, validée, refusée ou annulée. En cas de refus, l'explication est affichée pour que tu comprennes, et elle n'est visible que de toi et de la personne qui décide. Si ton valideur change entre-temps, ta demande suit automatiquement le nouveau."),
   }),

@@ -22,5 +22,8 @@ Remarque : J03 et J04 touchent `src/lib/assistant/`, en cours de modification pa
 - **J05** : l'intro RH devient « Ta liste « À faire maintenant » est à jour. » (elle ne couvre pas les chiffres du jour).
 - **J06** : la colonne devient « Aucune tâche de checklist » + « Suivi des 90 jours : voir la fiche ».
 
-## Laissées aux propriétaires (non corrigées)
-J03, J04 (Jules, `src/lib/assistant/` en cours de modification ; J04 = nouveau sujet, validation humaine) et J07 (extraction CV).
+- **J03** : la bulle « Toi » garde les mots tapés pendant l'échange (`ContexteJules.tsx`) ; à la fermeture du tiroir, seule la question de la liste fermée est conservée (`fil.ts`, D-101 inchangé : le texte tapé n'est jamais écrit). **Non traité** : répondre aux deux demandes d'une question composée, ou dire laquelle n'est pas comprise (nouveau comportement de Jules, à décider avec Elsa PAYAN).
+- **J04** : pas de nouveau sujet ; le sujet J-GTA-09 (suivi d'une demande) reçoit 6 formulations (test `jules-suivi-demande-absence-j04.test.ts`, 3 vues). « ma demande d'absence a-t-elle été validée » est écartée : elle déclenche une question de précision avec un autre sujet.
+- **J07** : liste `OUTILS_USUELS_CV` (SQL, Power BI, Tableau, VBA, DSN…) cherchée dans le CV en plus du référentiel (`competences-cv.ts`), référentiel des offres inchangé. Le 75 % (3 critères sur 4) n'est pas un bug de calcul.
+
+Reste en échec hors de ces correctifs : `J-PA-10` (conflit entre la fiche People analytics et l'intention « diagnostic des offres » pour « goulot de mon recrutement »).
