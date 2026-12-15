@@ -30,6 +30,7 @@ export function pagesRecherche(vue: VueRecherche, options: { delegation?: boolea
   if (vue === "rh") p.push({ href: "/people-analytics", libelle: "People analytics", motsCles: "people analytics effectifs statistiques recrutement people insights rapports delai conversion sources" }); // D-267
   if (vue === "rh") p.push({ href: "/onboarding", libelle: "Onboarding/Offboarding", motsCles: "onboarding offboarding departs arrivees nouveaux embauche dpae checklist" }); // D-250
   if (vue === "collaborateur") p.push({ href: "/recrutement/mes-candidatures", libelle: "Mes candidatures", motsCles: "candidatures postuler offres mobilite interne retrait" });
+  p.push({ href: "/calendrier", libelle: "Calendrier", motsCles: "calendrier agenda absences entretiens jours feries" });
   p.push({ href: "/entretiens", libelle: "Entretiens", motsCles: "entretiens annuels campagnes objectifs evaluation signature" });
   if (vue !== "collaborateur") p.push({ href: "/entretiens?onglet=talents", libelle: "Entretiens : talents (9-box)", motsCles: "9-box talents potentiel performance" });
   if (vue === "rh") {

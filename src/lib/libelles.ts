@@ -107,6 +107,7 @@ export const NAVIGATION = {
   collaborateurs: "Collaborateurs",
   equipe: "Équipe",
   absences: "Absences",
+  calendrier: "Calendrier",
   recrutement: "Recrutement",
   peopleAnalytics: "People analytics", // D-267 : entrée RH (effectifs, recrutement, People Insights)
   onboarding: "Onboarding/Offboarding", // D-250 : entrée de la barre latérale du RH (plus un onglet du recrutement)

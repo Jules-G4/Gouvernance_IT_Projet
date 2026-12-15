@@ -34,7 +34,7 @@ export default function PilotageEntretiens({ vue }: { vue: VuePilotage }) {
         <CarteCompteur titre="Évaluateurs à relancer" chiffre={k.managersEnRetard} statut={k.managersEnRetard > 0 ? "attention" : "succes"} />
       </div>
       {vue.campagnes.length === 0 ? (
-        <EtatVide titre="Aucune campagne ouverte" description="Lance une campagne depuis l'onglet Campagnes : son avancement apparaîtra ici." />
+        <EtatVide titre="Aucune campagne ouverte">Lance une campagne depuis l'onglet Campagnes : son avancement apparaîtra ici.</EtatVide>
       ) : (
         <>
           <section aria-labelledby="pilotage-campagnes" className={c.pilePilotage}>

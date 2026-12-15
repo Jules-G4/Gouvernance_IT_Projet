@@ -48,7 +48,7 @@ export default function CalendrierCommun({ vue, date, modules, evenements, indis
           );
         })}
       </ul>
-      {indisponibles.length > 0 && <Banniere type="attention">{`${indisponibles.map((m) => LIBELLE_MODULE[m]).join(", ")} : indisponible pour le moment. Les autres modules restent affichés ; recharge la page dans un instant.`}</Banniere>}
+      {indisponibles.length > 0 && <Banniere statut="attention">{`${indisponibles.map((m) => LIBELLE_MODULE[m]).join(", ")} : indisponible pour le moment. Les autres modules restent affichés ; recharge la page dans un instant.`}</Banniere>}
       {vue === "mois" && (
         <div className={s.grille} role="grid" aria-label={libellePeriode(vue, date)}>
           {ENTETES.map((n) => <div key={n} className={s.entete} role="columnheader">{n}</div>)}

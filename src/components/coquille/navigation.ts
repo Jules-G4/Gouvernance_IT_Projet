@@ -39,13 +39,14 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
   const absences: EntreeNav = { href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.absencesCollaborateur : NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) };
   const recrutement: EntreeNav = { href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : role === "MANAGER" ? NAVIGATION.mesOffres : NAVIGATION.recrutement, icone: "mallette" }; // module B : une seule entrée (M3, D-080)
   const entretiens: EntreeNav = { href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }; // module C : une seule entrée, onglets selon le rôle (D-084)
+  const calendrier: EntreeNav = { href: "/calendrier", libelle: NAVIGATION.calendrier, icone: "calendrier" }; // D-479 : agenda commun (absences, entretiens, fériés), lecture seule
   if (role === "RH_ADMIN") {
     e.push({ ...recrutement, groupe: NAVIGATION.groupes.talents });
     e.push({ href: "/onboarding", libelle: NAVIGATION.onboarding, icone: "personneAjout", groupe: NAVIGATION.groupes.talents }); // D-250 : l'onboarding sort des onglets ; RH seulement (D-248). Pas dans la barre du bas (5 entrées au plus, D-090).
     e.push({ href: "/people-analytics", libelle: NAVIGATION.peopleAnalytics, icone: "graphique", groupe: NAVIGATION.groupes.pilotage }); // D-267 : effectifs, statistiques de recrutement et People Insights, RH seulement
-    e.push({ ...absences, groupe: NAVIGATION.groupes.gestion }, { ...entretiens, groupe: NAVIGATION.groupes.gestion });
+    e.push({ ...absences, groupe: NAVIGATION.groupes.gestion }, { ...entretiens, groupe: NAVIGATION.groupes.gestion }, { ...calendrier, groupe: NAVIGATION.groupes.gestion });
   } else {
-    e.push(absences, recrutement, entretiens);
+    e.push(absences, recrutement, entretiens, calendrier);
   }
   // D-099 : plus d'entrée « Imports » dans la barre latérale ; l'import s'ouvre depuis « Collaborateurs » (bouton « Importer »). Le compteur
   // d'incohérences à traiter suit : il est porté par « Collaborateurs » pour le RH.
@@ -56,7 +57,7 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
 export function entreesBas(role: Role, incoherences: number | null, extras: ExtrasNav = AUCUN_EXTRA): EntreeNav[] {
   // D-090 et D-274 : cinq raccourcis au plus, mêmes libellés et compteurs que sur ordinateur.
   return entreesLaterales(role, incoherences, extras)
-    .filter(({ href }) => href !== "/onboarding" && href !== "/people-analytics");
+    .filter(({ href }) => href !== "/onboarding" && href !== "/people-analytics" && href !== "/calendrier");
 }
 
 /** Entrée active : la plus longue adresse qui correspond. */

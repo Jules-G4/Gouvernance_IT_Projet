@@ -1,22 +1,22 @@
 /* Agenda commun (lot 1, D-479). Mois : grille ≥ 48 em ; en dessous, la liste par jour prend le relais. */
 .page { display: flex; flex-direction: column; gap: 16px; }
 .barre { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.barre a, .barre span { padding: 6px 12px; border: 1px solid var(--bordure, #d9dce8); border-radius: 8px; font-size: 14px; }
+.barre a, .barre span { padding: 6px 12px; border: 1px solid var(--jules-bordure-douce); border-radius: 8px; font-size: 14px; }
 .barre span[aria-disabled="true"] { opacity: 0.5; }
 .periode { margin: 0; font-size: 18px; flex: 1; min-width: 200px; text-transform: capitalize; }
 .filtres { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
-.filtre, .filtreActif { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--bordure, #d9dce8); font-size: 14px; }
-.filtreActif { background: #E4E8F5; border-color: #3F4C8C; font-weight: 600; }
-.grille { display: none; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--bordure, #d9dce8); border-radius: 12px; overflow: hidden; }
-.entete { padding: 8px; font-weight: 600; font-size: 13px; background: #E4E8F5; text-align: center; }
-.case { min-height: 104px; padding: 6px; border-top: 1px solid var(--bordure, #d9dce8); border-left: 1px solid var(--bordure, #d9dce8); }
+.filtre, .filtreActif { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--jules-bordure-douce); font-size: 14px; }
+.filtreActif { background: var(--jules-action-doux); border-color: var(--jules-action); font-weight: 600; }
+.grille { display: none; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--jules-bordure-douce); border-radius: 12px; overflow: hidden; }
+.entete { padding: 8px; font-weight: 600; font-size: 13px; background: var(--jules-action-doux); text-align: center; }
+.case { min-height: 104px; padding: 6px; border-top: 1px solid var(--jules-bordure-douce); border-left: 1px solid var(--jules-bordure-douce); }
 .horsMois { opacity: 0.55; }
-.aujourdhui { outline: 2px solid #3F4C8C; outline-offset: -2px; }
+.aujourdhui { outline: 2px solid var(--jules-action); outline-offset: -2px; }
 .numero { font-size: 13px; font-weight: 600; }
 .liste { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .evenement { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
 .titre { overflow-wrap: anywhere; }
-.groupe { padding: 8px 0; border-top: 1px solid var(--bordure, #d9dce8); }
+.groupe { padding: 8px 0; border-top: 1px solid var(--jules-bordure-douce); }
 .groupe:first-child { border-top: 0; }
 .groupe h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; text-transform: capitalize; }
 @media (min-width: 48em) {

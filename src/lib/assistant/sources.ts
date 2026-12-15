@@ -184,6 +184,8 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
           grillesTerminees: x.avis?.grillesTerminees ?? 0, grillesEnCours: x.avis?.grillesEnCours ?? 0, criteresNonRemplis: x.criteres?.length ?? 0,
         };
       },
+    },
+    /**
      * Plan Jules expert L4/L7 : onboardings en cours avec au moins une tâche en retard ou à faire (listeOnboardings : RH en vue RH seulement, sinon refus).
      * La tâche proposée à la case à cocher est la prochaine tâche non cochée dont l'échéance est atteinte ; la case reste une écriture de l'écran (cocherTache), relue côté serveur.
      */
