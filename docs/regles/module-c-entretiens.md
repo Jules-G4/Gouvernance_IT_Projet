@@ -1210,9 +1210,9 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 - **C** : créer une 2e campagne de mi-année « autres services » en démo : cartes supplémentaires.
 **Argumentation** : l'explication la plus simple pour l'équipe est que **ce n'est pas un défaut** : la mi-année n'a été lancée que pour LOG ; on ajoute les autres par « Reconduire ». **Critère (A)** : **étant donné** l'historique chargé, **quand** la RH reconduit la mi-année pour IT, **alors** chaque évalué voit ses objectifs de l'annuel 2026 avec leur % validé.
 
-### RG-ENT-69 — Jeu de démonstration historique (Proposée)
-**Statut** : Proposée
-**Validation** : non validée (questions Q-ENT-15a à 15e)
+### RG-ENT-69 — Jeu de démonstration historique
+**Statut** : Validée
+**Validation** : 15/12/2026 (D-471 : questions Q-ENT-15a à 15e tranchées A, A, A, A, A, avec la consigne de respecter les formulaires par famille de poste et leurs mesures d'objectifs)
 **Source** : CDC §8.4, §8.5, §12 et §13 ; CLAUDE.md §11.5 ; D-450 (précédent)
 **Règle** : le chargement d'historique (a) ne crée **que des données fictives** (CSV fourni), (b) est **idempotent** (ne crée rien pour une personne qui a déjà un annuel signé de l'année), (c) respecte la **cohérence des dates** (aucun entretien avant l'embauche), (d) crée des entretiens **signés** (aucun brouillon, aucun lien avec l'annuel 2027), (e) ne modifie **aucune donnée d'un autre module** et (f) est signalé dans le README comme **à purger après la soutenance**.
 **Rôles concernés** : RH_ADMIN (voit tout), MANAGER (sa ligne hiérarchique), COLLABORATEUR (son propre historique signé).
