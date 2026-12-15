@@ -7,8 +7,9 @@
  */
 import { jetons } from "./comprehension";
 import { prochaineEtape } from "@/lib/recrutement/prochaine-etape";
-import { SEUILS_ETAPE, estActive, type Colonne } from "@/lib/recrutement/regles";
-import type { CarteSuivi, FicheResume, OffreSuivi } from "./types";
+import { SEUILS_ETAPE, TYPES_ENTRETIEN, estActive, type Colonne } from "@/lib/recrutement/regles";
+import { datesDansLaPhrase } from "./prefill-regles";
+import type { ActionJules, CarteSuivi, FicheResume, OffreSuivi } from "./types";
 
 /** Réponses au plus longues : cinq lignes de diagnostic, trois candidats recommandés (une aide, pas un classement complet). */
 export const MAX_DIAG = 5;
@@ -146,5 +147,48 @@ export function recommandations(o: OffreSuivi): { texte: string; lignes: string[
   return {
     texte: `Pour « ${o.intitule} », voici les ${top.length > 1 ? `${top.length} profils` : "profil"} dont les compétences couvrent le mieux l'offre.${AIDE}`,
     lignes: top.map((c) => `${complet(c)} : ${c.correspondance} % des compétences demandées couvertes, « ${c.colonne} » depuis ${pluriel(c.joursEtape ?? 0, "jour", "jours")}`),
+  };
+}
+
+// ---- L7 (D-473) : actions après « Confirmer » ----------------------------------------------------------------------------------------------
+/** « Présélectionner » : seul déplacement proposé (Nouveau vers Présélectionné) : ni refus (motif obligatoire), ni offre, ni intégration (RG-REC-12 : service RH). */
+export function actionPreselection(c: CarteSuivi, o: OffreSuivi): ActionJules | null {
+  if (c.colonne !== "Nouveau" || !o.ouverte) return null;
+  return {
+    type: "deplacer-candidat", id: c.id, libelle: "Présélectionner", recap: `${complet(c)} : passer de « Nouveau » à « Présélectionné »`,
+    introduction: "Je vais déplacer cette candidature :", reussite: "C'est fait : la candidature est présélectionnée. Tu peux annuler en la remettant à l'étape précédente depuis le tableau.",
+  };
+}
+
+const VERBES_PLANIFIER = ["planifier", "planifie", "fixer", "fixe", "organiser", "organise", "programmer", "programme", "caler", "cale", "convoquer", "convoque"];
+export interface EntretienDemande { date: string; heure: string; type: (typeof TYPES_ENTRETIEN)[number]; duree: number }
+/**
+ * « Planifie un entretien visio avec Léa Marchand le 18/12 à 14h30, une heure » : date ET heure exigées (rien n'est deviné) ; type : Téléphonique, Visio
+ * ou Présentiel (Visio par défaut, écrit dans le récap) ; durée en minutes ou en heures (60 minutes par défaut, de 15 à 240 par pas de 15).
+ */
+export function entretienDansLaPhrase(texte: string, dateRef: string): EntretienDemande | null {
+  const m = jetons(texte);
+  if (!m.some((x) => VERBES_PLANIFIER.includes(x)) || !m.some((x) => x.startsWith("entretien") || x === "rendez" || x === "rdv")) return null;
+  const jour = datesDansLaPhrase(texte.replace(/\b(\d{1,2})\s*(?:h|:)\s*(\d{2})?\b/gi, " "), dateRef);
+  const h = /\b(\d{1,2})\s*(?:h|:)\s*(\d{2})?(?!\d)/i.exec(texte);
+  if (!jour || jour.debut !== jour.fin || !h) return null;
+  const hh = Number(h[1]), mm = h[2] ? Number(h[2]) : 0;
+  if (hh > 23 || mm > 59) return null;
+  const brut = texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const type = /\bvisio\b/.test(brut) ? "Visio" : /\btelephon/.test(brut) ? "Téléphonique" : /\bpresentiel\b/.test(brut) ? "Présentiel" : "Visio";
+  const min = /\b(\d{2,3})\s*(?:min|minutes)\b/.exec(brut), heure = /\b(?:une|1)\s*heure\b/.test(brut) ? 60 : /\bdemi[- ]heure\b/.test(brut) ? 30 : null;
+  const duree = min ? Number(min[1]) : heure ?? 60;
+  if (duree < 15 || duree > 240 || duree % 15 !== 0) return null;
+  return { date: jour.debut, heure: `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`, type, duree };
+}
+
+/** Planifier : service RH en vue RH, étape Nouveau ou Présélectionné, offre ouverte. L'interlocuteur est la personne RH elle-même (ajoutée par le serveur). */
+export function actionPlanification(c: CarteSuivi, o: OffreSuivi, e: EntretienDemande): ActionJules | null {
+  if ((c.colonne !== "Nouveau" && c.colonne !== "Présélectionné") || !o.ouverte) return null;
+  const [a, mo, j] = e.date.split("-");
+  return {
+    type: "planifier-entretien", id: `${c.id}|${e.date}|${e.heure}|${e.type}|${e.duree}`, libelle: "Planifier",
+    recap: `${complet(c)} : entretien ${e.type} le ${j}/${mo}/${a} à ${e.heure.replace(":", " h ")}, ${e.duree} minutes, avec toi comme interlocuteur`,
+    introduction: "Je vais planifier cet entretien :", reussite: "C'est planifié. La candidature passe à « Entretien planifié » ; le candidat n'est pas prévenu par l'application (propose-lui le créneau depuis sa fiche).",
   };
 }

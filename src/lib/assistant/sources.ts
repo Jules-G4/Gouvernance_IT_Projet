@@ -16,7 +16,7 @@ import { listeEntretiens } from "@/lib/entretiens/entretien";
 import { syntheseObjectifs } from "@/lib/entretiens/objectifs";
 import { dateFr } from "@/lib/entretiens/regles";
 import { grille9box } from "@/lib/entretiens/talents";
-import { listeOffres } from "@/lib/recrutement/offres";
+import { listeOffres, postesDeReference } from "@/lib/recrutement/offres";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { TACHES } from "@/lib/recrutement/regles";
 import { tachesRecrutement } from "@/lib/recrutement/a-faire";
@@ -156,6 +156,7 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
      * kanbanDe refuse une offre non rattachée au manager. La fiche est lue en aperçu (le repère « non consultée » n'est pas vidé) et réduite à des comptes.
      */
     recrutement: {
+      async postes() { return rec.estRh ? postesDeReference(rec) : null; },
       async offres() {
         if (!rec.estRh && !(rec.moi.profil === "MANAGER" && rec.vue === "manager")) return null;
         const r = await listeOffres(rec);
@@ -166,7 +167,7 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
           const k = await kanbanDe(rec, o.id);
           if (k.statut !== "ok") continue;
           sortie.push({
-            id: o.id, intitule: o.intitule, statut: o.statut, clotureDepassee: k.kanban.offre.clotureDepassee,
+            id: o.id, intitule: o.intitule, statut: o.statut, clotureDepassee: k.kanban.offre.clotureDepassee, ouverte: k.kanban.ouverte,
             cartes: k.kanban.cartes.map((c) => ({ id: c.id, prenom: c.prenom, nom: c.nom, colonne: c.colonne, joursEtape: c.joursEtape ?? null, correspondance: c.correspondance ?? null, nonConsultee: !!c.nonConsultee, motifAPreciser: !!c.motifAPreciser })),
           });
         }
@@ -184,6 +185,8 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
           grillesTerminees: x.avis?.grillesTerminees ?? 0, grillesEnCours: x.avis?.grillesEnCours ?? 0, criteresNonRemplis: x.criteres?.length ?? 0,
         };
       },
+    },
+    /**
      * Plan Jules expert L4/L7 : onboardings en cours avec au moins une tâche en retard ou à faire (listeOnboardings : RH en vue RH seulement, sinon refus).
      * La tâche proposée à la case à cocher est la prochaine tâche non cochée dont l'échéance est atteinte ; la case reste une écriture de l'écran (cocherTache), relue côté serveur.
      */

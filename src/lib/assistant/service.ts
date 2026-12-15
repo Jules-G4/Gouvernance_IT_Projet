@@ -6,7 +6,7 @@
  * Le rôle, la vue et l'identité viennent du contexte serveur ; le texte tapé n'est ni transmis aux services ni journalisé.
  */
 import { codeDans, ficheErreur } from "./codes-erreur";
-import { soldeTexte } from "@/lib/absences/messages";
+import { dateFr, soldeTexte } from "@/lib/absences/messages";
 import { INTENTIONS, MEMORISABLES, contientSujetInterdit, estAutorisee, type CodeIntention, type Intention } from "./intentions";
 import { exemplesAide, lienAutorise, suggestionsPour, type Fiche } from "./fiches";
 import { TOUTES_FICHES } from "./catalogue";
@@ -14,7 +14,8 @@ import { varianteDe } from "./conversation";
 import { SUJETS_IDENTITE, type SujetIdentite } from "./identite";
 import { comprendre } from "./moteur";
 import { RH_MANAGER } from "./intentions";
-import { choisirCible, declencheRecrutement, diagnosticOffres, hrefCandidat, hrefOffre, recommandations, reponseCandidat, reponseOffre, veutUneRecommandation } from "./recrutement-regles";
+import { adresseAbsence, adresseOffre, datesDansLaPhrase, posteDemande, veutPoserUneAbsence } from "./prefill-regles";
+import { choisirCible, declencheRecrutement, diagnosticOffres, actionPlanification, actionPreselection, entretienDansLaPhrase, hrefCandidat, hrefOffre, recommandations, reponseCandidat, reponseOffre, veutUneRecommandation } from "./recrutement-regles";
 import { LONGUEUR_MAX, designeUneAutrePersonne, estQuestionSurSoi, typeDeSolde } from "./normalisation";
 import type { CodeChemin, ContexteAssistant, LienReponse, LigneListe, MemoireReponse, ProfilAssistant, ReponseAssistant, ReponseTiroir, VueAssistant } from "./types";
 
@@ -52,6 +53,27 @@ const neutre = () => reponse("refuse", MESSAGES.neutre);
 const ALLER = "Y aller avec moi";
 
 /**
+ * L6 (D-472) : formulaires préremplis (N1). Jules prépare l'adresse de l'écran avec des valeurs de départ ; rien n'est enregistré, l'écran et le serveur revalident tout.
+ * Absence : vue Collaborateur seulement (comme l'écran), dates trouvées dans la phrase. Offre : RH en vue RH, poste de la liste des postes de référence.
+ * Rien de reconnu : null, la question suit le chemin habituel (explication).
+ */
+async function repondrePrefill(c: ContexteAssistant, texte: string): Promise<{ code: string; r: ReponseAssistant } | null> {
+  if (c.vue === "collaborateur" && veutPoserUneAbsence(texte)) {
+    const d = datesDansLaPhrase(texte, c.dateRef ?? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }));
+    if (!d) return null;
+    const periode = d.debut === d.fin ? `le ${dateFr(d.debut)}` : `du ${dateFr(d.debut)} au ${dateFr(d.fin)}`;
+    return { code: "PREFILL_ABSENCE", r: reponse("ok", `Je t'ouvre le formulaire de demande d'absence avec les dates ${periode} déjà remplies. Choisis le type d'absence, relis, puis envoie : rien n'est envoyé tant que tu n'as pas validé.`, [], { href: adresseAbsence(d), libelle: ALLER }) };
+  }
+  if (c.vue === "rh" && c.moi.profil === "RH_ADMIN" && c.sources.recrutement?.postes) {
+    const postes = await c.sources.recrutement.postes().catch(() => null);
+    const poste = postes ? posteDemande(texte, postes) : null;
+    if (!poste) return null;
+    return { code: "PREFILL_OFFRE", r: reponse("ok", `Je t'ouvre le formulaire d'une nouvelle offre préremplie à partir du poste « ${poste} » : service, niveau, compétences, description et questions. Relis et modifie ce qui change : rien n'est enregistré tant que tu n'as pas cliqué.`, [], { href: adresseOffre(poste), libelle: ALLER }) };
+  }
+  return null;
+}
+
+/**
  * L3 (D-467) : questions sur UNE offre ou UNE personne du périmètre (« Où en est Marie Dupont ? », « Conseille-moi sur l'offre Chef de projet »).
  * Rôle et vue sont contrôlés AVANT toute lecture ; les offres viennent des services (droit par offre) ; le texte tapé ne fait que choisir parmi elles.
  * Retourne null quand rien n'est désigné : la question suit alors le chemin habituel (fiches, intentions). Jamais de décision, de refus ni de note.
@@ -67,7 +89,10 @@ async function repondreRecrutementCible(c: ContexteAssistant, texte: string): Pr
   if (cible.genre === "candidat") {
     const f = await S.fiche(cible.carte.id).catch(() => null);
     const x = reponseCandidat(cible.carte, cible.offre, f, c.vue === "rh");
-    return { code: "REC_CANDIDAT", r: reponse("ok", x.texte, x.lignes, { href: hrefCandidat(cible.offre, cible.carte), libelle: ALLER }) };
+    // L7 (D-473) : actions proposées, exécutées seulement après « Confirmer » par l'action serveur de l'écran (droits relus). Planifier : service RH en vue RH.
+    const demande = c.vue === "rh" && c.moi.profil === "RH_ADMIN" ? entretienDansLaPhrase(texte, c.dateRef ?? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" })) : null;
+    const action = (demande && actionPlanification(cible.carte, cible.offre, demande)) || actionPreselection(cible.carte, cible.offre);
+    return { code: "REC_CANDIDAT", r: { ...reponse("ok", x.texte, x.lignes, { href: hrefCandidat(cible.offre, cible.carte), libelle: ALLER }), ...(action ? { actions: [action] } : {}) } };
   }
   const lien = { href: hrefOffre(cible.offre), libelle: ALLER };
   if (veutUneRecommandation(texte)) {
@@ -156,6 +181,7 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       if (!o) return neutre();
       const x = diagnosticOffres(o);
       return reponse("ok", x.texte, x.lignes, { href: "/recrutement", libelle: "Y aller avec moi" }, MAX_A_FAIRE);
+    }
     case "ONBOARDING_A_FAIRE": {
       // Plan Jules expert L4/L7 : 5 onboardings au plus ; « Cocher » proposé pour la tâche arrivée à échéance, exécuté seulement après « Confirmer » (action de l'écran)
       if (!S.onboardingsARelever) return reponse("ok", MESSAGES.pasEncore);
@@ -257,6 +283,16 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
     const r = f ? reponse("ok", f.texte, f.lignes) : reponseAide("inconnue", "Je ne connais pas ce code. Décris-moi ce qui s'affiche à l'écran, avec tes mots.", c);
     await noter(c, "CODE_ERREUR", r.statut);
     return sansMemoire(r);
+  }
+  // 3 ter bis. L6 : formulaire prérempli (absence avec ses dates, nouvelle offre depuis un poste)
+  try {
+    const p = await repondrePrefill(c, texte);
+    if (p) {
+      await noter(c, p.code, p.r.statut);
+      return sansMemoire(p.r);
+    }
+  } catch {
+    /* sans effet : la question suit le chemin habituel */
   }
   // 3 ter. L3 : une offre ou une personne du périmètre est désignée (aucune lecture avant le contrôle de rôle et de vue)
   try {
