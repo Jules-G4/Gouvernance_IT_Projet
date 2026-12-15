@@ -6,13 +6,14 @@ import { FICHES, type Fiche } from "./fiches";
 import { PLUS_ANCIENNES, SUJETS_GTA } from "./sujets-gta";
 import { PLUS_ANCIENNES_ENT, SUJETS_ENT } from "./sujets-ent";
 import { PLUS_ANCIENNES_REC, SUJETS_REC } from "./sujets-rec";
+import { PLUS_ANCIENNES_ONB, SUJETS_ONB } from "./sujets-onb";
 
-const PLUS: Record<string, string[]> = { ...PLUS_ANCIENNES, ...PLUS_ANCIENNES_REC, ...PLUS_ANCIENNES_ENT };
+const PLUS: Record<string, string[]> = { ...PLUS_ANCIENNES, ...PLUS_ANCIENNES_REC, ...PLUS_ANCIENNES_ENT, ...PLUS_ANCIENNES_ONB };
 
 /** Les fiches du lot D-091 reçoivent leurs formulations supplémentaires (leur texte, leurs droits et leur code ne changent pas). */
 const ANCIENNES: Fiche[] = FICHES.map((f) => (PLUS[f.code] ? Object.assign(f, { plus: PLUS[f.code] }) : f));
 
-export const SUJETS: Fiche[] = [...SUJETS_GTA, ...SUJETS_REC, ...SUJETS_ENT];
+export const SUJETS: Fiche[] = [...SUJETS_GTA, ...SUJETS_REC, ...SUJETS_ENT, ...SUJETS_ONB];
 /** Toutes les fiches qu'un code ou une question peut atteindre. */
 export const TOUTES_FICHES: Fiche[] = [...ANCIENNES, ...SUJETS];
 /** Formulations d'une fiche pour le moteur de compréhension. */
