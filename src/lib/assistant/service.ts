@@ -24,7 +24,7 @@ export const MAX_LIGNES = 10;
 /** D-270 : « ce qui reste à faire » est plafonné à cinq lignes (une action, pas un tableau de bord). */
 export const MAX_A_FAIRE = 5;
 /** La liste d'aide ne contient que des questions types (aucune donnée personnelle) : elle peut dépasser les 10 lignes des listes de personnes. */
-export const MAX_LIGNES_AIDE = 25;
+export const MAX_LIGNES_AIDE = 30;
 /** Relance proposée avec « Y aller » (D-099) : seulement quand la personne a le droit d'y aller. */
 export const RELANCE = "Tu veux que je te montre ?";
 
