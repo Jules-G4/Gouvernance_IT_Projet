@@ -184,6 +184,8 @@ export const ECRAN = {
   panneauAutreMotif: "Autre motif, demi-journée, commentaire…",
   panneauFormulaireComplet: "Arrêt maladie ou autre cas : formulaire complet",
   panneauCommentaire: "Commentaire (facultatif)",
+  panneauFermer: "Fermer",
+  panneauChoisirJour: "Choisis un jour dans le calendrier.",
   panneauEnvoyerMotif: "Envoyer la demande",
   ongletRegularisations: "Régularisations",
   regulTitre: "Régularisations",

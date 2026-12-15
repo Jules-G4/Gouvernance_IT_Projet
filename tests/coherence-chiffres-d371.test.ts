@@ -5,10 +5,10 @@ import { COLONNES_ACTIVES } from "@/lib/recrutement/regles";
 const lire = (f: string) => readFileSync(f, "utf8");
 
 describe("D-371 périmètres écrits", () => {
-  it("accueil RH : candidatures à trier = mes offres, avec le total", () => {
+  it("accueil RH : candidatures à trier = mes offres, sans note de périmètre (D-461)", () => {
     const c = lire("src/components/accueil/ChiffresDuJourRh.tsx");
-    expect(c).toContain("sur mes offres");
-    expect(c).toContain("au total");
+    expect(c).not.toContain("sur mes offres");
+    expect(c).not.toContain("toutes les offres publiées");
   });
   it("PA effectifs : tuile de candidatures retirée (D-386), périmètres décrits dans les libellés", () => {
     expect(lire("src/lib/libelles-tableau-rh.ts")).toContain("toutes offres, hors refusées et intégrées");
