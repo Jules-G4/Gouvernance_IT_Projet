@@ -47,12 +47,15 @@ async function lignesRecrutement(du?: string | null, au?: string | null): Promis
 
 export type ReponseRapport = { statut: "ok"; rapport: Rapport } | Refus | Echec;
 
-export async function executerRapport(ctx: CtxRec, brut: { jeu?: unknown; dimension?: unknown; mesure?: unknown; du?: unknown; au?: unknown }): Promise<ReponseRapport> {
+export async function executerRapport(ctx: CtxRec, brut: { jeu?: unknown; dimension?: unknown; mesure?: unknown; du?: unknown; au?: unknown; service?: unknown }): Promise<ReponseRapport> {
   if (!ctx.estRh) { await tracerRefus(ctx, "rapport_pa", null, null); return refuse; }
+  // D-482 : filtre Service (code de direction connu, sinon ignoré) ; le seuil de 5 s'applique ensuite au périmètre filtré
+  const svc = typeof brut.service === "string" ? DIRECTIONS.find((d) => d.code === brut.service) : undefined;
+  const portee = svc ? ` · service : ${svc.libelle}` : "";
   if (brut.jeu === "effectifs") {
     const dim = DIMENSIONS_EFFECTIFS.find((d) => d.code === brut.dimension), mes = MESURES_EFFECTIFS.find((m) => m.code === brut.mesure);
     if (!dim || !mes) return echec("REC_VALIDATION", { message: "Choisis une dimension et une mesure de la liste." });
-    return { statut: "ok", rapport: { ...agreger((await lignesEffectifs(ctx.dateRef)).actifs, dim, mes), jeu: "effectifs", perimetre: `Collaborateurs actifs (freelances compris) au ${dateFr(ctx.dateRef)}`, libelleEffectif: "Nombre de personnes" } };
+    return { statut: "ok", rapport: { ...agreger((await lignesEffectifs(ctx.dateRef)).actifs.filter((l) => !svc || l.service === svc.libelle), dim, mes), jeu: "effectifs", perimetre: `Collaborateurs actifs (freelances compris) au ${dateFr(ctx.dateRef)}${portee}`, libelleEffectif: "Nombre de personnes" } };
   }
   if (brut.jeu === "recrutement") {
     const dim = DIMENSIONS_RECRUTEMENT.find((d) => d.code === brut.dimension), mes = MESURES_RECRUTEMENT.find((m) => m.code === brut.mesure);
@@ -61,7 +64,7 @@ export async function executerRapport(ctx: CtxRec, brut: { jeu?: unknown; dimens
     const du = iso(brut.du), au = iso(brut.au);
     if (du && au && du > au) return echec("REC_VALIDATION", { message: "La date de début doit être avant la date de fin." });
     const perimetre = du || au ? `Candidatures reçues ${du ? `du ${dateFr(du)}` : "depuis l'origine"}${au ? ` au ${dateFr(au)}` : ` jusqu'au ${dateFr(ctx.dateRef)}`}` : `Toutes les candidatures enregistrées, sans limite de période, au ${dateFr(ctx.dateRef)}`;
-    return { statut: "ok", rapport: { ...agreger(await lignesRecrutement(du, au), dim, mes), jeu: "recrutement", perimetre, libelleEffectif: "Nombre de candidatures" } };
+    return { statut: "ok", rapport: { ...agreger((await lignesRecrutement(du, au)).filter((l) => !svc || l.service === svc.libelle), dim, mes), jeu: "recrutement", perimetre: perimetre + portee, libelleEffectif: "Nombre de candidatures" } };
   }
   return echec("REC_VALIDATION", { message: "Choisis un jeu de données de la liste." });
 }

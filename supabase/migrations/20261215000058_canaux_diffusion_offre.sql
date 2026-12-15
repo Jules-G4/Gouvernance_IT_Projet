@@ -1,4 +1,4 @@
--- D-482 (RG-REC-160) : canaux de diffusion d'une offre (site carrière toujours inclus). Information interne RH.
+-- D-490 (RG-REC-160) : canaux de diffusion d'une offre (site carrière toujours inclus). Information interne RH.
 -- Fichier IDEMPOTENT, NON destructif.
 alter table public.offres_emploi add column if not exists canaux_diffusion text[] not null default array['site_carriere']::text[];
 alter table public.offres_emploi drop constraint if exists offres_emploi_canaux_check;

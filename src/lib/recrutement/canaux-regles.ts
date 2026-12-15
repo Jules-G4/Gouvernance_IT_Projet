@@ -1,5 +1,5 @@
 /**
- * D-482 (RG-REC-160) : canaux de diffusion d'une offre. Calcul PUR. Le « site carrière » est toujours inclus (non décochable) ;
+ * D-490 (RG-REC-160) : canaux de diffusion d'une offre. Calcul PUR. Le « site carrière » est toujours inclus (non décochable) ;
  * les autres canaux sont une information de suivi saisie par le RH (aucun envoi automatique vers un site externe).
  */
 export const CANAUX = [

@@ -152,3 +152,24 @@ export function validerRapportEnregistre(b: Record<string, unknown>): { ok: true
   if (jeu && !mesures.some((m) => m.code === b.mesure)) champs.mesure = "Calcul inconnu.";
   return Object.keys(champs).length || !jeu ? { ok: false, champs } : { ok: true, v: { nom, jeu, dimension: String(b.dimension), mesure: String(b.mesure) } };
 }
+
+/**
+ * D-482 (RG-PA-RAP-09) : rapports PRÊTS À L'EMPLOI, rangés par catégorie comme les tableaux de bord (Talent, Gestion). Un rapport prêt à l'emploi n'est qu'un triplet
+ * (jeu, regroupement, calcul) de listes fermées : même moteur, mêmes seuils de confidentialité que le constructeur. Le RH filtre (service, période) puis exporte.
+ */
+export type CategorieRapport = "talent" | "gestion";
+export interface RapportPredefini { code: string; categorie: CategorieRapport; titre: string; question: string; jeu: JeuRapport; dimension: string; mesure: string }
+export const RAPPORTS_PREDEFINIS: readonly RapportPredefini[] = [
+  { code: "talent-sources", categorie: "talent", titre: "Candidatures par source", question: "D'où viennent les candidatures ?", jeu: "recrutement", dimension: "source", mesure: "candidatures" },
+  { code: "talent-integration-source", categorie: "talent", titre: "Taux d'intégration par source", question: "Quelle source recrute vraiment ?", jeu: "recrutement", dimension: "source", mesure: "taux_integration" },
+  { code: "talent-etapes", categorie: "talent", titre: "Candidatures par étape", question: "Où en sont les candidats dans le parcours ?", jeu: "recrutement", dimension: "etape", mesure: "candidatures" },
+  { code: "talent-mois", categorie: "talent", titre: "Candidatures par mois", question: "Comment évolue le volume de candidatures ?", jeu: "recrutement", dimension: "mois", mesure: "candidatures" },
+  { code: "talent-service", categorie: "talent", titre: "Candidatures par service", question: "Quels services attirent le plus ?", jeu: "recrutement", dimension: "service", mesure: "candidatures" },
+  { code: "talent-acceptation", categorie: "talent", titre: "Acceptation des offres par service", question: "Nos offres sont-elles acceptées ?", jeu: "recrutement", dimension: "service", mesure: "taux_acceptation" },
+  { code: "gestion-effectif-service", categorie: "gestion", titre: "Effectif par service", question: "Combien sommes-nous, et où ?", jeu: "effectifs", dimension: "service", mesure: "effectif" },
+  { code: "gestion-effectif-contrat", categorie: "gestion", titre: "Effectif par type de contrat", question: "Quelle part de CDI, CDD, alternance ?", jeu: "effectifs", dimension: "contrat", mesure: "effectif" },
+  { code: "gestion-pyramide", categorie: "gestion", titre: "Pyramide des âges", question: "Quel est l'âge de l'entreprise ?", jeu: "effectifs", dimension: "age", mesure: "effectif" },
+  { code: "gestion-anciennete", categorie: "gestion", titre: "Ancienneté moyenne par service", question: "Où fidélise-t-on le mieux ?", jeu: "effectifs", dimension: "service", mesure: "anciennete_moyenne" },
+  { code: "gestion-salaire", categorie: "gestion", titre: "Salaire moyen par catégorie", question: "Comment se répartit la masse salariale ?", jeu: "effectifs", dimension: "categorie", mesure: "salaire_moyen" },
+  { code: "gestion-55", categorie: "gestion", titre: "Part des 55 ans et plus par service", question: "Où anticiper les départs en retraite ?", jeu: "effectifs", dimension: "service", mesure: "part_55_plus" },
+];

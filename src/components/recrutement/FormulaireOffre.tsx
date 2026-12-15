@@ -7,7 +7,7 @@ import { dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
 import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { actionEnregistrerCanauxOffre, actionEnregistrerCddOffre, actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionEnregistrerCanauxOffre, actionEnregistrerCddOffre, actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionAjouterPosteReference, actionEnregistrerOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
@@ -33,7 +33,7 @@ interface Props {
   questions?: QuestionOffre[];
   /** D-420 : fourchette de salaire brut mensuel (RH, interne). */
   fourchette?: { min: number | null; max: number | null };
-  /** D-482 : canaux de diffusion déjà choisis (modification d'une offre). */
+  /** D-490 : canaux de diffusion déjà choisis (modification d'une offre). */
   canaux?: string[];
   /** D-327, D-422 : motif légal du CDD, saisi dans le formulaire (juste après le type de contrat) et visible pour un CDD seulement. */
   cdd?: CddVue | null;
@@ -52,7 +52,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   const [avert, setAvert] = useState<string[]>([]);
   const [occupe, setOccupe] = useState(false);
   const [relu, setRelu] = useState(false);
-  const [canauxChoisis, setCanauxChoisis] = useState<string[]>(normaliserCanaux(canaux)); // D-482 (RG-REC-160)
+  const [canauxChoisis, setCanauxChoisis] = useState<string[]>(normaliserCanaux(canaux)); // D-490 (RG-REC-160)
   const [cout, setCout] = useState(""); // D-404 : coût de diffusion saisi à la publication
   const [salMin, setSalMin] = useState(fourchette?.min != null ? String(fourchette.min).replace(".", ",") : ""); // D-420 (RG-REC-151)
   const [salMax, setSalMax] = useState(fourchette?.max != null ? String(fourchette.max).replace(".", ",") : "");
@@ -67,6 +67,17 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   });
   const [qs, setQs] = useState<QuestionBrouillon[]>(questions.map((q) => ({ libelle: q.libelle, genre: q.genre, options: [...q.options], obligatoire: q.obligatoire, attendue: q.attendue ?? "" })));
   const [prerempli, setPrerempli] = useState<string | null>(null);
+  const [listePostes, setListePostes] = useState<string[]>(postes); // postes de référence : liste du serveur + ajouts de la RH
+  const [ajoutPoste, setAjoutPoste] = useState<string | null>(null); // null = zone d'ajout fermée
+  const [erreurAjout, setErreurAjout] = useState<string | null>(null);
+  async function ajouterPoste() {
+    setErreurAjout(null);
+    try {
+      const r = await actionAjouterPosteReference(ajoutPoste ?? "");
+      if (r.statut === "ok") { setListePostes(r.postes); maj("posteReference", r.intitule); setAjoutPoste(null); void preRemplir(r.intitule); }
+      else setErreurAjout(("champs" in r && r.champs && typeof r.champs === "object" ? Object.values(r.champs as Record<string, string>)[0] : null) ?? "Je n'ai pas pu ajouter ce poste. Réessaie.");
+    } catch { setErreurAjout("Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie."); }
+  }
   const [manager, setManager] = useState<string>(offre?.idManager && managers.some((m) => m.id === offre.idManager) ? String(offre.idManager) : posteLibere?.idManager && managers.some((m) => m.id === posteLibere.idManager) ? String(posteLibere.idManager) : "");
   const maj = (k: keyof typeof v, val: string) => setV((x) => ({ ...x, [k]: val }));
 
@@ -134,7 +145,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       const f = await actionEnregistrerFourchetteOffre(r.id, salMin, salMax).catch(() => null);
       if (!f || !("statut" in f) || f.statut !== "ok") { setOccupe(false); setGlobal("L'offre est enregistrée, mais la fourchette de salaire ne l'est pas : saisis des montants bruts mensuels en euros (le minimum ne dépasse pas le maximum), puis réessaie."); setErreurs({ salaireMin: " " }); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
     }
-    // D-482 : canaux de diffusion (information de suivi) ; en cas d'échec, l'offre est enregistrée et les canaux se corrigent depuis « Modifier »
+    // D-490 : canaux de diffusion (information de suivi) ; en cas d'échec, l'offre est enregistrée et les canaux se corrigent depuis « Modifier »
     {
       const c = await actionEnregistrerCanauxOffre(r.id, canauxChoisis).catch(() => null);
       if (!c || !("statut" in c) || c.statut !== "ok") { setOccupe(false); setGlobal("L'offre est enregistrée, mais les canaux de diffusion ne le sont pas : réessaie."); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
@@ -166,9 +177,20 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         <h2 id="h-poste-ref">Partir d'un poste existant (facultatif)</h2>
         <Selecteur id="poste" libelle="Poste de référence : pré-remplit l'offre" value={v.posteReference} onChange={(e) => { maj("posteReference", e.target.value); if (e.target.value) void preRemplir(e.target.value); }} erreur={erreurs.posteReference}>
           <option value="">Aucun (partir de zéro)</option>
-          {dedoublonnerPostes(postes).map((p) => <option key={p} value={p}>{p}</option>)}
-          {v.posteReference && !postes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
+          {dedoublonnerPostes(listePostes).map((p) => <option key={p} value={p}>{p}</option>)}
+          {v.posteReference && !listePostes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
         </Selecteur>
+        {ajoutPoste === null ? (
+          <p><Bouton type="button" variante="secondaire" compact onClick={() => setAjoutPoste("")}>Ajouter un poste de référence</Bouton></p>
+        ) : (
+          <div className={s.grille2}>
+            <Champ id="poste-nouveau" libelle="Intitulé du nouveau poste" value={ajoutPoste} maxLength={120} onChange={(e) => setAjoutPoste(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void ajouterPoste(); } }} erreur={erreurAjout ?? undefined} />
+            <div className={s.actions}>
+              <Bouton type="button" compact onClick={() => void ajouterPoste()} disabled={ajoutPoste.trim().length < 2}>Ajouter</Bouton>
+              <Bouton type="button" variante="secondaire" compact onClick={() => { setAjoutPoste(null); setErreurAjout(null); }}>Annuler</Bouton>
+            </div>
+          </div>
+        )}
         {prerempli && <Banniere statut="info"><p>{prerempli}</p></Banniere>}
       </section>
       <Champ id="intitule" libelle="Intitulé du poste" obligatoire value={v.intitule} maxLength={120} onChange={(e) => maj("intitule", e.target.value)} erreur={erreurs.intitule} />
@@ -211,7 +233,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           {erreurRelu && <MessageErreurChamp id="relu-erreur">Pour publier, coche d'abord cette case : les textes de l'offre seront lisibles par tout le monde.</MessageErreurChamp>}
         </div>
       )}
-      {/* D-482 (RG-REC-160) : canaux sous « Diffusion » ; le site carrière est toujours coché */}
+      {/* D-490 (RG-REC-160) : canaux sous « Diffusion » ; le site carrière est toujours coché */}
       <fieldset className={s.blocFiche} aria-labelledby="h-canaux">
         <legend id="h-canaux"><h2>Diffusion : canaux</h2></legend>
         <p className="legende">Le site carrière est toujours inclus. Les autres canaux servent au suivi (aucun envoi automatique) et aux statistiques.</p>

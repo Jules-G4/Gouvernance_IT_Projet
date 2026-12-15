@@ -1,5 +1,5 @@
 /**
- * D-482 (RG-REC-160) : lecture et écriture des canaux de diffusion d'une offre. SERVEUR UNIQUEMENT. RH en vue RH, sur ses offres.
+ * D-490 (RG-REC-160) : lecture et écriture des canaux de diffusion d'une offre. SERVEUR UNIQUEMENT. RH en vue RH, sur ses offres.
  * Lecture tolérante (colonne absente avant la migration 58 : canal par défaut). Écriture = fonction SQL tracée.
  */
 import { CANAUX_PAR_DEFAUT, normaliserCanaux } from "./canaux-regles";

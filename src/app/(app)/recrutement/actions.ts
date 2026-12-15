@@ -9,12 +9,13 @@ import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
 import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
 import { enregistrerFourchetteOffre } from "@/lib/recrutement/fourchette-offre";
 import { enregistrerCanauxOffre } from "@/lib/recrutement/canaux-offre";
-import { cocherDepart, cocherMateriel, clore as cloreDepart, ouvrirDepart } from "@/lib/recrutement/cycle";
+import { cocherDepart, cocherMateriel, clore as cloreDepart, envoyerDocumentsSortie, ouvrirDepart } from "@/lib/recrutement/cycle";
 import { demanderSignature } from "@/lib/recrutement/signature";
 import { genererLienAgenda, revoquerLienAgenda } from "@/lib/recrutement/agenda";
 import { enregistrerCddOffre } from "@/lib/recrutement/cdd-offre";
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
-import { envoyerMessageCandidat } from "@/lib/recrutement/messages-candidat";
+import { envoyerMessageCandidat, mailsEnvoyesDeLaCarte } from "@/lib/recrutement/messages-candidat";
+import { envoyerMailsEnMasse } from "@/lib/recrutement/mails-masse";
 import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
@@ -37,7 +38,7 @@ import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-reg
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre, reanalyserCv } from "@/lib/recrutement/analyse-cv";
-import { preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
+import { ajouterPosteReference, preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
 
@@ -112,6 +113,17 @@ export async function actionAjouterEchange(carteId: string, canal: string, sens:
 /** RG-REC-126 (D-293) : envoi d'un message au candidat (et invitation .ics pour la confirmation d'entretien). */
 export async function actionEnvoyerMessageCandidat(carteId: string, modeleId: string, texte: string) {
   return avecCtx((ctx) => envoyerMessageCandidat(ctx, carteId, modeleId, texte));
+}
+/** RG-REC-127 (D-437) : mail automatique en un clic (texte du modèle) ; `renvoyer` = renvoi volontaire d'un mail déjà parti. */
+export async function actionEnvoyerMailAuto(carteId: string, modeleId: string, renvoyer: boolean) {
+  return avecCtx((ctx) => envoyerMessageCandidat(ctx, carteId, modeleId, null, renvoyer === true));
+}
+export async function actionMailsEnvoyes(carteId: string) {
+  return avecCtx((ctx) => mailsEnvoyesDeLaCarte(ctx, carteId));
+}
+/** RG-REC-127 : mails automatiques en masse (RH, offres qu'il gère). */
+export async function actionEnvoyerMailsEnMasse(couples: { carteId: string; modeleId: string }[]) {
+  return avecCtx((ctx) => envoyerMailsEnMasse(ctx, couples));
 }
 export async function actionSuivreOffre(carteId: string, delai: string | null, reponse: string | null) {
   return avecCtx((ctx) => suivreOffre(ctx, carteId, delai, reponse));
@@ -266,6 +278,9 @@ export async function actionPreciserEnMasse(ids: string[], motif: string, commen
 }
 
 /** D-211 : pré-remplissage de l'offre depuis le poste de référence (RH ; aide à la saisie, rien n'est enregistré). */
+export async function actionAjouterPosteReference(intitule: string) {
+  return avecCtx((ctx) => ajouterPosteReference(ctx, intitule));
+}
 export async function actionPreRemplirOffre(poste: string) {
   return avecCtx((ctx) => preRemplirDepuisPoste(ctx, poste));
 }
@@ -358,6 +373,9 @@ export async function actionOuvrirDepart(saisie: Record<string, unknown>) {
 }
 export async function actionCocherDepart(id: number, code: string, fait: boolean) {
   return avecCtx((ctx) => cocherDepart(ctx, id, code, fait));
+}
+export async function actionEnvoyerDocumentsSortie(id: number) {
+  return avecCtx((ctx) => envoyerDocumentsSortie(ctx, String(id)));
 }
 export async function actionCloreDepart(id: number, statut: string) {
   return avecCtx((ctx) => cloreDepart(ctx, id, statut));

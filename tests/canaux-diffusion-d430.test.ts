@@ -1,4 +1,4 @@
-// D-482 (RG-REC-160) : canaux de diffusion d'une offre
+// D-490 (RG-REC-160) : canaux de diffusion d'une offre
 import { describe, expect, it } from "vitest";
 import { CANAUX_PAR_DEFAUT, normaliserCanaux } from "@/lib/recrutement/canaux-regles";
 

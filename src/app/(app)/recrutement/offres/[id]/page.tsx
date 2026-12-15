@@ -42,7 +42,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
           demandeDeOffre(g.ctx, id).catch(() => null), // D-251
           k.kanban.estRh ? lireCoutOffre(id).catch(() => null) : Promise.resolve(null), // D-303 (RG-REC-130)
           questionsDeOffre(id).catch(() => []), // D-403 : filtre sur les réponses
-          k.kanban.estRh ? lireCanauxOffre(id).catch(() => []) : Promise.resolve([] as string[]), // D-482 (RG-REC-160)
+          k.kanban.estRh ? lireCanauxOffre(id).catch(() => []) : Promise.resolve([] as string[]), // D-490 (RG-REC-160)
         ]);
         return (
           <>
