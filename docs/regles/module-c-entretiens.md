@@ -1212,7 +1212,7 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 
 ### RG-ENT-69 — Jeu de démonstration historique
 **Statut** : Validée
-**Validation** : 15/12/2026 (D-471 : questions Q-ENT-15a à 15e tranchées A, A, A, A, A, avec la consigne de respecter les formulaires par famille de poste et leurs mesures d'objectifs)
+**Validation** : 15/12/2026 (D-476 : questions Q-ENT-15a à 15e tranchées A, A, A, A, A, avec la consigne de respecter les formulaires par famille de poste et leurs mesures d'objectifs)
 **Source** : CDC §8.4, §8.5, §12 et §13 ; CLAUDE.md §11.5 ; D-450 (précédent)
 **Règle** : le chargement d'historique (a) ne crée **que des données fictives** (CSV fourni), (b) est **idempotent** (ne crée rien pour une personne qui a déjà un annuel signé de l'année), (c) respecte la **cohérence des dates** (aucun entretien avant l'embauche), (d) crée des entretiens **signés** (aucun brouillon, aucun lien avec l'annuel 2027), (e) ne modifie **aucune donnée d'un autre module** et (f) est signalé dans le README comme **à purger après la soutenance**.
 **Rôles concernés** : RH_ADMIN (voit tout), MANAGER (sa ligne hiérarchique), COLLABORATEUR (son propre historique signé).
@@ -1226,7 +1226,7 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 - **Pour rgpd-securite** : aucune donnée sensible ; vérifier qu'un collaborateur ne voit que ses entretiens signés et jamais l'évaluation d'autrui, la 9-box ni le potentiel.
 - **Pour ux-ui** : écran Campagnes (2 cartes d'historique), message d'explication de la mi-année limitée à LOG.
 - **Pour qa-e2e** : parcours manager « Mes objectifs » avec statuts variés ; mi-année reconduite pour IT avec objectifs repris ; 9-box à 9 cases remplies ; collaborateur sans accès à la 9-box.
-- **Décision à consigner** (proposée) : D-471, historique fictif A/A/A/A/A.
+- **Décision à consigner** (proposée) : D-476, historique fictif A/A/A/A/A.
 
 
 ---
@@ -1396,7 +1396,7 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 
 ## Mi-année et parcours professionnel : les voir sur tous les profils (15/12/2026)
 
-> Constat d'Éloïse SCHMIT (captures du 15/12/2026) : « on ne retrouve pas mi-année et entretien pro ». Cause : la campagne « Entretiens de mi-année 2026 » ne vise que le service LOG (11 entretiens) et aucune campagne « parcours professionnel » n'existe. Cela **revient sur la recommandation A de Q-ENT-15e** (D-471 e).
+> Constat d'Éloïse SCHMIT (captures du 15/12/2026) : « on ne retrouve pas mi-année et entretien pro ». Cause : la campagne « Entretiens de mi-année 2026 » ne vise que le service LOG (11 entretiens) et aucune campagne « parcours professionnel » n'existe. Cela **revient sur la recommandation A de Q-ENT-15e** (D-476 e).
 
 ### Q-ENT-18a — Mi-année 2026 : étendre à tous ?
 - **A (recommandée)** : **étendre** la campagne mi-année 2026 à tous les éligibles (comme l'annuel), avec un point d'étape signé pour la moitié des personnes et les autres en « En cours », pour que chaque profil (collaborateur, manager, RH) voie l'entretien dans « Mes entretiens ».

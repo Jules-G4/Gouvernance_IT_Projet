@@ -5516,3 +5516,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 116 : GTA, sixième vague de retours de Marie-Lou (panneau fusionné à refaire, légende, menu « Autre motif »)
+
+**Date, auteur et outil** : 15/12/2026 · Marie-Lou SIMON (retours GTA transmis par Elsa PAYAN) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Traiter les lignes encore ouvertes de l'onglet GTA du 15/12/2026 (« KO à refaire », « Incomplet, continue », « A faire »), en relisant le document exporté en PDF avec ses captures d'écran.
+
+**Prompt initial** : « pour la gta voici les nouveaux retour de Marie Lou : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.prf8rrgg6o1s elle n'est pas contente »
+
+**Résultat brut** : branch feature/merge_absence_panel_collaborateur : D-468, RG-GTA-197, panneau unique « Absences et congés » (titre, Mes soldes, bouton de demande), légende du calendrier supprimée, « Autre motif » en bouton de menu avec l'arrêt maladie en tête ; tests Vitest mis à jour (3854 verts), lint vert. Le navigateur intégré n'était pas connecté à Google : le document a été lu par l'export PDF du connecteur Drive.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

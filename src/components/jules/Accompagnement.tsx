@@ -122,9 +122,9 @@ export default function Accompagnement() {
 
   return (
     <>
-      {total > 1 && (!suite.silencieux || rect) ? (
+      {(total > 1 || rect) && (!suite.silencieux || rect) ? (
         <div className={s.bandeau} role="status">
-          <span>{T.bandeau(suite.etape, total, consigne)}</span>
+          <span>{total > 1 ? T.bandeau(suite.etape, total, consigne) : consigne}</span>
           <button type="button" className={s.quitter} onClick={arreter}>{T.quitter}</button>
         </div>
       ) : null}

@@ -1,5 +1,5 @@
 -- =============================================================================
--- Module C : historique FICTIF des entretiens annuels 2025 et 2026 pour « chaque collaborateur » (RG-ENT-69, D-471 ; CDC §8.4 et §8.5 ; CLAUDE.md §11.5).
+-- Module C : historique FICTIF des entretiens annuels 2025 et 2026 pour « chaque collaborateur » (RG-ENT-69, D-476 ; CDC §8.4 et §8.5 ; CLAUDE.md §11.5).
 -- Les entretiens reprennent les modèles de formulaire de la FAMILLE de poste de la personne (E-01a : 3 compétences et 3 objectifs types par modèle,
 -- copie figée des objectifs types, campagne_modeles) et les mesures d'objectifs (E-02a : chiffre, étapes, qualitatif) avec leur avancement validé.
 -- Idempotente : ne crée rien pour une personne qui a déjà un entretien dans la campagne de l'année. Données fictives, déterministes, à purger après la soutenance.

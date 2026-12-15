@@ -4,7 +4,7 @@
  * avec consentement), J-REC-23 (« Pourvue » est automatique), J-REC-19 (pas de filtre par étape sur le Kanban). J-REC-18 (filtrer les offres) : SANS RÈGLE, non codé.
  * Les sujets J-REC-01, 03 et 12 sont portés par les fiches du lot D-091 (créer une offre, avancer un candidat, onboarding) : voir `PLUS_ANCIENNES`.
  */
-import { RH_MANAGER, RH_SEUL, T6, MANAGER_SEUL, definir, estC, apresVueC, lienMenu, type Sujet } from "./sujets-outils";
+import { RH_MANAGER, RH_SEUL, T6, MANAGER_SEUL, VUE_C, definir, estC, apresVueC, lienMenu, type Sujet } from "./sujets-outils";
 import type { ProfilAssistant, VueAssistant } from "./types";
 
 const REC = (p: ProfilAssistant, v: VueAssistant) => (estC(p, v) ? "Offres ouvertes" : v === "manager" ? "Mes offres" : "Recrutement");
@@ -176,6 +176,72 @@ export const SUJETS_REC: Sujet[] = [
     id: "J-REC-36", exemple: "Que dois-je faire après avoir envoyé l'offre à un candidat ?", droits: MANAGER_SEUL, sources: ["RG-REC-12", "RG-REC-28", "RG-REC-30"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
     plus: ["le candidat a accepté mon offre et après", "qui fait passer en intégré", "prochaine étape après offre envoyée", "après l'intégration d'un candidat que fait le manager"],
     texte: "Préviens le service RH hors de l'application : lui seul fait passer la carte en Intégré, avec la date d'arrivée. Il prépare ensuite l'arrivée, crée le collaborateur et son compte, et suit la checklist d'accueil ; tu n'as rien d'autre à faire dans l'application. Tu retrouveras la personne dans ton équipe une fois son compte créé.",
+  }),
+  // ---- L3 (D-467) : fonctionnalités Recrutement connues de Jules (texte fixe : aucune lecture, aucun nom, aucun chiffre) ----
+  definir({
+    id: "J-REC-37", exemple: "Comment est calculée la correspondance avec l'offre ?", droits: RH_MANAGER, sources: ["RG-REC-27", "RG-REC-83"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["pourcentage de correspondance des compétences", "à quoi sert le pourcentage sur la carte", "profil qui correspond à l'offre", "pourquoi pas de pourcentage sur un candidat"],
+    texte: "La correspondance compare les compétences du candidat, celles repérées dans son CV à défaut des déclarées, avec celles demandées par l'offre : elle indique la part couverte. Aucune autre information n'entre dans le calcul, ni l'identité, ni l'âge, ni la source, ni l'école. Sans compétences d'un côté ou de l'autre, aucun pourcentage n'est affiché. C'est une aide à la lecture : elle ne classe, ne refuse et ne décide rien.",
+  }),
+  definir({
+    id: "J-REC-38", exemple: "Comment fonctionne l'analyse du CV ?", droits: RH_MANAGER, sources: ["RG-REC-80", "RG-REC-81", "RG-REC-82"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["compétences détectées dans le cv", "cv non lisible automatiquement", "pourquoi aucune compétence repérée", "le cv scanné n'est pas analysé"],
+    texte: "Quand un CV en PDF est déposé, l'application cherche dans son texte les compétences du référentiel et celles de l'offre, mot entier, sans rien deviner. Un PDF scanné ou protégé est signalé comme non lisible, et un texte lu sans compétence connue est signalé à part : les deux cas ne se confondent pas. Le texte du CV n'est jamais conservé, seules les compétences repérées le sont, et tu peux les corriger sur la fiche.",
+  }),
+  definir({
+    id: "J-REC-39", exemple: "À quoi servent les questions et critères indispensables d'une offre ?", droits: RH_MANAGER, sources: ["RG-REC-27", "RG-REC-19"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["questions posées au candidat dans l'offre", "critère indispensable non rempli", "filtrer les candidatures sur les réponses", "réponses aux questions du recruteur"],
+    texte: "Une offre peut poser quelques questions au candidat, dont certaines sont marquées indispensables. Sur la fiche, les critères indispensables non remplis sont signalés comme une aide au tri, et les réponses servent de filtre sur le tableau. Rien n'est refusé automatiquement et aucune réponse ne sert à classer : c'est toi qui décides.",
+  }),
+  definir({
+    id: "J-REC-40", exemple: "Comment marquer un candidat en favori ?", droits: RH_MANAGER, sources: ["RG-REC-27"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["mettre un profil de côté", "favori du manager", "le rh voit mes favoris", "étoile sur une carte candidat"],
+    texte: "Sur la carte d'un candidat de ton offre, utilise l'étoile pour le marquer en favori : c'est un repère personnel du manager. Le service RH est prévenu dans sa cloche des profils récemment marqués et les voit signalés sur le tableau. Un favori n'avance pas la candidature d'une étape et ne refuse personne.",
+  }),
+  definir({
+    id: "J-REC-41", exemple: "Comment envoyer un message à un candidat ?", droits: RH_SEUL, sources: ["RG-REC-120", "RG-REC-126"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["modèle de message au candidat", "accusé de réception de candidature", "confirmer un rendez-vous par mail à la personne", "relancer un candidat après l'offre"],
+    texte: "Dans la fiche du candidat, choisis le modèle correspondant à l'étape : accusé de réception, proposition ou confirmation d'entretien, envoi ou relance de l'offre. Le texte est prérempli avec le prénom, le nom, le poste et les dates utiles, et tu le relis avant de l'envoyer : l'application n'insère jamais de note ni d'appréciation. Seul le service RH qui gère l'offre peut envoyer, et l'échange est tracé sans son texte. Le refus a ses propres modèles.",
+  }),
+  definir({
+    id: "J-REC-42", exemple: "Comment remplir la grille d'évaluation d'un profil ?", droits: RH_MANAGER, sources: ["RG-REC-27", "RG-REC-89", "RG-REC-90", "RG-REC-118"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["modèle de grille d'entretien", "donner mon avis sur un candidat", "avis oui ou non après l'entretien", "synthèse des avis d'entretien"],
+    texte: "Après l'entretien, ouvre la grille depuis la fiche : le modèle proposé est celui du type de contrat de l'offre, sinon le favori, et tu peux le changer. Chaque compétence reçoit une appréciation et chaque évaluateur donne un avis Oui ou Non. La fiche compte les avis sans jamais en faire une note globale ni un classement : l'application ne décide pas à ta place.",
+  }),
+  definir({
+    id: "J-REC-43", exemple: "Qu'est-ce que le kit de préparation ?", droits: RH_MANAGER, sources: ["RG-REC-123", "RG-REC-27"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["questions suggérées à poser", "préparer mes questions", "question comportementale méthode star", "idées de questions par compétence"],
+    texte: "Le kit d'entretien propose, pour chaque compétence de l'offre, une question propre au domaine et une question comportementale fondée sur la méthode des situations vécues. C'est une aide à la préparation : aucune réponse attendue n'est notée et aucun score n'est calculé. Tu retrouves le kit dans la fiche du candidat, avec la grille.",
+  }),
+  definir({
+    id: "J-REC-44", exemple: "Comment fonctionnent les créneaux proposés pour un entretien ?", droits: RH_MANAGER, sources: ["RG-REC-134", "RG-REC-135"], sensible: true, chemin: "calendrier-recrutement", lien: lienMenu("/recrutement/calendrier", "Ouvrir « Calendrier »", "/recrutement"),
+    plus: ["créneaux libres pour planifier", "le candidat choisit son créneau", "pourquoi aucun créneau proposé", "heures proposées pour un rendez-vous"],
+    texte: "L'application propose des créneaux sur les jours ouvrés à venir, à partir du lendemain, aux heures prévues : ni week-end ni jour férié. Elle écarte les jours où un interlocuteur a une absence validée et les créneaux qui chevauchent un autre entretien, sans en dire la raison. Le nombre de créneaux proposés est limité : si aucun ne convient, planifie à la main depuis la fiche.",
+  }),
+  definir({
+    id: "J-REC-45", exemple: "Que contrôle l'approbation avant l'envoi de l'offre de contrat ?", droits: RH_MANAGER, sources: ["RG-REC-131", "RG-REC-132", "RG-REC-133"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["approuver une offre avant de l'envoyer", "qui valide l'offre de contrat", "offre en attente d'approbation", "contrôles avant offre envoyée"],
+    texte: "Avant le passage en Offre envoyée, l'offre de contrat est soumise à une approbation. L'approbateur voit deux contrôles : le respect du minimum légal pour un temps plein et l'écart avec la médiane du même poste. Cette médiane n'est affichée qu'à partir d'un nombre suffisant de personnes, sinon la mention est non comparable.",
+  }),
+  definir({
+    id: "J-REC-46", exemple: "Comment faire signer l'offre de contrat au candidat ?", droits: RH_SEUL, sources: ["RG-REC-141", "RG-REC-142", "RG-REC-145"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["signature électronique de l'offre", "lien de signature expiré", "renvoyer le lien de signature", "preuve de signature de l'offre"],
+    texte: "Dans la fiche d'un candidat à l'étape Offre envoyée, demande la signature : le candidat reçoit un lien personnel qui expire au bout de quelques semaines. Générer un nouveau lien annule le précédent. La signature est simple : l'application garde une preuve avec l'empreinte du document, l'instant de la décision et le nom saisi.",
+  }),
+  definir({
+    id: "J-REC-48", exemple: "Que faut-il renseigner pour une offre en CDD ?", droits: RH_MANAGER, sources: ["RG-REC-139"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["offre en contrat à durée déterminée", "cas de recours du cdd", "remplacement d'un salarié absent", "durée maximale d'un cdd"],
+    texte: "Pour un CDD, choisis le cas de recours prévu par le Code du travail, par exemple le remplacement d'une personne absente, puis les dates de début et de fin. Les durées maximales sont signalées par un avertissement, jamais bloquantes, car elles dépendent aussi de la convention collective ; seule une fin avant le début est refusée. Le cas de recours n'est jamais visible des candidats : seuls le manager auteur et le service RH le lisent.",
+  }),
+  definir({
+    id: "J-REC-49", exemple: "Comment recommander quelqu'un pour une offre ?", droits: VUE_C, sources: ["RG-REC-COO-05"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["cooptation d'un proche", "parrainer un candidat", "recommander une personne pour un poste", "suivre ma recommandation"],
+    texte: apresVueC("COLLABORATEUR", "collaborateur", "ouvre une offre publiée et clique sur Recommander quelqu'un : indique le prénom, le nom et l'adresse e-mail de la personne, ajoute son CV et confirme qu'elle est d'accord pour être contactée. Le service RH la contacte avant toute candidature. Tes recommandations en attente sont limitées et un doublon est refusé."),
+  }),
+  definir({
+    id: "J-REC-51", exemple: "Pourquoi une candidature est-elle signalée en retard sur le tableau ?", droits: RH_MANAGER, sources: ["RG-REC-116"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["depuis combien de jours dans l'étape", "seuil de retard des candidatures", "la carte passe en orange", "délai maximum par étape du recrutement"],
+    texte: "Chaque carte active indique depuis combien de jours le candidat est dans son étape. La mention passe en attention au-delà de sept jours pour Nouveau, Présélectionné et Offre envoyée, et de quatorze jours pour Entretien planifié. Ces seuils sont indicatifs : ils servent à repérer ce qui attend, rien ne se décide tout seul.",
   }),
 ];
 

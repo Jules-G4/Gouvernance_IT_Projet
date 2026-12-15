@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Historique fictif des annuels 2025 et 2026 pour chaque collaborateur (RG-ENT-69, D-471 ; CDC §8.4 et §8.5) : modèles de formulaire par famille,
+ * Historique fictif des annuels 2025 et 2026 pour chaque collaborateur (RG-ENT-69, D-476 ; CDC §8.4 et §8.5) : modèles de formulaire par famille,
  * objectifs mesurés avec suivi varié, 9-box remplie, campagnes « tous », idempotence, cohérence des dates. Données fictives (CLAUDE.md §11.5).
  */
 import type { PGlite } from "@electric-sql/pglite";

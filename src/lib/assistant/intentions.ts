@@ -8,7 +8,8 @@ import type { ProfilAssistant, VueAssistant } from "./types";
 
 export type CodeIntention =
   | "CONGES_SOLDE" | "RECRUTEMENTS_EN_COURS" | "CANDIDATS_ATTENTE_ENTRETIEN" | "RECRUTEMENT_A_FAIRE"
-  | "ENTRETIENS_A_REALISER" | "OBJECTIFS_EN_RETARD" | "TALENTS_FORT_POTENTIEL" | "CAMPAGNES_INCOMPLETES" | "PROBLEMES" | "ABSENCES_A_VALIDER" | "AIDE";
+  | "ENTRETIENS_A_REALISER" | "OBJECTIFS_EN_RETARD" | "TALENTS_FORT_POTENTIEL" | "CAMPAGNES_INCOMPLETES" | "PROBLEMES" | "ABSENCES_A_VALIDER" | "OFFRES_DIAGNOSTIC" | "AIDE";
+  | "ENTRETIENS_A_REALISER" | "OBJECTIFS_EN_RETARD" | "TALENTS_FORT_POTENTIEL" | "CAMPAGNES_INCOMPLETES" | "PROBLEMES" | "ABSENCES_A_VALIDER" | "ONBOARDING_A_FAIRE" | "AIDE";
 
 export interface Intention {
   code: CodeIntention;
@@ -54,6 +55,12 @@ export const INTENTIONS: Intention[] = [
   // D-342 (J4) : demandes d'absence à valider ; validation possible depuis le tiroir après « Confirmer » (action serveur de l'écran)
   { code: "ABSENCES_A_VALIDER", exemple: "Quelles demandes d'absence dois-je valider ?", droits: RH_MANAGER,
     groupes: [["combien", "demande", "valider"], ["quel", "demande", "valider"], ["dois", "valider"], ["demande", "attente", "equipe"], ["demande", "valider"], ["absence", "valider"], ["conge", "valider"]] },
+  // L3 (D-467) : diagnostic des offres du périmètre (retards, goulots) ; nombres et intitulés d'offre, jamais de nom
+  { code: "OFFRES_DIAGNOSTIC", exemple: "Quelles offres sont en retard ?", droits: RH_MANAGER,
+    groupes: [["offre", "retard"], ["recrutement", "retard"], ["recrutement", "goulot"], ["offre", "goulot"], ["recrutement", "bloqu"], ["offre", "attention"], ["diagnostic", "recrutement"], ["diagnostic", "offre"], ["goulot"]] },
+  // Plan Jules expert L4/L7 : ce qui reste à faire en onboarding (RH en vue RH seulement, D-248) ; une tâche peut être cochée après « Confirmer »
+  { code: "ONBOARDING_A_FAIRE", exemple: "Quelles tâches d'onboarding sont en retard ?", droits: RH_SEUL,
+    groupes: [["reste", "faire", "onboarding"], ["onboarding", "urgent"], ["quel", "onboarding", "retard"], ["onboarding", "faire", "aujourd"]] },
   { code: "AIDE", exemple: "Que sais-tu faire ?", droits: [...TOUS, { profil: "RH_ADMIN", vue: "manager" }], // ANO-CF-04 : l'aide répond pour toute vue, y compris RH en vue manager
     groupes: [["aide"], ["sais", "faire"], ["peux", "faire"], ["questions"], ["quoi", "demander"]] },
 ];
