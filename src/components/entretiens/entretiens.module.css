@@ -435,7 +435,12 @@
 .carteObjectif .avancementBarre { max-width: none; width: 100%; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); box-sizing: border-box; }
 .suiviPanneau { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding-top: var(--jules-esp-3); border-top: 1px solid var(--jules-bordure-douce); }
 .suiviTitre { margin: 0; font-weight: 600; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
-.pieObjectif { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); margin-top: auto; }
+.pieObjectif { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); padding-top: var(--jules-esp-3); border-top: 1px solid var(--jules-bordure-douce); }
+.cartesObjectifs { align-items: start; }
+.statutLecture { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.statutLigne { display: inline-flex; align-items: center; gap: var(--jules-esp-2); }
+.commentaireStatut { margin: 0; padding-left: var(--jules-esp-3); border-left: 3px solid var(--jules-bordure-douce); color: var(--jules-texte-2); }
+.dateInsecable { white-space: nowrap; }
 .historiqueObjectif[open] { flex-basis: 100%; }
 .sousTitreSection { margin: var(--jules-esp-4) 0 0; }
 .entretiensSignes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
@@ -467,7 +472,7 @@
 .actionsLigne > button, .actionsLigne > a { width: 100%; justify-content: center; }
 
 /* Historique d'un objectif : bouton discret + frise (date, auteur, changement), à la place des deux listes à puces */
-.historiqueObjectif { flex-basis: 100%; }
+.historiqueObjectif { flex: 0 1 auto; }
 .boutonHistorique { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: var(--jules-esp-2); padding: var(--jules-esp-1) var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: 600; font-size: var(--jules-t-md); }
 .boutonHistorique::-webkit-details-marker { display: none; }
 .boutonHistorique::before { content: "▸"; transition: transform 0.15s; }

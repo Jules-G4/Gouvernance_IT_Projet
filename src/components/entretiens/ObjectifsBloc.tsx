@@ -147,11 +147,19 @@ function Objectif({ o, modifiable, role }: { o: ObjectifSuivi; modifiable: boole
             <Bouton variante="secondaire" compact onClick={enregistrer}>Enregistrer</Bouton>
           </div>
         </div>
-      ) : <p className={s.meta}>Statut : <strong>{o.statutLibelle}</strong>{o.commentaire ? ` — ${o.commentaire}` : ""}</p>}
+      ) : (
+        <div className={s.statutLecture}>
+          <span className={s.statutLigne}>
+            <span className="legende">Statut</span>
+            <Badge statut={o.statut === "atteint" ? "succes" : o.statut === "non_atteint" ? "erreur" : "neutre"} icone={null}>{o.statutLibelle}</Badge>
+          </span>
+          {o.commentaire && <p className={s.commentaireStatut}>{o.commentaire}</p>}
+        </div>
+      )}
       {message && <Banniere statut="succes"><p>{message}</p></Banniere>}
       {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
       <footer className={s.pieObjectif}>
-        {o.majLe ? <span className="legende">Dernière mise à jour : {dateHeure(o.majLe)}</span> : <span className="legende">Pas encore de mise à jour</span>}
+        {o.majLe ? <span className="legende">Mis à jour le <time className={s.dateInsecable}>{dateHeure(o.majLe)}</time></span> : <span className="legende">Pas encore de mise à jour</span>}
         {historique.length > 0 && (
           <details className={s.historiqueObjectif}>
             <summary className={s.boutonHistorique}>Voir l&apos;historique ({historique.length})</summary>
