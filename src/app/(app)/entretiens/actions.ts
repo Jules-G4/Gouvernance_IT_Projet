@@ -3,7 +3,7 @@
  * Actions serveur du module Entretiens. AUCUNE ne reçoit le rôle, la vue, l'auteur, l'évaluateur, le statut ou une date calculée :
  * tout est relu ou recalculé sur le serveur (contexteRec, droitEntretien). Le navigateur n'envoie que ses choix.
  */
-import { proposerCreneaux, choisirCreneau } from "@/lib/entretiens/creneaux-service";
+import { proposerCreneaux, choisirCreneau, refuserCreneaux, occupationsAgenda } from "@/lib/entretiens/creneaux-service";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
 import { ajouterCompetence, enregistrerEntretien, ficheEntretien, retenirPiste, suivrePiste, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
@@ -52,4 +52,6 @@ export async function actionDeciderSuccesseur(intitule: string, collab: number, 
 export async function actionRetenirPiste(id: string, piste: string, retenue: boolean) { return avecCtx((ctx) => retenirPiste(ctx, id, piste, retenue)); }
 export async function actionSuivrePiste(id: string, piste: string, suivi: string) { return avecCtx((ctx) => suivrePiste(ctx, id, piste, suivi)); }
 export async function actionProposerCreneaux(id: string, creneaux: { jour: string; heure: string; duree: number }[]) { return avecCtx((ctx) => proposerCreneaux(ctx, id, creneaux)); }
+export async function actionRefuserCreneaux(id: string, motif?: string) { return avecCtx((ctx) => refuserCreneaux(ctx, id, motif)); }
+export async function actionOccupationsAgenda(id: string) { return avecCtx((ctx) => occupationsAgenda(ctx, id)); }
 export async function actionChoisirCreneau(id: string, jour: string, heure: string) { return avecCtx((ctx) => choisirCreneau(ctx, id, jour, heure)); }

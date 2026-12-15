@@ -64,6 +64,9 @@ export function clientPglite(db: PGlite) {
     b.select = (c = "*") => { cols = c; return b; };
     b.eq = (c: string, v: unknown) => { filtres.push(`${c} = ${val(v)}`); return b; };
     b.in = (c: string, arr: unknown[]) => { filtres.push(arr.length ? `${c} in (${arr.map(val).join(",")})` : "false"); return b; };
+    b.neq = (c: string, v: unknown) => { filtres.push(`${c} <> ${val(v)}`); return b; };
+    b.gte = (c: string, v: unknown) => { filtres.push(`${c} >= ${val(v)}`); return b; };
+    b.lte = (c: string, v: unknown) => { filtres.push(`${c} <= ${val(v)}`); return b; };
     b.order = (c: string, o?: { ascending?: boolean }) => { ordre = ` order by ${c} ${o?.ascending === false ? "desc" : "asc"}`; return b; };
     b.limit = (n: number) => { limite = ` limit ${Number(n)}`; return b; };
     b.maybeSingle = () => { un = true; return exec(); };

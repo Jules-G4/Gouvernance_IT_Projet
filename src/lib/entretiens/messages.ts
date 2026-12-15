@@ -78,6 +78,7 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_COMPETENCE_DOUBLON: "Cette compétence est déjà dans la liste.",
   ENT_CRENEAUX: "Propose 1 à 5 créneaux, chacun avec un jour, une heure et une durée de 30, 45, 60 ou 90 minutes.",
   ENT_CRENEAU_PASSE: "Un des créneaux est dans le passé. Choisis une date à partir d'aujourd'hui.",
+  ENT_CRENEAU_MOTIF: "Le motif est trop long : 200 caractères au plus. Raccourcis-le ou laisse-le vide.",
   ENT_EQUITE: "L'équité des évaluations n'a pas pu être calculée pour l'instant. Réessaie dans un instant.",
   ENT_PISTE: "Cette piste n'existe pas ou n'est pas modifiable. Choisis une piste de la liste.",
   ENT_PISTES_MAX: "Tu peux retenir 8 pistes au plus. Retires-en une pour en ajouter une autre.",

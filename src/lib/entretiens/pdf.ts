@@ -43,12 +43,17 @@ class Document {
     this.cur().push(octets(`BT /${gras ? "F2" : "F1"} ${taille} Tf ${x} ${this.y} Td (`, echapper(enWinAnsi(t)), ") Tj ET\n"));
   }
   ligneH(ep = 0.6) { this.cur().push(octets(`${ep} w 40 ${this.y} m 555 ${this.y} l S\n`)); }
-  rect(x: number, y: number, l: number, h: number) { this.cur().push(octets(`0.6 w ${x} ${y} ${l} ${h} re S\n`)); }
+  rect(x: number, y: number, l: number, h: number, ep = 0.6) { this.cur().push(octets(`${ep} w ${x} ${y} ${l} ${h} re S\n`)); }
   saut(h: number) { this.y -= h; }
   titre(t: string) { this.place(40); this.saut(22); this.texte(40, t, 12, true); this.saut(6); this.ligneH(0.8); }
   paragraphe(t: string | null, x = 40, max = 100, taille = 10) {
     for (const l of couper(t && t.trim() ? t : "—", max)) { this.place(14); this.saut(14); this.texte(x, l, taille); }
   }
+  /** Rectangle plein (gris de 0 = noir à 1 = blanc). */
+  fond(x: number, y: number, l: number, h: number, gris: number) { this.cur().push(octets(`${gris} g ${x} ${y} ${l} ${h} re f 0 g\n`)); }
+  /** Case à cocher dessinée (aucun caractère spécial : le PDF est en Helvetica WinAnsi). */
+  caseACocher(x: number, y: number) { this.rect(x, y, 8, 8, 0.7); }
+  nouvellePage() { if (this.cur().length) this.pages.push([]); this.y = 800; }
   champ(k: string, v: string) { this.place(14); this.saut(14); this.texte(40, `${k} :`, 10, true); this.texte(200, v.length > 70 ? `${v.slice(0, 67)}...` : v, 10); }
 }
 
@@ -175,33 +180,103 @@ export async function donneesPdf(ctx: CtxRec, id: unknown): Promise<{ statut: "o
 // Récapitulatif « Préparer mes entretiens » (E-08, RG-ENT-64, D-455) : un document pour l'ÉVALUATEUR, un bloc par entretien ouvert dont il est l'évaluateur.
 // Reprend le kit de préparation (lecture) et la date de l'entretien ; jamais de potentiel, de 9-box ni d'évaluation du dernier entretien d'un tiers.
 // ---------------------------------------------------------------------------
+/** Points à aborder par l'ÉVALUATEUR (suggestions de conduite d'entretien, aucune règle de gestion) ; la personne évaluée prépare les siennes avec RG-ENT-44. */
+export const POINTS_A_ABORDER = [
+  "Comment la personne vit-elle son année ? La laisser parler en premier.",
+  "Objectifs en retard ou en avance : qu'est-ce qui bloque, qu'est-ce qui a aidé ?",
+  "Compétences : lesquelles consolider pour le poste, lesquelles développer ?",
+  "Souhaits d'évolution ou de mobilité : que peut-on envisager, et à quel horizon ?",
+  "Accompagnement à prévoir (formation, tutorat, charge de travail).",
+] as const;
+
+const jourFr = (c: { jour: string; heure: string; dureeMin: number }) => `${dateFr(c.jour)} à ${c.heure.replace(":", " h ")} (${c.dureeMin} min)`;
+
+/**
+ * Fiche « Préparer mes entretiens » (E-08, RG-ENT-64 révisée le 15/12/2026) : page de synthèse (qui, quand, dans quel ordre) puis UNE PAGE par entretien :
+ * bandeau personne, date, objectifs en tableau avec barres d'avancement, compétences à cocher, points à aborder, zones de notes et d'actions.
+ * Jamais de potentiel, de 9-box ni d'évaluation chiffrée.
+ */
 export function genererPdfPreparation(fiches: EntretienVue[], edite: Date, entreprise = "Entreprise fictive (projet SIRH M2)"): Uint8Array {
   const d = new Document();
-  d.texte(40, entreprise, 11, true);
-  d.saut(22); d.texte(40, "Préparer mes entretiens", 18, true);
-  d.saut(15); d.texte(40, FICTIF_BANDEAU, 10, true);
-  d.saut(14); d.texte(40, `Édité le ${dateHeure(edite.toISOString())} · ${fiches.length} entretien${fiches.length > 1 ? "s" : ""}`, 9);
+  const date = (e: EntretienVue) => e.creneaux?.find((c) => c.statut === "choisi");
+  const ordre = [...fiches].sort((a, b) => {
+    const da = date(a), db = date(b);
+    if (da && db) return `${da.jour}${da.heure}`.localeCompare(`${db.jour}${db.heure}`);
+    return da ? -1 : db ? 1 : a.campagne.dateCloture.localeCompare(b.campagne.dateCloture);
+  });
+  // ---- Page de synthèse : l'agenda de l'évaluateur d'un coup d'œil ----
+  d.texte(40, entreprise, 10, true);
+  d.saut(24); d.texte(40, "Préparer mes entretiens", 20, true);
+  d.saut(14); d.texte(40, FICTIF_BANDEAU, 9, true);
+  d.saut(13); d.texte(40, `Édité le ${dateHeure(edite.toISOString())} · ${ordre.length} entretien${ordre.length > 1 ? "s" : ""} à conduire`, 9);
   d.saut(10); d.ligneH(1);
-  if (fiches.length === 0) { d.saut(20); d.texte(40, "Aucun entretien à préparer pour l'instant.", 10); }
-  for (const e of fiches) {
-    d.titre(`${e.evalue.nom} — ${e.evalue.poste}`);
-    const cx = e.creneaux?.find((c) => c.statut === "choisi");
-    d.champ("Campagne", e.campagne.nom);
-    d.champ("Clôture", dateFr(e.campagne.dateCloture));
-    d.champ("Date de l'entretien", cx ? `${dateFr(cx.jour)} à ${cx.heure.replace(":", " h ")} (${cx.dureeMin} min)` : "à planifier");
-    d.champ("Statut", e.statutLibelle);
+  if (ordre.length === 0) { d.saut(24); d.texte(40, "Aucun entretien à préparer pour l'instant.", 11); return assembler(d.pages); }
+  d.saut(8);
+  const colonnes: [string, number][] = [["Personne", 40], ["Poste", 190], ["Date de l'entretien", 330], ["Statut", 460]];
+  d.saut(12); d.fond(40, d.y - 5, 515, 17, 0.9);
+  for (const [t, x] of colonnes) d.texte(x + 3, t, 9, true);
+  for (const e of ordre) {
+    d.place(22); d.saut(20);
+    const cx = date(e);
+    d.texte(43, couper(e.evalue.nom, 28)[0], 9, true);
+    d.texte(193, couper(e.evalue.poste, 26)[0], 9);
+    d.texte(333, cx ? `${dateFr(cx.jour)} · ${cx.heure.replace(":", " h ")}` : "À planifier", 9, !cx);
+    d.texte(463, e.statutLibelle, 9);
+    d.ligneH(0.3);
+  }
+  d.saut(24); d.texte(40, "Une page de préparation par entretien suit, dans cet ordre : date d'abord, puis clôture de la campagne.", 9);
+  d.saut(12); d.texte(40, "Confidentiel : ce document est réservé à l'évaluateur. Ne le transmets pas à la personne évaluée.", 9, true);
+
+  // ---- Une page par entretien ----
+  for (const e of ordre) {
+    d.nouvellePage();
+    const cx = date(e);
+    d.fond(40, 772, 515, 46, 0.9);
+    d.y = 800; d.texte(50, couper(e.evalue.nom, 40)[0], 15, true);
+    d.y = 783; d.texte(50, couper(e.evalue.poste, 60)[0], 10);
+    d.y = 800; d.texte(400, `Clôture : ${dateFr(e.campagne.dateCloture)}`, 9, true);
+    d.y = 762;
+    d.saut(0); d.texte(40, e.campagne.nom, 10, true); d.texte(400, `Statut : ${e.statutLibelle}`, 10);
+    d.saut(15); d.texte(40, "Date de l'entretien :", 10, true);
+    d.texte(150, cx ? jourFr(cx) : "à planifier (propose des créneaux depuis l'entretien)", 10, !cx);
     const k = e.kit;
-    if (!k) continue;
-    if (k.precedent) {
-      d.champ("Dernier entretien annuel signé", `${k.precedent.campagne} (${dateFr(k.precedent.signeLe.slice(0, 10))})`);
-      const s = k.precedent.souhaits;
-      if (s?.type) d.champ("Souhait exprimé", `${TYPES_SOUHAIT[s.type]}${s.horizon ? `, ${HORIZONS_SOUHAIT[s.horizon]}` : ""}`);
-      if (s?.poste) d.champ("Poste visé", s.poste);
+    if (k?.precedent) {
+      d.saut(15); d.texte(40, "Dernier entretien signé :", 10, true); d.texte(165, `${k.precedent.campagne}, le ${dateFr(k.precedent.signeLe.slice(0, 10))}`, 10);
+      const sh = k.precedent.souhaits;
+      if (sh?.type) { d.saut(15); d.texte(40, "Souhait exprimé :", 10, true); d.texte(140, `${TYPES_SOUHAIT[sh.type]}${sh.horizon ? `, ${HORIZONS_SOUHAIT[sh.horizon]}` : ""}${sh.poste ? ` · poste visé : ${sh.poste}` : ""}`.slice(0, 90), 10); }
     }
-    d.saut(6); d.place(14); d.saut(14); d.texte(40, "Objectifs de l'année et avancement", 10, true);
-    if (k.objectifs.length === 0) d.paragraphe("Aucun objectif signé.", 52, 95, 9);
-    for (const o of k.objectifs) d.paragraphe(`• ${o.intitule} : ${o.pct} %${o.echeance ? ` (échéance ${dateFr(o.echeance)})` : ""}`, 52, 95, 9);
-    if (k.competencesPoste.length) { d.saut(4); d.place(14); d.saut(14); d.texte(40, "Compétences du poste", 10, true); d.paragraphe(k.competencesPoste.join(" · "), 52, 95, 9); }
+    // Objectifs : tableau avec barre d'avancement
+    d.saut(8); d.titre("Objectifs de l'année");
+    const obj = e.objectifsAnnuel ?? (k?.objectifs ?? []).map((o) => ({ ...o, poids: 0, mode: "qualitatif" as const, cible: null, realise: null, unite: null }));
+    if (obj.length === 0) d.paragraphe("Aucun objectif signé pour cette personne.", 40, 95, 10);
+    else {
+      d.saut(8); d.place(20); d.saut(10);
+      d.texte(40, "Objectif", 8, true); d.texte(250, "Poids", 8, true); d.texte(290, "Réalisé / cible", 8, true); d.texte(375, "Avancement", 8, true); d.texte(500, "Échéance", 8, true);
+      for (const o of obj) {
+        d.place(28); d.saut(16);
+        d.texte(40, couper(o.intitule, 38)[0], 9, true);
+        d.texte(250, o.poids ? `${o.poids} %` : "—", 9);
+        d.texte(290, o.mode === "chiffre" && o.cible !== null ? `${o.realise ?? 0} / ${o.cible} ${o.unite ?? ""}`.trim() : o.mode === "etapes" ? "par étapes" : "qualitatif", 8);
+        const pct = Math.max(0, Math.min(100, o.pct));
+        d.rect(375, d.y - 1, 80, 8, 0.5); d.fond(375, d.y - 1, (80 * pct) / 100, 8, 0.55);
+        d.texte(460, `${o.pct} %`, 9, true);
+        d.texte(500, o.echeance ? dateFr(o.echeance) : "—", 8);
+        d.saut(4); d.ligneH(0.3);
+      }
+    }
+    // Compétences à cocher
+    if (k?.competencesPoste.length) {
+      d.saut(6); d.titre("Compétences du poste à évoquer");
+      for (const c of k.competencesPoste.slice(0, 8)) { d.place(16); d.saut(15); d.caseACocher(42, d.y - 1); d.texte(58, couper(c, 90)[0], 10); }
+    }
+    // Points à aborder
+    d.saut(6); d.titre("Points à aborder");
+    POINTS_A_ABORDER.forEach((p, i) => { d.place(16); d.saut(15); d.texte(42, `${i + 1}.`, 10, true); d.texte(58, p, 9); });
+    // Notes et actions
+    d.saut(8); d.titre("Mes notes et décisions");
+    for (let i = 0; i < 8; i++) { d.place(24); d.saut(24); d.ligneH(0.25); }
+    d.saut(12); d.place(18); d.texte(40, "Actions convenues (qui, quoi, pour quand) :", 9, true);
+    for (let i = 0; i < 3; i++) { d.place(20); d.saut(20); d.ligneH(0.25); }
   }
   return assembler(d.pages);
 }

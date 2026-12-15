@@ -60,7 +60,7 @@ const sourceEntretiensCollaborateur = () => proteger(async () => {
   // L'étape de l'entretien est une information : si elle ne peut pas être lue, elle n'est simplement pas affichée (comme l'ancienne progression)
   const [e, mes] = await Promise.all([resumeAccueilEntretiens(ctx), listeEntretiens(ctx, "mes").catch(() => null)]);
   const l = mes?.statut === "ok" ? mes.lignes[0] : undefined; // non signés d'abord : l'entretien en cours
-  return sourceOk([...lignesEntretiensCollaborateur(e), ligneEtapeEntretien(l ? phraseEtape(l.statut, l.statutLibelle) : null)]);
+  return sourceOk([...lignesEntretiensCollaborateur(e), ligneEtapeEntretien(l ? phraseEtape(l.statut, l.statutLibelle) : null, l?.id)]);
 });
 /** Manager : les entretiens annuels qu'il conduit (D-141 : plus les siens). */
 const sourceEntretiensGestion = (ordre: number) => proteger(async () => sourceOk(lignesEntretiensGestion(await resumeAccueilEntretiens(await ctxRec()), ordre)));

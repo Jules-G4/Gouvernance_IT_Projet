@@ -1,29 +1,36 @@
 "use client";
 /** Liste d'entretiens (à réaliser, équipe, les miens) : un clic ouvre l'entretien dans un panneau latéral (pas de nouvelle page). */
-import { useId, useState } from "react";
-import { Bouton, Carte, Champ, EtatVide, Tableau, type ColonneTableau } from "@/components/ui/base";
+import { useEffect, useId, useState } from "react";
+import { Badge, Bouton, Carte, Champ, EtatVide, Tableau, type ColonneTableau } from "@/components/ui/base";
 import type { LigneListe } from "@/lib/entretiens/entretien";
 import { dateFr } from "@/lib/entretiens/regles";
 import { filtrerEntretiens, phraseResultats } from "@/lib/entretiens/filtre";
 import s from "./entretiens.module.css";
 import PanneauEntretien from "./PanneauEntretien";
 import PastilleStatut from "./PastilleStatut";
-import { carteAction } from "@/lib/entretiens/carte-action";
+import { LIBELLE_PLANIFICATION } from "@/lib/entretiens/creneaux";
+import { carteAction, carteCreneauEvalue, carteCreneauRefuse } from "@/lib/entretiens/carte-action";
 
 export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = false, montrerEvalue = true }: { lignes: LigneListe[]; vide: string; montrerEvaluateur?: boolean; montrerEvalue?: boolean }) {
+  // Lien d'une notification (?ouvrir=<id>) : ouvre directement l'entretien ; le droit est relu côté serveur à l'ouverture.
   const [ouvert, setOuvert] = useState<string | null>(null);
+  useEffect(() => {
+    const demande = new URLSearchParams(window.location.search).get("ouvrir");
+    if (demande && lignes.some((l) => l.id === demande)) setOuvert(demande);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [recherche, setRecherche] = useState("");
   const id = useId();
   if (!lignes.length) return <EtatVide titre={vide} />;
   const colonnes: ColonneTableau[] = [
     ...(montrerEvalue ? [{ cle: "evalue", titre: "Personne évaluée" }] : []),
     ...(montrerEvaluateur ? [{ cle: "evaluateur", titre: "Évaluateur" }] : []),
-    { cle: "campagne", titre: "Campagne" }, { cle: "statut", titre: "Statut" }, { cle: "etape", titre: "Prochaine étape" }, ...(lignes.some((l) => l.pistes?.length) ? [{ cle: "pistes", titre: montrerEvalue ? "Pistes retenues" : "Mes pistes retenues" }] : []), ...(lignes.some((l) => l.dateEntretien) ? [{ cle: "date", titre: "Date de l'entretien" }] : []), { cle: "ouvrir", titre: "" },
+    { cle: "campagne", titre: "Campagne" }, { cle: "statut", titre: "Statut" }, ...(lignes.some((l) => l.planification) ? [{ cle: "planification", titre: "Planification" }] : []), { cle: "etape", titre: "Prochaine étape" }, ...(lignes.some((l) => l.pistes?.length) ? [{ cle: "pistes", titre: montrerEvalue ? "Pistes retenues" : "Mes pistes retenues" }] : []), ...(lignes.some((l) => l.dateEntretien) ? [{ cle: "date", titre: "Date de l'entretien" }] : []), { cle: "ouvrir", titre: "" },
   ];
   const avecRecherche = montrerEvalue && lignes.length >= 2;
   const visibles = avecRecherche ? filtrerEntretiens(lignes, recherche) : lignes;
   const filtre = avecRecherche && recherche.trim() !== "";
   const carte = !montrerEvalue ? carteAction(lignes) : null;
+  const carteCreneau = montrerEvalue ? carteCreneauRefuse(lignes.filter((l) => l.evaluateurEstMoi)) : carteCreneauEvalue(lignes);
   return (
     <>
       {carte && (
@@ -32,6 +39,13 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
           <p>{carte.phrase}</p>
           {carte.dateLimite && <p className="legende">À faire avant le {dateFr(carte.dateLimite)}{carte.enRetard ? " · en retard" : ""}</p>}
           <Bouton compact onClick={() => setOuvert(carte.id)}>{carte.bouton}</Bouton>
+        </Carte>
+      )}
+      {carteCreneau && (
+        <Carte accent as="article" aria-label={carteCreneau.titre}>
+          <h3>{carteCreneau.titre}</h3>
+          <p>{carteCreneau.phrase}</p>
+          <Bouton compact onClick={() => setOuvert(carteCreneau.id)}>{carteCreneau.bouton}</Bouton>
         </Carte>
       )}
       {avecRecherche && (
@@ -61,6 +75,12 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
                 {l.notification && <p className="legende">{l.notification}</p>}
               </>
             ),
+            planification: l.planification ? (
+              <>
+                <Badge statut={l.planification === "planifie" ? "succes" : l.planification === "refuse" ? "attention" : l.planification === "a_proposer" ? "neutre" : "info"}>{LIBELLE_PLANIFICATION[l.planification]}</Badge>
+                {l.dateEntretien && <p className="legende">{dateFr(l.dateEntretien.slice(0, 10))} à {l.dateEntretien.slice(11).replace(":", " h ")}</p>}
+              </>
+            ) : "—",
             etape: l.prochaineEtape ? (
               <>
                 {l.prochaineEtape}

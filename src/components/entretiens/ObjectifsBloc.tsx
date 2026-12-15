@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionDeciderAvancement, actionMajAvancement, actionMajObjectif } from "@/app/(app)/entretiens/actions";
-import { Banniere, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
 import type { BlocEntretiensFiche, ObjectifSuivi } from "@/lib/entretiens/objectifs";
 import { dateFr, FLECHE, LIBELLE_OBJECTIF, NIVEAUX_QUALITATIF, STATUTS_OBJECTIF, type StatutObjectif } from "@/lib/entretiens/regles";
 import { dateHeure } from "@/lib/format";
@@ -50,12 +50,14 @@ function Avancement({ o, role, modifiable }: { o: ObjectifSuivi; role: "evalue" 
     : m.commentaire ? m.commentaire : "Avancement estimé par ton manager";
   return (
     <div className={s.pile}>
-      <div className={s.avancementLigne}>
+      <div className={s.avancementBloc}>
+        <div className={s.avancementTete}>
+          <strong className={s.avancementPct}>{`${m.pct} %`}</strong>
+          <span className={s.meta}>{`${m.modeLibelle} · ${detail}`}</span>
+        </div>
         <div className={s.avancementBarre} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(m.pct, 100)} aria-label={`Avancement de l'objectif ${o.intitule}`}>
           <div style={{ width: `${Math.min(m.pct, 100)}%` }} />
         </div>
-        <strong>{`${m.pct} %`}</strong>
-        <span className={s.meta}>{`${m.modeLibelle} · ${detail}`}</span>
       </div>
       {m.depasse && <p className={s.meta}><strong>Objectif dépassé</strong>{o.repereRh ? " · à reconnaître lors de la revue RH" : ""}</p>}
       {prop && role !== "evaluateur" && <p className={s.meta}>{`En attente de validation par ton manager${prop.pct !== null ? ` : ${prop.pct} % proposé` : ""}.`}</p>}
@@ -100,12 +102,6 @@ function Avancement({ o, role, modifiable }: { o: ObjectifSuivi; role: "evalue" 
         </div>
       ) : <div><Bouton variante="secondaire" compact aria-label={`Mettre à jour l'avancement de ${o.intitule}`} onClick={() => setOuvert(true)}>Mettre à jour</Bouton></div>)}
       {msg && <Banniere statut={msg.ok ? "succes" : "erreur"}><p>{msg.t}</p></Banniere>}
-      {o.historiqueAvancement.length > 0 && (
-        <details>
-          <summary>Historique de l&apos;avancement ({o.historiqueAvancement.length})</summary>
-          <ul className={s.liste}>{o.historiqueAvancement.map((h, i) => <li key={i}>{dateHeure(h.date)} — {h.auteur} : {LIBELLE_ACTION[h.action] ?? h.action}, {h.ancien} % → {h.nouveau} %{h.motif ? ` (${h.motif})` : ""}</li>)}</ul>
-        </details>
-      )}
     </div>
   );
 }
@@ -124,29 +120,44 @@ function Objectif({ o, modifiable, role }: { o: ObjectifSuivi; modifiable: boole
       else setErreur("message" in r && r.message ? r.message : "Oups, ça n'a pas marché : rien n'a été modifié.");
     } catch { setErreur("Oups, ça n'a pas marché : rien n'a été modifié."); }
   }
+  const historique = [
+    ...o.historiqueAvancement.map((h) => ({ date: h.date, texte: `Avancement — ${h.auteur} : ${LIBELLE_ACTION[h.action] ?? h.action}, ${h.ancien} % → ${h.nouveau} %${h.motif ? ` (${h.motif})` : ""}` })),
+    ...o.historique.map((h) => ({ date: h.date, texte: `Statut — ${h.auteur} : ${h.ancien} → ${h.nouveau}${h.commentaire ? ` (${h.commentaire})` : ""}` })),
+  ].sort((x, y) => y.date.localeCompare(x.date));
   return (
-    <li className={`${s.ligneObjectif} ${s.objectifLecture}`}>
-      <p className={s.titreObjectif}><strong>{o.intitule}</strong> — {o.poids} %</p>
-      <p className={s.meta}>Indicateur : {o.indicateur || "—"} · Échéance : {dateFr(o.echeance)}{o.enRetard ? <span className={s.retard}> · En retard</span> : null}</p>
+    <li className={s.carteObjectif} data-testid="objectif">
+      <header className={s.enteteObjectif}>
+        <h4 className={s.titreObjectif}>{o.intitule}</h4>
+        <span className={s.pastilles}>
+          <Badge statut="neutre" icone={null}>Poids {o.poids} %</Badge>
+          {o.enRetard ? <Badge statut="erreur">En retard · {dateFr(o.echeance)}</Badge> : <Badge statut="neutre" icone={null}>Échéance {dateFr(o.echeance)}</Badge>}
+        </span>
+      </header>
+      {o.indicateur && <p className={s.meta}>Indicateur : {o.indicateur}</p>}
       <Avancement o={o} role={role} modifiable={modifiable} />
       {modifiable ? (
-        <div className={s.actions}>
-          <Selecteur id={`statut-objectif-${o.id}`} libelle={`Statut de l'objectif ${o.intitule}`} libelleMasque largeur="auto" value={statut} onChange={(x) => setStatut(x.target.value as StatutObjectif)}>
-            {STATUTS_OBJECTIF.map((v) => <option key={v} value={v}>{LIBELLE_OBJECTIF[v]}</option>)}
-          </Selecteur>
-          <Champ id={`commentaire-objectif-${o.id}`} libelle={`Commentaire sur l'objectif ${o.intitule}`} libelleMasque largeur="plein" maxLength={500} value={commentaire} onChange={(x) => setCommentaire(x.target.value)} />
-          <Bouton variante="secondaire" compact onClick={enregistrer}>Enregistrer</Bouton>
+        <div className={s.suiviPanneau}>
+          <p className={s.suiviTitre}>Suivi de l&apos;objectif</p>
+          <div className={s.actions}>
+            <Selecteur id={`statut-objectif-${o.id}`} libelle={`Statut de l'objectif ${o.intitule}`} libelleMasque largeur="auto" value={statut} onChange={(x) => setStatut(x.target.value as StatutObjectif)}>
+              {STATUTS_OBJECTIF.map((v) => <option key={v} value={v}>{LIBELLE_OBJECTIF[v]}</option>)}
+            </Selecteur>
+            <Champ id={`commentaire-objectif-${o.id}`} libelle={`Commentaire sur l'objectif ${o.intitule}`} libelleMasque largeur="plein" maxLength={500} placeholder="Un mot sur l'avancement (facultatif)" value={commentaire} onChange={(x) => setCommentaire(x.target.value)} />
+            <Bouton variante="secondaire" compact onClick={enregistrer}>Enregistrer</Bouton>
+          </div>
         </div>
       ) : <p className={s.meta}>Statut : <strong>{o.statutLibelle}</strong>{o.commentaire ? ` — ${o.commentaire}` : ""}</p>}
       {message && <Banniere statut="succes"><p>{message}</p></Banniere>}
       {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
-      {o.majLe && <p className="legende">Dernière mise à jour : {dateHeure(o.majLe)}</p>}
-      {o.historique.length > 0 && (
-        <details>
-          <summary>Historique des mises à jour ({o.historique.length})</summary>
-          <ul className={s.liste}>{o.historique.map((h, i) => <li key={i}>{dateHeure(h.date)} — {h.auteur} : {h.ancien} → {h.nouveau}{h.commentaire ? ` (${h.commentaire})` : ""}</li>)}</ul>
-        </details>
-      )}
+      <footer className={s.pieObjectif}>
+        {o.majLe ? <span className="legende">Dernière mise à jour : {dateHeure(o.majLe)}</span> : <span className="legende">Pas encore de mise à jour</span>}
+        {historique.length > 0 && (
+          <details className={s.historiqueObjectif}>
+            <summary>Historique ({historique.length})</summary>
+            <ul className={s.liste}>{historique.map((h, i) => <li key={i}>{dateHeure(h.date)} — {h.texte}</li>)}</ul>
+          </details>
+        )}
+      </footer>
     </li>
   );
 }
@@ -159,15 +170,21 @@ export default function ObjectifsBloc({ bloc, titre = "Objectifs en cours" }: { 
       {!ob ? <EtatVide titre="Aucun objectif fixé." /> : (
         <>
           <p className={s.meta}>Fixés lors de l&apos;entretien « {ob.campagne} », signé le {dateFr(ob.signeLe)}.</p>
-          <ul className={s.cartes}>{ob.liste.map((o) => <Objectif key={o.id} o={o} modifiable={ob.peutMettreAJour} role={ob.role} />)}</ul>
+          <ul className={s.cartesObjectifs}>{ob.liste.map((o) => <Objectif key={o.id} o={o} modifiable={ob.peutMettreAJour} role={ob.role} />)}</ul>
         </>
       )}
-      <h3>Derniers entretiens annuels</h3>
+      <h3 className={s.sousTitreSection}>Derniers entretiens annuels</h3>
       {bloc.historique.length === 0 ? <EtatVide titre="Aucun entretien signé." /> : (
-        <ul className={s.liste}>
+        <ul className={s.entretiensSignes} aria-label="Derniers entretiens annuels signés">
           {bloc.historique.map((h) => (
-            <li key={h.entretienId}>{h.campagne} — signé le {dateFr(h.signeLe)} — <strong>{h.evaluation ?? "—"}</strong> {h.evolution ? <span aria-label={h.evolution === "hausse" ? "en hausse" : h.evolution === "baisse" ? "en baisse" : "stable"}>{FLECHE[h.evolution]}</span> : null}
-              {" "}<a href={`/entretiens/${h.entretienId}/pdf`} download>PDF</a>
+            <li key={h.entretienId} className={s.entretienSigne}>
+              <span className={s.entretienSigneNom}><strong>{h.campagne}</strong><span className="legende">Signé le {dateFr(h.signeLe)}</span></span>
+              {h.evaluation && (
+                <Badge statut={/am[ée]liorer/i.test(h.evaluation) ? "attention" : /d[ée]passe|atteint/i.test(h.evaluation) ? "succes" : "neutre"} icone={null}>
+                  {h.evaluation}{h.evolution ? <span aria-label={h.evolution === "hausse" ? "en hausse" : h.evolution === "baisse" ? "en baisse" : "stable"}> {FLECHE[h.evolution]}</span> : null}
+                </Badge>
+              )}
+              <a className={s.lienPdf} href={`/entretiens/${h.entretienId}/pdf`} download aria-label={`Télécharger le PDF de ${h.campagne}`}>Télécharger le PDF</a>
             </li>
           ))}
         </ul>

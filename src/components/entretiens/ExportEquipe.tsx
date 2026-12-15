@@ -12,7 +12,7 @@ import { EXPORT } from "@/lib/libelles";
 import s from "./entretiens.module.css";
 
 export default function ExportEquipe({ lignes }: { lignes: LigneListe[] }) {
-  const campagnes = [...new Map(lignes.filter((l) => l.campagneId).map((l) => [l.campagneId!, l.campagne])).entries()];
+  const campagnes = [...new Map(lignes.filter((l) => l.campagneId).map((l) => [l.campagneId!, l.campagne])).entries()].sort((a, b) => a[1].localeCompare(b[1], "fr", { numeric: true }));
   const [choisie, setChoisie] = useState(campagnes[0]?.[0] ?? "");
   if (campagnes.length === 0) return null;
   const nb = lignes.filter((l) => l.campagneId === choisie).length;

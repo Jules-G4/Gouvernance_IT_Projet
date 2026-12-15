@@ -38,6 +38,12 @@ describe("Préparer mes entretiens (RG-ENT-64)", () => {
     expect(t).toContain("Pr\xE9parer mes entretiens");
     expect(t.toLowerCase()).not.toContain("potentiel");
     expect(t.toLowerCase()).not.toContain("9-box");
+    // RG-ENT-64 révisée : une page de synthèse + une page par entretien ; objectifs, points à aborder et notes
+    expect((t.match(/\/Type \/Page /g) ?? []).length).toBeGreaterThanOrEqual(r.fiches.length + 1);
+    expect(t).toContain("Points \xE0 aborder");
+    expect(t).toContain("Mes notes et d\xE9cisions");
+    expect(t).not.toContain("(? ");   // plus de puce illisible
+    if (process.env.PDF_SORTIE) (await import("node:fs")).writeFileSync(process.env.PDF_SORTIE, pdf);
   });
   it("refus en vue Collaborateur ; PDF vide lisible sans entretien", async () => {
     expect((await donneesPreparation(ctx(evaluateur, "MANAGER", "collaborateur"))).statut).toBe("refuse");
