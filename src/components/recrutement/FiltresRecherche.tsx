@@ -103,6 +103,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
   const { cleSession, utilisateur, vue, filtres, tris, unite, n, m, chargement, message, erreurServeur } = p;
   const idBase = useId();
   const etroit = useEtroit();
+  const tableauOffre = cleSession.startsWith("jules-fil-kanban-");
   const [etat, setEtat] = useState<EtatFiltres>({ ...AUCUN_FILTRE, ...p.initial });
   const [texte, setTexte] = useState("");
   const [ouvert, setOuvert] = useState<string | null>(null);
@@ -288,10 +289,11 @@ export default function FiltresRecherche(p: PropsFiltres) {
 
   return (
     <section className={s.zone} aria-label="Recherche et filtres" data-filtres>
-      <div className={s.barre}>
+      <div style={tableauOffre ? { display: "flex", flexWrap: "wrap", gap: "var(--jules-esp-2)", alignItems: "center" } : { display: "contents" }}>
+      <div className={s.barre} style={tableauOffre ? { flex: "1 1 19rem", minWidth: 0 } : undefined}>
         <div className={s.champBarre}>
           <Champ
-            ref={champ} id={`${idBase}-mots`} type="text" inputMode="search" enterKeyHint="search" libelle={L.libelleBarre} libelleMasque placeholder={etroit ? L.placeholderCourt : L.placeholder} value={texte} maxLength={50} autoComplete="off" spellCheck={false}
+            ref={champ} id={`${idBase}-mots`} type="text" inputMode="search" enterKeyHint="search" libelle={L.libelleBarre} libelleMasque placeholder={tableauOffre ? "Nom ou compétence" : etroit ? L.placeholderCourt : L.placeholder} value={texte} maxLength={50} autoComplete="off" spellCheck={false}
             aide={p.sansTextesAide ? undefined : p.aideSupplementaire}
             erreur={erreurLocale ?? message}
             onChange={(e) => { setTexte(e.target.value); setActive(-1); setSuggFermees(false); }}
@@ -313,7 +315,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
       </div>
       {!p.sansTextesAide && !p.sansConsigne && <p className={`legende ${s.consigne}`}>{L.consigne}</p>}
 
-      <div className={s.boutons}>
+      <div className={s.boutons} style={tableauOffre ? { minWidth: 0, maxWidth: "100%", gap: "var(--jules-esp-2)" } : undefined}>
         {!etroit && nomsGroupes.map((g) => (
           <MenuFiltre key={g.cle} id={`${idBase}-${g.cle}`} libelle={libelleBoutonFiltre(g.titre, nbCoches(g))} titre={g.titre} ouvert={ouvert === g.cle} onBascule={(o) => setOuvert(o ? g.cle : null)}>
             {listeChoix(g)}
@@ -334,6 +336,8 @@ export default function FiltresRecherche(p: PropsFiltres) {
         )}
       </div>
 
+      </div>
+
       {(pastilles.length > 0 || texte.trim() !== "") && (
         <div className={s.ligne}>
           <ul ref={zonePastilles} className={s.pastilles} aria-label="Filtres actifs">
@@ -349,6 +353,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
         </div>
       )}
       {/* D-212 : filtres par défaut (favoris) : seulement des choix (offres, étapes, sources, étiquettes, dates, tri), jamais les mots tapés ; appliqués à l'ouverture si l'adresse n'impose aucun filtre */}
+      <div style={tableauOffre ? { display: "flex", gap: "var(--jules-esp-2)", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" } : { display: "contents" }}>
       <BoutonsFiltresDefaut
         cle={`recherche-${cleSession}-${utilisateur}-${vue}`}
         courant={{ offres: etat.offres, etapes: etat.etapes, sources: etat.sources, etiquettes: etat.etiquettes, du: etat.du, au: etat.au, tri: etat.tri }}
@@ -356,6 +361,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
       />
 
       <p className={s.compteur} role="status" aria-live="polite" aria-atomic="true">{chargement ? L.enCours : compteur}</p>
+      </div>
       <p className="sr-only" role="status" aria-live="polite">{annonce}</p>
 
       {erreurServeur && (
