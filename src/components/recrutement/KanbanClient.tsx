@@ -387,7 +387,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         </div>
       )}
       <div className={s.etapeMobile}>
-        <Selecteur id="etape-mobile" libelle="Étape affichée" value={etapeMobile} onChange={(e) => setEtapeMobile(e.target.value as Colonne)}>
+        <Selecteur ordreFixe id="etape-mobile" libelle="Étape affichée" value={etapeMobile} onChange={(e) => setEtapeMobile(e.target.value as Colonne)}>
           {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
         </Selecteur>
       </div>

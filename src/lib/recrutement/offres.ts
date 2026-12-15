@@ -2,7 +2,7 @@
  * Offres d'emploi (RG-REC-01 à 08). Lecture selon le rôle (liste blanche) ; écritures réservées au RH_ADMIN actif en vue RH.
  * Ordre : session, rôle relu en base, vue, droit (RH), validation de forme, puis seulement la base (fonctions rec_*).
  */
-import { dedoublonnerPostes } from "./postes-regles";
+import { clePoste, dedoublonnerPostes } from "./postes-regles";
 import { nettoyerQuestions } from "./questions-offre";
 import { estActifLe } from "@/lib/absences/valideur";
 import { conflitReaffectation } from "./interne";
@@ -327,7 +327,24 @@ export async function postesDeReference(ctx: CtxRec): Promise<string[]> {
   const o = await admin().from("offres_emploi").select("intitule").limit(2000);
   if (o.error) throw new Error("postes");
   for (const x of o.data ?? []) if (typeof x.intitule === "string" && x.intitule) s.add(x.intitule);
+  // Postes ajoutés à la main par la RH (lecture tolérante tant que la migration 56 n'est pas appliquée)
+  const ajoutes = await admin().from("postes_reference").select("intitule").limit(2000);
+  if (!ajoutes.error) for (const x of ajoutes.data ?? []) if (typeof x.intitule === "string" && x.intitule) s.add(x.intitule);
   return dedoublonnerPostes([...s]);
+}
+
+/** Ajoute un poste de référence (RH, vue RH). Le poste existe déjà (même nom à la casse et aux accents près) : on le renvoie sans doublon. */
+export async function ajouterPosteReference(ctx: CtxRec, brut: unknown): Promise<{ statut: "ok"; intitule: string; postes: string[] } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
+  const intitule = typeof brut === "string" ? brut.replace(/\s+/g, " ").trim() : "";
+  if (intitule.length < 2 || intitule.length > 120) return echec("REC_VALIDATION", { champs: { posteReference: "Saisis un intitulé de 2 à 120 caractères." } });
+  const existants = await postesDeReference(ctx);
+  const deja = existants.find((p) => clePoste(p) === clePoste(intitule));
+  if (!deja) {
+    const r = await admin().from("postes_reference").insert({ intitule, cree_par: ctx.moi.id });
+    if (r.error && r.error.code !== "23505") return echec("REC_ERREUR");
+  }
+  return { statut: "ok", intitule: deja ?? intitule, postes: await postesDeReference(ctx) };
 }
 
 export interface PreRemplissage {

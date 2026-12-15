@@ -11,7 +11,7 @@ import { admin } from "./contexte";
 export interface PieceJointe { nom: string; type: string; contenu: string; base64?: boolean }
 export interface Courriel { destinataire: string; objet: string; corps: string; pieceJointe?: PieceJointe }
 /** Rattachement du courriel en mode démonstration : dossier d'arrivée (D-265) ou candidature (RG-REC-126). */
-export type CibleCourriel = string | { candidatureId: string };
+export type CibleCourriel = string | { candidatureId: string } | { departId: number };
 export type ModeEnvoi = "reel" | "demo";
 export const modeEnvoi = (): ModeEnvoi => (process.env.COURRIEL_API_CLE && process.env.COURRIEL_EXPEDITEUR ? "reel" : "demo");
 
@@ -33,7 +33,7 @@ export async function envoyerCourriels(cible: CibleCourriel, liste: Courriel[]):
       return true;
     }
     for (const c of liste) {
-      const rattachement = typeof cible === "string" ? { onboarding_id: cible } : { candidature_id: cible.candidatureId };
+      const rattachement = typeof cible === "string" ? { onboarding_id: cible } : "departId" in cible ? { depart_id: cible.departId } : { candidature_id: cible.candidatureId };
       const { error } = await admin().from("courriels_demo").insert({ ...rattachement, destinataire: c.destinataire, objet: c.objet, corps: c.corps, piece_jointe_nom: c.pieceJointe?.nom ?? null, piece_jointe: c.pieceJointe?.contenu ?? null });
       if (error) return false;
     }

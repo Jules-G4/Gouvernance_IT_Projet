@@ -327,7 +327,7 @@ export default function FiltresRecherche(p: PropsFiltres) {
         {!etroit && p.boutonsSupplementaires}
         {tris.length > 1 && (
           <div className={s.tri}>
-            <Selecteur id={`${idBase}-tri`} libelle={L.ordre} value={etat.tri} onChange={(e) => maj({ tri: e.target.value })} largeur="auto">
+            <Selecteur ordreFixe id={`${idBase}-tri`} libelle={L.ordre} value={etat.tri} onChange={(e) => maj({ tri: e.target.value })} largeur="auto">
               {tris.map((t) => <option key={t.valeur} value={t.valeur}>{t.libelle}</option>)}
             </Selecteur>
           </div>
