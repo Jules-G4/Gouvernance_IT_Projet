@@ -1301,3 +1301,67 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 - **Pour ux-ui** : afficher l'unité et le sens (« à réduire ») sur les cartes d'objectifs ; jalons lisibles.
 - **Pour qa-e2e** : 1013 (mode chiffre 99 % et étapes IT) ; 1048 (modèle Ventes et notes inchangées) ; un objectif « réduire » (COMPTA, délai de clôture) affiche un % calculé avec le départ.
 - **Décision à consigner (proposée)** : D-472, Q-ENT-16a et 16b.
+
+---
+
+## E-05 (suite) — Réponse au créneau : accepter, refuser, reprogrammer (15/12/2026)
+
+> Demande d'Éloïse SCHMIT (15/12/2026) : « mettre en place le système de créneau pour l'entretien avec l'option accepté etc. ». **Le CDC §8 ne prévoit aucune planification** : tout ce qui suit est un **ajout de l'équipe** (E-05, D-452), donc une nouvelle règle métier à valider. L'existant (RG-ENT-62) permet déjà de « choisir » un créneau ; il manque **le refus**, les **statuts lisibles** et **l'alerte de l'évaluateur**. Agenda Google (OAuth) : toujours mis de côté, non relancé ; le fichier `.ics` reste la seule sortie.
+
+### Q-ENT-17a — Que peut répondre la personne évaluée ?
+**Source** : RG-ENT-62 ; demande du 15/12/2026. **Question** : en plus de choisir un créneau, peut-elle refuser ?
+- **A (recommandée)** : trois réponses : **Accepter** un des créneaux proposés (= choisir, RG-ENT-62) ; **Aucun ne me convient**, avec un motif **facultatif de 200 caractères** (« En congé du 4 au 8 janvier ») ; rien d'autre (pas de contre-proposition de date).
+- **B** : A + la personne évaluée **propose elle-même 1 à 3 dates** que l'évaluateur peut accepter : plus riche, mais deux sens de proposition, règles de conflit et écran plus lourd.
+- **C** : accepter seulement (existant) : aucun refus possible, l'évaluateur ignore pourquoi rien ne bouge.
+**Argumentation** : A couvre le besoin « accepté / refusé » sans négociation à double sens ; B ressemble à un outil d'agenda, hors périmètre RH (CDC §8) ; C laisse l'évaluateur sans retour. **Critère (A)** : **étant donné** 1042 avec deux créneaux proposés par 1046, **quand** il clique « Aucun ne me convient » avec le motif « En congé du 4 au 8 janvier », **alors** l'entretien reste non planifié, les deux créneaux passent « Refusé » et 1046 voit le motif.
+
+### Q-ENT-17b — Quels statuts affiche-t-on, et qui les voit ?
+**Question** : vocabulaire de la planification.
+- **A (recommandée)** : **cinq statuts** de planification (distincts du statut de l'entretien) : « À proposer » (aucun créneau) · « Proposé » (en attente de réponse) · « Planifié » (créneau accepté) · « Refusé » (aucun ne convient : à reproposer) · « Reprogrammé » (nouvelle proposition après un accord). Qui voit quoi : l'évaluateur voit statut, dates et **motif** ; la personne évaluée voit statut et dates ; la **RH voit le statut et la date seulement, jamais le motif** ; le manager de la ligne ne voit rien (comme RG-ENT-62).
+- **B** : trois statuts seulement (Proposé / Planifié / Refusé), sans « À proposer » ni « Reprogrammé » : plus simple mais « Reprogrammé » sert l'historique.
+**Argumentation** : « Reprogrammé » ne coûte qu'un libellé et rend lisible le suivi RH. **Critère (A)** : **étant donné** 1091 (RH), **quand** elle ouvre le suivi de la campagne annuelle 2027, **alors** elle lit « Refusé » pour 1042 mais aucun motif ; **étant donné** 1046, **alors** il lit le motif.
+
+### Q-ENT-17c — Que se passe-t-il après un refus ou un accord ?
+**Question** : suites du refus et de l'accord.
+- **A (recommandée)** : après un **refus**, les créneaux proposés sont conservés comme « Refusé » (historique) ; l'évaluateur **repropose** (1 à 5 créneaux) autant de fois nécessaire, **sans limite** et **sans relance automatique** ; après un **accord**, seul l'évaluateur peut **reprogrammer** (nouvelle proposition, l'accord précédent est annulé et la personne évaluée est prévenue par la carte d'action) ; la personne évaluée peut **changer d'avis** (choisir un autre créneau proposé) tant que l'entretien est en brouillon ou en cours ; entretien soumis ou signé : tout est figé.
+- **B** : **limite de 3 refus** puis blocage « à voir avec la RH » : protège l'évaluateur mais crée un cas à traiter à la main.
+- **C** : un refus supprime les créneaux (comme RG-ENT-62 qui remplace) : aucun historique, motif perdu.
+**Argumentation** : A est la plus simple et garde la trace utile en soutenance (historique des échanges) ; B ajoute une règle inventée. **Critère (A)** : **étant donné** 1042 qui a refusé le 05/01/2027 puis 1046 qui propose le 12/01/2027 à 14 h, **quand** 1042 accepte, **alors** l'entretien est « Planifié » le 12/01/2027 à 14 h et l'ancien refus reste visible dans l'historique.
+
+### Q-ENT-17d — Alertes dès la connexion
+**Question** : où signale-t-on la réponse attendue ?
+- **A (recommandée)** : **aucune notification externe** ; trois signaux dans l'existant : **carte d'action** « Choisis ton créneau » côté personne évaluée (RG-ENT-63) ; **carte** « Créneau refusé : propose d'autres dates » côté évaluateur et pastille sur sa ligne de « Mon équipe » ; colonne « Planification » (statut seulement) dans le suivi de campagne de la RH. Les rappels du CDC §8.1 sont des **indications**, pas des e-mails.
+- **B** : A + **e-mail** à chaque proposition ou refus : utile, mais l'envoi d'e-mails n'existe pas dans l'application et ajoute un traitement de données.
+**Argumentation** : CDC §11 recommande des alertes visibles à la connexion, pas des e-mails ; A tient dans l'existant. **Critère (A)** : **étant donné** 1046 après le refus de 1042, **quand** il se connecte, **alors** la carte « Créneau refusé » s'affiche sur son accueil.
+
+### Q-ENT-17e — Périmètre : quels entretiens ?
+**Question** : la planification vaut pour quels types ?
+- **A (recommandée)** : **tous** les types de campagne (annuel, mi-année, parcours professionnel), car le panneau de l'entretien est commun ; **pas d'écran nouveau** : tout reste dans le bloc « Date de l'entretien » du panneau (fusion avec l'existant, product-owner).
+- **B** : annuel seulement.
+**Argumentation** : même parcours, même code, aucun coût de plus ; B ferait des cas particuliers.
+
+### RG-ENT-71 — Réponse au créneau : accepter, refuser, reprogrammer
+**Statut** : Proposée
+**Validation** : non validée (questions Q-ENT-17a à 17e)
+**Source** : demande d'Éloïse SCHMIT du 15/12/2026 ; RG-ENT-62, RG-ENT-63 ; **ajout de l'équipe, non prévu par le CDC §8**
+**Règle** : sous les réserves de Q-ENT-17a à 17e (recommandation A) : la personne évaluée répond aux créneaux proposés par **Accepter** un créneau (l'entretien est « Planifié ») ou **Aucun ne me convient** (motif facultatif, 200 caractères au plus, visible de l'évaluateur seulement) ; les créneaux refusés sont conservés avec leur statut ; l'évaluateur repropose sans limite ni relance automatique ; seul l'évaluateur reprogramme un créneau accepté ; la RH lit le statut et la date seulement ; tout est figé dès que l'entretien est soumis ou signé ; l'invitation `.ics` ne contient aucun contenu d'évaluation ni le motif.
+**Rôles concernés** : MANAGER (évaluateur : propose, reprogramme, lit le motif), COLLABORATEUR (évalué : accepte ou refuse), RH_ADMIN (lecture du statut et de la date).
+**Cas limites** :
+- Motif de 201 caractères → refus avec message ; motif vide → accepté (facultatif).
+- Refus sur un entretien soumis ou signé → refusé (figé).
+- Un seul créneau proposé et refusé → l'entretien reste non planifié, l'évaluateur est alerté.
+- 1091 (RH) ou 1002 (manager hors évaluation) tente de répondre à la place de 1042 → refus neutre, tracé.
+**Critères d'acceptation** :
+- **Étant donné** 1046 évaluateur de 1042 avec les créneaux 05/01/2027 à 10 h et 06/01/2027 à 15 h, **quand** 1042 accepte celui du 06/01/2027, **alors** l'entretien est « Planifié » le 06/01/2027 à 15 h et l'autre créneau n'est plus proposé.
+- **Étant donné** les mêmes créneaux, **quand** 1042 clique « Aucun ne me convient » avec « En congé du 4 au 8 janvier », **alors** le statut est « Refusé », 1046 lit le motif et 1091 ne le lit pas.
+- **Étant donné** un entretien signé, **quand** 1042 appelle l'action d'acceptation, **alors** refus neutre et aucun changement.
+**Simplification assumée** : pas de contre-proposition par la personne évaluée, pas d'e-mail, pas d'agenda tiers (OAuth Google mis de côté).
+
+### Compte rendu rh-metier
+- **Règle créée** : RG-ENT-71 (Proposée). **Questions à trancher** : Q-ENT-17a à 17e (recommandation : A, A, A, A, A). RG-ENT-62 inchangée.
+- **CDC** : la planification n'existe pas au §8 ; ajout de l'équipe à consigner (écart d'extension, pas de contradiction).
+- **Simplifications** : pas de contre-proposition, pas d'e-mail, pas d'agenda tiers.
+- **Pour rgpd-securite** : le motif est une donnée libre (200 caractères) : visible de l'évaluateur seulement, pas de RH, pas de `.ics`, journalisé en volume seulement ; RLS sur la nouvelle colonne.
+- **Pour ux-ui** : bloc « Date de l'entretien » existant (boutons « Accepter ce créneau » / « Aucun ne me convient ») ; badges Proposé · Planifié · Refusé · Reprogrammé ; cartes d'action des deux côtés ; pas de nouvel écran.
+- **Pour qa-e2e** : accord, refus avec et sans motif, motif de 201 caractères, refus sur entretien signé, appel direct par 1091 et 1002, lecture du motif par la RH.
+- **Décision à consigner (proposée)** : D-473, Q-ENT-17a à 17e.
