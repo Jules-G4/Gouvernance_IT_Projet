@@ -4991,7 +4991,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : « Mail : j’ai créér une boite mail Jules, il faudrait que les mails soient directement envoyés seul, personnalisé (prenom nom, motif/convocation etc) pour chaque etape. Comme ça on supprime la catégories “Message” et on met juste un bouton “Envoyer le mail” puis “mail déjà envoyé” et forcement action en masse pour envoyer les mails d’un coup sur plusieurs offres/ plusieurzs candidature dans une offre. »
 
-**Résultat brut** : branch feature/send_candidate_emails_in_bulk : D-475, RG-REC-153, migration 20261215000055 (table mails_candidat_envoyes, non appliquée), envoi en un clic avec verrou anti double envoi, onglet « Mails » pour l'envoi en masse, tests Vitest (mails-masse-d437). develop ne compile pas (merge de la PR 451 dans src/lib/assistant) : 59 tests Jules en échec, hors périmètre.
+**Résultat brut** : branch feature/send_candidate_emails_in_bulk : D-475, RG-REC-153, migration 20261215000057 (table mails_candidat_envoyes, non appliquée), envoi en un clic avec verrou anti double envoi, onglet « Mails » pour l'envoi en masse, tests Vitest (mails-masse-d437). develop ne compile pas (merge de la PR 451 dans src/lib/assistant) : 59 tests Jules en échec, hors périmètre.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 
