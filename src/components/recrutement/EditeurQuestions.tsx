@@ -25,7 +25,7 @@ export default function EditeurQuestions({ questions, onChange, erreur, sansRepo
       {questions.map((q, i) => (
         <div key={i} className={s.pile}>
           <Champ id={`question-${i}`} libelle={`Question ${i + 1}`} value={q.libelle} maxLength={200} onChange={(e) => maj(i, { libelle: e.target.value })} />
-          <Selecteur id={`question-genre-${i}`} libelle="Type de réponse" value={q.genre} onChange={(e) => changerGenre(i, e.target.value as GenreQuestion)}>
+          <Selecteur ordreFixe id={`question-genre-${i}`} libelle="Type de réponse" value={q.genre} onChange={(e) => changerGenre(i, e.target.value as GenreQuestion)}>
             <option value="texte">Réponse libre</option>
             <option value="choix">Choix unique : une seule réponse</option>
             <option value="choix_multiple">Choix multiples : plusieurs réponses possibles</option>
