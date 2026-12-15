@@ -21,6 +21,7 @@ const STATUT = { planifie: "Planifié", realise: "Réalisé", annule: "Annulé" 
 export default function PlanificationEntretien({ fiche, modifiable, recharger, grille, onGrille, peutAnnuler }: { fiche: FicheVue; modifiable: boolean; /** D-226 : annuler un entretien planifié reste possible quand la candidature est refusée. */ peutAnnuler?: boolean; recharger: () => Promise<void>; /** Entretien dont la grille est ouverte (la grille s'affiche à côté de la fiche, gérée par le panneau). */ grille: string | null; onGrille: (id: string | null) => void }) {
   const [ouvert, setOuvert] = useState(false);
   const [annuler, setAnnuler] = useState<string | null>(null);
+  const rendezVous = fiche.entretiens.find((e) => e.id === annuler);
   const [message, setMessage] = useState<string | null>(null);
 
   async function statut(id: string, st: "realise" | "annule") {
@@ -66,9 +67,11 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
       {message && <Banniere statut="erreur"><p>{message}</p></Banniere>}
       {!modifiable && <p className="legende">Tu ne peux plus planifier d'entretien : la candidature est « {fiche.colonne} ».</p>}
       {ouvert && <FormulaireEntretien carteId={fiche.id} onFermer={() => setOuvert(false)} onFait={async () => { setOuvert(false); await recharger(); }} />}
-      {annuler && (
-        <FenetreConfirmation titre="Annuler cet entretien ?" libelleConfirmer="Annuler l'entretien" libelleAnnuler="Ne pas annuler" danger onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
-          <p>Il disparaîtra du calendrier. Les interlocuteurs ne sont pas prévenus par l'application.</p>
+      {annuler && rendezVous && (
+        <FenetreConfirmation titre="Annuler cet entretien ?" libelleConfirmer="Annuler l'entretien" libelleAnnuler="Garder l’entretien" danger onAnnuler={() => setAnnuler(null)} onConfirmer={async () => { const id = annuler; setAnnuler(null); await statut(id, "annule"); }}>
+          <p><strong>{fiche.prenom} {fiche.nom}</strong> · {rendezVous.type}</p>
+          <p>{dateHeure(rendezVous.debut)} · {rendezVous.dureeMinutes} min</p>
+          <p>Ce rendez-vous disparaîtra du calendrier. Pense à prévenir les participants, aucun message automatique ne sera envoyé.</p>
         </FenetreConfirmation>
       )}
     </section>
@@ -134,7 +137,7 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial, dejaPa
         </Selecteur>
         <div className={s.grille2}>
           <Champ id="e-date" type="date" libelle="Date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} erreur={erreurs.date} />
-          <Champ id="e-heure" type="time" libelle="Heure de début" value={v.heure} onChange={(e) => setV({ ...v, heure: e.target.value })} />
+          <Champ id="e-heure" type="time" libelle="Heure de début (Paris)" erreur={erreurs.heure} value={v.heure} onChange={(e) => setV({ ...v, heure: e.target.value })} />
         </div>
         {v.type === "Visio" && <Champ id="e-visio" libelle="Lien de visio (facultatif)" value={v.visio} onChange={(e) => setV({ ...v, visio: e.target.value })} placeholder="https://" aide="Commence par https://. Le lien est visible du service RH et du manager de l'offre." />}
         <Selecteur id="e-duree" libelle="Durée" value={v.duree} onChange={(e) => setV({ ...v, duree: e.target.value })} erreur={erreurs.duree}>
