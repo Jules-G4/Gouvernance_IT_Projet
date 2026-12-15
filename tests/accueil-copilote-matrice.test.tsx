@@ -25,28 +25,22 @@ const h = (vue: "collaborateur" | "manager" | "rh", carte: CarteFaire | null) =>
 );
 
 describe.each(["collaborateur", "manager", "rh"] as const)("Accueil copilote, vue %s", (vue) => {
-  it("rien à faire : « Tout est à jour », phrase d'humour, carte « Tout est à jour. », Jules bravo, bloc d'aide conservé", () => {
+  it("rien à faire : phrase d'humour de Jules, Jules bravo, bloc d'aide conservé ; le bloc « À faire » n'est plus affiché", () => {
     const x = h(vue, ETATS.rien);
-    expect(x).toContain("Tout est à jour");
-    expect(VARIANTES.toutFait.some((p) => x.includes(p.replace(/'/g, "&#x27;")))).toBe(true);
+    expect(vue === "rh" ? x.includes("Tes tâches sont à jour.") : VARIANTES.toutFait.some((p) => x.includes(p.replace(/'/g, "&#x27;")))).toBe(true); // PR 427 : intro propre à la vue RH
     expect(x).toContain("saute de joie");
     expect(x).toContain('aria-labelledby="titre-aide"');
+    expect(x).not.toContain("titre-faire-maintenant");
+    expect(x).not.toContain("Tout réafficher");
   });
-  it("2 actions puis plus de 3 : l'état annonce le vrai total, les 5 premières actions sont gardées par groupe (accueil v2, D-102) et la carte dit « et 2 autres », pas de pose stressée", () => {
-    expect(h(vue, ETATS.deux)).toContain("2 tâches t&#x27;attendent");
-    const x = h(vue, ETATS.sept);
-    expect(x).toContain("7 tâches t&#x27;attendent");
-    expect((x.match(/>Ligne \d\./g) ?? []).length).toBe(5); // le texte de la ligne (la case « C'est fait » le reprend dans son libellé accessible)
-    expect(x).toContain("2 autres");
-    expect(x).toContain("fait coucou");
-    expect(x).not.toContain("Tout est à jour");
-  });
-  it("source en panne : message honnête et lien « Réessayer », jamais « Tout est à jour », les autres blocs s'affichent", () => {
-    const x = h(vue, ETATS.panne);
-    expect(x).toContain("Je n&#x27;arrive pas à tout lire pour l&#x27;instant.");
-    expect(x).toContain("Réessayer");
-    expect(x).not.toContain("Tout est à jour");
-    expect(x).toContain('aria-labelledby="titre-aide"');
+  it("des tâches (2, 7) ou une panne : aucun bloc « À faire » sur l'accueil, Jules fait coucou, jamais de pose stressée ; les autres blocs s'affichent", () => {
+    for (const c of [ETATS.deux, ETATS.sept, ETATS.panne]) {
+      const x = h(vue, c);
+      expect(x).not.toContain("titre-faire-maintenant");
+      expect(x).not.toMatch(/Masquer|Tout réafficher|Reporter|t&#x27;attend/);
+      expect(x).toContain('aria-labelledby="titre-aide"');
+    }
+    expect(h(vue, ETATS.sept)).toContain("fait coucou");
   });
   it("jamais de santé, de 9-box ni de potentiel dans l'accueil, quel que soit l'état", () => {
     for (const c of [...Object.values(ETATS), null]) expect(h(vue, c)).not.toMatch(/maladie|9-box|potentiel/i);

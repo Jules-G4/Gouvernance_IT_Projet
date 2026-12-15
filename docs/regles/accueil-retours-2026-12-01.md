@@ -173,10 +173,10 @@ Découpage décidé : **lot 1 = tâches de l'accueil** (ce document) ; lot 2 = t
 
 - **RG-SUG-02 (amendée, D-173)** : les offres suggérées excluent celles que la personne ne peut pas postuler : elle en est le manager recruteur, le manager de l'offre est dans sa ligne hiérarchique (RG-INT-03), ou l'offre est clôturée.
 
-### RG-GTA-187 — Bandeau « Événements » de l'accueil (D-429)
+### RG-GTA-187 — Bandeau « Entretien prévu » de l'accueil (D-429, D-440)
 **Statut** : Validée (Elsa PAYAN, 14/12/2026)
 **Règle** :
-1. Vue RH et vue manager : encart « Événements » = entretiens de recrutement **planifiés** d'aujourd'hui à + 6 jours, triés par date puis heure, en stories : heure, jour (« Aujourd'hui » ou « mar. 15/12 »), candidat, poste ; un clic ouvre le calendrier du jour. Aucun encart s'il n'y en a pas. Collaborateur : jamais.
+1. Vue RH et vue manager : encart « Entretien prévu » (ex-« Événements », D-440) = entretiens de recrutement **planifiés** d'aujourd'hui à + 6 jours, triés par date puis heure, en stories : heure, jour (« Aujourd'hui » ou « mar. 15/12 »), candidat, poste ; un clic ouvre la fiche du candidat sur la grille d'évaluation de l'entretien (D-440). Aucun encart s'il n'y en a pas. Collaborateur : jamais.
 2. Périmètre = celui de la lecture serveur existante (RH : ses offres de tâches, D-214 ; manager : les offres qui lui sont rattachées) : un manager ne voit jamais les entretiens d'une autre offre.
 3. Ces entretiens ne sont plus une ligne de « À faire » (RG-GTA-151 point 5 remplacé, y compris « aucun nom » : le nom est affiché, comme dans le calendrier). Les grilles à finaliser (RG-REC-138) restent dans « À faire ».
 

@@ -32,8 +32,9 @@ describe("Calendrier de « Mes absences »", () => {
   it("est placé juste après le bloc des soldes, avant la section « Brouillons » ; l'historique 12 mois (CDC §5.3) revient en section repliée sous les brouillons (RG-GTA-188, D-436)", () => {
     const h = page();
     const i = h.indexOf('id="calendrier"');
-    expect(i).toBeGreaterThan(h.indexOf("Mes soldes"));
-    expect(i).toBeLessThan(h.indexOf('id="brouillons"'));
+    // RG-GTA-196 : « Mes soldes » est rangé dans la colonne de droite du calendrier (même section), avant les brouillons
+    expect(h.indexOf("Mes soldes")).toBeGreaterThan(i);
+    expect(h.indexOf("Mes soldes")).toBeLessThan(h.indexOf('id="brouillons"'));
     expect(h.indexOf('id="historique"')).toBeGreaterThan(h.indexOf('id="brouillons"'));
     expect(h).toContain("Historique (12 derniers mois)");
   });
@@ -49,13 +50,15 @@ describe("Calendrier de « Mes absences »", () => {
     const cal = h.slice(h.indexOf('id="calendrier"'), h.indexOf('id="a-venir"'));
     expect(cal).toMatch(/lundi 21 décembre 2026[^"]*absence validée/i);
     expect(cal).toMatch(/lundi 28 décembre 2026[^"]*en attente/i);
-    for (const mot of ["Absence validée", "En attente", "Brouillon", "Aujourd&#x27;hui", "Férié", "Indisponible"]) expect(cal).toContain(mot);
+    for (const mot of ["Absence validée", "En attente", "Brouillon"]) expect(cal).toContain(mot);
+    // RG-GTA-196 : la légende « Aujourd'hui / Période choisie / Férié / Indisponible » et sa phrase sont supprimées
+    for (const mot of ["Période choisie", "Légende :", "Indisponible"]) expect(cal).not.toContain(mot);
     expect(cal).toContain(">validée<");
     expect(cal).toContain(">attente<");
   });
   it("ne montre aucun type d'absence (Maladie, CP, RTT) dans le calendrier, et une absence refusée ne bloque aucun jour", () => {
     const h = page();
-    const cal = h.slice(h.indexOf('id="calendrier"'), h.indexOf('id="a-venir"'));
+    const cal = h.slice(h.indexOf('id="calendrier"'), h.indexOf('id="solde"'));
     expect(cal).not.toMatch(/Maladie|Congés payés|RTT/);
     expect(cal).not.toMatch(/lundi 2 novembre 2026[^"]*(validée|attente|brouillon)/i);
   });

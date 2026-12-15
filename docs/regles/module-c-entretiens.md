@@ -1163,7 +1163,7 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 
 ### RG-ENT-68 — Pistes orientées par l'écart de compétences (Q-ENT-12)
 **Statut** : Proposée
-**Validation** : non validée (D-459, Q-ENT-12 option A+ ; D-461)
+**Validation** : non validée (D-459, Q-ENT-12 option A+ ; D-464)
 **Source** : prolonge RG-ENT-55 (Validée, inchangée) ; art. L6315-1 (parcours professionnel).
 **Règle** : quand la personne évaluée a choisi un **poste visé** et un souhait « évoluer dans mon métier », « changer de métier », « prendre des responsabilités managériales » ou « rester et monter en compétences », le serveur calcule l'**écart** = compétences du poste visé (union des compétences des titulaires du poste et des offres de même intitulé) que la personne n'a pas dans sa fiche, sans casse ni accents. S'il y a un écart, les pistes **tutorat, mission transverse et formation interne** passent en tête, chacune avec le « pourquoi » : « Il te manque pour le poste visé : A, B, C » (3 compétences au plus). Le total reste de 4 pistes au plus. **Aucune fausse formation** : « formation interne » reste « à définir avec la RH ». Seuls des intitulés de compétence sont transmis, jamais de note ni de donnée d'une autre personne.
 **Rôles concernés** : COLLABORATEUR (évalué), MANAGER (évaluateur) ; la RH en lecture voit les pistes sans l'écart.

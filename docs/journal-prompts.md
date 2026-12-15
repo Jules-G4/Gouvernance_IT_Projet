@@ -5362,7 +5362,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : « oui vas-y commence par les pistes repliées » · « vas-y avec l'auto-évaluation » · « vas-y avec la phrase d'aide du type de campagne » · « ceux la [parcours / mi-année] … tu a creer les formulaires pour » · « on attaque ça » · « ok très bien » · « oui le libéllé a changer prends le en compte et relance » · « arrete de me demander les questions au prof je te le demanderai moi on essaye de boucler un max de choses aujourd'hui » · « n'écrase jamais ce qu'on font les filles »
 
-**Résultat brut** : Pistes repliées (cba3ad4, D-459) ; auto-évaluation par compétence (cd37717, RG-ENT-67, D-460, migration 190 appliquée en prod) ; phrase d'aide du type de campagne (2b1b935) ; pistes selon l'écart de compétences (cb06a7f, RG-ENT-68, D-461) ; 2 tests de menu alignés sur le nouveau libellé (2b9c551). Vérification du diff avec main : aucun fichier des autres modules modifié hors exceptions minimales signalées. 8 tests d'accueil en échec déjà présents sur main, non corrigés.
+**Résultat brut** : Pistes repliées (cba3ad4, D-459) ; auto-évaluation par compétence (cd37717, RG-ENT-67, D-460, migration 190 appliquée en prod) ; phrase d'aide du type de campagne (2b1b935) ; pistes selon l'écart de compétences (cb06a7f, RG-ENT-68, D-464) ; 2 tests de menu alignés sur le nouveau libellé (2b9c551). Vérification du diff avec main : aucun fichier des autres modules modifié hors exceptions minimales signalées. 8 tests d'accueil en échec déjà présents sur main, non corrigés.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 
@@ -5453,6 +5453,61 @@ _À compléter par l'équipe_
 **Prompt initial** : « on fait la distinction de ça ? » (capture) · « Oui, puis là, je suis en train de réviser un cours de compétences et piège, c'est une des parties du cours et je me suis fait la réflexion, est-ce qu'on le distingue bien même dans l'intérieur dans ce qu'on propose dans l'entretien et dans l'entretien annuel? Et nous, on fait les 3, on est d'accord? Et on a bien avancé sur les 3? » · « D'accord, que parcours professionnel, c'est là est-ce que c'est de nous dire dans ce qu'on a mis en place, en fait, de nos 40 conversations depuis le début? Exemple, quand je parle de possibilité de, d'évolution, de formation, enfin exactement tout ce qu'on a parlé avant, c'est dans le parcours pro. C'est ça, ce que je me dis qu'on a peut-être fait de la merde, parce qu'on a mis beaucoup de trucs dans l'annuel, mais en fait, j'ai zappé qu'il y a ces 3 distinctions et dans l'annuel, c'est objectif, tu vois ce que je veux dire? C'est performance. Est-ce qu'on ferait pas un hors sujet? » · « Ah, c'est dans le cahier des charges officiel du cours, enfin du prof, donc on est obligé de le faire comme ça en fait. Ok, bah, écoute, si c'est comme ça. Non, mais c'était dans ma tête dans un souci de cohérence. Bah, ça sert à rien de refaire 2 fois la même chose, hein. Non? »
 
 **Résultat brut** : Échange de cadrage sur les trois types d'entretien du CDC §8 (annuel, parcours professionnel, mi-année) ; aucun commit lié à cet échange.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 113 : GTA, quatrième vague de retours de Marie-Lou et récapitulatif de la réglementation
+
+**Date, auteur et outil** : 14/12/2026 · Marie-Lou SIMON (retours GTA transmis par Elsa PAYAN, auteur précisé par Elsa le 15/12/2026) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Retirer un texte d'aide du choix des motifs, éviter le changement de page pour « Autre motif » et tenir un récapitulatif unique de la réglementation GTA.
+
+**Prompt initial** : « nouveauté demandé par marie lou : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.v5myzi6jmfxx »
+
+**Résultat brut** : branch feature/fix_other_reason_panel_and_gta_regulation_summary (PR 425, release PR 426) : D-437, RG-GTA-195, panneau de demande avec « Autre motif » déplié, absences posées transmises au calendrier du formulaire complet, docs/reglementation-gta.md et PDF, règle ajoutée à CLAUDE.md §11 ; npm test (3782) et lint verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 114 : Déployer avec la release la branche de navigation ajoutée par ChatGPT
+
+**Date, auteur et outil** : 14/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Merger et mettre en ligne la branche ux/navigation-globale, produite avec ChatGPT, en même temps que le lot GTA.
+
+**Prompt initial** : « ChatGPT à rajouter des modifs (branche) tu pouras les deploy en même temps que ce que tu fais pour marie Lou ? » · « merge dans tous les cas »
+
+**Résultat brut** : PR 424 (navigation par groupes pour le RH, menu mobile aligné, gestion du focus clavier) sortie de draft et mergée vers develop sans conflit, tests et lint verts après merge avec le lot GTA, puis release PR 426. Point signalé : le menu mobile du RH dépasse 5 entrées (D-090).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 115 : GTA, cinquième vague de retours de Marie-Lou (Mes absences en un seul écran)
+
+**Date, auteur et outil** : 15/12/2026 · Marie-Lou SIMON (retours GTA transmis par Elsa PAYAN, auteur confirmé par Elsa) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Appliquer les nouvelles lignes de l'onglet GTA du 15/12/2026 : demande d'absence dans le panneau de droite, soldes fusionnés, légende supprimée.
+
+**Prompt initial** : « voici pour la suite de la GTA : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.q6kuy1o7havw »
+
+**Résultat brut** : branch feature/merge_absence_request_into_side_panel : D-462, RG-GTA-196, colonne de droite (soldes puis panneau), bouton d'en-tête qui ouvre le panneau, bouton Fermer, arrêt maladie déclaré dans le panneau (jour passé inclus), légende supprimée (marques des absences posées conservées), « jours ouvrés » retiré. 3783 tests Vitest verts, lint vert. Onglet identique à celui de « Suivi - 15/12/2026 GTA 2 ».
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

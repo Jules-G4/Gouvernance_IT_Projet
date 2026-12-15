@@ -38,7 +38,7 @@ describe("D-205 : vue RH des offres", () => {
     expect(toutes).toContain("Ouvrir le tableau");
   });
   it("barre de filtres (D-258) : bouton « Filtres (1) » replié, menus non affichés au départ, recherche libre ; Publiée choisie au départ", () => {
-    for (const t of ["Filtres (1)", "Rechercher une offre, un manager ou un RH, par ex. : Pa", "Retirer le filtre Publiée"]) expect(h, t).toContain(t);
+    for (const t of ["Filtres (1)", "Offre, manager ou RH", "Retirer le filtre Publiée"]) expect(h, t).toContain(t);
     for (const t of ["Statut (1)", "Contrat"]) expect(h, t).not.toContain(t);
   });
   it("une offre en brouillon est masquée au départ (filtre Publiée) mais comptée dans le total", () => {
