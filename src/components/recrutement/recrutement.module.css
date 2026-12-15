@@ -634,8 +634,11 @@ form.barreFiltresOffres > ul button { min-height: var(--jules-cible-tactile); ma
 .carteEtape { position: relative; border-top: 1px solid var(--jules-bordure-douce); padding-top: var(--jules-esp-1); }
 .carteEtape .carteDeplacer { margin: 0 0 0 auto; }
 .carteCompetences { flex-wrap: wrap; font-weight: 600; }
+.carteCompetences .notifMatch { padding-inline: var(--jules-esp-1); gap: var(--jules-esp-1); }
+.carteCompetences .notifMatch::before { width: 6px; height: 6px; }
+.carteEtape .etapeAttention { border-radius: var(--jules-radius-champ); padding-block: var(--jules-esp-1); }
 .carteEtape .meta, .carteEtape .etapeAttention, .carte .carteOrigine { font-size: var(--jules-t-sm); line-height: 1.4; }
 .carte .carteOrigine { color: var(--jules-texte-2); }
 .cartes .carte > button, .cartes .menuDeplacer button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; padding-inline: var(--jules-esp-2); }
-.cartes .carte > button { border-top: 1px solid var(--jules-bordure-douce); }
+.cartes .carte > button { min-height: var(--jules-cible-tactile); }
 .carteEtape .menuDeplacer { top: 100%; right: 0; min-width: 0; width: 100%; max-width: none; padding: var(--jules-esp-1); }
