@@ -180,7 +180,8 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
           )}
           {rh && <Bouton onClick={() => routeur.push("/recrutement/offres/nouvelle")}>Nouvelle offre</Bouton>}
           {/* D-253 : une seule action principale ; D-160 : accès direct au site carrière public (nouvel onglet : c'est le site vu par les candidats) */}
-          {rh && <MenuActions entrees={[{ libelle: "Modèles de grille", href: "/recrutement/modeles-grille" }, { libelle: "Voir le site carrière (public)", href: "/carrieres", externe: true }]} />}
+          {rh && <LienBouton href="/recrutement/modeles-grille" variante="secondaire">Modèles de grille</LienBouton>}
+          {rh && <MenuActions entrees={[{ libelle: "Voir le site carrière (public)", href: "/carrieres", externe: true }]} />}
           {vueCollaborateur && <LienBouton href="/recrutement/mes-candidatures" variante="secondaire">Mes candidatures</LienBouton>}
       </>} />
       {toast && <Toast type={toast.type} onFermer={() => setToast(null)}>{toast.texte}</Toast>}
