@@ -89,8 +89,8 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
     if (!navigation) return;
     const touche = (e: KeyboardEvent) => {
       const cible = e.target as HTMLElement | null;
-      if (e.altKey || e.ctrlKey || e.metaKey || planifier || grille !== null || rectification) return;
-      if (cible && (cible.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(cible.tagName))) return;
+      if (e.defaultPrevented || e.repeat || e.isComposing || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || planifier || grille !== null || rectification) return;
+      if (cible && (cible.isContentEditable || cible.closest('input, textarea, select, [role="tablist"], [role="menu"], [role="combobox"], [role="listbox"], [role="slider"], [role="radiogroup"]'))) return;
       if (e.key === "ArrowLeft" && navigation.precedent) { e.preventDefault(); navigation.precedent(); }
       if (e.key === "ArrowRight" && navigation.suivant) { e.preventDefault(); navigation.suivant(); }
     };
