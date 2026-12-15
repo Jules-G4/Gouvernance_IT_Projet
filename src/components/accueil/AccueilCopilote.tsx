@@ -14,7 +14,9 @@ import BandeauJules from "./BandeauJules";
 import BlocAide from "./BlocAide";
 import VisiteGuidee from "./VisiteGuidee";
 import { cartesVisite, introJules, phraseJules, poseAccueil, toutEstFait, type VueAccueil } from "@/lib/accueil-phrases";
-import type { CarteFaire } from "@/lib/accueil-faire-maintenant";
+import { Carte, LienBouton } from "@/components/ui/base";
+import { pagesRecherche } from "@/lib/pages-recherche";
+import { lienAvecHalo, type CarteFaire } from "@/lib/accueil-faire-maintenant";
 import st from "./accueil.module.css";
 
 export interface PropsAccueilCopilote {
@@ -43,16 +45,63 @@ export interface PropsAccueilCopilote {
   signature?: ReactNode;
 }
 
+const destinations: Record<VueAccueil, string[]> = {
+  rh: ["/recrutement/offres/nouvelle", "/recrutement/calendrier", "/recrutement/vivier"],
+  manager: ["/recrutement/demandes/nouvelle", "/recrutement/calendrier", "/collaborateurs"],
+  collaborateur: ["/absences/nouvelle", "/recrutement/mes-candidatures", "/parrainage"],
+};
+
+function actionsAccueil(vue: VueAccueil, carte: CarteFaire | null) {
+  // La carte serveur est déjà triée. Ne jamais promouvoir une simple notification.
+  const priorite = carte?.etat === "lignes" && !carte.panne
+    ? carte.lignes.find((l) => !l.information && !l.notifSeulement)
+    : undefined;
+  const pages = pagesRecherche(vue);
+  const raccourcis = destinations[vue]
+    .filter((href) => href !== priorite?.lien.href)
+    .flatMap((href) => pages.filter((page) => page.href === href))
+    .slice(0, 2);
+  return { priorite, raccourcis };
+}
+
 export default function AccueilCopilote(p: PropsAccueilCopilote) {
+  const { priorite, raccourcis } = actionsAccueil(p.vue, p.carte);
   return (
     <div className={st.accueil}>
       {p.barre}
-      <BandeauJules
-        prenom={p.prenom}
-        intro={introJules(p.dateIso, p.heure, toutEstFait(p.carte))}
-        phrase={phraseJules(p.vue, p.carte, p.texteSolde)}
-        pose={poseAccueil(p.carte)}
-      />
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--jules-esp-4)" }}>
+        <div style={{ flex: "3 1 29rem", minWidth: 0 }}>
+          <BandeauJules
+            prenom={p.prenom}
+            intro={toutEstFait(p.carte) && p.vue === "rh" ? "Tes tâches sont à jour." : introJules(p.dateIso, p.heure, toutEstFait(p.carte))}
+            phrase={phraseJules(p.vue, p.carte, p.texteSolde)}
+            pose={poseAccueil(p.carte)}
+          />
+        </div>
+        {(priorite || raccourcis.length > 0) && (
+          <Carte aria-labelledby="titre-actions-accueil"
+            style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", flex: "2 1 20rem", minWidth: 0, padding: "var(--jules-esp-4)", gap: "var(--jules-esp-2)", overflowWrap: "anywhere" }}>
+            <h2 id="titre-actions-accueil">{priorite ? "Prochaine action" : "Accès rapides"}</h2>
+            {priorite && (
+              <>
+                <p id="detail-action-accueil">{priorite.texte}</p>
+                <LienBouton compact variante="principal" href={lienAvecHalo(priorite.lien.href)}
+                  style={{ maxWidth: "100%", whiteSpace: "normal" }} aria-describedby="detail-action-accueil">{priorite.lien.libelle}</LienBouton>
+              </>
+            )}
+            {raccourcis.length > 0 && (
+              <nav aria-label="Accès rapides" style={{ display: "flex", flexWrap: "wrap", gap: "var(--jules-esp-2)" }}>
+                {raccourcis.map((page) => (
+                  <LienBouton key={page.href} href={page.href} compact variante="secondaire"
+                    style={{ maxWidth: "100%", whiteSpace: "normal" }}>
+                    {page.href === "/recrutement/calendrier" ? "Calendrier de recrutement" : page.libelle}
+                  </LienBouton>
+                ))}
+              </nav>
+            )}
+          </Carte>
+        )}
+      </div>
       <BlocAide questions={p.questions} />
       {p.sousAide}
       {p.avant}
