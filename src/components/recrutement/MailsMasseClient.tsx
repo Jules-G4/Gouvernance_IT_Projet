@@ -8,7 +8,7 @@ import { useState } from "react";
 import { actionEnvoyerMailsEnMasse } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, EnTetePage, EtatVide, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
-import { MAX_MAILS_MASSE, type LigneMail } from "@/lib/recrutement/mails-masse";
+import { MAX_MAILS_MASSE, type LigneMail } from "@/lib/recrutement/mails-masse-types";
 import { dateFr } from "@/lib/recrutement/regles";
 import s from "./recrutement.module.css";
 
