@@ -156,6 +156,7 @@ async function repondre(c: ContexteAssistant, i: Intention, texte: string): Prom
       if (!o) return neutre();
       const x = diagnosticOffres(o);
       return reponse("ok", x.texte, x.lignes, { href: "/recrutement", libelle: "Y aller avec moi" }, MAX_A_FAIRE);
+    }
     case "ONBOARDING_A_FAIRE": {
       // Plan Jules expert L4/L7 : 5 onboardings au plus ; « Cocher » proposé pour la tâche arrivée à échéance, exécuté seulement après « Confirmer » (action de l'écran)
       if (!S.onboardingsARelever) return reponse("ok", MESSAGES.pasEncore);
