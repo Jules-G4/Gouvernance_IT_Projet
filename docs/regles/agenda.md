@@ -13,3 +13,5 @@
 
 ### RG-CAL-04 — Filtres par module
 **Statut** : Proposée. **Règle** : filtres Absences / Entretiens / Jours fériés conservés dans l'adresse ; au moins un module reste actif ; chaque événement porte le nom de son module (jamais la couleur seule).
+
+**Précision D-480** : dans l'agenda, les absences des autres personnes ne s'affichent que sur demande (« Mon équipe ») ; par défaut, seulement les siennes ; l'option n'existe pas pour un COLLABORATEUR (relue côté serveur).

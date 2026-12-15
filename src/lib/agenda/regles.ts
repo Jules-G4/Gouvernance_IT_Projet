@@ -55,8 +55,9 @@ export const evenementsDuJour = (evs: readonly EvenementAgenda[], jour: string):
 export const filtrerModules = (evs: readonly EvenementAgenda[], modules: readonly ModuleAgenda[]) => evs.filter((e) => modules.includes(e.module));
 
 /** Adresse d'une vue de l'agenda (filtres conservés ; « tous les modules » ne figure pas dans l'adresse). */
-export function lienAgenda(vue: VueAgenda, date: string, modules: readonly ModuleAgenda[]): string {
+export function lienAgenda(vue: VueAgenda, date: string, modules: readonly ModuleAgenda[], equipe = false): string {
   const q = new URLSearchParams({ vue, date });
+  if (equipe) q.set("equipe", "1");
   if (modules.length !== MODULES.length) q.set("modules", modules.join(","));
   return `/calendrier?${q.toString()}`;
 }

@@ -20,8 +20,8 @@ function Evenement({ e }: { e: EvenementAgenda }) {
   );
 }
 
-export default function CalendrierCommun({ vue, date, modules, evenements, indisponibles, aujourdhui }: {
-  vue: VueAgenda; date: string; modules: readonly ModuleAgenda[]; evenements: readonly EvenementAgenda[]; indisponibles: readonly ModuleAgenda[]; aujourdhui: string;
+export default function CalendrierCommun({ vue, date, modules, equipe, peutVoirEquipe, evenements, indisponibles, aujourdhui }: {
+  vue: VueAgenda; date: string; modules: readonly ModuleAgenda[]; equipe: boolean; peutVoirEquipe: boolean; evenements: readonly EvenementAgenda[]; indisponibles: readonly ModuleAgenda[]; aujourdhui: string;
 }) {
   const { jours } = periode(vue, date);
   const nav = navigation(vue, date);
@@ -31,11 +31,11 @@ export default function CalendrierCommun({ vue, date, modules, evenements, indis
   return (
     <div className={s.page}>
       <nav className={s.barre} aria-label="Période affichée">
-        {nav.precedent ? <Link href={lienAgenda(vue, nav.precedent, modules)} rel="prev">Précédent</Link> : <span aria-disabled="true">Précédent</span>}
-        <Link href={lienAgenda(vue, aujourdhui, modules)}>Aujourd&apos;hui</Link>
-        {nav.suivant ? <Link href={lienAgenda(vue, nav.suivant, modules)} rel="next">Suivant</Link> : <span aria-disabled="true">Suivant</span>}
+        {nav.precedent ? <Link href={lienAgenda(vue, nav.precedent, modules, equipe)} rel="prev">Précédent</Link> : <span aria-disabled="true">Précédent</span>}
+        <Link href={lienAgenda(vue, aujourdhui, modules, equipe)}>Aujourd&apos;hui</Link>
+        {nav.suivant ? <Link href={lienAgenda(vue, nav.suivant, modules, equipe)} rel="next">Suivant</Link> : <span aria-disabled="true">Suivant</span>}
         <h2 className={s.periode} aria-live="polite">{libellePeriode(vue, date)}</h2>
-        <Link href={lienAgenda(autre, date, modules)}>{autre === "mois" ? "Vue mois" : "Vue semaine"}</Link>
+        <Link href={lienAgenda(autre, date, modules, equipe)}>{autre === "mois" ? "Vue mois" : "Vue semaine"}</Link>
       </nav>
       <ul className={s.filtres} aria-label="Modules affichés">
         {MODULES.map((m) => {
@@ -43,10 +43,15 @@ export default function CalendrierCommun({ vue, date, modules, evenements, indis
           const suite = actif ? modules.filter((x) => x !== m) : [...modules, m];
           return (
             <li key={m}>
-              <Link href={lienAgenda(vue, date, suite.length ? suite : [m])} aria-pressed={actif} className={actif ? s.filtreActif : s.filtre}>{actif ? "✓ " : ""}{LIBELLE_MODULE[m]}</Link>
+              <Link href={lienAgenda(vue, date, suite.length ? suite : [m], equipe)} aria-pressed={actif} className={actif ? s.filtreActif : s.filtre}>{actif ? "✓ " : ""}{LIBELLE_MODULE[m]}</Link>
             </li>
           );
         })}
+        {peutVoirEquipe && (
+          <li>
+            <Link href={lienAgenda(vue, date, modules, !equipe)} aria-pressed={equipe} className={equipe ? s.filtreActif : s.filtre}>{equipe ? "✓ " : ""}Mon équipe</Link>
+          </li>
+        )}
       </ul>
       {indisponibles.length > 0 && <Banniere statut="attention">{`${indisponibles.map((m) => LIBELLE_MODULE[m]).join(", ")} : indisponible pour le moment. Les autres modules restent affichés ; recharge la page dans un instant.`}</Banniere>}
       {vue === "mois" && (

@@ -9,17 +9,18 @@ import { listeEntretiens, type LigneListe } from "@/lib/entretiens/entretien";
 import { ajouterJours } from "@/lib/absences/calendrier";
 import { lundiDe, type EvenementAgenda, type ModuleAgenda } from "./regles";
 
-type Fournisseur = (abs: ContexteAbs, du: string, au: string) => Promise<EvenementAgenda[]>;
+type Fournisseur = (abs: ContexteAbs, du: string, au: string, equipe: boolean) => Promise<EvenementAgenda[]>;
 
 /** GTA : adaptateur en LECTURE SEULE sur le service de l'agenda des absences (mêmes droits : soi, sa ligne, l'entreprise ; « Absent(e) » sans motif). */
-const absences: Fournisseur = async (abs, du, au) => {
+const absences: Fournisseur = async (abs, du, au, equipe) => {
   const vus = new Map<string, EvenementAgenda>();
   for (let lundi = lundiDe(du); lundi <= au; lundi = ajouterJours(lundi, 7)) {
     const r = await agendaAbsences(abs, lundi);
     if (r.statut !== "ok") throw new Error("absences");
     for (const c of r.creneaux) {
       const id = `abs-${c.idCollaborateur}-${c.debut}-${c.fin}`;
-      if (c.fin < du || c.debut > au || vus.has(id)) continue;
+      // D-480 : par défaut, seulement MES absences ; celles des autres (équipe) seulement sur demande « Mon équipe », jamais pour un collaborateur
+      if (c.fin < du || c.debut > au || vus.has(id) || (c.idCollaborateur !== abs.moi.id && !equipe)) continue;
       vus.set(id, {
         id, module: "absences", debut: c.debut, fin: c.fin,
         titre: c.idCollaborateur === abs.moi.id ? "Mon absence" : `${c.prenom} ${c.nom} · ${c.libelle}`,
@@ -66,11 +67,11 @@ const entretiens: Fournisseur = async (_abs, du, au) => {
 
 export const FOURNISSEURS: Record<ModuleAgenda, Fournisseur> = { absences, entretiens, feries };
 
-export async function chargerAgenda(abs: ContexteAbs, modules: readonly ModuleAgenda[], du: string, au: string): Promise<{ evenements: EvenementAgenda[]; indisponibles: ModuleAgenda[] }> {
+export async function chargerAgenda(abs: ContexteAbs, modules: readonly ModuleAgenda[], du: string, au: string, equipe = false): Promise<{ evenements: EvenementAgenda[]; indisponibles: ModuleAgenda[] }> {
   const evenements: EvenementAgenda[] = [];
   const indisponibles: ModuleAgenda[] = [];
   await Promise.all(modules.map(async (m) => {
-    try { evenements.push(...(await FOURNISSEURS[m](abs, du, au))); } catch { indisponibles.push(m); }
+    try { evenements.push(...(await FOURNISSEURS[m](abs, du, au, equipe && abs.moi.profil !== "COLLABORATEUR"))); } catch { indisponibles.push(m); }
   }));
   return { evenements, indisponibles };
 }

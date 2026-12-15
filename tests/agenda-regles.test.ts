@@ -35,3 +35,10 @@ describe("agenda commun : règles pures", () => {
     expect(lienAgenda("semaine", "2026-12-15", ["entretiens"])).toContain("modules=entretiens");
   });
 });
+
+describe("D-480 : absences des autres seulement sur « Mon équipe »", () => {
+  it("l'adresse porte equipe=1 seulement quand demandé", () => {
+    expect(lienAgenda("mois", "2026-12-15", MODULES)).not.toContain("equipe");
+    expect(lienAgenda("mois", "2026-12-15", MODULES, true)).toContain("equipe=1");
+  });
+});

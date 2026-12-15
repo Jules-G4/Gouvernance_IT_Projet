@@ -19,13 +19,15 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
   const vue = lireVue(p.vue);
   const date = lireDate(p.date, aujourdhui);
   const modules = lireModules(p.modules);
+  const peutVoirEquipe = g.ctx.moi.profil !== "COLLABORATEUR";
+  const equipe = peutVoirEquipe && p.equipe === "1";
   const { du, au } = periode(vue, date);
   try {
-    const { evenements, indisponibles } = await chargerAgenda(g.ctx, modules, du, au);
+    const { evenements, indisponibles } = await chargerAgenda(g.ctx, modules, du, au, equipe);
     return (
       <>
         <EnTetePage titre="Calendrier" sousTitre="Absences, entretiens et jours fériés au même endroit. Lecture seule." />
-        <CalendrierCommun vue={vue} date={date} modules={modules} evenements={evenements} indisponibles={indisponibles} aujourdhui={aujourdhui} />
+        <CalendrierCommun vue={vue} date={date} modules={modules} equipe={equipe} peutVoirEquipe={peutVoirEquipe} evenements={evenements} indisponibles={indisponibles} aujourdhui={aujourdhui} />
       </>
     );
   } catch (e) {
