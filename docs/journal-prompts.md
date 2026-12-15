@@ -4946,3 +4946,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 115 : GTA, cinquième vague de retours de Marie-Lou (Mes absences en un seul écran)
+
+**Date, auteur et outil** : 15/12/2026 · Marie-Lou SIMON (retours GTA transmis par Elsa PAYAN, auteur confirmé par Elsa) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Appliquer les nouvelles lignes de l'onglet GTA du 15/12/2026 : demande d'absence dans le panneau de droite, soldes fusionnés, légende supprimée.
+
+**Prompt initial** : « voici pour la suite de la GTA : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.q6kuy1o7havw »
+
+**Résultat brut** : branch feature/merge_absence_request_into_side_panel : D-462, RG-GTA-196, colonne de droite (soldes puis panneau), bouton d'en-tête qui ouvre le panneau, bouton Fermer, arrêt maladie déclaré dans le panneau (jour passé inclus), légende supprimée (marques des absences posées conservées), « jours ouvrés » retiré. 3783 tests Vitest verts, lint vert. Onglet identique à celui de « Suivi - 15/12/2026 GTA 2 ».
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

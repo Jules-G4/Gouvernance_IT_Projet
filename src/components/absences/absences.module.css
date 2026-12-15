@@ -199,3 +199,6 @@
 .soldeCompteurTitre { font-weight: var(--jules-poids-action); font-size: var(--jules-t-md); }
 .soldeChiffre { font-family: var(--jules-font-titre); font-weight: var(--jules-poids-chiffre); font-size: var(--jules-t-chiffre); line-height: 1; font-variant-numeric: tabular-nums; }
 .soldeNegatif { color: var(--jules-erreur-texte); }
+/* RG-GTA-196 : colonne de droite = Mes soldes puis demande d'absence ; en-tête du panneau avec bouton Fermer */
+.colonneDroite { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
+.panneauEntete { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); }

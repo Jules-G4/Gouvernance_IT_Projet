@@ -6,11 +6,11 @@
  * Vues Semaine / Mois (par défaut) / Année (RG-GTA-160, D-150) : le choix n'est qu'un affichage, rien n'est envoyé au serveur.
  * Il ne reçoit que les absences de la personne connectée (déjà lues par le serveur pour elle) : jamais de données de l'équipe.
  */
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { LienBouton } from "@/components/ui/base";
 import PanneauDemande, { type DonneesPanneau } from "./PanneauDemande";
 import { ECRAN, dateFr } from "@/lib/absences/ecrans";
-import type { DateIso } from "@/lib/absences/calendrier";
+import { DATE_MIN, type DateIso } from "@/lib/absences/calendrier";
 import { decalerAnnee, decalerSemaine, VUE_PAR_DEFAUT, VUES, type VueCalendrier } from "@/lib/absences/vues";
 import Calendrier from "./Calendrier";
 import { VueAnnee, VueSemaine } from "./VuesCalendrier";
@@ -18,7 +18,7 @@ import s from "./absences.module.css";
 
 export type MarqueAbsence = { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon"; teletravail?: boolean };
 
-export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, panneau }: { marques: MarqueAbsence[]; aujourdhui: DateIso; peutPoser: boolean; /** Données du panneau latéral (RG-GTA-185) ; absentes : lien vers le formulaire complet. */ panneau?: DonneesPanneau }) {
+export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, panneau, soldes, demandeOuverte = false, onDemandeFermee }: { marques: MarqueAbsence[]; aujourdhui: DateIso; peutPoser: boolean; /** Données du panneau latéral (RG-GTA-185) ; absentes : lien vers le formulaire complet. */ panneau?: DonneesPanneau; /** Bloc « Mes soldes », rangé au-dessus du panneau dans la colonne de droite (RG-GTA-196). */ soldes?: ReactNode; /** Ouvre le panneau sans jour choisi (bouton « Faire une demande d'absence »). */ demandeOuverte?: boolean; onDemandeFermee?: (envoyee: boolean) => void }) {
   const [debut, setDebut] = useState<DateIso | "">("");
   const [fin, setFin] = useState<DateIso | "">("");
   const f = fin || debut;
@@ -28,6 +28,8 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
   const [moisDepart, setMoisDepart] = useState<DateIso | undefined>(undefined);
   const onglets = useRef<(HTMLButtonElement | null)[]>([]);
   const LIBELLE: Record<VueCalendrier, string> = { semaine: ECRAN.vueSemaine, mois: ECRAN.vueMois, annee: ECRAN.vueAnnee };
+  const panneauVisible = Boolean(panneau && peutPoser && (debut || demandeOuverte));
+  const fermerPanneau = (envoyee = false) => { setDebut(""); setFin(""); onDemandeFermee?.(envoyee); };
   const choisir = (j: DateIso) => {
     if (!peutPoser) return;
     if (!debut || (debut && fin) || j < debut) { setDebut(j); setFin(""); } else setFin(j);
@@ -51,17 +53,17 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
           >{LIBELLE[v]}</button>
         ))}
       </div>
-      <div className={panneau && peutPoser && debut ? s.avecPanneau : undefined}>
+      <div className={soldes || panneauVisible ? s.avecPanneau : undefined}>
       <div role="tabpanel" aria-labelledby={`vue-${vue}`}>
         {vue === "mois" && (
           <Calendrier
-            key={moisDepart ?? "mois"} debut={debut} fin={fin} premierJour={aujourdhui} aujourdhui={aujourdhui} marques={marques} moisDepart={moisDepart}
+            key={moisDepart ?? "mois"} debut={debut} fin={fin} premierJour={peutPoser && panneau ? DATE_MIN as DateIso : aujourdhui} aujourdhui={aujourdhui} marques={marques} moisDepart={moisDepart} legende="statuts"
             onChange={(a, b) => { if (peutPoser) { setDebut(a); setFin(b); } }}
           />
         )}
         {vue === "semaine" && (
           <VueSemaine
-            jour={jourSemaine} debut={debut} fin={fin} premierJour={aujourdhui} marques={marques} peutChoisir={peutPoser}
+            jour={jourSemaine} debut={debut} fin={fin} premierJour={peutPoser && panneau ? DATE_MIN as DateIso : aujourdhui} marques={marques} peutChoisir={peutPoser}
             onChoisir={choisir} onSemaine={(n) => setJourSemaine((j) => decalerSemaine(j, n))}
           />
         )}
@@ -69,8 +71,13 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
           <VueAnnee annee={annee} marques={marques} onAnnee={(n) => setAnnee((a) => decalerAnnee(a, n))} onMois={(premier) => { setMoisDepart(premier); setVue("mois"); }} />
         )}
       </div>
-      {peutPoser && debut && panneau && (
-        <PanneauDemande debut={debut} fin={(f || debut) as DateIso} donnees={panneau} onFait={() => { setDebut(""); setFin(""); }} />
+      {(soldes || panneauVisible) && (
+        <div className={s.colonneDroite}>
+          {soldes}
+          {panneauVisible && panneau && (
+            <PanneauDemande debut={debut} fin={f as DateIso | ""} donnees={panneau} aujourdhui={aujourdhui} onFermer={() => fermerPanneau()} onFait={() => fermerPanneau(true)} />
+          )}
+        </div>
       )}
       </div>
       {peutPoser && debut && !panneau && (
