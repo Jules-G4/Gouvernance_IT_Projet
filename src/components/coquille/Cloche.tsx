@@ -55,13 +55,15 @@ export default function Cloche() {
    * disparaissent TOUT DE SUITE à l'écran (mise à jour immédiate) ; si le serveur refuse, la liste réelle est relue et l'erreur affichée.
    */
   async function masquer(ids: string[] | "toutes") {
-    if (!lignes) return;
+    if (!lignes || enCours) return;
+    setEnCours(true);
     const avant = lignes;
     const restantes = retirerLignes(avant, ids);
     setErreur(false); setLignes(restantes); setMasquees((m) => m + (avant.length - restantes.length)); memoriser(restantes);
     let ok = false;
     try { ok = (ids === "toutes" ? await actionMasquerNotifications() : await actionMasquerTache(ids[0])).statut === "ok"; } catch { ok = false; }
-    if (!ok) { setErreur(true); await charger(true); }
+    if (!ok) { setErreur(true); setLignes(avant); memoriser(avant); setMasquees(masquees); }
+    setEnCours(false);
   }
   async function reafficher() {
     setErreur(false); setEnCours(true);
@@ -78,7 +80,7 @@ export default function Cloche() {
   const ligne = (l: LigneCloche) => (
     <li key={l.id} className={s.clocheLigne}>
       <Link href={l.href} onClick={() => setOuvert(false)}>{l.texte}</Link>
-      <button type="button" className={s.clocheMasquer} aria-label={FAIRE.cloche.masquer(l.texte)} title={FAIRE.cloche.aide} onClick={() => void masquer([l.id])}>
+      <button type="button" className={s.clocheMasquer} disabled={enCours} aria-label={FAIRE.cloche.masquer(l.texte)} title={FAIRE.cloche.aide} onClick={() => void masquer([l.id])}>
         <Icone nom="croix" taille={16} />
       </button>
     </li>
@@ -95,7 +97,7 @@ export default function Cloche() {
         <div id="cloche-liste" className={s.clocheListe} role="region" aria-label="Notifications">
           <strong>Notifications</strong>
           {lignes.length > 0 && <p className="legende">La pastille compte les sujets à traiter. Masquer un sujet ne le clôture pas.</p>}
-          {lignes.length === 0 && <p className="legende">Tout est à jour.</p>}
+          {lignes.length === 0 && <p className="legende">{masquees > 0 ? "Aucune notification visible." : "Tout est à jour."}</p>}
           {actions.length > 0 && <p className={s.clocheTitre}>À faire ({actions.length})</p>}
           {actions.length > 0 && <ul>{actions.map(ligne)}</ul>}
           {infos.length > 0 && <p className={s.clocheTitre}>En cours ({infos.length})</p>}
@@ -103,8 +105,14 @@ export default function Cloche() {
           {erreur && <p role="alert" className="legende">{FAIRE.cloche.erreur}</p>}
           {(lignes.length > 0 || masquees > 0) && (
             <div className={s.clochePied}>
-              {lignes.length > 0 && <button type="button" className={s.clocheLien} title={FAIRE.cloche.aide} onClick={() => void masquer("toutes")}>{FAIRE.cloche.toutMasquer}</button>}
-              {masquees > 0 && <button type="button" className={s.clocheLien} disabled={enCours} title={FAIRE.cloche.aide} onClick={() => void reafficher()}>{FAIRE.cloche.reafficher(masquees)}</button>}
+              {lignes.length > 0 && <button type="button" className={s.clocheLien} disabled={enCours} title={FAIRE.cloche.aide} onClick={() => void masquer("toutes")}>{FAIRE.cloche.toutMasquer}</button>}
+              {masquees > 0 && (
+                <details>
+                  <summary className={s.clocheLien} style={{ cursor: "pointer" }}>Options d’affichage</summary>
+                  <p className="legende">Les sujets masqués restent hors de la liste. Tu peux restaurer ceux qui sont encore en cours.</p>
+                  <button type="button" className={s.clocheLien} disabled={enCours} onClick={() => void reafficher()}>Réafficher les sujets masqués</button>
+                </details>
+              )}
             </div>
           )}
         </div>
