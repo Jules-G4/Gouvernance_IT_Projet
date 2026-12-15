@@ -40,7 +40,7 @@ export const JULES_TIROIR = {
   pasMaintenant: "Pas maintenant", // M-JUL-22
   ici: "Ici", // M-JUL-23
   bandeau: (n: number, total: number, consigne: string) => `Jules : étape ${n} sur ${total}. ${consigne}`, // M-JUL-24
-  quitter: "Quitter",
+  quitter: "Sortir de la vue Jules", // LD : bouton clair qui arrête le guidage et retire toute mise en évidence
   annonce: (nom: string) => `Jules : c'est cet élément, « ${nom} ». Appuie sur Entrée.`, // M-JUL-30
   menuReplie: (entree: string) => `Ouvre le menu, puis choisis « ${entree} ».`, // M-JUL-31
   fin: "C'est là. Je reste dans le coin si tu as besoin.", // M-JUL-32
