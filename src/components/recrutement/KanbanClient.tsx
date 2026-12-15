@@ -161,7 +161,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [selReponses, setSelReponses] = useState<SelectionReponses>({});
   const selReponsesRef = useRef<SelectionReponses>({});
   const rangFiltre = useRef(0);
-  const filtreActif = retenus !== null;
 
   const chercher = useCallback(async (dBrute: DemandeFiltre): Promise<Set<string> | null> => {
     const rep = versDemandeReponses(selReponsesRef.current);
@@ -184,6 +183,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
 
   // D-425 : « Favoris du manager » : n'affiche que les cartes marquées par le manager de l'offre (combiné aux filtres)
   const [seulementFavoris, setSeulementFavoris] = useState(false);
+  const filtreActif = retenus !== null || seulementFavoris;
+  const correspond = (x: CarteVue) => (retenus === null || retenus.has(x.id)) && (!seulementFavoris || estFavori(x));
   const visible = (x: CarteVue) => (retenus === null || retenus.has(x.id) || epinglees.has(x.id)) && (!seulementFavoris || estFavori(x));
   const parColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && visible(x));
   /** D-279 : précédent / suivant dans l'ordre visuel du tableau (colonnes de gauche à droite, cartes de haut en bas), filtres compris. */
@@ -195,7 +196,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     return { position: i + 1, total: ordre.length, precedent: i > 0 ? () => aller(i - 1) : null, suivant: i < ordre.length - 1 ? () => aller(i + 1) : null, voisins: [ordre[i - 1]?.id, ordre[i + 1]?.id].filter((x): x is string => !!x) };
   };
   const totalColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c).length;
-  const retenuesColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && retenus !== null && retenus.has(x.id)).length;
+  const retenuesColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && correspond(x)).length;
 
   async function envoyer(carte: CarteVue, vers: Colonne, extra: { motif?: string; commentaire?: string; dateArrivee?: string } = {}) {
     setOccupe(true);
@@ -361,7 +362,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               {estRh ? "Favoris du manager" : "Mes favoris"} ({kanban.cartes.filter((x) => estFavori(x)).length})
             </Bouton>
           ) : undefined}
-          n={retenus ? retenus.size : kanban.cartes.length} m={kanban.cartes.length} chargement={chargementFiltre} message={messageFiltre} erreurServeur={erreurFiltre}
+          n={kanban.cartes.filter(correspond).length} m={kanban.cartes.length} chargement={chargementFiltre} message={messageFiltre} erreurServeur={erreurFiltre}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
       )}
@@ -386,10 +387,21 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           <Bouton variante="secondaire" compact onClick={() => setSelection(new Set())}>Tout désélectionner</Bouton>
         </div>
       )}
+      {seulementFavoris && !chargementFiltre && !kanban.cartes.some(correspond) && (
+        <div className={s.actions}>
+          <p role="status">Aucun favori ne correspond à cette recherche.</p>
+          <Bouton compact variante="secondaire" onClick={() => setSeulementFavoris(false)}>Retirer le filtre Favoris</Bouton>
+        </div>
+      )}
       <div className={s.etapeMobile}>
         <Selecteur id="etape-mobile" libelle="Étape affichée" value={etapeMobile} onChange={(e) => setEtapeMobile(e.target.value as Colonne)}>
-          {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
+          {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${titreColonne(retenuesColonne(c), totalColonne(c), filtreActif)})`}</option>)}
         </Selecteur>
+        {parColonne(etapeMobile).length === 0 && COLONNES_KANBAN.some((c) => retenuesColonne(c) > 0) && (
+          <Bouton compact variante="secondaire" onClick={() => setEtapeMobile(COLONNES_KANBAN.find((c) => retenuesColonne(c) > 0) ?? etapeMobile)}>
+            Voir la première étape avec des résultats
+          </Bouton>
+        )}
       </div>
       <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures" onDragOver={(e) => { if (ouverte) defilerPendantGlisser(e); }}>
         {COLONNES_KANBAN.map((col) => {
@@ -414,7 +426,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
 {ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact aria-label={`Trier les nouveaux (${kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length}), tri à l'aveugle possible`} title="Un candidat à la fois ; « Tri à l'aveugle » masque le nom (D-309)" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier</Bouton>}
 {ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact aria-label={`Trier les présélectionnés (${kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})`} variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier</Bouton>}
               </div>}
-              {cartes.length === 0 ? <EtatVide discret icone="personne" titre="Aucune candidature dans cette étape" /> : (
+              {cartes.length === 0 ? <EtatVide discret icone="personne" titre={filtreActif && totalColonne(col) > 0 ? "Aucun résultat avec ces filtres" : "Aucune candidature dans cette étape"} /> : (
                 <ul className={s.cartes}>
                   {cartes.map((c) => {
                     const mouvements = mouvementsPossibles(c.colonne, estRh, ouverte);
