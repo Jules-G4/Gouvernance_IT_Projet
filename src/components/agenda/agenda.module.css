@@ -1,15 +1,15 @@
 /* Agenda commun (lot 1, D-479). Mois : grille ≥ 48 em ; en dessous, la liste par jour prend le relais. */
 .page { display: flex; flex-direction: column; gap: 16px; }
 .entetePeriode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.periode { margin: 0; font-size: 28px; line-height: 1.2; text-transform: capitalize; }
+.periode { margin: 0; font-size: var(--jules-t-xl); line-height: 1.2; text-transform: capitalize; }
 .barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .fleches { display: flex; gap: 8px; }
 .inactif { opacity: 0.45; cursor: not-allowed; }
 .filtres { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .filtre, .filtreActif { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--jules-bordure-douce); font-size: 14px; }
 .filtreActif { background: var(--jules-action-doux); border-color: var(--jules-action); font-weight: 600; }
-.grille { display: none; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--jules-bordure-douce); border-radius: 12px; overflow: hidden; }
-.entete { padding: 8px; font-weight: 600; font-size: 13px; background: var(--jules-action-doux); text-align: center; }
+.grille { display: none; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); overflow: hidden; background: var(--jules-blanc); }
+.entete { padding: var(--jules-esp-2); text-align: center; font-size: var(--jules-t-sm); color: var(--jules-texte-2); text-transform: uppercase; letter-spacing: 0.04em; background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-douce); }
 .case { min-height: 104px; padding: 6px; border-top: 1px solid var(--jules-bordure-douce); border-left: 1px solid var(--jules-bordure-douce); }
 .horsMois { opacity: 0.55; }
 .aujourdhui { outline: 2px solid var(--jules-action); outline-offset: -2px; }
@@ -29,6 +29,18 @@ a.evenementLien:hover { text-decoration: underline; }
 .groupe { padding: 8px 0; border-top: 1px solid var(--jules-bordure-douce); }
 .groupe:first-child { border-top: 0; }
 .groupe h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; text-transform: capitalize; }
+.barreCal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+.navCal { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+.vues { display: inline-flex; padding: var(--jules-esp-1); gap: var(--jules-esp-1); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); }
+.vue { display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--jules-esp-4); border-radius: var(--jules-radius-pilule); font-weight: var(--jules-poids-action); color: var(--jules-brun); text-decoration: none; }
+.vue:hover { background: var(--jules-action-doux); }
+.vue[aria-current="page"] { background: var(--jules-action); color: var(--jules-blanc); }
+.puce { display: block; }
+.puceLien { display: block; padding: 2px var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.puceLien:hover, a.puceLien:focus-visible { outline: 2px solid var(--jules-action); }
+.puce[data-module="entretiens"] .puceLien { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.puce[data-module="feries"] .puceLien { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.plus { font-size: var(--jules-t-sm); color: var(--jules-action); }
 @media (min-width: 48em) {
   .grille { display: grid; }
   .listeMobile { display: none; }

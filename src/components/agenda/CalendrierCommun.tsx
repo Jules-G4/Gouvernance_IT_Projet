@@ -34,31 +34,43 @@ function Evenement({ e, avecModule }: { e: EvenementAgenda; avecModule?: boolean
   );
 }
 
+/** Case du mois : une puce colorée sur une ligne (comme le calendrier du recrutement), le détail en infobulle. */
+function Puce({ e }: { e: EvenementAgenda }) {
+  const texte = `${e.heure ? `${e.heure} ` : ""}${e.titre}`;
+  const titre = `${LIBELLE_MODULE[e.module]} : ${e.titre}${e.debut !== e.fin ? ` (du ${jourCourt(e.debut)} au ${jourCourt(e.fin)})` : ""}`;
+  return (
+    <li className={s.puce} data-module={e.module} data-attention={e.attention ? "1" : undefined}>
+      {e.lien ? <Link href={e.lien.href} title={titre} className={s.puceLien}><span className="sr-only">{LIBELLE_MODULE[e.module]} : </span>{texte}</Link> : <span title={titre} className={s.puceLien}><span className="sr-only">{LIBELLE_MODULE[e.module]} : </span>{texte}</span>}
+    </li>
+  );
+}
+
 export default function CalendrierCommun({ vue, date, modules, equipe, peutVoirEquipe, evenements, indisponibles, aujourdhui }: {
   vue: VueAgenda; date: string; modules: readonly ModuleAgenda[]; equipe: boolean; peutVoirEquipe: boolean; evenements: readonly EvenementAgenda[]; indisponibles: readonly ModuleAgenda[]; aujourdhui: string;
 }) {
   const { jours } = periode(vue, date);
   const nav = navigation(vue, date);
-  const autre: VueAgenda = vue === "mois" ? "semaine" : "mois";
-  const mois = date.slice(0, 7);
+    const mois = date.slice(0, 7);
   const avecEvenements = jours.filter((j) => evenementsDuJour(evenements, j).length > 0 && (vue === "semaine" || j.startsWith(mois)));
   return (
     <div className={s.page}>
-      <div className={s.entetePeriode}>
-        <h2 className={s.periode} aria-live="polite">{libellePeriode(vue, date)}</h2>
-        <LienBouton href={lienAgenda(autre, date, modules, equipe)} variante="discret" compact>{autre === "mois" ? "Vue mois" : "Vue semaine"}</LienBouton>
-      </div>
-      <nav className={s.barre} aria-label="Période affichée">
-        <div className={s.fleches}>
+      <div className={s.barreCal}>
+        <nav className={s.navCal} aria-label="Période affichée">
+          <LienBouton href={lienAgenda(vue, aujourdhui, modules, equipe)} variante="secondaire" compact>Aujourd&apos;hui</LienBouton>
           {nav.precedent
-            ? <LienBouton href={lienAgenda(vue, nav.precedent, modules, equipe)} variante="secondaire" icone="retour" rel="prev">Précédent</LienBouton>
-            : <span className={`${classeBouton({ variante: "secondaire" })} ${s.inactif}`} aria-disabled="true">Précédent</span>}
+            ? <LienBouton href={lienAgenda(vue, nav.precedent, modules, equipe)} variante="secondaire" compact rel="prev" aria-label="Période précédente"><Icone nom="retour" /></LienBouton>
+            : <span className={`${classeBouton({ variante: "secondaire", compact: true })} ${s.inactif}`} aria-disabled="true" aria-label="Période précédente"><Icone nom="retour" /></span>}
           {nav.suivant
-            ? <LienBouton href={lienAgenda(vue, nav.suivant, modules, equipe)} variante="secondaire" rel="next">Suivant <Icone nom="suivant" /></LienBouton>
-            : <span className={`${classeBouton({ variante: "secondaire" })} ${s.inactif}`} aria-disabled="true">Suivant</span>}
+            ? <LienBouton href={lienAgenda(vue, nav.suivant, modules, equipe)} variante="secondaire" compact rel="next" aria-label="Période suivante"><Icone nom="suivant" /></LienBouton>
+            : <span className={`${classeBouton({ variante: "secondaire", compact: true })} ${s.inactif}`} aria-disabled="true" aria-label="Période suivante"><Icone nom="suivant" /></span>}
+          <h2 className={s.periode} aria-live="polite">{libellePeriode(vue, date)}</h2>
+        </nav>
+        <div className={s.vues} role="group" aria-label="Choisir la vue">
+          {(["semaine", "mois"] as const).map((v) => (
+            <Link key={v} href={lienAgenda(v, date, modules, equipe)} prefetch={false} className={s.vue} aria-current={vue === v ? "page" : undefined}>{v === "semaine" ? "Semaine" : "Mois"}</Link>
+          ))}
         </div>
-        <LienBouton href={lienAgenda(vue, aujourdhui, modules, equipe)} variante="principal" icone="calendrier">Aujourd&apos;hui</LienBouton>
-      </nav>
+      </div>
       <ul className={s.filtres} aria-label="Modules affichés">
         {MODULES.map((m) => {
           const actif = modules.includes(m);
@@ -84,7 +96,8 @@ export default function CalendrierCommun({ vue, date, modules, equipe, peutVoirE
             return (
               <div key={j} role="gridcell" className={`${s.case} ${j.startsWith(mois) ? "" : s.horsMois} ${j === aujourdhui ? s.aujourdhui : ""}`} aria-current={j === aujourdhui ? "date" : undefined}>
                 <span className={s.numero}>{Number(j.slice(8, 10))}</span>
-                <ul className={s.liste}>{evs.map((e) => <Evenement key={e.id + j} e={e} />)}</ul>
+                <ul className={s.liste}>{evs.slice(0, 3).map((e) => <Puce key={e.id + j} e={e} />)}</ul>
+                {evs.length > 3 && <Link href={lienAgenda("semaine", j, modules, equipe)} prefetch={false} className={s.plus}>+ {evs.length - 3} autre{evs.length - 3 > 1 ? "s" : ""}</Link>}
               </div>
             );
           })}

@@ -78,8 +78,10 @@
 .ligneRetard .remplissage { background: var(--jules-attention-texte); }
 .ligneRetard .meta { grid-column: 1 / -1; }
 .menuActions { position: relative; border: 1px solid var(--jules-action); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-action); }
-.menuActions[open] { flex-basis: 100%; }
-.menuActionsCorps { display: flex; flex-direction: column; gap: var(--jules-esp-4); padding: var(--jules-esp-3); color: var(--jules-brun); border-top: 1px solid var(--jules-bordure-douce); }
+.menuActions[open] { flex-basis: auto; }
+.menuActionsCorps { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; width: max-content; max-width: min(22rem, 90vw); display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); background: var(--jules-blanc); color: var(--jules-brun); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte, none); }
+.menuActionsCorps h2 { font-size: var(--jules-t-md); margin: 0; }
+.menuActionsCorps .legende { margin: 0; }
 
 /* Page Talents (D-099) : introduction courte, trois étapes, avancement, aide dépliable */
 .introTalent { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
@@ -99,8 +101,21 @@
 .carte_information { background: var(--jules-information-fond); color: var(--jules-information-texte); }
 .carte_succes { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
 .carte_erreur { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
-.friseEtapes { list-style: none; margin: var(--jules-esp-1) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-1) var(--jules-esp-3); font-size: var(--jules-t-sm, 0.875rem); }
-.friseEtapes li[data-fait="false"] { opacity: 0.7; }
+.friseEtapes { list-style: none; margin: var(--jules-esp-2) 0 0; padding: 0 0 0 var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-2); font-size: var(--jules-t-sm, 0.875rem); border-left: 2px solid var(--jules-bordure-douce); }
+.friseEtapes li { position: relative; display: flex; justify-content: space-between; gap: var(--jules-esp-3); }
+.friseEtapes li::before { content: ""; position: absolute; left: calc(-1 * var(--jules-esp-3) - 6px); top: 0.35em; width: 10px; height: 10px; border-radius: 50%; background: var(--jules-action); border: 2px solid var(--jules-blanc); }
+.friseEtapes li[data-fait="false"] { color: var(--jules-texte-2); }
+.friseEtapes li[data-fait="false"]::before { background: var(--jules-blanc); border-color: var(--jules-bordure-douce); box-shadow: inset 0 0 0 2px var(--jules-bordure-douce); }
+.dateEtape { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.celluleEtape { display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-2); min-width: 0; }
+.prochaineEtape { font-weight: var(--jules-poids-action); }
+.pointsEtapes { display: inline-flex; align-items: center; gap: 4px; }
+.pointEtape { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--jules-bordure-douce); background: var(--jules-blanc); }
+.pointEtape[data-fait="true"] { background: var(--jules-action); border-color: var(--jules-action); }
+.compteEtapes { margin-left: var(--jules-esp-1); font-size: var(--jules-t-xs); color: var(--jules-texte-2); font-variant-numeric: tabular-nums; }
+.resumeEtapes { cursor: pointer; display: inline-flex; align-items: center; min-height: 28px; padding: 0 var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
+.resumeEtapes:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.detailEtapes { min-width: 12rem; }
 
 /* RG-ENT-31 : clic sur une case de la 9-box */
 /* RG-ENT-31 : bouton de case = pastille « N personnes » */
@@ -349,8 +364,10 @@
 .barreAvancement > span { display: block; height: 100%; background: var(--jules-action); }
 
 /* Évaluateurs en retard (C-04) : cartes sélectionnables */
-.cartesEvaluateurs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-.carteEvaluateur { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); border-left: 6px solid var(--jules-attention-texte); }
+.cartesEvaluateurs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.carteEvaluateur { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); border-left: 4px solid var(--jules-attention-texte); font-size: var(--jules-t-sm); }
+.carteEvaluateur .piste { grid-column: 1 / 2; height: 6px; }
+.carteEvaluateur .meta { grid-column: 2 / 3; font-size: var(--jules-t-xs); white-space: nowrap; }
 
 /* Kit de préparation (E-08) */
 .kitPrepa { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-left: 4px solid var(--jules-action); border-radius: var(--jules-radius-carte); padding: 0; overflow: hidden; }
@@ -497,3 +514,32 @@
 .titrePropositions { margin: var(--jules-esp-2) 0 0; }
 
 .choixPoste { max-width: 32rem; }
+
+/* Bandeau « modèle verrouillé » : une seule ligne, bouton à droite (retour d'Éloïse 15/12/2026) */
+.bandeauVerrou > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); }
+.bandeauVerrou > div > div { flex: 1 1 16rem; }
+.bandeauVerrou p { margin: 0; font-size: var(--jules-t-md); }
+
+/* Pilotage : listes plus denses (retour d'Éloïse 15/12/2026) */
+.listePilotage { gap: 4px; font-size: var(--jules-t-sm); }
+.listePilotage li { gap: var(--jules-esp-2); }
+.etiquettePilotage { min-width: 4.5rem; }
+
+/* Aperçu « vue du manager » en fenêtre (retour d'Éloïse 15/12/2026) */
+.apercuModale { width: min(44rem, 94vw); max-height: 88vh; padding: 0; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); background: var(--jules-surface-2); color: var(--jules-brun); overflow: hidden; }
+.apercuModale[open] { display: flex; flex-direction: column; }
+.apercuModale::backdrop { background: color-mix(in srgb, var(--jules-brun) 45%, transparent); }
+.apercuTete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-douce); }
+.apercuTete h3, .apercuTete p { margin: 0; }
+.apercuCorps { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); overflow-y: auto; }
+.apercuSection { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.apercuSection h4, .apercuSection p { margin: 0; }
+.apercuSection h4 { display: flex; align-items: center; gap: var(--jules-esp-2); font-size: var(--jules-t-md); }
+.apercuNumero { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--jules-action); color: var(--jules-blanc); font-size: var(--jules-t-sm); flex: none; }
+.apercuChamp { padding: var(--jules-esp-2) var(--jules-esp-3); min-height: 2.5rem; border: 1px dashed var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.apercuListe { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.apercuListe li { display: flex; justify-content: space-between; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); font-size: var(--jules-t-md); }
+.apercuListe .apercuLigneDouce { color: var(--jules-texte-2); font-style: italic; }
+.apercuNotes { display: inline-flex; gap: 4px; }
+.apercuPastille { display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; border: 1px solid var(--jules-bordure-douce); border-radius: 50%; background: var(--jules-blanc); font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
+.apercuPoids { font-size: var(--jules-t-sm); color: var(--jules-texte-2); white-space: nowrap; }

@@ -74,10 +74,11 @@ export default function FormulaireEditeur({ modele }: { modele: ModeleDetail | n
         {modele && <p><span className={s.pastilleModele}>{LIBELLE_FAMILLE[modele.famille as keyof typeof LIBELLE_FAMILLE] ?? modele.famille}</span><span className={s.pastilleModeleDouce}>{LIBELLE_TYPE[modele.type as keyof typeof LIBELLE_TYPE] ?? modele.type}</span></p>}
       </header>
       {verrouille && (
-        <Banniere statut="info">
-          <p>Ce modèle est utilisé par une campagne lancée : duplique-le pour le modifier.</p>
-          <p><Bouton variante="secondaire" compact enCours={occupe} onClick={dupliquer}>Dupliquer ce modèle</Bouton></p>
-        </Banniere>
+        <div className={s.bandeauVerrou}>
+          <Banniere statut="info" action={<Bouton variante="secondaire" compact enCours={occupe} onClick={dupliquer}>Dupliquer ce modèle</Bouton>}>
+            <p>Ce modèle est utilisé par une campagne lancée : duplique-le pour le modifier.</p>
+          </Banniere>
+        </div>
       )}
       <div aria-live="polite">
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
@@ -133,13 +134,53 @@ export default function FormulaireEditeur({ modele }: { modele: ModeleDetail | n
       </div>
 
       {apercu && (
-        <section aria-labelledby="apercu" className={s.pile}>
-          <h3 id="apercu">Aperçu : ce que verra le manager</h3>
-          <p className="legende">Section 2 : les compétences du collaborateur, puis celles-ci.</p>
-          <ul>{competences.filter((c) => c.trim()).map((c, i) => <li key={i}>{c}</li>)}</ul>
-          <p className="legende">Section 3 : « Choisir dans les objectifs types ».</p>
-          <ul>{objectifs.filter((o) => o.intitule.trim()).map((o, i) => <li key={i}>{`${o.intitule}${o.indicateur ? ` — ${o.indicateur}` : ""}`}</li>)}</ul>
-        </section>
+        <dialog
+          className={s.apercuModale} aria-labelledby="apercu"
+          ref={(el) => { if (el && !el.open) el.showModal(); }}
+          onCancel={(e) => { e.preventDefault(); setApercu(false); }}
+          onClick={(e) => { if (e.target === e.currentTarget) setApercu(false); }}
+        >
+          <header className={s.apercuTete}>
+            <div>
+              <h3 id="apercu">Aperçu : ce que verra le manager</h3>
+              <p className="legende">Formulaire d&apos;entretien « {nom || "Nouveau modèle"} », en lecture seule.</p>
+            </div>
+            <Bouton variante="secondaire" compact onClick={() => setApercu(false)} autoFocus>Fermer</Bouton>
+          </header>
+          <div className={s.apercuCorps}>
+            <section className={s.apercuSection}>
+              <h4><span className={s.apercuNumero}>1</span>Bilan de l&apos;année</h4>
+              <div className={s.apercuChamp} aria-hidden="true">Le manager saisit le bilan de l&apos;année…</div>
+            </section>
+            <section className={s.apercuSection}>
+              <h4><span className={s.apercuNumero}>2</span>Compétences <span className="legende">(notées de 1 à 5)</span></h4>
+              <ul className={s.apercuListe}>
+                <li className={s.apercuLigneDouce}>Compétences du collaborateur</li>
+                {competences.filter((c) => c.trim()).map((c, i) => (
+                  <li key={i}><span>{c}</span><span className={s.apercuNotes} aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <span key={n} className={s.apercuPastille}>{n}</span>)}</span></li>
+                ))}
+              </ul>
+            </section>
+            <section className={s.apercuSection}>
+              <h4><span className={s.apercuNumero}>3</span>Objectifs <span className="legende">(3 à 5, poids = 100 %)</span></h4>
+              <ul className={s.apercuListe}>
+                {objectifs.filter((o) => o.intitule.trim()).map((o, i) => (
+                  <li key={i}><span><strong>{o.intitule}</strong>{o.indicateur && <span className="legende"> · {o.indicateur}</span>}</span><span className={s.apercuPoids} aria-hidden="true">Poids … %</span></li>
+                ))}
+                {objectifs.every((o) => !o.intitule.trim()) && <li className={s.apercuLigneDouce}>Aucun objectif type : le manager saisit les siens.</li>}
+              </ul>
+              <p className="legende">Le manager choisit dans ces objectifs types ou en écrit de nouveaux.</p>
+            </section>
+            <section className={s.apercuSection}>
+              <h4><span className={s.apercuNumero}>4</span>Souhaits d&apos;évolution</h4>
+              <div className={s.apercuChamp} aria-hidden="true">Souhaits du collaborateur…</div>
+            </section>
+            <section className={s.apercuSection}>
+              <h4><span className={s.apercuNumero}>5</span>Évaluation globale</h4>
+              <div className={s.apercuChamp} aria-hidden="true">Niveau d&apos;évaluation et commentaire…</div>
+            </section>
+          </div>
+        </dialog>
       )}
     </div>
   );

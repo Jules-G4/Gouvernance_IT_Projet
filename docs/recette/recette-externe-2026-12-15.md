@@ -36,3 +36,10 @@ Reste en échec hors de ces correctifs : `J-PA-10` (conflit entre la fiche Peopl
 - **J12** : le message de solde insuffisant nomme « Autre motif » (cherche « anticipé »).
 - **Nombre de postes** : `min=1`, `max=20` et aide « Entre 1 et 20. » ; le serveur rejetait déjà hors de 1 à 20 (`demandes.ts`).
 - **J13 et connexion lente** : **non traités**, il faut des mesures à froid et à chaud sur l'environnement en ligne ; le code lu (`preparerFormulaire`) ne montre pas de boucle évidente.
+
+## Recette v3 (J14 à J18)
+- J14 : onglet « Annulées » = demande annulée + demande acceptée dont l'offre est annulée ; somme des onglets = total (`DemandesClient.tsx`).
+- J15 : non reproduit dans le code (le bouton « Soumettre » n'existe qu'à l'état En cours ; Brouillon → En cours se fait à l'enregistrement). À reproduire avec l'équipe.
+- J16 : constat, entretien rattaché à un manager inactif (réaffectation RH à décider, nouvelle règle).
+- J17 : conforme à RG-ENT-15 (retard = échéance dépassée et statut Non démarré / En cours) ; la fiche de Sophie n'est pas « en retard » si son statut est Atteint ou Non atteint.
+- J18 : le lien porte « Retour aux demandes » ; le libellé « Retour à l'accueil » vient du retour intelligent (écran précédent), à traiter dans `RetourIntelligent`.

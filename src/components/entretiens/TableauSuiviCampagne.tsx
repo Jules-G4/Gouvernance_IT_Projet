@@ -38,16 +38,22 @@ export default function TableauSuiviCampagne({
             </>
           ),
           etape: (
-            <>
-              {l.prochaineEtape ?? "—"}
-              {l.joursSansAction !== null && <p className="legende"><Badge statut="attention">{`Sans action depuis ${l.joursSansAction} jours`}</Badge></p>}
-              <details>
-                <summary>Étapes</summary>
+            <div className={s.celluleEtape}>
+              <strong className={s.prochaineEtape}>{l.prochaineEtape ?? "—"}</strong>
+              {l.frise.length > 0 && (
+                <span className={s.pointsEtapes} role="img" aria-label={`${l.frise.filter((e) => e.date !== null).length} étape${l.frise.filter((e) => e.date !== null).length > 1 ? "s" : ""} faite${l.frise.filter((e) => e.date !== null).length > 1 ? "s" : ""} sur ${l.frise.length}`}>
+                  {l.frise.map((e) => <span key={e.etape} className={s.pointEtape} data-fait={e.date !== null} aria-hidden="true" />)}
+                  <span className={s.compteEtapes} aria-hidden="true">{l.frise.filter((e) => e.date !== null).length}/{l.frise.length}</span>
+                </span>
+              )}
+              {l.joursSansAction !== null && <Badge statut="attention">{`Sans action depuis ${l.joursSansAction} jours`}</Badge>}
+              <details className={s.detailEtapes}>
+                <summary className={s.resumeEtapes}>Voir les étapes</summary>
                 <ol className={s.friseEtapes} aria-label="Étapes de l'entretien">
                   {l.frise.map((e) => <li key={e.etape} data-fait={e.date !== null}>{`${e.etape} : ${e.date ? dateFr(e.date) : "pas encore"}`}</li>)}
                 </ol>
               </details>
-            </>
+            </div>
           ),
           action: l.derniereAction ? dateFr(l.derniereAction) : "—",
         },
