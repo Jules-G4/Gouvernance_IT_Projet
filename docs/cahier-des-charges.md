@@ -802,6 +802,8 @@ Ces exigences sont conçues pour des profils non-développeurs. **La stack techn
 | **BONUS**       | Sécurité             | Mots de passe hachés, aucune clé d’API ni secret dans le code partagé.                                                  |
 | **BONUS**       | Accessibilité        | Contrastes suffisants, navigation au clavier, libellés de formulaires.                                                  |
 
+> **Ajout de l'équipe (D-463, hors texte officiel)** : le CDC ne détaille pas la cybersécurité (§11 : « Sécurité », exigence BONUS : mots de passe hachés, aucun secret dans le code). L'équipe s'impose en plus les exigences **SEC-01 à SEC-22** de `docs/rgpd/cybersecurite.md` (contrôle d'accès serveur et RLS, authentification et sessions, secrets, validation des entrées, XSS / CSRF / injection, en-têtes HTTP, limitation des tentatives, journalisation, RGPD, sauvegarde, dépendances), avec le relevé de l'existant et les écarts à traiter. Ce n'est pas un écart au CDC (exigence supplémentaire), mais le texte `.docx` officiel fait foi.
+
 > **PROTECTION DES DONNÉES**
 >
 > Même fictives, les données manipulées ont la forme de données personnelles. Le rapport final doit comporter une courte section indiquant **quelles mesures seraient nécessaires en production** (base légale, durées de conservation, habilitations, hébergement) au regard du RGPD.
