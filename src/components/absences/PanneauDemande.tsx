@@ -44,6 +44,7 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
   const bloques = frequents.filter((t) => soldeInsuffisantPour(t, jours, donnees));
   // RG-GTA-195 : « Autre motif » se traite dans le panneau (pas de seconde page) ; les cas du circuit RH (arrêt maladie…) gardent le formulaire complet
   const [ouvert, setOuvert] = useState(false);
+  const [rapide, setRapide] = useState<TypeAbsence | null>(null); // choix d'une puce : ne soumet JAMAIS, seul « OK » envoie
   const [autre, setAutre] = useState<TypeAbsence | null>(null);
   const [demi, setDemi] = useState<"journee" | "matin" | "apres_midi">("journee");
   const [debutApresMidi, setDebutApresMidi] = useState(false);
@@ -94,15 +95,18 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
               <ul className={s.panneauListe}>
                 {possibles.map((t) => (
                   <li key={t}>
-                    <Bouton type="button" variante="secondaire" pleineLargeur disabled={enCours !== null} enCours={enCours === t} onClick={() => void envoyer(t)}>{LIBELLES_TYPES[t]}</Bouton>
+                    <Bouton type="button" variante="secondaire" pleineLargeur disabled={enCours !== null} enCours={enCours === t} aria-pressed={rapide === t} onClick={() => { setRapide(t); setOuvert(false); }}>{LIBELLES_TYPES[t]}</Bouton>
                   </li>
                 ))}
               </ul>
+              {rapide !== null && !ouvert && (
+                <Bouton type="button" pleineLargeur disabled={enCours !== null} enCours={enCours === rapide} onClick={() => void envoyer(rapide)}>{ECRAN.panneauOk}</Bouton>
+              )}
               {/* RG-GTA-192 (D-436) : « Autre motif, demi-journée, commentaire… » placé AVANT la rubrique « Solde insuffisant » */}
               {peutMaladie && (
-                <Bouton type="button" variante="secondaire" pleineLargeur aria-expanded={maladie} onClick={() => { setOuvert(true); setAutre("Maladie"); }}>{LIBELLES_TYPES.Maladie}</Bouton>
+                <Bouton type="button" variante="secondaire" pleineLargeur aria-expanded={maladie} onClick={() => { setRapide(null); setOuvert(true); setAutre("Maladie"); }}>{LIBELLES_TYPES.Maladie}</Bouton>
               )}
-              <Bouton type="button" variante="discret" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)}>{ECRAN.panneauAutreMotif}</Bouton>
+              <Bouton type="button" variante="discret" aria-expanded={ouvert} onClick={() => { setRapide(null); setOuvert(!ouvert); }}>{ECRAN.panneauAutreMotif}</Bouton>
               {ouvert && (
                 <div className={s.pileSerree}>
                   <ChampMotif autorises={autresMotifs} valeur={autre} onChoisir={setAutre} />
