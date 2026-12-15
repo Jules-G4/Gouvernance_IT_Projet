@@ -50,7 +50,7 @@ export default async function FichePersonne({ id, pied }: { id: string; pied?: R
   try {
     const e = await contexteRec();
     const bloc = e.etat === "actif" ? await blocEntretiensFiche(e.ctx, r.fiche.id) : null;
-    entretiens = bloc ? <ObjectifsBloc bloc={bloc} titre="Entretiens et objectifs" /> : null;
+    entretiens = bloc ? <ObjectifsBloc bloc={bloc} titre="Entretiens et objectifs" lectureSeule /> : null;
     // Carte Talent allégée : seulement pour la fiche d'une AUTRE personne, même périmètre que les entretiens (contrôlé dans le service).
     talent = e.etat === "actif" ? await carteTalent(e.ctx, r.fiche.id) : null;
   } catch {

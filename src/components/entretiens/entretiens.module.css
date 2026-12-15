@@ -577,3 +577,7 @@
 .ligneRelance .barrePilotage { grid-column: 2 / 4; }
 .rangRelance { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--jules-attention-texte); color: var(--jules-blanc); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
 .nomRelance { font-weight: var(--jules-poids-action); }
+
+/* Titre d'un bloc avec son action à droite (fiche : lien vers « Mes objectifs ») */
+.enteteBloc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.enteteBloc h2 { margin: 0; }
