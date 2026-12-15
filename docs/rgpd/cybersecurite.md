@@ -27,7 +27,7 @@ Statuts du relevé : ✅ présent (vérifié dans le code ou les migrations) · 
 | SEC-09 | **XSS** : pas de HTML brut issu des données | React échappe par défaut ; un seul `dangerouslySetInnerHTML` (JSON-LD des offres, via `jsonPourScript`) : échappement à tester (`</script>` dans un titre d'offre) | 🟡 |
 | SEC-10 | **CSRF** | Server Actions Next.js (contrôle d'origine natif) ; `proxy.ts` refuse les écritures non-action sur `/carrieres` (ANO-CAR-11, 405) ; routes GET sans effet de bord à confirmer | ✅ |
 | SEC-11 | **Injection SQL** | Client Supabase (requêtes paramétrées) et fonctions SQL ; pas de SQL concaténé détecté dans `src` (à rejouer en audit) | ✅ |
-| SEC-12 | **En-têtes HTTP** : `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `no-store` | Présents (`next.config.ts`, durcis sur `/activer`, `/creneaux`, `/carrieres`). **Manquent** : `Content-Security-Policy` globale, `Strict-Transport-Security` (❔ ajouté par Vercel sur le domaine, à vérifier), `Permissions-Policy` | 🟡 |
+| SEC-12 | **En-têtes HTTP** : CSP, HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `no-store` | **D-465** : CSP globale « compatible » (`src/lib/csp.ts` : `default-src 'self'`, scripts et styles en ligne autorisés pour Next.js, aucune ressource externe, `object-src 'none'`, `form-action 'self'`, `frame-ancestors 'none'`, `'self'` pour l'aperçu de CV), HSTS et Permissions-Policy ajoutés. Vérifié sur build de production (connexion, carrières : 0 violation). Variable `CSP_REPORT_ONLY=1` (Vercel, à la construction) = observation seule si un écran est bloqué. **Reste** : retirer `'unsafe-inline'` des scripts (nonce) = durcissement ultérieur | ✅ (partiel : sans nonce) |
 | SEC-13 | **Liens secrets** (agenda `.ics`, activation, créneaux) : jeton aléatoire, empreinte en base, expiration, usage unique si pertinent | Agenda : secret + empreinte (D-329) ; activation et créneaux : jeton dans l'adresse sans référent (D-265, RG-REC-136) | ✅ |
 | SEC-14 | **Tâches planifiées** protégées | Routes `/api/cron/*` : 401 sans `CRON_SECRET` | ✅ |
 | SEC-15 | **Journalisation** des actions sensibles, non modifiable, sans donnée personnelle superflue ; **alertes** sur anomalies | Fonctions `*_tracer` (P-11, D-039). Pas de journal des **connexions** (succès / échecs), pas d'alerte, durée de conservation du journal à fixer | 🟡 |
@@ -44,7 +44,7 @@ Statuts du relevé : ✅ présent (vérifié dans le code ou les migrations) · 
 | N° | Écart | Réf | Gravité | Piste |
 |---|---|---|---|---|
 | E-1 | ~~Aucune limitation des tentatives ni anti-bot~~ **Traité (D-464)** : connexion limitée ; le dépôt public l'était déjà (relevé initial corrigé) | SEC-05 | ~~Majeure~~ Traité | Reste à confirmer : limite native Supabase Auth (E-6) |
-| E-2 | Pas de CSP globale ni `Permissions-Policy` ; HSTS non vérifié | SEC-12 | Majeure | CSP en mode `Report-Only` d'abord (Next 16 : nonce), puis blocage |
+| E-2 | ~~Pas de CSP globale ni `Permissions-Policy`~~ **Traité (D-465)** ; reste le nonce | SEC-12 | ~~Majeure~~ Traité | Nonce par requête (rendu dynamique) : durcissement ultérieur |
 | E-3 | Test automatique « toute table `public` a la RLS et au moins une policy » absent | SEC-02 | Majeure | Test Vitest/PGlite ou requête dans `controle-migrations.sql` |
 | E-4 | Comptes de démo : règle de rotation et de désactivation après le 13/01/2027 | SEC-20 | Majeure | Décision équipe + ligne dans le README |
 | E-5 | Pas de journal des connexions ni d'alertes | SEC-15 | Mineure | Table de traces + page RH_ADMIN (nouvel écran : validation) |
