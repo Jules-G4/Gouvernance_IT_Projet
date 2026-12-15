@@ -17,10 +17,12 @@
   position: fixed; top: 0; left: 0; right: 0; z-index: 70; display: flex; align-items: center; gap: var(--jules-esp-3); justify-content: space-between;
   padding: var(--jules-esp-2) var(--jules-esp-4); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-bottom: 1px solid var(--jules-bordure); font-weight: 600;
 }
+/* Bouton « Sortir de la vue Jules » : un vrai bouton, bien visible (fond blanc, contour d'action), jamais un simple lien */
 .quitter {
-  min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: transparent; border: none; color: var(--jules-action-doux-texte);
-  font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+  min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-champ);
+  color: var(--jules-action-fonce); font-weight: 700; cursor: pointer; white-space: nowrap;
 }
+.quitter:hover { background: var(--jules-action-doux); }
 .quitter:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 /* Réduire les animations : aucune pulsation, contour fixe maintenu jusqu'au clic ou Échap */
 @media (prefers-reduced-motion: reduce) { .halo { animation: none; } }

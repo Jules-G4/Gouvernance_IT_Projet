@@ -35,7 +35,7 @@ function UneAction({ a }: { a: ActionJules }) {
   if (etat === "repos") return <li><span>{a.recap}</span> <Bouton compact variante="secondaire" onClick={() => setEtat("confirmation")}>{a.libelle}</Bouton></li>;
   return (
     <li>
-      <p>{T.aConfirmer} {a.recap}</p>
+      <div className={s.recap}><p>{T.aConfirmer} {a.recap}</p></div>
       <div className={s.actions}>
         <Bouton compact enCours={etat === "en_cours"} onClick={() => void confirmer()}>{T.confirmer}</Bouton>
         <Bouton compact variante="secondaire" disabled={etat === "en_cours"} onClick={() => setEtat("repos")}>{T.annuler}</Bouton>

@@ -32,6 +32,30 @@ function Exemples({ exemples, onChoisir, desactive }: { exemples: string[]; onCh
   );
 }
 
+/** Découpe un texte en phrases (le point d'une abréviation n'existe pas dans les textes de Jules). */
+const phrases = (t: string): string[] => t.split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+/** Les lignes sont des étapes à suivre dans l'ordre (« suis ces étapes », « les étapes pour… ») : liste numérotée ; sinon liste à puces. */
+const sontDesEtapes = (t: string): boolean => /\bétapes?\b/i.test(t);
+
+/**
+ * Corps d'une réponse (lot LD, maquettes validées par Elsa le 15/12/2026) : un résumé en gras (première phrase), les phrases suivantes en liste courte,
+ * les étapes numérotées. Texte du serveur, affiché comme TEXTE ; aucun HTML. Une réponse d'une seule phrase reste un simple résumé.
+ */
+function CorpsReponse({ texte, lignes }: { texte: string; lignes: string[] }) {
+  const p = phrases(texte);
+  const [resume, ...suite] = p.length ? p : [texte];
+  const numerotees = sontDesEtapes(texte);
+  return (
+    <>
+      <p className={s.resume}>{resume}</p>
+      {suite.length > 0 && <ul className={s.points}>{suite.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+      {lignes.length > 0 && (numerotees
+        ? <ol className={s.etapes}>{lignes.map((l, i) => <li key={i}>{l}</li>)}</ol>
+        : <ul className={s.lignes}>{lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>)}
+    </>
+  );
+}
+
 function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onEcarter }: { e: Echange; exemples: string[]; onExemple: (q: string) => void; onReessayer: () => void; onReposer: (code: string) => void; onYAller: () => void; onEcarter: () => void }) {
   switch (e.etat) {
     case "restaure": {
@@ -41,8 +65,7 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onE
         <BulleJules taille={24}>
           {e.memoire?.donnees || !e.reponse ? <p>{T.nonConservee}</p> : (
             <>
-              <p>{e.reponse.texte}</p>
-              {e.reponse.lignes.length > 0 && <ul className={s.lignes}>{e.reponse.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+              <CorpsReponse texte={e.reponse.texte} lignes={e.reponse.lignes} />
             </>
           )}
           {code && <p><button type="button" className={s.lienBouton} onClick={() => onReposer(code)}>{T.reposer}</button></p>}
@@ -58,15 +81,14 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onE
     case "ok":
       return (
         <BulleJules taille={24}>
-          <p>{e.reponse?.texte}</p>
-          {e.reponse && e.reponse.lignes.length > 0 && <ul className={s.lignes}>{e.reponse.lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+          {e.reponse && <CorpsReponse texte={e.reponse.texte} lignes={e.reponse.lignes} />}
           {e.reponse?.actions && <ActionsJules actions={e.reponse.actions} />}
-          {e.reponse?.lien && <p><Link href={e.reponse.lien.href} className="lien-autonome">{e.reponse.lien.libelle}</Link></p>}
+          {e.reponse?.lien && !e.chemin && <p><Link href={e.reponse.lien.href} className="lien-autonome">{e.reponse.lien.libelle}</Link></p>}
           {e.chemin && e.reponse?.relance && <p>{e.reponse.relance}</p>}
           {e.chemin && (
             <div className={s.actions}>
               <Bouton compact onClick={onYAller}>{T.yAller}</Bouton>
-              <Bouton variante="secondaire" compact onClick={onEcarter}>{T.pasMaintenant}</Bouton>
+              <button type="button" className={s.lienBouton} onClick={onEcarter}>{T.pasMaintenant}</button>
             </div>
           )}
         </BulleJules>

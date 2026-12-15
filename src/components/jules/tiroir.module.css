@@ -100,3 +100,14 @@
 .recenteAction { font-size: var(--jules-t-sm); color: var(--jules-action); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .lienBouton { background: none; border: none; padding: 0; min-height: var(--jules-cible-tactile); color: var(--jules-action-fonce); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .actions { display: flex; gap: var(--jules-esp-2); flex-wrap: wrap; }
+
+/* LD : lisibilité des réponses (résumé en gras, points courts, étapes numérotées), mêmes jetons que le reste du tiroir */
+.resume { font-weight: 700; font-size: var(--jules-t-base); }
+.points { margin: 0; padding-left: var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.etapes { margin: 0; padding: 0; list-style: none; counter-reset: etape; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.etapes li { counter-increment: etape; display: flex; gap: var(--jules-esp-2); align-items: flex-start; }
+.etapes li::before {
+  content: counter(etape); flex: none; width: 24px; height: 24px; border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action-fonce);
+  border: 1px solid var(--jules-bordure); font-weight: 700; font-size: var(--jules-t-sm); display: grid; place-items: center;
+}
+.recap { background: var(--jules-blanc); border: 2px solid var(--jules-action); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-3); margin-bottom: var(--jules-esp-2); }
