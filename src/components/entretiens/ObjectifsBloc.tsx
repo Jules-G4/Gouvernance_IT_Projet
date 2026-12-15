@@ -121,8 +121,8 @@ function Objectif({ o, modifiable, role }: { o: ObjectifSuivi; modifiable: boole
     } catch { setErreur("Oups, ça n'a pas marché : rien n'a été modifié."); }
   }
   const historique = [
-    ...o.historiqueAvancement.map((h) => ({ date: h.date, texte: `Avancement — ${h.auteur} : ${LIBELLE_ACTION[h.action] ?? h.action}, ${h.ancien} % → ${h.nouveau} %${h.motif ? ` (${h.motif})` : ""}` })),
-    ...o.historique.map((h) => ({ date: h.date, texte: `Statut — ${h.auteur} : ${h.ancien} → ${h.nouveau}${h.commentaire ? ` (${h.commentaire})` : ""}` })),
+    ...o.historiqueAvancement.map((h) => ({ date: h.date, type: "Avancement" as const, auteur: h.auteur, changement: `${h.ancien} % → ${h.nouveau} %`, note: [LIBELLE_ACTION[h.action] ? `Mise à jour ${LIBELLE_ACTION[h.action]}` : "", h.motif ?? ""].filter(Boolean).join(" · ") })),
+    ...o.historique.map((h) => ({ date: h.date, type: "Statut" as const, auteur: h.auteur, changement: `${h.ancien} → ${h.nouveau}`, note: h.commentaire ?? "" })),
   ].sort((x, y) => y.date.localeCompare(x.date));
   return (
     <li className={s.carteObjectif} data-testid="objectif">
@@ -153,8 +153,19 @@ function Objectif({ o, modifiable, role }: { o: ObjectifSuivi; modifiable: boole
         {o.majLe ? <span className="legende">Dernière mise à jour : {dateHeure(o.majLe)}</span> : <span className="legende">Pas encore de mise à jour</span>}
         {historique.length > 0 && (
           <details className={s.historiqueObjectif}>
-            <summary>Historique ({historique.length})</summary>
-            <ul className={s.liste}>{historique.map((h, i) => <li key={i}>{dateHeure(h.date)} — {h.texte}</li>)}</ul>
+            <summary className={s.boutonHistorique}>Voir l&apos;historique ({historique.length})</summary>
+            <ol className={s.chrono} aria-label={`Historique de l'objectif ${o.intitule}`}>
+              {historique.map((h, i) => (
+                <li key={i} className={s.chronoLigne}>
+                  <span className={s.chronoPoint} aria-hidden="true" />
+                  <div className={s.chronoContenu}>
+                    <span className={s.chronoTete}><Badge statut={h.type === "Avancement" ? "info" : "neutre"} icone={null}>{h.type}</Badge><strong>{h.changement}</strong></span>
+                    <span className="legende">{dateHeure(h.date)} · {h.auteur}</span>
+                    {h.note && <span className={s.meta}>{h.note}</span>}
+                  </div>
+                </li>
+              ))}
+            </ol>
           </details>
         )}
       </footer>
