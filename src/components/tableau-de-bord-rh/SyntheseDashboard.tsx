@@ -68,7 +68,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
         <label>Service
           <select name="service" defaultValue={f.service ?? ""}>
             <option value="">Toute l&apos;entreprise</option>
-            {DIRECTIONS.map((d) => <option key={d.code} value={d.code}>{d.libelle}</option>)}
+            {[...DIRECTIONS].sort((a, b) => a.libelle.localeCompare(b.libelle, "fr")).map((d) => <option key={d.code} value={d.code}>{d.libelle}</option>)}
           </select>
         </label>
         <label>Période

@@ -53,5 +53,5 @@ export async function contexteAssistant(): Promise<EtatAssistant> {
   if (c.etat !== "actif") return c;
   const { moi, vue, dateRef } = c.ctx;
   const rec: CtxRec = { moi: { id: moi.id, profil: moi.profil, prenom: moi.prenom, nom: moi.nom }, vue, dateRef, libelle: `${moi.prenom} ${moi.nom}`, estRh: moi.profil === "RH_ADMIN" && vue === "rh" };
-  return { etat: "actif", ctx: { moi: { id: moi.id, profil: moi.profil }, vue, limiteur, journal, sources: { ...sourcesDepuisServices(c.ctx, rec, lecteurs), problemes } } };
+  return { etat: "actif", ctx: { moi: { id: moi.id, profil: moi.profil }, vue, dateRef, limiteur, journal, sources: { ...sourcesDepuisServices(c.ctx, rec, lecteurs), problemes } } };
 }
