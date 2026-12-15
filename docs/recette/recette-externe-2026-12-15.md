@@ -15,3 +15,12 @@ Source : rapport « jules. | Recette fonctionnelle du 15 décembre 2026 » (fich
 Irritants notés : première connexion RH lente (≈ 20 s, échantillon unique) ; libellé « total de l'année figure dans le turnover » ; décimales de « Sources de recrutement » (`54.8` sous une en-tête en %).
 
 Remarque : J03 et J04 touchent `src/lib/assistant/`, en cours de modification par le lot Jules expert (D-467 à D-471) ; à coordonner avec Elsa PAYAN avant tout changement. J04 est un nouveau sujet Jules : nouvelle règle, donc validation humaine.
+
+## Corrigées le 15/12/2026 (correctifs minimaux, tests existants adaptés)
+- **J01** : l'onglet Effectifs reprend `service=XX` comme filtre « Direction » (`people-analytics/page.tsx`).
+- **J02** : les liens « Filtrer sur… » restent dans `/people-analytics?onglet=effectifs` et conservent l'onglet dans l'adresse (`VueEffectifs.tsx`, paramètre `base`).
+- **J05** : l'intro RH devient « Ta liste « À faire maintenant » est à jour. » (elle ne couvre pas les chiffres du jour).
+- **J06** : la colonne devient « Aucune tâche de checklist » + « Suivi des 90 jours : voir la fiche ».
+
+## Laissées aux propriétaires (non corrigées)
+J03, J04 (Jules, `src/lib/assistant/` en cours de modification ; J04 = nouveau sujet, validation humaine) et J07 (extraction CV).

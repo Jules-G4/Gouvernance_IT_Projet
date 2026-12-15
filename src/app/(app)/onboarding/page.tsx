@@ -82,7 +82,7 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
               poste: l.poste,
               arrivee: dateFr(l.arrivee),
               avancement: <span><progress value={l.faites} max={l.total} aria-label={`Checklist de ${l.prenom} ${l.nom}`} /> {l.faites}/{l.total} · {l.pourcent} %{l.enRetard > 0 && <> <Badge statut="erreur">{l.enRetard} en retard</Badge></>}</span>,
-              prochaine: l.prochaine ? <span>{l.prochaine.libelle}<br /><span className={s.meta}>pour le {dateFr(l.prochaine.echeance)}</span></span> : <span className="vide">Aucune</span>,
+              prochaine: l.prochaine ? <span>{l.prochaine.libelle}<br /><span className={s.meta}>pour le {dateFr(l.prochaine.echeance)}</span></span> : <span><span className="vide">Aucune tâche de checklist</span><br /><span className={s.meta}>Suivi des 90 jours : voir la fiche</span></span>,
               statut: <span><Badge statut={l.statut === "collaborateur_cree" ? "succes" : l.statut === "arrivee_a_venir" ? "neutre" : "attention"}>{l.statutLibelle}</Badge>{l.vigilance.length > 0 && <> <Badge statut="attention">À surveiller</Badge></>}</span>,
             },
           }))}

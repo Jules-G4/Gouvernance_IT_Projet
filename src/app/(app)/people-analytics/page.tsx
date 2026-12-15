@@ -78,7 +78,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
       />
       <p className="legende" data-question-onglet={o}>{QUESTION[o]}</p>
       {o === "synthese" && <SyntheseDashboard ctx={g.ctx} q={q} />}
-      {o === "effectifs" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><EvolutionEffectifs /><VigilanceRetention /></>}
+      {o === "effectifs" && <><BlocEffectifsRh filtres={serviceCommun && !q.directions ? { ...q, directions: serviceCommun } : q} titre="Effectifs" base="/people-analytics?onglet=effectifs" /><EvolutionEffectifs /><VigilanceRetention /></>}
       {o === "recrutement" && <StatistiquesRecrutement searchParams={Promise.resolve(filtreRecrutement)} />}
       {o === "rapports" && <RapportsPa comparaison={rapports![0]} choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={rapports![1]} />}
       {o === "insights" && <AideALaLecture integre />}
