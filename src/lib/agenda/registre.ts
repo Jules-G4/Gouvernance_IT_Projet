@@ -71,7 +71,7 @@ export async function chargerAgenda(abs: ContexteAbs, modules: readonly ModuleAg
   const evenements: EvenementAgenda[] = [];
   const indisponibles: ModuleAgenda[] = [];
   await Promise.all(modules.map(async (m) => {
-    try { evenements.push(...(await FOURNISSEURS[m](abs, du, au, equipe && abs.moi.profil !== "COLLABORATEUR"))); } catch { indisponibles.push(m); }
+    try { evenements.push(...(await FOURNISSEURS[m](abs, du, au, equipe && abs.vue !== "collaborateur"))); } catch { indisponibles.push(m); }
   }));
   return { evenements, indisponibles };
 }

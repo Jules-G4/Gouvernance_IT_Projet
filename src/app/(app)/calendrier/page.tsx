@@ -19,7 +19,8 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
   const vue = lireVue(p.vue);
   const date = lireDate(p.date, aujourdhui);
   const modules = lireModules(p.modules);
-  const peutVoirEquipe = g.ctx.moi.profil !== "COLLABORATEUR";
+  // D-481 : c'est la VUE active qui décide (un RH en vue collaborateur n'a pas d'équipe), pas le profil réel
+  const peutVoirEquipe = g.ctx.vue !== "collaborateur";
   const equipe = peutVoirEquipe && p.equipe === "1";
   const { du, au } = periode(vue, date);
   try {
