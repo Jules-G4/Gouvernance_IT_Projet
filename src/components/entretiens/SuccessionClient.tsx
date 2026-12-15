@@ -36,7 +36,6 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
   return (
     <div className={c.pileSuccession}>
       <h2>Plan de succession</h2>
-      <p className="legende">Réservé à la RH : personne d&apos;autre ne voit ce plan, ni les personnes citées, ni leur manager. Les propositions viennent de règles (compétences communes, souhaits, potentiel) ; tu décides.</p>
       <div className={c.statsSuccession}>
         <CarteCompteur titre="Postes clés" chiffre={vue.synthese.postesCles} />
         <CarteCompteur titre="Sans successeur" chiffre={vue.synthese.sansSuccesseur} statut={vue.synthese.sansSuccesseur > 0 ? "erreur" : "succes"} />

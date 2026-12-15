@@ -3,7 +3,7 @@
  * Grille 9-box (RG-ENT-19) : performance (dernier entretien annuel signé) × potentiel (RH_ADMIN). Jamais visible du collaborateur ; la personne
  * connectée n'y voit ni sa case ni son potentiel (C2). Le RH saisit le potentiel (1 à 3) dans le tableau sous la grille.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { actionPotentiel } from "@/app/(app)/entretiens/actions";
@@ -114,6 +114,10 @@ function TableauNonPositionnes({ grille, lot, basculer, panneauInitial }: { gril
 export default function TalentsClient({ grille, panneauInitial }: { grille: Grille; panneauInitial?: "colonnes" | "filtres" }) {
   const routeur = useRouter();
   const [lot, setLot] = useState<Record<number, string>>({});
+  const saisieRef = useRef<HTMLDetailsElement>(null);
+  const nbLot = Object.keys(lot).length;
+  // La saisie reste repliée par défaut ; elle s'ouvre toute seule quand on coche des personnes dans les tableaux (le lot ne se cache jamais).
+  useEffect(() => { if (nbLot > 0 && saisieRef.current) saisieRef.current.open = true; }, [nbLot]);
   const [caseOuverte, setCaseOuverte] = useState<[number, number] | null>(null);  // RG-ENT-31 : clic sur une case = ses personnes sous la grille
   const basculer = (id: number) => setLot((l) => { if (id in l) { const { [id]: _retire, ...reste } = l; void _retire; return reste; } return Object.keys(l).length >= LOT_MAX ? l : { ...l, [id]: "" }; });
   const positionnes = grille.cases.reduce((n, col) => n + col.reduce((m, cell) => m + cell.length, 0), 0);
@@ -197,12 +201,12 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
         <TableauNonPositionnes grille={grille} lot={lot} basculer={basculer} panneauInitial={panneauInitial} />
       </details>
       {grille.saisie && (
-        <>
+        <details ref={saisieRef} className={c.groupeSuivi}>
+          <summary><span>Saisir le potentiel</span>{nbLot > 0 && <span className={c.compteur}>{nbLot}</span>}</summary>
           <LotPotentiel lot={lot} noms={noms} onChange={setLot} onFini={() => {}} />
-          <h3>Saisir le potentiel</h3>
           <p className="legende">Choisis 1 (faible), 2 (moyen) ou 3 (fort), puis clique sur « Enregistrer ».</p>
           <TableauPotentiel saisie={grille.saisie} lot={lot} basculer={basculer} />
-        </>
+        </details>
       )}
     </div>
   );
