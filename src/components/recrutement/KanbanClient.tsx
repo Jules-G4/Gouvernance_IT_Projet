@@ -314,7 +314,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       <EnTetePage
         compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
-        ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { href: "/recrutement", libelle: "Offres" }, { libelle: offre.intitule }]}
         titre={offre.intitule}
         compteur={offre.clotureDepassee || (ouverte && estRh && propositions.length > 0) ? (
           <>
@@ -325,6 +324,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         ) : undefined}
         actions={(
           <>
+            {demandeId && <Link className="lien-autonome" href={`/recrutement/demandes#demande-${demandeId}`}>Demande d’origine</Link>}
             <BoutonExport
               e={{
                 tableau: "candidats", titre: "candidats de l'offre", offreId: offre.id, messagePret: "nombre", libelleAccessible: EXPORT.accessibleCandidats, texteVide: EXPORT.videCandidats,
@@ -338,7 +338,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           </>
         )}
       />
-      {demandeId && <p className={s.meta}>Demande d&apos;origine : <Link href={`/recrutement/demandes#demande-${demandeId}`}>voir la demande du manager</Link></p>}
       {!ouverte && <Banniere statut="info"><p>{!estRh ? "Tu consultes les candidatures de ton offre : le service RH fait le tri et planifie les entretiens, tu peux ouvrir chaque fiche." : kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : offre.statut === "brouillon" ? "Cette offre est un brouillon : elle n'est pas encore publiée, donc aucune candidature ne peut arriver. Publie-la pour ouvrir le tableau." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
       {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
@@ -423,8 +422,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               {/* D-389 : rangée d'actions de hauteur fixe, identique dans toutes les colonnes (boutons « Trier » alignés) */}
               {estRh && <div className={s.actionsColonne} data-actions-colonne="">
 {estRh && !kanban.autrui && col === "Refusé" && kanban.cartes.some((x) => x.colonne === "Refusé" && x.motifAPreciser) && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire" compact aria-label={`Refus à préciser (${kanban.cartes.filter((x) => x.colonne === "Refusé" && x.motifAPreciser).length})`}>À préciser</LienBouton>}
-{ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton compact aria-label={`Trier les nouveaux (${kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length}), tri à l'aveugle possible`} title="Un candidat à la fois ; « Tri à l'aveugle » masque le nom (D-309)" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier</Bouton>}
-{ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton compact aria-label={`Trier les présélectionnés (${kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})`} variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier</Bouton>}
+{ouverte && estRh && col === "Nouveau" && kanban.cartes.some((x) => x.colonne === "Nouveau") && <Bouton variante="secondaire" compact aria-label={`Trier les nouveaux (${kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).length}), tri à l'aveugle possible`} title="Un candidat à la fois ; « Tri à l'aveugle » masque le nom (D-309)" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Nouveau" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Nouveau"); }}>Trier</Bouton>}
+{ouverte && estRh && col === "Présélectionné" && kanban.cartes.some((x) => x.colonne === "Présélectionné") && <Bouton variante="secondaire" compact aria-label={`Trier les présélectionnés (${kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).length})`} variante="secondaire" enCours={occupe} onClick={() => { const ids = kanban.cartes.filter((x) => x.colonne === "Présélectionné" && visible(x)).map((x) => x.id); if (ids.length) void entrerTri(ids, "Présélectionné"); }}>Trier</Bouton>}
               </div>}
               {cartes.length === 0 ? <EtatVide discret icone="personne" titre={filtreActif && totalColonne(col) > 0 ? "Aucun résultat avec ces filtres" : "Aucune candidature dans cette étape"} /> : (
                 <ul className={s.cartes}>
