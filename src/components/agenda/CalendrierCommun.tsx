@@ -72,18 +72,19 @@ export default function CalendrierCommun({ vue, date, modules, equipe, peutVoirE
         </div>
       </div>
       <ul className={s.filtres} aria-label="Modules affichés">
+        <li className={s.etiquetteFiltres}>Afficher :</li>
         {MODULES.map((m) => {
           const actif = modules.includes(m);
           const suite = actif ? modules.filter((x) => x !== m) : [...modules, m];
           return (
             <li key={m}>
-              <Link href={lienAgenda(vue, date, suite.length ? suite : [m], equipe)} aria-pressed={actif} className={actif ? s.filtreActif : s.filtre}>{actif ? "✓ " : ""}{LIBELLE_MODULE[m]}</Link>
+              <Link href={lienAgenda(vue, date, suite.length ? suite : [m], equipe)} aria-pressed={actif} className={actif ? s.filtreActif : s.filtre}><span className={s.caseFiltre} aria-hidden="true">{actif ? "✓" : ""}</span>{LIBELLE_MODULE[m]}</Link>
             </li>
           );
         })}
         {peutVoirEquipe && (
           <li>
-            <Link href={lienAgenda(vue, date, modules, !equipe)} aria-pressed={equipe} className={equipe ? s.filtreActif : s.filtre}>{equipe ? "✓ " : ""}Mon équipe</Link>
+            <Link href={lienAgenda(vue, date, modules, !equipe)} aria-pressed={equipe} className={equipe ? s.filtreActif : s.filtre}><span className={s.caseFiltre} aria-hidden="true">{equipe ? "✓" : ""}</span>Mon équipe</Link>
           </li>
         )}
       </ul>
