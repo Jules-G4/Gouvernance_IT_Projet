@@ -66,7 +66,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const r = await listeCampagnes(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
       const du = await listeParcoursDus(ctx);
-      contenu = <>{du.statut === "ok" && <ParcoursDus lignes={du.lignes} />}<CampagnesClient campagnes={r.campagnes} modeles={modelesCampagne(ctx.dateRef)} /></>;
+      contenu = <>{du.statut === "ok" && <ParcoursDus lignes={du.lignes} moiId={ctx.moi.id} />}<CampagnesClient campagnes={r.campagnes} modeles={modelesCampagne(ctx.dateRef)} /></>;
     } else if (onglet === "formulaires") {
       const mid = Array.isArray(params.modele) ? params.modele[0] : params.modele;
       if (mid === "nouveau") contenu = <FormulaireEditeur modele={null} />;

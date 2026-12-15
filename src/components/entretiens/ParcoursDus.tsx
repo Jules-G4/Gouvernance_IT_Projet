@@ -14,7 +14,8 @@ export const LIBELLE_MOTIF_PARCOURS = {
 } as const;
 export const MESSAGE_AUCUN_PARCOURS_DU = "Personne n'a d'entretien de parcours à prévoir pour le moment.";
 
-export default function ParcoursDus({ lignes }: { lignes: LigneParcoursDu[] }) {
+/** `moiId` : identité relue côté serveur ; sa propre ligne reste comptée mais sans lien, son entretien se remplit en vue Collaborateur (RG-ENT-28, comme RG-ENT-29). */
+export default function ParcoursDus({ lignes, moiId }: { lignes: LigneParcoursDu[]; moiId?: number }) {
   const retard = lignes.filter((l) => l.enRetard).length;
   return (
     <details className={`${s.parcoursDus} ${retard ? s.parcoursDusRetard : ""}`}>
@@ -25,13 +26,13 @@ export default function ParcoursDus({ lignes }: { lignes: LigneParcoursDu[] }) {
       </summary>
       {lignes.length === 0 ? <p className={s.meta}>{MESSAGE_AUCUN_PARCOURS_DU}</p> : (
         <>
-          <p className={s.meta}>Pour les lancer, crée une campagne « Parcours professionnel » ci-dessous.</p>
+          <p className={s.meta}>Pour les lancer, crée une campagne « Parcours professionnel » ci-dessous.{lignes.some((l) => l.id === moiId) && " Ton propre entretien se remplira en vue Collaborateur."}</p>
           <table className={s.tableParcours}>
             <thead><tr><th scope="col">Collaborateur</th><th scope="col">Service</th><th scope="col">Pourquoi</th><th scope="col">Dernier parcours</th><th scope="col">Échéance</th></tr></thead>
             <tbody>
               {lignes.map((l) => (
                 <tr key={l.id}>
-                  <td><Link href={`/collaborateurs/${l.id}`}>{l.nom}</Link></td>
+                  <td>{l.id === moiId ? <><strong>{l.nom}</strong> <span className={s.meta}>(toi)</span></> : <Link href={`/collaborateurs/${l.id}`}>{l.nom}</Link>}</td>
                   <td>{l.service}</td>
                   <td><span className={s.motifParcours}>{LIBELLE_MOTIF_PARCOURS[l.motif]}</span></td>
                   <td>{l.dernierParcours ? dateFr(l.dernierParcours) : "Aucun"}</td>

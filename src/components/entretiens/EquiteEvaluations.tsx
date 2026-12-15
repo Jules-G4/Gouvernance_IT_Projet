@@ -2,7 +2,7 @@
  * Équité des évaluations (E-09, RG-ENT-61) : section RH seule sous la 9-box. Répartition des évaluations globales par évaluateur (5 entretiens signés au moins).
  * Composant d'affichage : tout le calcul est fait côté serveur (equite.ts).
  */
-import { Tableau } from "@/components/ui/base";
+import { Badge, EtatVide } from "@/components/ui/base";
 import { NIVEAUX } from "@/lib/entretiens/regles";
 import { SEUIL_EQUITE, type Equite } from "@/lib/entretiens/equite";
 import c from "./entretiens.module.css";
@@ -14,22 +14,32 @@ export default function EquiteEvaluations({ equite }: { equite: Equite }) {
     <section className={c.equite} aria-labelledby="titre-equite">
       <h3 id="titre-equite">Équité des évaluations</h3>
       <p className="legende">Répartition des évaluations globales des derniers entretiens annuels signés, par évaluateur. Un évaluateur apparaît à partir de {SEUIL_EQUITE} entretiens signés. C&apos;est un repère pour échanger, pas un jugement.</p>
-      <Tableau
-        legende="Répartition des évaluations par évaluateur"
-        colonnes={[
-          { cle: "eval", titre: "Évaluateur" }, { cle: "service", titre: "Service" }, { cle: "total", titre: "Entretiens", nombre: true },
-          ...NIVEAUX.map((n, i) => ({ cle: `n${i}`, titre: n, nombre: true })),
-          { cle: "moy", titre: "Moyenne", nombre: true }, { cle: "repere", titre: "Repère" },
-        ]}
-        lignes={equite.lignes.map((l) => ({
-          cle: String(l.evaluateurId),
-          cellules: {
-            eval: l.evaluateur, service: l.service, total: l.total, moy: `${virgule(l.moyenne)} / 5`, repere: l.note ?? "Dans la moyenne",
-            ...Object.fromEntries(l.repartition.map((n, i) => [`n${i}`, n])),
-          },
-        }))}
-        vide={{ titre: "Pas encore assez d'entretiens signés", texte: `Il faut ${SEUIL_EQUITE} entretiens signés au moins par évaluateur.` }}
-      />
+      {equite.lignes.length === 0 ? (
+        <EtatVide titre="Pas encore assez d'entretiens signés">{`Il faut ${SEUIL_EQUITE} entretiens signés au moins par évaluateur.`}</EtatVide>
+      ) : (
+        <>
+          <ul className={c.legendeEquite} aria-label="Niveaux d'évaluation">
+            {NIVEAUX.map((n, i) => <li key={n}><span className={c.pastilleNiveau} data-niveau={i + 1} aria-hidden="true" />{n}</li>)}
+          </ul>
+          <ul className={c.listeEquite}>
+            {equite.lignes.map((l) => (
+              <li key={l.evaluateurId} className={c.ligneEquite}>
+                <div className={c.identiteEquite}>
+                  <strong>{l.evaluateur}</strong>
+                  <span className={c.meta}>{l.service} · {l.total} entretiens</span>
+                </div>
+                <div className={c.repartitionEquite} role="img" aria-label={`Répartition : ${NIVEAUX.map((n, i) => `${n} ${l.repartition[i]}`).join(", ")}`}>
+                  {l.repartition.map((n, i) => n > 0 && <span key={i} className={c.segmentEquite} data-niveau={i + 1} style={{ flexGrow: n }} title={`${NIVEAUX[i]} : ${n}`}>{n}</span>)}
+                </div>
+                <div className={c.moyenneEquite}>
+                  <strong>{virgule(l.moyenne)} / 5</strong>
+                  {l.note ? <Badge statut="attention">{l.note}</Badge> : <span className={c.meta}>Dans la moyenne</span>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {equite.moyenneGenerale !== null && <p className="legende">Moyenne de l&apos;ensemble : {virgule(equite.moyenneGenerale)} / 5 ({equite.total} entretiens).{equite.masques > 0 ? ` ${equite.masques} évaluateur${equite.masques > 1 ? "s" : ""} sous le seuil, non affiché${equite.masques > 1 ? "s" : ""}.` : ""}</p>}
     </section>
   );
