@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Badge, Bouton, Carte, Champ, EtatVide, Tableau, type ColonneTableau } from "@/components/ui/base";
+import { Puces } from "@/components/ui/interactifs";
 import type { LigneListe } from "@/lib/entretiens/entretien";
 import { dateFr } from "@/lib/entretiens/regles";
 import { filtrerEntretiens, phraseResultats } from "@/lib/entretiens/filtre";
@@ -23,6 +24,11 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [programme, setProgramme] = useState<{ id: string; nom: string } | null>(null);
   const [recherche, setRecherche] = useState("");
+  // « Mes entretiens » (personne évaluée) : En cours / Terminés ; les entretiens signés ne se mélangent plus à ceux à remplir.
+  const separer = !montrerEvalue;
+  const termine = (l: LigneListe) => l.statut === "signe" || l.statut === "annule" || l.statut === "non_realise_depart";
+  const nbTermines = lignes.filter(termine).length;
+  const [partie, setPartie] = useState<"en_cours" | "termines">(() => (lignes.some((l) => !termine(l)) ? "en_cours" : "termines"));
   const id = useId();
   if (!lignes.length) return <EtatVide titre={vide} />;
   const colonnes: ColonneTableau[] = [
@@ -31,7 +37,8 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
     { cle: "campagne", titre: "Campagne" }, { cle: "statut", titre: "Statut" }, ...(lignes.some((l) => l.planification) ? [{ cle: "planification", titre: "Planification" }] : []), { cle: "etape", titre: "Prochaine étape" }, ...(lignes.some((l) => l.pistes?.length) ? [{ cle: "pistes", titre: montrerEvalue ? "Pistes retenues" : "Mes pistes retenues" }] : []), ...(lignes.some((l) => l.dateEntretien) ? [{ cle: "date", titre: "Date de l'entretien" }] : []), { cle: "ouvrir", titre: "" },
   ];
   const avecRecherche = montrerEvalue && lignes.length >= 2;
-  const visibles = avecRecherche ? filtrerEntretiens(lignes, recherche) : lignes;
+  const base = separer ? lignes.filter((l) => (partie === "termines") === termine(l)) : lignes;
+  const visibles = avecRecherche ? filtrerEntretiens(base, recherche) : base;
   const filtre = avecRecherche && recherche.trim() !== "";
   const carte = !montrerEvalue ? carteAction(lignes) : null;
   const carteCreneau = montrerEvalue ? carteCreneauRefuse(lignes.filter((l) => l.evaluateurEstMoi)) : carteCreneauEvalue(lignes);
@@ -61,7 +68,18 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
           <p className="legende" role="status" aria-live="polite">{phraseResultats(visibles.length, lignes.length, recherche)}</p>
         </>
       )}
-      {filtre && visibles.length === 0 ? (
+      {separer && (
+        <Puces
+          etiquette="Filtrer mes entretiens" valeur={partie} onChange={setPartie}
+          options={[
+            { valeur: "en_cours", libelle: `En cours (${lignes.length - nbTermines})` },
+            { valeur: "termines", libelle: `Terminés (${nbTermines})` },
+          ]}
+        />
+      )}
+      {separer && visibles.length === 0 && !filtre ? (
+        <EtatVide titre={partie === "en_cours" ? "Aucun entretien en cours." : "Aucun entretien terminé pour l'instant."} />
+      ) : filtre && visibles.length === 0 ? (
         <EtatVide titre="Aucun résultat." action={<Bouton variante="secondaire" compact onClick={() => setRecherche("")}>Effacer la recherche</Bouton>}>Essaie le début d&apos;un nom, d&apos;un prénom, d&apos;un matricule ou d&apos;un service.</EtatVide>
       ) : <div className={s.defilant}><Tableau
         legende="Entretiens"

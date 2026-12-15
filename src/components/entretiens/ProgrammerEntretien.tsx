@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { actionOccupationsAgenda, actionProposerCreneaux } from "@/app/(app)/entretiens/actions";
-import { Bouton, Selecteur } from "@/components/ui/base";
+import { Bouton } from "@/components/ui/base";
 import { PanneauLateral } from "@/components/ui/interactifs";
 import { conflitsDe, DEMI_HEURES, DUREES_CRENEAU, decalerJours, joursOuvresDeLaSemaine, lundiDe, MAX_CRENEAUX, type CreneauSaisie, type Occupation } from "@/lib/entretiens/creneaux";
 import { dateFr } from "@/lib/entretiens/regles";
@@ -54,53 +54,59 @@ export default function ProgrammerEntretien({ entretienId, evalueNom, onFermer, 
     } catch { setMessage("Oups, ça n'a pas marché. Réessaie dans un instant."); }
     setEnvoi(false);
   }
+  // Parcours en 3 gestes : 1) un jour, 2) des heures, 3) « Proposer ». Les jours sont des onglets, les heures des pastilles (matin / après-midi).
+  const premierJourLibre = (js: string[]) => js.find((j) => j >= aujourdhui) ?? js[0];
+  const [jourActif, setJourActif] = useState<string | null>(null);
+  const jour = jourActif && jours.includes(jourActif) ? jourActif : premierJourLibre(jours);
+  const nbChoisisLe = (j: string) => choix.filter((x) => x.jour === j).length;
+  const nbLibres = (j: string) => DEMI_HEURES.filter((hh) => etat(j, hh).type === "libre").length;
+  const moment = (titre: string, heures: string[]) => (
+    <div className={c.momentJour}>
+      <h4 className={c.momentTitre}>{titre}</h4>
+      <div className={c.pastilles}>
+        {heures.map((hh) => {
+          const e = etat(jour, hh);
+          const i = jours.indexOf(jour);
+          const nom = `${NOMS[i]} ${dateFr(jour)} à ${h(hh)}`;
+          if (estChoisi(jour, hh)) return <button key={hh} type="button" className={`${c.pastille} ${c.pastilleChoisie}`} aria-pressed="true" aria-label={`Retirer le créneau du ${nom}`} onClick={() => basculer(jour, hh)}>✓ {h(hh)}</button>;
+          if (e.type === "libre") return <button key={hh} type="button" className={c.pastille} aria-pressed="false" aria-label={`Proposer le ${nom}`} onClick={() => basculer(jour, hh)}>{h(hh)}</button>;
+          return <span key={hh} className={`${c.pastille} ${c.pastilleBloquee}`} aria-label={`${nom} : ${e.libelle.toLowerCase()}`}>{h(hh)}<small>{e.type === "autre" ? "Indisponible" : e.libelle}</small></span>;
+        })}
+      </div>
+    </div>
+  );
   return (
-    <PanneauLateral titre="Programmer l'entretien" sousTitre={<p className="legende">Avec {evalueNom}</p>} libelleFermer="Fermer l'agenda" onFermer={onFermer} centre tresLarge>
+    <PanneauLateral titre="Programmer l'entretien" sousTitre={<p className="legende">Avec {evalueNom}</p>} libelleFermer="Fermer l'agenda" onFermer={onFermer} centre>
       <div className={c.pile}>
-        <p className="legende">Clique sur les plages <strong>libres</strong> pour proposer jusqu&apos;à {MAX_CRENEAUX} créneaux : {evalueNom} en acceptera un. Tes absences, tes autres entretiens et tes événements du calendrier de recrutement sont déjà affichés ; la personne évaluée apparaît « Indisponible » quand elle ne peut pas (sans détail).</p>
+        <p className="legende">Choisis jusqu&apos;à {MAX_CRENEAUX} créneaux : {evalueNom} en acceptera un. Tes absences et tes autres rendez-vous sont déjà pris en compte.</p>
         <div className={c.agendaBarre}>
-          <Bouton variante="secondaire" compact onClick={() => setLundi((l) => decalerJours(l, -7))} aria-label="Semaine précédente">←</Bouton>
+          <Bouton variante="secondaire" compact onClick={() => { setLundi((l) => decalerJours(l, -7)); setJourActif(null); }} aria-label="Semaine précédente">←</Bouton>
           <strong className={c.agendaSemaine}>Du {dateFr(jours[0])} au {dateFr(jours[4])}</strong>
-          <Bouton variante="secondaire" compact onClick={() => setLundi((l) => decalerJours(l, 7))} aria-label="Semaine suivante">→</Bouton>
-          <Bouton variante="discret" compact onClick={() => setLundi(lundiDe(aujourdhui))}>Cette semaine</Bouton>
-          <Selecteur id="duree-programmation" libelle="Durée du créneau" largeur="auto" value={String(duree)} onChange={(e) => setDuree(Number(e.target.value))}>
-            {DUREES_CRENEAU.map((d) => <option key={d} value={d}>{d} min</option>)}
-          </Selecteur>
+          <Bouton variante="secondaire" compact onClick={() => { setLundi((l) => decalerJours(l, 7)); setJourActif(null); }} aria-label="Semaine suivante">→</Bouton>
+          <Bouton variante="discret" compact onClick={() => { setLundi(lundiDe(aujourdhui)); setJourActif(null); }}>Cette semaine</Bouton>
         </div>
-        <ul className={c.agendaLegende} aria-label="Légende">
-          <li><span className={`${c.agendaPastille} ${c.agendaLibre}`} /> Libre</li>
-          <li><span className={`${c.agendaPastille} ${c.agendaMoi}`} /> Toi : occupé ou absent</li>
-          <li><span className={`${c.agendaPastille} ${c.agendaAutre}`} /> {evalueNom} : indisponible</li>
-          <li><span className={`${c.agendaPastille} ${c.agendaChoisi}`} /> Choisi</li>
-        </ul>
+        <div className={c.dureesBarre} role="group" aria-label="Durée du créneau">
+          <span className="legende">Durée</span>
+          {DUREES_CRENEAU.map((d) => <button key={d} type="button" className={c.dureeChoix} aria-pressed={duree === d} onClick={() => setDuree(d)}>{d} min</button>)}
+        </div>
         {occupations === null && !message ? <p className="legende" role="status">Chargement de l&apos;agenda…</p> : (
-          <div className={c.agendaDefilant}>
-            <table className={c.agenda}>
-              <caption className="sr-only">Agenda de la semaine du {dateFr(jours[0])}</caption>
-              <thead><tr><th scope="col"><span className="sr-only">Heure</span></th>{jours.map((j, i) => <th key={j} scope="col">{NOMS[i]} <span className="legende">{dateFr(j).slice(0, 5)}</span></th>)}</tr></thead>
-              <tbody>
-                {DEMI_HEURES.map((hh) => (
-                  <tr key={hh}>
-                    <th scope="row" className={c.agendaHeure}>{hh.endsWith("00") ? h(hh) : ""}</th>
-                    {jours.map((j, i) => {
-                      const e = etat(j, hh);
-                      const ch = estChoisi(j, hh);
-                      const nom = `${NOMS[i]} ${dateFr(j)} à ${h(hh)}`;
-                      if (ch) return <td key={j} className={`${c.agendaCase} ${c.agendaChoisi}`}><button type="button" onClick={() => basculer(j, hh)} aria-label={`Retirer le créneau du ${nom}`} aria-pressed="true">✓ Choisi</button></td>;
-                      if (e.type === "libre") return <td key={j} className={`${c.agendaCase} ${c.agendaLibre}`}><button type="button" onClick={() => basculer(j, hh)} aria-label={`Proposer le ${nom}`} aria-pressed="false"><span aria-hidden="true">+</span></button></td>;
-                      if (e.type === "passe") return <td key={j} className={`${c.agendaCase} ${c.agendaPasse}`} aria-label={`${nom} : passé`} />;
-                      return <td key={j} className={`${c.agendaCase} ${e.type === "moi" ? c.agendaMoi : c.agendaAutre}`}><span>{e.libelle}</span></td>;
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className={c.joursOnglets} role="group" aria-label="Jour de la semaine">
+              {jours.map((j, i) => (
+                <button key={j} type="button" className={c.jourOnglet} aria-pressed={j === jour} disabled={j < aujourdhui} onClick={() => setJourActif(j)}>
+                  <span>{NOMS[i].slice(0, 3)}.</span><strong>{dateFr(j).slice(0, 2)}</strong>
+                  <small>{j < aujourdhui ? "passé" : nbChoisisLe(j) > 0 ? `${nbChoisisLe(j)} choisi${nbChoisisLe(j) > 1 ? "s" : ""}` : `${nbLibres(j)} libres`}</small>
+                </button>
+              ))}
+            </div>
+            {moment("Matin", DEMI_HEURES.filter((hh) => hh < "12:00"))}
+            {moment("Après-midi", DEMI_HEURES.filter((hh) => hh >= "12:00"))}
+          </>
         )}
-        <section aria-labelledby="titre-choix" className={c.pile}>
+        <section aria-labelledby="titre-choix" className={c.barrePropose}>
           <h3 id="titre-choix">Créneaux à proposer ({choix.length} sur {MAX_CRENEAUX})</h3>
           {choix.length === 0 ? <p className="legende">Aucun créneau choisi pour l&apos;instant.</p> : (
-            <ul className={c.liste}>{choix.map((x) => <li key={`${x.jour}${x.heure}`}>{dateFr(x.jour)} à {h(x.heure)} ({x.duree} min) <Bouton variante="discret" compact onClick={() => basculer(x.jour, x.heure)}>Retirer</Bouton></li>)}</ul>
+            <ul className={c.puces}>{choix.map((x) => <li key={`${x.jour}${x.heure}`} className={c.pucePropose}>{dateFr(x.jour).slice(0, 5)} · {h(x.heure)} · {x.duree} min <button type="button" aria-label={`Retirer le créneau du ${dateFr(x.jour)} à ${h(x.heure)}`} onClick={() => basculer(x.jour, x.heure)}>×</button></li>)}</ul>
           )}
           {problemes.map(({ x, cf }) => (
             <p key={`${x.jour}${x.heure}`} role="alert" className="erreur">Le créneau du {dateFr(x.jour)} à {h(x.heure)} ({x.duree} min) déborde sur {cf.some((o) => o.de === "autre") ? `une plage où ${evalueNom} est indisponible` : "un de tes événements"}. Retire-le ou choisis une durée plus courte.</p>

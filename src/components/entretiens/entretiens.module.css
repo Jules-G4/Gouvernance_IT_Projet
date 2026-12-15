@@ -581,3 +581,29 @@
 /* Titre d'un bloc avec son action à droite (fiche : lien vers « Mes objectifs ») */
 .enteteBloc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
 .enteteBloc h2 { margin: 0; }
+
+/* Programmer l'entretien : un jour, des heures, un bouton (retour d'Éloïse 15/12/2026 : « fluide, pas trop d'info ») */
+.dureesBarre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+.dureeChoix { min-height: 36px; padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-brun); font: inherit; cursor: pointer; }
+.dureeChoix[aria-pressed="true"] { background: var(--jules-action); border-color: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); }
+.joursOnglets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--jules-esp-2); }
+.jourOnglet { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--jules-esp-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-brun); font: inherit; cursor: pointer; }
+.jourOnglet strong { font-size: var(--jules-t-lg); }
+.jourOnglet small { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
+.jourOnglet[aria-pressed="true"] { border-color: var(--jules-action); background: var(--jules-action-doux); }
+.jourOnglet:disabled { opacity: 0.5; cursor: not-allowed; }
+.momentJour { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.momentTitre { margin: 0; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
+.pastilles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--jules-esp-2); }
+.pastille { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: var(--jules-cible-tactile); padding: var(--jules-esp-1) var(--jules-esp-2); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-action); font: inherit; font-weight: var(--jules-poids-action); cursor: pointer; }
+.pastille:hover, .pastille:focus-visible { background: var(--jules-action-doux); }
+.pastilleChoisie { background: var(--jules-action); color: var(--jules-blanc); }
+.pastilleChoisie:hover, .pastilleChoisie:focus-visible { background: var(--jules-action-survol); }
+.pastilleBloquee { border-color: var(--jules-bordure-douce); background: var(--jules-surface-2); color: var(--jules-texte-2); font-weight: normal; cursor: not-allowed; }
+.pastilleBloquee small { font-size: var(--jules-t-xs); }
+.barrePropose { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); }
+.barrePropose h3 { margin: 0; font-size: var(--jules-t-md); }
+.puces { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.pucePropose { display: inline-flex; align-items: center; gap: var(--jules-esp-2); padding: 2px var(--jules-esp-2) 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); }
+.pucePropose button { border: 0; background: transparent; color: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; min-width: 1.6rem; min-height: 1.6rem; }
+@media (max-width: 640px) { .joursOnglets { grid-template-columns: repeat(5, minmax(3.2rem, 1fr)); overflow-x: auto; } }
