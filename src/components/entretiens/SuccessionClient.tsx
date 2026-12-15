@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionDeciderSuccesseur, actionMarquerPosteCle } from "@/app/(app)/entretiens/actions";
-import { Badge, Bouton, Carte, CarteCompteur, EtatVide, Selecteur } from "@/components/ui/base";
+import { Badge, Bouton, Carte, CarteCompteur, Champ, EtatVide, Selecteur } from "@/components/ui/base";
 import { LIBELLE_HORIZON, type Horizon, type PosteCle, type Proposition, type VueSuccession } from "@/lib/entretiens/succession";
 import ui from "@/components/ui/ui.module.css";
 import c from "./entretiens.module.css";
@@ -24,6 +24,11 @@ function pourquoi(p: Proposition): string {
 export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
   const routeur = useRouter();
   const [choix, setChoix] = useState("");
+  const [recherche, setRecherche] = useState("");
+  const sans = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const suggeresSet = new Set(vue.suggeres);
+  // Postes suggérés d'abord, puis les autres ; correspondance sur le début ou le milieu d'un mot, sans accents.
+  const trouves = [...vue.suggeres, ...vue.marquables.filter((m) => !suggeresSet.has(m))].filter((m) => sans(m).includes(sans(recherche.trim()))).slice(0, 8);
   const [ouvert, setOuvert] = useState("");
   const [horizons, setHorizons] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
@@ -50,12 +55,19 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
         <CarteCompteur titre="Prêts maintenant" chiffre={vue.synthese.pretsMaintenant} statut="succes" />
       </div>
       <div className={c.marquerPoste}>
-        <Selecteur id="poste-cle-ajout" libelle="Marquer un poste clé" value={choix} onChange={(e) => setChoix(e.target.value)}>
-          <option value="">Choisir un poste…</option>
-          {vue.suggeres.length > 0 && <optgroup label="Postes à titulaire unique (suggérés)">{vue.suggeres.map((m) => <option key={`s-${m}`} value={m}>{m}</option>)}</optgroup>}
-          <optgroup label="Tous les postes">{vue.marquables.map((m) => <option key={m} value={m}>{m}</option>)}</optgroup>
-        </Selecteur>
-        <Bouton variante="principal" disabled={!choix} onClick={() => agir(async () => { const r = await actionMarquerPosteCle(choix, true); if (r.statut === "ok") setChoix(""); return r; })}>Marquer comme poste clé</Bouton>
+        <div className={c.rechercheBloc}>
+          <Champ id="poste-cle-ajout" type="search" libelle="Marquer un poste clé" placeholder="Chercher un poste…" autoComplete="off" maxLength={80}
+            value={recherche} onChange={(e) => { setRecherche(e.target.value); setChoix(""); }} aide={choix ? undefined : "Écris quelques lettres, puis choisis le poste dans la liste."} />
+          {recherche.trim() !== "" && !choix && (
+            <ul className={c.resultatsPoste} aria-label="Postes trouvés">
+              {trouves.length === 0 && <li className={c.meta}>Aucun poste ne correspond.</li>}
+              {trouves.map((m) => (
+                <li key={m}><button type="button" className={c.resultatPoste} onClick={() => { setChoix(m); setRecherche(m); }}>{m}{suggeresSet.has(m) && <span className={c.meta}> · titulaire unique (suggéré)</span>}</button></li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <Bouton variante="principal" disabled={!choix} onClick={() => agir(async () => { const r = await actionMarquerPosteCle(choix, true); if (r.statut === "ok") { setChoix(""); setRecherche(""); } return r; })}>Marquer comme poste clé</Bouton>
       </div>
       {message && <p role="alert" className="erreur">{message}</p>}
       {vue.postes.length === 0 && <EtatVide titre="Aucun poste clé pour l'instant">Marque les postes dont l&apos;absence poserait problème : Jules te proposera des successeurs possibles.</EtatVide>}

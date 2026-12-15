@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 import { Badge, Carte, CarteCompteur, EtatVide } from "@/components/ui/base";
+import { Icone } from "@/components/ui/Icone";
 import { dateFr } from "@/lib/entretiens/regles";
 import type { LigneCampagnePil, VuePilotage } from "@/lib/entretiens/pilotage";
 import c from "./entretiens.module.css";
@@ -74,16 +75,21 @@ export default function PilotageEntretiens({ vue }: { vue: VuePilotage }) {
               </Carte>
             </section>
             <section aria-labelledby="pilotage-managers" className={c.pilePilotage}>
-              <h3 id="pilotage-managers">À relancer en premier</h3>
-              <Carte>
+              <h3 id="pilotage-managers" className={c.titreRelance}><Icone nom="attention" taille={20} />À relancer en premier{vue.managers.length > 0 && <Badge statut="attention" icone={null}>{vue.managers.length}</Badge>}</h3>
+              <Carte className={vue.managers.length > 0 ? c.carteRelance : undefined}>
                 {vue.managers.length === 0 ? <p>Tous les évaluateurs sont à jour.</p> : (
-                  <ol className={c.listePilotage}>
-                    {vue.managers.map((m) => (
-                      <li key={m.id}>
-                        <span className={c.etiquettePilotage}>{m.nom}</span>
-                        <span className={c.valeurPilotage}>{m.restants} restant{m.restants > 1 ? "s" : ""} <span className={c.metaPilotage}>sur {m.total}</span></span>
-                      </li>
-                    ))}
+                  <ol className={c.listeRelance}>
+                    {vue.managers.map((m, i) => {
+                      const pc = m.total > 0 ? Math.round(((m.total - m.restants) / m.total) * 100) : 0;
+                      return (
+                        <li key={m.id} className={c.ligneRelance}>
+                          <span className={c.rangRelance} aria-hidden="true">{i + 1}</span>
+                          <span className={c.nomRelance}>{m.nom}</span>
+                          <Badge statut="attention">{m.restants} restant{m.restants > 1 ? "s" : ""} sur {m.total}</Badge>
+                          <div className={c.barrePilotage} role="img" aria-label={`${pc} % terminés`}><span className={`${c.remplissagePilotage} ${c.remplissageRetard}`} style={{ width: `${pc}%` }} /></div>
+                        </li>
+                      );
+                    })}
                   </ol>
                 )}
                 <p className={c.metaPilotage}>Relance depuis le suivi de chaque campagne (RG-ENT-24).</p>

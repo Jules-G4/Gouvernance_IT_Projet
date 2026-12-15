@@ -561,3 +561,19 @@
 .segmentEquite[data-niveau="4"], .pastilleNiveau[data-niveau="4"] { background: var(--jules-information-fond); color: var(--jules-information-texte); }
 .segmentEquite[data-niveau="5"], .pastilleNiveau[data-niveau="5"] { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
 @media (max-width: 700px) { .ligneEquite { grid-template-columns: 1fr; } }
+
+/* Marquer un poste clé : recherche avec résultats sous le champ (retour d'Éloïse 15/12/2026) */
+.rechercheBloc { position: relative; flex: 1 1 18rem; max-width: 28rem; }
+.resultatsPoste { list-style: none; margin: var(--jules-esp-1) 0 0; padding: var(--jules-esp-1); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); display: flex; flex-direction: column; }
+.resultatsPoste li { padding: var(--jules-esp-1) var(--jules-esp-2); }
+.resultatPoste { width: 100%; text-align: left; padding: var(--jules-esp-2); border: 0; border-radius: var(--jules-radius-petit); background: transparent; color: inherit; font: inherit; cursor: pointer; min-height: var(--jules-cible-tactile); }
+.resultatPoste:hover, .resultatPoste:focus-visible { background: var(--jules-action-doux); outline: none; }
+
+/* « À relancer en premier » : bloc d'alerte (retour d'Éloïse 15/12/2026) */
+.titreRelance { display: flex; align-items: center; gap: var(--jules-esp-2); margin: 0; color: var(--jules-attention-texte); }
+.carteRelance { border-left: 6px solid var(--jules-attention-texte); background: var(--jules-attention-fond); }
+.listeRelance { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.ligneRelance { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--jules-esp-1) var(--jules-esp-3); }
+.ligneRelance .barrePilotage { grid-column: 2 / 4; }
+.rangRelance { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--jules-attention-texte); color: var(--jules-blanc); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
+.nomRelance { font-weight: var(--jules-poids-action); }
