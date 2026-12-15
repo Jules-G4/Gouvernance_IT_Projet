@@ -9,6 +9,7 @@ import { demandesAValider, mesAbsences, type ContexteAbs } from "@/lib/absences/
 import { libelleType } from "@/lib/absences/ecrans";
 import { dateFr as dateAbs, nombreJours } from "@/lib/absences/messages";
 import { kanbanDe } from "@/lib/recrutement/candidats";
+import { ficheCandidat } from "@/lib/recrutement/fiche";
 import type { CtxRec } from "@/lib/recrutement/contexte";
 import { listeCampagnes, suiviCampagne } from "@/lib/entretiens/campagnes";
 import { listeEntretiens } from "@/lib/entretiens/entretien";
@@ -22,7 +23,10 @@ import { tachesRecrutement } from "@/lib/recrutement/a-faire";
 import { nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 import { calculerValideur, delegationEnCours, estActifLe, JAMAIS_DELEGATAIRE, type PersonneAbs } from "@/lib/absences/valideur";
 import { MAX_CONTACTS_RH, type PersonneIdentite, type SourcesIdentite } from "./identite";
-import type { LigneListe, Sources } from "./types";
+import type { FicheResume, LigneListe, OffreSuivi, Sources } from "./types";
+
+/** L3 : au plus 30 offres lues pour une question (publiées d'abord) ; le périmètre vient des services, jamais du texte tapé. */
+const MAX_OFFRES_LUES = 30;
 
 /** Lecture des adresses professionnelles (J-ID) : branchée côté serveur seulement, jamais pour une personne que la fonction ne désigne pas elle-même. */
 export interface LecteursIdentite { emails(ids: number[]): Promise<Map<number, string>> }
@@ -148,6 +152,38 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
       }));
     },
     /**
+     * L3 (D-467) : même périmètre que l'écran. Seuls le RH en vue RH et le manager en vue Manager lisent (défense en profondeur, l'intention est déjà filtrée) ;
+     * kanbanDe refuse une offre non rattachée au manager. La fiche est lue en aperçu (le repère « non consultée » n'est pas vidé) et réduite à des comptes.
+     */
+    recrutement: {
+      async offres() {
+        if (!rec.estRh && !(rec.moi.profil === "MANAGER" && rec.vue === "manager")) return null;
+        const r = await listeOffres(rec);
+        if (r.statut !== "ok") return null;
+        const lues = r.offres.filter((o) => o.kanban && o.statut !== "annulee").sort((a, b) => Number(b.statut === "publiee") - Number(a.statut === "publiee")).slice(0, MAX_OFFRES_LUES);
+        const sortie: OffreSuivi[] = [];
+        for (const o of lues) {
+          const k = await kanbanDe(rec, o.id);
+          if (k.statut !== "ok") continue;
+          sortie.push({
+            id: o.id, intitule: o.intitule, statut: o.statut, clotureDepassee: k.kanban.offre.clotureDepassee,
+            cartes: k.kanban.cartes.map((c) => ({ id: c.id, prenom: c.prenom, nom: c.nom, colonne: c.colonne, joursEtape: c.joursEtape ?? null, correspondance: c.correspondance ?? null, nonConsultee: !!c.nonConsultee, motifAPreciser: !!c.motifAPreciser })),
+          });
+        }
+        return sortie;
+      },
+      async fiche(carteId: string): Promise<FicheResume | null> {
+        const f = await ficheCandidat(rec, carteId, true);
+        if (f.statut !== "ok") return null;
+        const x = f.fiche;
+        const maintenant = Date.now();
+        return {
+          cv: !!x.cv,
+          entretiensAVenir: x.entretiens.filter((e) => e.statut === "planifie" && Date.parse(e.debut) > maintenant).length,
+          entretiensRealises: x.entretiens.filter((e) => e.statut === "realise" || (e.statut === "planifie" && Date.parse(e.debut) <= maintenant)).length,
+          grillesTerminees: x.avis?.grillesTerminees ?? 0, grillesEnCours: x.avis?.grillesEnCours ?? 0, criteresNonRemplis: x.criteres?.length ?? 0,
+        };
+      },
      * Plan Jules expert L4/L7 : onboardings en cours avec au moins une tâche en retard ou à faire (listeOnboardings : RH en vue RH seulement, sinon refus).
      * La tâche proposée à la case à cocher est la prochaine tâche non cochée dont l'échéance est atteinte ; la case reste une écriture de l'écran (cocherTache), relue côté serveur.
      */

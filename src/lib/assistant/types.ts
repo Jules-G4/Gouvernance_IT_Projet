@@ -35,6 +35,13 @@ export type CodeChemin =
 /** Réponse du tiroir : la réponse de l'assistant, l'autorisation de mémoriser, et le chemin proposé SI la personne a le droit d'y aller (menu réel). */
 export type ReponseTiroir = ReponseAssistant & { memoire: MemoireReponse | null; chemin?: CodeChemin };
 
+/** L3 (D-467) : carte candidat telle que l'écran la montre (nombres et étape seulement ; jamais note, motif, coordonnées). */
+export interface CarteSuivi { id: string; prenom: string; nom: string; colonne: import("@/lib/recrutement/regles").Colonne; joursEtape: number | null; correspondance: number | null; nonConsultee: boolean; motifAPreciser: boolean }
+/** Offre et ses cartes, dans le périmètre de la personne (RH en vue RH ; manager de l'offre en vue Manager). */
+export interface OffreSuivi { id: string; intitule: string; statut: string; clotureDepassee: boolean; cartes: CarteSuivi[] }
+/** Comptes tirés de la fiche candidat (mêmes droits que la fiche) : aucun texte libre, aucune note, aucune coordonnée. */
+export interface FicheResume { cv: boolean; entretiensAVenir: number; entretiensRealises: number; grillesTerminees: number; grillesEnCours: number; criteresNonRemplis: number }
+
 /** Ligne d'une liste fournie par le module Talent & Performance ; `personneId` sert seulement à écarter la personne elle-même. */
 export interface LigneListe { libelle: string; personneId?: number }
 
@@ -54,6 +61,8 @@ export interface Sources {
   problemes?(): Promise<{ texte: string; href: string; libelle: string }[] | null>;
   /** D-342 (J4) : demandes d'absence à valider (service demandesAValider, valideur ou délégataire) ; `confirmable` faux = à traiter à l'écran. */
   absencesAValider?(): Promise<{ id: string; texte: string; confirmable: boolean }[] | null>;
+  /** L3 (D-467) : offres et candidatures du périmètre (kanbanDe, droit relu par offre) et résumé de fiche (ficheCandidat en aperçu). Absent = « pas encore disponible ». */
+  recrutement?: { offres(): Promise<OffreSuivi[] | null>; fiche(carteId: string): Promise<FicheResume | null> };
   /** Plan Jules expert L4/L7 : onboardings en cours avec une tâche à faire ou en retard (RH en vue RH seulement). `tache` = la prochaine tâche cochable depuis Jules après « Confirmer » (null = à traiter à l'écran). */
   onboardingsARelever?(): Promise<{ id: string; texte: string; href: string; tache: { numero: number; libelle: string } | null }[] | null>;
   /** Module C (branché quand ses services existent). Absent = « pas encore disponible ». */
