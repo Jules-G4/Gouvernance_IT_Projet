@@ -429,6 +429,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                 <ul className={s.cartes}>
                   {cartes.map((c) => {
                     const mouvements = mouvementsPossibles(c.colonne, estRh, ouverte);
+                    const duree = typeof c.joursEtape === "number" ? mentionEtape(c.colonne, c.joursEtape) : null;
                     return (
                       <li
                         key={c.id} className={s.carte} draggable={ouverte && mouvements.length > 0} onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}
@@ -438,42 +439,34 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           {ouverte && estRh && !kanban.autrui && mouvements.some((m) => m.vers === "Refusé") && (
                             <input type="checkbox" className={s.carteCase} checked={selection.has(c.id)} onChange={() => basculer(c.id)} aria-label={`Sélectionner ${c.prenom} ${c.nom}`} />
                           )}
-                          <Bouton variante="discret" compact className={s.carteNom} onMouseEnter={() => prechargerFiche(c.id)} onFocus={() => prechargerFiche(c.id)} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
-                          {mouvements.length > 0 && (
-                            <BoutonIcone
-                              icone="deplacer" libelle={`Déplacer ${c.prenom} ${c.nom}`} data-deplacer="" className={s.carteDeplacer}
-                              aria-expanded={menu === c.id} onClick={() => setMenu(menu === c.id ? null : c.id)} disabled={occupe}
-                            />
-                          )}
+                          <Bouton variante="discret" compact className={s.carteNom} aria-label={`Ouvrir la fiche de ${c.prenom} ${c.nom}`} onMouseEnter={() => prechargerFiche(c.id)} onFocus={() => prechargerFiche(c.id)} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
                         </div>
                         {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
                         {/* D-300 : date et source sur une seule ligne, pour une carte plus compacte */}
-                        <span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && <> · {c.source}</>}</span>
-                        {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
-                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}</span>; })()}
+                        <span className={s.carteOrigine}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && <> · {c.source}</>}</span>
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
-                          <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"
-                            aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`}>{c.correspondance} %</span>
+                          <div className={s.carteCompetences}>
+                            <span aria-hidden="true">Compétences</span>
+                            <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"
+                              aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`}>{c.correspondance} %</span>
+                          </div>
                         )}
                         {estRh && c.favori && <Badge statut="attention" icone="info">Favori du manager</Badge>}
-                        {!estRh && (
-                          <Bouton variante="discret" compact aria-pressed={estFavori(c)} onClick={async () => { const r = await actionBasculerFavori(c.id); if (r && "favori" in r) setFavLocal((f) => ({ ...f, [c.id]: r.favori })); }}>
-                            {estFavori(c) ? "★ Favori" : "☆ Marquer comme favori"}
-                          </Bouton>
-                        )}
                         {c.motifAPreciser && <Badge statut="attention" icone="info">Motif à préciser</Badge>}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
-                        {c.colonne === "Présélectionné" && ouverte && (
-                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
-                        )}
-                        {c.colonne === "Offre envoyée" && ouverte && estRh && (
-                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Intégrer</Bouton>
-                        )}
-                        {mouvements.length > 0 && (
-                          <>
-                            {menu === c.id && (
+                        {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
+                        {(duree || mouvements.length > 0) && (
+                          <div className={s.carteEtape}>
+                            {duree && <span className={duree.attention ? s.etapeAttention : s.meta} title="Jours depuis l’entrée dans cette étape">{duree.texte}</span>}
+                            {mouvements.length > 0 && (
+                              <BoutonIcone
+                                icone="deplacer" libelle={`Déplacer ${c.prenom} ${c.nom}`} data-deplacer="" className={s.carteDeplacer}
+                                aria-expanded={menu === c.id} onClick={() => setMenu(menu === c.id ? null : c.id)} disabled={occupe}
+                              />
+                            )}
+                            {mouvements.length > 0 && menu === c.id && (
                               <ul className={s.menuDeplacer} aria-label={`Déplacer ${c.prenom} ${c.nom}`}>
                                 {mouvements.map((m) => (
                                   <li key={m.vers}>
@@ -483,7 +476,18 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                                 ))}
                               </ul>
                             )}
-                          </>
+                          </div>
+                        )}
+                        {!estRh && (
+                          <Bouton variante="discret" compact aria-pressed={estFavori(c)} onClick={async () => { const r = await actionBasculerFavori(c.id); if (r && "favori" in r) setFavLocal((f) => ({ ...f, [c.id]: r.favori })); }}>
+                            {estFavori(c) ? "★ Favori" : "☆ Marquer comme favori"}
+                          </Bouton>
+                        )}
+                        {c.colonne === "Présélectionné" && ouverte && (
+                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => setPlanification(c)}>Planifier un entretien</Bouton>
+                        )}
+                        {c.colonne === "Offre envoyée" && ouverte && estRh && (
+                          <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Intégrer</Bouton>
                         )}
                       </li>
                     );
