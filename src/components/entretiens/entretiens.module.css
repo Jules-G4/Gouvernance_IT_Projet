@@ -463,7 +463,8 @@
 .agendaAutre { background: repeating-linear-gradient(135deg, var(--jules-surface-2), var(--jules-surface-2) 6px, var(--jules-blanc) 6px, var(--jules-blanc) 12px); color: var(--jules-texte-2); }
 .agendaChoisi { background: var(--jules-action); color: var(--jules-blanc); font-weight: 600; }
 .agendaPasse { background: var(--jules-surface-2); opacity: 0.5; }
-.actionsLigne { display: inline-flex; flex-wrap: wrap; gap: var(--jules-esp-2); justify-content: flex-end; }
+.actionsLigne { display: flex; flex-direction: column; align-items: stretch; gap: var(--jules-esp-2); width: 8.5rem; margin-left: auto; }
+.actionsLigne > button, .actionsLigne > a { width: 100%; justify-content: center; }
 
 /* Historique d'un objectif : bouton discret + frise (date, auteur, changement), à la place des deux listes à puces */
 .historiqueObjectif { flex-basis: 100%; }
