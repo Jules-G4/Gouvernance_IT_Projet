@@ -53,6 +53,10 @@ describe("RLS sur toutes les tables (SEC-02)", () => {
  * après contrôle du rôle (P-06). Toute NOUVELLE table sans policy fait échouer le test : l'ajouter ici est un choix explicite, à justifier dans la PR.
  */
 const SERVEUR_SEULEMENT = new Set<string>([
+  // Module C (migration 130, D-444, RG-ENT-50 à 54) : plan de succession réservé à la RH, accès par fonctions SQL security definer, aucun droit pour anon ni authenticated.
+  "postes_cles",
+  "succession_decisions",
+  "succession_historique",
   "accords_suggestions",
   "agenda_jetons",
   "candidature_favoris",
