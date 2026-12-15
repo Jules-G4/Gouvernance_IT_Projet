@@ -53,7 +53,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
   }
   return (
     <div className={s.pile}>
-      <div className={s.entete}>
+      <div className={s.enteteCampagnes}>
         <h2>Campagnes d&apos;entretiens</h2>
         <Bouton onClick={() => setCreation((x) => !x)} aria-expanded={creation}>Nouvelle campagne</Bouton>
       </div>
@@ -125,9 +125,9 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
                   {!k.lancee && k.attribution && <p className={s.meta}>{`Formulaires : ${k.attribution}`}</p>}
                   <div className={s.actions}>
                     {!k.lancee && <Bouton enCours={occupe} onClick={() => lancer(k.id)}>Lancer la campagne</Bouton>}
-                    {k.etat !== "annulee" && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => { setEnModification(k.id); setInfo(null); setErreur(null); }}>Modifier</Bouton>}
-                    <Bouton variante="secondaire" compact onClick={() => reconduireCampagne(k)}>Reconduire</Bouton>
-                    <LienBouton variante="secondaire" compact href={`/entretiens/campagnes/${k.id}`}>{k.lancee ? "Voir le suivi" : "Ouvrir la campagne"}</LienBouton>
+                    {k.etat !== "annulee" && <Bouton variante="secondaire" compact className={s.btnModifier} enCours={occupe} onClick={() => { setEnModification(k.id); setInfo(null); setErreur(null); }}>Modifier</Bouton>}
+                    <Bouton variante="secondaire" compact className={s.btnReconduire} onClick={() => reconduireCampagne(k)}>Reconduire</Bouton>
+                    <LienBouton variante="secondaire" compact className={s.btnSuivi} href={`/entretiens/campagnes/${k.id}`}>{k.lancee ? "Voir le suivi" : "Ouvrir la campagne"}</LienBouton>
                   </div>
                 </>
               )}

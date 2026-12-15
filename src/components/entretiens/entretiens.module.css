@@ -356,3 +356,15 @@
 /* E-05 : créneaux d'entretien */
 .creneaux { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .ligneCreneau { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: flex-end; }
+
+/* Carte de campagne : trois actions de couleurs distinctes (retour d'Éloïse 15/12/2026), contrastes AA via les jetons de la charte */
+.actions .btnModifier { background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-color: var(--jules-attention-texte); }
+.actions .btnModifier:hover { background: var(--jules-attention-texte); color: var(--jules-blanc); }
+.actions .btnReconduire { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-color: var(--jules-succes-texte); }
+.actions .btnReconduire:hover { background: var(--jules-succes-texte); color: var(--jules-blanc); }
+.actions .btnSuivi { background: var(--jules-action); color: var(--jules-blanc); border-color: var(--jules-action); }
+.actions .btnSuivi:hover { background: var(--jules-action-survol); color: var(--jules-blanc); }
+
+/* Titre de la page Campagnes : plus marquant, centré, en tête (retour d'Éloïse 15/12/2026) */
+.enteteCampagnes { display: flex; flex-direction: column; align-items: center; gap: var(--jules-esp-3); text-align: center; padding: var(--jules-esp-5) var(--jules-esp-4); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-carte); border-bottom: 4px solid var(--jules-action); }
+.enteteCampagnes h2 { margin: 0; font-size: var(--jules-t-2xl); line-height: 1.2; letter-spacing: -0.01em; color: var(--jules-action-doux-texte); }
