@@ -67,6 +67,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   const [commentaire, setCommentaire] = useState("");
   const [accord, setAccord] = useState("");
   const [nouvelleCompetence, setNouvelleCompetence] = useState("");
+  const [prepa, setPrepa] = useState<Record<number, { ressenti: string; commentaire: string }>>({});     // E-07 (RG-ENT-67)
 
   const charger = useCallback(async () => {
     try {
@@ -80,6 +81,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
       setNotes(Object.fromEntries(x.competences.map((k) => [k.rang, { note: k.note ? String(k.note) : "", commentaire: k.commentaire ?? "" }])));
       setObjectifs(x.objectifs.map((o) => ({ intitule: o.intitule, indicateur: o.indicateur ?? "", echeance: o.echeance ?? "", poids: String(o.poids), mode: o.mesure.mode, cible: o.mesure.cible === null ? "" : String(o.mesure.cible), unite: o.mesure.unite ?? "€", etapes: o.mesure.etapes, sens: o.mesure.sens, depart: o.mesure.depart === null ? "" : String(o.mesure.depart) })));
       setSh({ type: x.souhaits?.type ?? "", horizon: x.souhaits?.horizon ?? "", poste: x.souhaits?.poste ?? "", competences: x.souhaits?.competences ?? "", commentaire: x.souhaits?.commentaire ?? "" });
+      setPrepa(Object.fromEntries((x.autoEval ?? []).map((k) => [k.rang, { ressenti: k.ressenti ?? "", commentaire: k.commentaire }])));
       setCommentaire(x.commentaireEvalue ?? ""); setAccord(x.accordEvalue ?? "");
     } catch { setErreur(MSG_ERREUR); }
   }, [id]);
@@ -105,6 +107,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
       };
     }
     return {
+      ...(e.droits.editerEvalue && e.autoEval ? { autoEval: e.autoEval.map((k) => ({ rang: k.rang, ressenti: prepa[k.rang]?.ressenti ?? "", commentaire: prepa[k.rang]?.commentaire ?? "" })) } : {}),
       ...(e.droits.editerEvalue ? (e.postesProposes ? { bilan_evalue: bilanEvalue, souhaits: { ...sh, horizon: champsSouhaitVisibles(sh.type).horizon ? sh.horizon : "", poste: champsSouhaitVisibles(sh.type).poste ? sh.poste : "", competences: champsSouhaitVisibles(sh.type).competences ? sh.competences : "" } } : { bilan_evalue: bilanEvalue, souhait_mobilite: souhaits.mobilite, souhait_formation: souhaits.formation, souhait_evolution: souhaits.evolution }) : {}),
       ...(e.droits.commenter ? { commentaire_evalue: commentaire, accord_evalue: accord === "" ? null : accord } : {}),
     };
@@ -172,6 +175,32 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                 ? <ZoneTexte id="bilan-evalue" libelle="Bilan de la personne évaluée" value={bilanEvalue} maxLength={3000} onChange={(x) => setBilanEvalue(x.target.value)} />
                 : <Lecture libelle="Bilan de la personne évaluée">{e.bilanEvalue || "—"}</Lecture>}
             </section>
+
+            {e.autoEval && e.autoEval.length > 0 && (e.droits.editerEvalue || e.autoEval.some((k) => k.ressenti)) && (
+              <section aria-labelledby="s-prepa" className={s.prepaCompetences}>
+                <h3 id="s-prepa">{e.droits.editerEvalue ? "Ma préparation par compétence (facultatif)" : "Préparation de la personne évaluée"}</h3>
+                <p className="legende">{e.droits.editerEvalue ? "Pas de note : dis simplement où tu te sens à l'aise et ce que tu veux développer. Ton manager le lira pour préparer l'échange ; ça ne modifie ni son évaluation ni ta position dans la grille." : "Ressenti exprimé par la personne avant l'entretien. Il ne remplace pas ton évaluation et n'entre ni dans la note ni dans la grille 9-box."}</p>
+                <ul className={s.listePrepa}>
+                  {e.autoEval.map((k) => (
+                    <li key={k.rang}>
+                      <strong>{k.competence}</strong>
+                      {e.droits.editerEvalue ? (
+                        <>
+                          <Selecteur id={`prepa-${k.rang}`} libelle={`Mon ressenti : ${k.competence}`} libelleMasque largeur="auto" value={prepa[k.rang]?.ressenti ?? ""} onChange={(x) => setPrepa((p) => ({ ...p, [k.rang]: { ressenti: x.target.value, commentaire: p[k.rang]?.commentaire ?? "" } }))}>
+                            <option value="">Pas de réponse</option>
+                            <option value="a_laise">À l&apos;aise</option>
+                            <option value="a_developper">À développer</option>
+                          </Selecteur>
+                          <Champ id={`prepa-com-${k.rang}`} libelle={`Commentaire : ${k.competence}`} libelleMasque maxLength={500} placeholder="Un mot d'explication (facultatif)" value={prepa[k.rang]?.commentaire ?? ""} onChange={(x) => setPrepa((p) => ({ ...p, [k.rang]: { ressenti: p[k.rang]?.ressenti ?? "", commentaire: x.target.value } }))} />
+                        </>
+                      ) : k.ressenti ? (
+                        <span className={s.ressentiPrepa} data-ressenti={k.ressenti}>{k.ressenti === "a_laise" ? "À l'aise" : "À développer"}{k.commentaire ? ` · ${k.commentaire}` : ""}</span>
+                      ) : <span className="legende">Pas de réponse</span>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {pointEtape && !e.masque && e.objectifsAnnuel && (
               <section aria-labelledby="s2e" className={s.pile}><h3 id="s2e">2 — Avancement de tes objectifs de l&apos;année</h3>

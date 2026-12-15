@@ -387,3 +387,13 @@
 .groupeSuivi > summary:hover { background: var(--jules-action-doux); }
 .voirListe { margin-left: auto; font-weight: 500; color: var(--jules-action); font-size: var(--jules-t-sm); }
 .groupeSuivi[open] .voirListe { visibility: hidden; }
+
+/* E-07 : préparation du collaborateur par compétence (RG-ENT-67) */
+.prepaCompetences { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); }
+.prepaCompetences h3, .prepaCompetences p { margin: 0; }
+.listePrepa { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
+.listePrepa li { display: grid; grid-template-columns: minmax(8rem, 1fr) auto minmax(10rem, 2fr); gap: var(--jules-esp-3); align-items: center; padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-blanc); border-radius: var(--jules-radius-champ); }
+.ressentiPrepa { grid-column: span 2; font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
+.ressentiPrepa[data-ressenti="a_laise"] { color: var(--jules-succes-texte); }
+.ressentiPrepa[data-ressenti="a_developper"] { color: var(--jules-attention-texte); }
+@media (max-width: 700px) { .listePrepa li { grid-template-columns: 1fr; } .ressentiPrepa { grid-column: auto; } }

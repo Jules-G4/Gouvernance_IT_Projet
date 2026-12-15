@@ -1148,3 +1148,15 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 - **Vers rgpd-securite** : consentement des deux avant toute mise en relation ; aucune donnée de santé ni d'âge ; droits Succession RH seulement.
 - **Vers ux-ui** : 4 familles de pistes, libellés, badge « Départ prévu », message d'invitation au tutorat.
 - **Vers qa-e2e** : les critères Q-ENT-11, 13 et 14.
+
+### RG-ENT-67 — Préparation du collaborateur par compétence (E-07)
+**Statut** : Proposée
+**Validation** : non validée (Q-ENT-07 option A, D-457 ; D-460)
+**Source** : écart assumé au CDC §8.2 (le collaborateur ne note pas) ; C. trav., art. L6315-1 (échange, pas de grille imposée).
+**Règle** : dans un entretien **annuel**, la personne évaluée peut, dès le brouillon et jusqu'à « Vu et pris connaissance », indiquer pour chaque compétence « À l'aise » ou « À développer », avec un commentaire facultatif de 500 caractères. **Ce n'est pas une note** : aucune valeur de 1 à 5, aucun effet sur la note du manager, l'évaluation globale, l'historique ni la 9-box. L'évaluateur et la RH la lisent **en lecture seule**, seulement quand l'entretien n'est plus un brouillon. Seule la personne évaluée écrit (contrôle serveur sur l'auteur) ; les autres types de campagne n'y ont pas droit.
+**Rôles concernés** : COLLABORATEUR (évalué, saisie), MANAGER (évaluateur, lecture), RH_ADMIN (lecture).
+**Cas limites** : entretien annulé ou signé, ou « Vu » fait : plus de modification ; aucune réponse : « Pas de réponse », jamais bloquant pour soumettre ; le contenu n'est pas journalisé.
+**Critères d'acceptation** :
+- **Étant donné** un entretien annuel « En cours » de 1042 évalué par 1046, **quand** 1042 renseigne « À développer » sur une compétence, **alors** 1046 le lit en lecture seule, sa note reste inchangée ; **quand** 1046 ou la RH tente de l'écrire, **alors** refus serveur.
+- **Étant donné** ce même entretien en brouillon, **alors** 1046 ne voit pas la préparation de 1042.
+**Simplification assumée** : non reprise dans le PDF signé (ce n'est pas une évaluation).

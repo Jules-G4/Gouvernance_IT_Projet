@@ -99,6 +99,8 @@ export interface EntretienVue {
   objectifsTypes?: ObjectifTypeVue[];
   /** E-01b (RG-ENT-39) : souhaits structurés de la personne évaluée (null si pas encore saisis) et, pour elle seule en saisie, la liste des postes proposés. */
   souhaits?: SouhaitsStructures | null;
+  /** E-07 (RG-ENT-67) : préparation du collaborateur par compétence (« à l'aise » / « à développer »), jamais une note ; annuel seulement. Absent si la migration n'est pas appliquée. */
+  autoEval?: { rang: number; competence: string; ressenti: "a_laise" | "a_developper" | null; commentaire: string }[];
   postesProposes?: string[];
   /** E-01c (RG-ENT-58) : point d'étape de mi-année : objectifs de l'annuel SIGNÉ de la personne, avec leur avancement validé (lecture seule). Vide si aucun annuel signé. */
   objectifsAnnuel?: { intitule: string; echeance: string | null; poids: number; pct: number; mode: ModeMesure; cible: number | null; realise: number | null; unite: string | null }[];
@@ -196,6 +198,19 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
   const sx = await a.from("entretien_souhaits").select("type_souhait, horizon, poste_vise, competences, commentaire").eq("entretien_id", e.id).maybeSingle();
   // Migration des souhaits pas encore appliquée : pas de souhaits structurés, les champs libres existants restent seuls
   if (!sx.error) souhaits = sx.data ? { type: sx.data.type_souhait, horizon: sx.data.horizon, poste: sx.data.poste_vise ?? "", competences: sx.data.competences ?? "", commentaire: sx.data.commentaire ?? "" } : null;
+  // E-07 (RG-ENT-67) : la personne évaluée voit et remplit sa préparation dès le brouillon ; l'évaluateur et la RH la lisent seulement quand l'entretien n'est plus un brouillon
+  let autoEval: EntretienVue["autoEval"];
+  if (type === "annuel" && (evalue || (avant !== "brouillon" && (eval_ || role === "lecture")))) {
+    const noms = await a.from("entretien_competences").select("rang, competence").eq("entretien_id", e.id).order("rang", { ascending: true }).limit(50);
+    const ae = await a.from("entretien_auto_eval").select("rang, ressenti, commentaire").eq("entretien_id", e.id).limit(50);
+    if (!noms.error && !ae.error) {
+      const par = new Map((ae.data ?? []).map((x) => [x.rang as number, x]));
+      autoEval = (noms.data ?? []).map((n) => {
+        const x = par.get(n.rang as number);
+        return { rang: n.rang as number, competence: n.competence as string, ressenti: x ? (x.ressenti as "a_laise" | "a_developper") : null, commentaire: (x?.commentaire as string | null) ?? "" };
+      });
+    }
+  }
   const px = await a.from("entretien_pistes").select("piste, suivi").eq("entretien_id", e.id).order("retenue_le", { ascending: true }).limit(20);
   const pistes = px.error ? undefined : (px.data ?? []).map((x) => ({ piste: x.piste as string, suivi: x.suivi as "a_lancer" | "en_cours" | "fait" }));
   const creneauxListe = d.role === "lecture" ? undefined : await creneauxDe(e.id);
@@ -213,7 +228,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
       souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
       evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
-      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(autoEval ? { autoEval } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
       droits: {
         editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
         commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",
@@ -327,12 +342,31 @@ export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Recor
     if (!sv.ok) return echec("ENT_VALIDATION", { champs: Object.fromEntries(Object.entries(sv.champs).map(([k, m]) => [`souhaits_${k}`, m])) });
     souhaits = sv.v;
   }
+  // E-07 (RG-ENT-67) : préparation par compétence, par la personne évaluée seulement, annuel seulement ; rien n'est lu du navigateur sauf des choix
+  let autoEval: { rang: number; ressenti: string; commentaire: string }[] | null = null;
+  if ("autoEval" in brut) {
+    if (d.role !== "evalue" || d.type !== "annuel") { await tracerRefus(ctx, "entretien_auto_eval", d.e.id); return refuse; }
+    const liste = Array.isArray(brut.autoEval) ? brut.autoEval : null;
+    if (!liste || liste.length > 20) return echec("ENT_AUTOEVAL_CHOIX");
+    autoEval = [];
+    for (const x of liste as Record<string, unknown>[]) {
+      const rang = Number(x?.rang); const ressenti = typeof x?.ressenti === "string" ? x.ressenti : "";
+      const commentaire = typeof x?.commentaire === "string" ? x.commentaire : "";
+      if (!Number.isInteger(rang) || rang < 1 || rang > 20 || !["", "a_laise", "a_developper"].includes(ressenti)) return echec("ENT_AUTOEVAL_CHOIX");
+      if (commentaire.length > 500) return echec("ENT_AUTOEVAL_LONG");
+      autoEval.push({ rang, ressenti, commentaire });
+    }
+  }
   const r = await rpc("ent_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_v: v });
   if (!r.ok) return echec(r.code, { somme: r.somme as number, nombre: r.nombre as number, valeur: r.valeur });
   // E-02a (RG-ENT-40) : la mesure des objectifs se réapplique après chaque sauvegarde (la base recrée les objectifs). Tout « qualitatif » : rien à écrire.
   if (mesures && d.role === "evaluateur" && mesures.some((m) => m.mode !== "qualitatif")) {
     const m2 = await rpc("ent_mesures_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_mesures: mesures.map((m, i) => ({ rang: i + 1, mode: m.mode, cible: m.cible, unite: m.unite, sens: m.sens ?? "augmenter", depart: m.depart ?? null, etapes: m.etapes.map((x) => x.trim()) })) });
     if (!m2.ok) return echec(m2.code, { valeur: m2.valeur });
+  }
+  if (autoEval) {
+    const a2 = await rpc("ent_auto_eval_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_v: autoEval });
+    if (!a2.ok) return echec(a2.code);
   }
   if (souhaits) {
     const s2 = await rpc("ent_souhaits_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_v: { type_souhait: souhaits.type, horizon: souhaits.horizon, poste_vise: souhaits.poste, competences: souhaits.competences, commentaire: souhaits.commentaire } });

@@ -68,6 +68,8 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_MODELE_MANQUANT: (x) => `Aucun modèle actif pour la famille ${String(x.valeur ?? "")}, ni de modèle Générique actif. Active un modèle avant de lancer la campagne.`,
   ENT_SOUHAIT_CHOIX: "Choisis un souhait et un horizon de la liste.",
   ENT_SOUHAIT_LONG: "Un de tes textes est trop long. Raccourcis-le.",
+  ENT_AUTOEVAL_CHOIX: "Ta préparation contient un choix qu'on ne reconnaît pas. Recharge la page et recommence.",
+  ENT_AUTOEVAL_LONG: "Un de tes commentaires est trop long (500 caractères au plus). Raccourcis-le.",
   ENT_MESURE_MODE: "Choisis un mode de mesure de la liste : Chiffré, Par étapes ou Qualitatif.",
   ENT_MESURE_CIBLE: "La cible doit être supérieure à 0 pour un objectif chiffré. Corrige la cible ou choisis un autre mode de mesure.",
   ENT_MESURE_UNITE: "Choisis l'unité de la cible : €, %, nombre ou jours.",
