@@ -28,7 +28,7 @@ export function ListeEvenements({ creneaux, jour }: { creneaux: CreneauVue[]; jo
   return (
     <Carte as="section" className={st.stories} aria-labelledby="titre-evenements">
       <h2 id="titre-evenements">Événements</h2>
-      <ul className={st.storiesListe}>
+      <ul className={`${st.storiesListe} ${st.calendrierAccueil}`}>
         {trierEvenements(creneaux).map((x) => {
           const etat = x.date === jour ? "en_cours" : "a_venir";
           const quand = libelleJourEvenement(x.date, jour);
