@@ -57,7 +57,7 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
       <div className={c.marquerPoste}>
         <div className={c.rechercheBloc}>
           <Champ id="poste-cle-ajout" type="search" libelle="Marquer un poste clé" placeholder="Chercher un poste…" autoComplete="off" maxLength={80}
-            value={recherche} onChange={(e) => { setRecherche(e.target.value); setChoix(""); }} aide={choix ? undefined : "Écris quelques lettres, puis choisis le poste dans la liste."} />
+            value={recherche} onChange={(e) => { setRecherche(e.target.value); setChoix(""); }} />
           {recherche.trim() !== "" && !choix && (
             <ul className={c.resultatsPoste} aria-label="Postes trouvés">
               {trouves.length === 0 && <li className={c.meta}>Aucun poste ne correspond.</li>}
@@ -69,6 +69,7 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
         </div>
         <Bouton variante="principal" disabled={!choix} onClick={() => agir(async () => { const r = await actionMarquerPosteCle(choix, true); if (r.statut === "ok") { setChoix(""); setRecherche(""); } return r; })}>Marquer comme poste clé</Bouton>
       </div>
+      {!choix && <p className="legende">Écris quelques lettres, puis choisis le poste dans la liste.</p>}
       {message && <p role="alert" className="erreur">{message}</p>}
       {vue.postes.length === 0 && <EtatVide titre="Aucun poste clé pour l'instant">Marque les postes dont l&apos;absence poserait problème : Jules te proposera des successeurs possibles.</EtatVide>}
       {postes.length > 1 && (
