@@ -57,7 +57,7 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
       <div role="tabpanel" aria-labelledby={`vue-${vue}`}>
         {vue === "mois" && (
           <Calendrier
-            key={moisDepart ?? "mois"} debut={debut} fin={fin} premierJour={peutPoser && panneau ? DATE_MIN as DateIso : aujourdhui} aujourdhui={aujourdhui} marques={marques} moisDepart={moisDepart} legende="statuts"
+            key={moisDepart ?? "mois"} debut={debut} fin={fin} premierJour={peutPoser && panneau ? DATE_MIN as DateIso : aujourdhui} aujourdhui={aujourdhui} marques={marques} moisDepart={moisDepart}
             onChange={(a, b) => { if (peutPoser) { setDebut(a); setFin(b); } }}
           />
         )}

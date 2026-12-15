@@ -15,20 +15,22 @@ import s from "./absences.module.css";
 type Entree = { type: "groupe"; libelle: string } | { type: "motif"; code: TypeAbsence };
 
 /** Liste affichée : tous les motifs groupés par famille (champ vide) ou les motifs trouvés (saisie). Fonction pure, testée. */
-export function entreesMotifs(saisie: string, autorises: readonly TypeAbsence[]): Entree[] {
+export function entreesMotifs(saisie: string, autorises: readonly TypeAbsence[], avecMaladie = false): Entree[] {
   if (saisie.trim() !== "") return motifsCorrespondants(saisie, autorises).map((code) => ({ type: "motif", code }));
-  return FAMILLES_PARTICULIERES.flatMap((f) => {
+  // RG-GTA-197 : dans le panneau de demande, l'arrêt maladie est le premier choix du menu
+  const maladie: Entree[] = avecMaladie && autorises.includes("Maladie") ? [{ type: "motif", code: "Maladie" }] : [];
+  return [...maladie, ...FAMILLES_PARTICULIERES.flatMap((f) => {
     const dispo = f.types.filter((t) => autorises.includes(t));
     return dispo.length === 0 ? [] : [{ type: "groupe" as const, libelle: f.libelle }, ...dispo.map((code) => ({ type: "motif" as const, code }))];
-  });
+  })];
 }
 
-export default function ChampMotif({ autorises, valeur, onChoisir }: { autorises: readonly TypeAbsence[]; valeur: TypeAbsence | null; onChoisir: (t: TypeAbsence) => void }) {
+export default function ChampMotif({ autorises, valeur, onChoisir, avecMaladie = false }: { avecMaladie?: boolean; autorises: readonly TypeAbsence[]; valeur: TypeAbsence | null; onChoisir: (t: TypeAbsence) => void }) {
   const id = useId();
   const [saisie, setSaisie] = useState("");
   const [ouvert, setOuvert] = useState(false);
   const [actif, setActif] = useState(-1);
-  const entrees = useMemo(() => entreesMotifs(saisie, autorises), [saisie, autorises]);
+  const entrees = useMemo(() => entreesMotifs(saisie, autorises, avecMaladie), [saisie, autorises, avecMaladie]);
   const motifs = entrees.flatMap((e, i) => (e.type === "motif" ? [i] : []));
   const texte = ouvert ? saisie : valeur ? LIBELLES_TYPES[valeur] : saisie;
 

@@ -181,7 +181,7 @@ export const ECRAN = {
   motifAutreVide: "Aucun motif ne correspond.",
   panneauEnvoyee: "C'est envoyé. Tu retrouves ta demande dans « À venir ».",
   panneauSoldeInsuffisant: "Solde insuffisant",
-  panneauAutreMotif: "Autre motif, demi-journée, commentaire…",
+  panneauAutreMotif: "Autre motif (arrêt maladie, famille, demi-journée…)",
   panneauFormulaireComplet: "Arrêt maladie ou autre cas : formulaire complet",
   panneauCommentaire: "Commentaire (facultatif)",
   panneauFermer: "Fermer",
