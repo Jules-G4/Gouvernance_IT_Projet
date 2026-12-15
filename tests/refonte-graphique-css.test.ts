@@ -58,9 +58,10 @@ describe("R6 : le calendrier ne repose pas sur la couleur seule", () => {
     expect(abs).toMatch(/\.jourBorne \{[^}]*background: var\(--jules-action\);[^}]*color: var\(--jules-blanc\)/);
     expect(abs.slice(abs.indexOf("/* Calendrier (C-15) */"), abs.indexOf("/* Agenda */"))).not.toMatch(/poudre/);
   });
-  it("la légende donne forme ET libellé pour 4 états", () => {
+  it("RG-GTA-197 : la légende du calendrier est supprimée (retour de Marie-Lou) ; les jours gardent un libellé accessible", () => {
     const tsx = lire("src/components/absences/Calendrier.tsx");
-    for (const k of ["legendeAujourdhui", "legendePeriode", "legendeFerie", "legendeIndisponible"]) expect(tsx).toContain(k);
+    expect(tsx).not.toContain("legendeListe");
+    expect(tsx).toContain("aria-label");
   });
 });
 

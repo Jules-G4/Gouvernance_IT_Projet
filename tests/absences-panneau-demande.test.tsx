@@ -16,13 +16,13 @@ describe("RG-GTA-185 panneau de demande", () => {
     const e = { ...d, cp: 3, enAttente: [{ type: "CP" as const, debut: "2026-12-14", fin: "2026-12-15", debutApresMidi: false, finAMidi: false }] };
     expect(soldeInsuffisantPour("CP", 2, e)).toBe(true);
   });
-  it("affiche les types fréquents, Maladie dans son propre bouton (arrêt déclaré dans le panneau, RG-GTA-196)", () => {
+  it("affiche les types fréquents, Maladie dans le menu « Autre motif » (arrêt déclaré dans le panneau, RG-GTA-196)", () => {
     const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-17" as never} donnees={d} onFait={() => {}} />).replaceAll("<!-- -->", "");
     expect(h).toContain("Solde insuffisant");
     expect(h).toContain("Télétravail");
     expect(h).not.toContain("Un clic envoie la demande"); // RG-GTA-191
     expect(h.indexOf("Solde insuffisant")).toBeGreaterThan(h.indexOf("Télétravail")); // motifs grisés sous leur rubrique
-    expect(h).toContain("Maladie");
+    expect(h).toContain("Autre motif");
     expect(h).not.toContain("formulaire complet");
   });
   it("RG-GTA-196 : panneau sans jour choisi = invitation à choisir un jour ; bouton Fermer ; un jour passé ne propose que le circuit RH", () => {
@@ -30,18 +30,18 @@ describe("RG-GTA-185 panneau de demande", () => {
     expect(vide).toContain("Choisis un jour dans le calendrier");
     expect(vide).toContain("Fermer");
     const passe = renderToString(<PanneauDemande debut={"2026-12-10" as never} fin={"2026-12-10" as never} aujourdhui={"2026-12-15" as never} donnees={d} onFait={() => {}} />).replaceAll("<!-- -->", "");
-    expect(passe).toContain("Maladie");
+    expect(passe).toContain("Autre motif"); // RG-GTA-197 : l'arrêt maladie est dans le menu déroulant
     expect(passe).not.toContain("Télétravail");
     expect(passe).not.toContain("Congés payés");
   });
 });
 
-// RG-GTA-192 (D-436) : « Autre motif, demi-journée, commentaire… » au-dessus de « Solde insuffisant »
+// RG-GTA-192 (D-436) : « Autre motif (arrêt maladie, commentaire… » au-dessus de « Solde insuffisant »
 describe("RG-GTA-192 ordre du panneau d'absence", () => {
   it("le lien « Autre motif… » précède la rubrique « Solde insuffisant »", () => {
     const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-18" as never} donnees={{ contrat: "CDI", cp: 0, rtt: 0, enAttente: [] }} onFait={() => {}} />).replaceAll("<!-- -->", "");
-    expect(h.indexOf("Autre motif, demi-journée")).toBeGreaterThan(-1);
-    expect(h.indexOf("Autre motif, demi-journée")).toBeLessThan(h.indexOf("Solde insuffisant"));
+    expect(h.indexOf("Autre motif (arrêt maladie")).toBeGreaterThan(-1);
+    expect(h.indexOf("Autre motif (arrêt maladie")).toBeLessThan(h.indexOf("Solde insuffisant"));
   });
 });
 
@@ -51,7 +51,7 @@ import { readFileSync } from "node:fs";
 describe("RG-GTA-195 autre motif dans le panneau", () => {
   it("le bouton « Autre motif » ne navigue plus (plus de lien vers /absences/nouvelle avant clic) et le texte d'aide est retiré", () => {
     const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-18" as never} donnees={d} onFait={() => {}} />).replaceAll("<!-- -->", "");
-    expect(h).toContain("Autre motif, demi-journée");
+    expect(h).toContain("Autre motif (arrêt maladie");
     expect(h).not.toContain("/absences/nouvelle");
     expect(JSON.stringify(ECRAN)).not.toContain("Choisis dans la liste ou écris le motif");
   });
