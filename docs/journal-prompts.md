@@ -5371,3 +5371,93 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 124 : Module C : validation du lot 1 et des règles, lancement du lot 0
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Valider le lot 1 et les règles, lancer le lot 0 puis faire corriger la fiche de l'assistant et pousser la doc.
+
+**Prompt initial** : « lot 1 et règles OK,  Jules je suis ok mais après garde le en tête, lance le lot 0 » · « OK lot 0, V1 à V5 comme tu proposes » · « oui, corrige la fiche de l'assistant » · « continue avec la doc et le push »
+
+**Résultat brut** : Lot 0 réalisé (corrections V1 à V5), fiche de l'assistant corrigée, documentation et push : détail dans l'entrée 112. Skills rh-metier, rgpd-securite et ux-ui appliqués avant le lot.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 125 : Ne plus demander d'autorisation inutile, journal et suite du déploiement
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Demander à Claude de ne solliciter l'équipe que lorsque c'est nécessaire et de poursuivre la suite en déployant.
+
+**Prompt initial** : « arrête de me demander l'autorisation a chaque fois que lorsque c'est nécéssaire, merci » · « arrete de me demander à chaque fois demande moi que si c'est nécéssaire » · « LOG option 1 et ajoute les deux phrases. et oui continue la suite et déploie »
+
+**Résultat brut** : Consigne enregistrée dans la mémoire de la session ; option 1 retenue pour la journalisation, deux phrases ajoutées, puis déploiement de la suite (voir entrées 112 et 113).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 126 : Retours visuels : formulaires, menu Actions, 9-box, onglet entretiens de la RH
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire corriger l'affichage des formulaires, du bouton Actions, de la 9-box et de l'onglet des entretiens côté RH d'après des captures.
+
+**Prompt initial** : « faut charger infos pour ça on peut pas avoir autat de de vide mais on vas attendre d'avoir tout de nickel » (capture) · « enlève la phrase et sois fais sur une ligne sois tu centre » (capture) · « on devrais pouvoir ouvrir le formulaires en grands de plus saisies jour et laid enlève » (capture) · « rend ça plus visuel » (capture) · « ya un soucis sur le visuel rh des formulaires le bouton actions affiche les actions en dessous des autres formulaires c'est laid revois le » (capture) · « pour la 9box c'est laid quand tu cliques sur voir la case y'a un pauves truc qui apparait faut revoir le visuel » (capture) · « faut revoir le visuel de l'onglet entretiens RH propose des trucs, déjà entretiens à prévoir TRES LAID aucune couleurs on capte pas à revoir + l'affichage des entretiens et entretiens de mis annés il faut revoir aussi » (capture)
+
+**Résultat brut** : Mises en forme revues dans les composants du module C (formulaires, menu Actions en portail, panneau de la 9-box, cartes d'entretiens) ; détail dans les entrées 113 et 114.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 127 : Questions ouvertes au skill rh-metier et réponses « A, A, A, A »
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire instruire par le skill rh-metier les questions ouvertes du module C et les trancher.
+
+**Prompt initial** : « Juste pour info » (avec capture) · « Tu peux lancer la RH et tout pour les trucs, le skills RH, l'agent skills RH pour les questions qu'on a. Voilà. Et c'est tout pour la journée, non? Donc on continue demain. » · « A, A, A, A »
+
+**Résultat brut** : Questions Q-ENT-07 à 10 instruites dans docs/regles/module-c-entretiens.md (commit 16ab9c0) ; réponses « A » consignées en D-457 (commit 46cd947).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 128 : Distinction parcours professionnel, annuel et mi-année : cohérence avec le CDC
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Vérifier que les trois types d'entretien du CDC §8 sont bien distingués dans ce que le module propose.
+
+**Prompt initial** : « on fait la distinction de ça ? » (capture) · « Oui, puis là, je suis en train de réviser un cours de compétences et piège, c'est une des parties du cours et je me suis fait la réflexion, est-ce qu'on le distingue bien même dans l'intérieur dans ce qu'on propose dans l'entretien et dans l'entretien annuel? Et nous, on fait les 3, on est d'accord? Et on a bien avancé sur les 3? » · « D'accord, que parcours professionnel, c'est là est-ce que c'est de nous dire dans ce qu'on a mis en place, en fait, de nos 40 conversations depuis le début? Exemple, quand je parle de possibilité de, d'évolution, de formation, enfin exactement tout ce qu'on a parlé avant, c'est dans le parcours pro. C'est ça, ce que je me dis qu'on a peut-être fait de la merde, parce qu'on a mis beaucoup de trucs dans l'annuel, mais en fait, j'ai zappé qu'il y a ces 3 distinctions et dans l'annuel, c'est objectif, tu vois ce que je veux dire? C'est performance. Est-ce qu'on ferait pas un hors sujet? » · « Ah, c'est dans le cahier des charges officiel du cours, enfin du prof, donc on est obligé de le faire comme ça en fait. Ok, bah, écoute, si c'est comme ça. Non, mais c'était dans ma tête dans un souci de cohérence. Bah, ça sert à rien de refaire 2 fois la même chose, hein. Non? »
+
+**Résultat brut** : Échange de cadrage sur les trois types d'entretien du CDC §8 (annuel, parcours professionnel, mi-année) ; aucun commit lié à cet échange.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
