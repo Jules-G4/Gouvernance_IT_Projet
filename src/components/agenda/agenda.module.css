@@ -15,7 +15,16 @@
 .aujourdhui { outline: 2px solid var(--jules-action); outline-offset: -2px; }
 .numero { font-size: 13px; font-weight: 600; }
 .liste { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.evenement { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.evenement { font-size: 13px; line-height: 1.3; }
+.evenementLien { display: flex; gap: 6px; align-items: flex-start; padding: 4px 6px; border-radius: 6px; border-left: 3px solid var(--jules-action); background: var(--jules-action-doux); color: inherit; text-decoration: none; }
+a.evenementLien:hover { text-decoration: underline; }
+.evenement[data-module="entretiens"] .evenementLien { border-left-color: var(--jules-terracotta); background: var(--jules-surface-2); }
+.evenement[data-module="feries"] .evenementLien { border-left-color: var(--jules-bordure-douce); background: var(--jules-surface-2); }
+.evenement[data-attention="1"] .evenementLien { border-left-style: dashed; }
+.icone { flex: none; margin-top: 1px; }
+.texte { display: flex; flex-direction: column; min-width: 0; }
+.module { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.8; }
+.periodeEvt { font-size: 12px; opacity: 0.8; }
 .titre { overflow-wrap: anywhere; }
 .groupe { padding: 8px 0; border-top: 1px solid var(--jules-bordure-douce); }
 .groupe:first-child { border-top: 0; }

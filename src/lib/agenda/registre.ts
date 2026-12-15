@@ -23,8 +23,8 @@ const absences: Fournisseur = async (abs, du, au, equipe) => {
       if (c.fin < du || c.debut > au || vus.has(id) || (c.idCollaborateur !== abs.moi.id && !equipe)) continue;
       vus.set(id, {
         id, module: "absences", debut: c.debut, fin: c.fin,
-        titre: c.idCollaborateur === abs.moi.id ? "Mon absence" : `${c.prenom} ${c.nom} · ${c.libelle}`,
-        lien: c.idCollaborateur === abs.moi.id ? { href: "/absences", libelle: "Mes absences" } : undefined,
+        titre: c.idCollaborateur === abs.moi.id ? `Moi : ${c.libelle}` : `${c.prenom} ${c.nom} : ${c.libelle}`,
+        lien: c.idCollaborateur === abs.moi.id ? { href: "/absences", libelle: "Ouvrir mes absences" } : undefined,
       });
     }
   }

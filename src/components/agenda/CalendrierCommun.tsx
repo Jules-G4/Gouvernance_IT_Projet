@@ -10,14 +10,26 @@ import { evenementsDuJour, jourLong, LIBELLE_MODULE, libellePeriode, lienAgenda,
 import s from "./agenda.module.css";
 
 const ENTETES = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
-const STATUT_MODULE = { absences: "information", entretiens: "info", feries: "neutre" } as const;
+const ICONE_MODULE = { absences: "personne", entretiens: "historique", feries: "calendrier" } as const;
+const MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const jourCourt = (d: string) => `${Number(d.slice(8, 10))} ${MOIS_COURT[Number(d.slice(5, 7)) - 1]}`;
 
-function Evenement({ e }: { e: EvenementAgenda }) {
+/** Une ligne par événement : icône + texte explicite (« Moi : Congés payés »), période si plusieurs jours ; tout est cliquable quand l'événement a un lien (pas de lien répété dans chaque case). */
+function Evenement({ e, avecModule }: { e: EvenementAgenda; avecModule?: boolean }) {
+  const contenu = (
+    <>
+      <span className={s.icone} aria-hidden="true"><Icone nom={e.attention ? "attention" : ICONE_MODULE[e.module]} taille={14} /></span>
+      <span className={s.texte}>
+        <span className="sr-only">{LIBELLE_MODULE[e.module]} : </span>
+        {avecModule && <span className={s.module}>{LIBELLE_MODULE[e.module]}</span>}
+        <span className={s.titre}>{e.heure && <strong>{e.heure} </strong>}{e.titre}</span>
+        {e.debut !== e.fin && <span className={s.periodeEvt}>du {jourCourt(e.debut)} au {jourCourt(e.fin)}</span>}
+      </span>
+    </>
+  );
   return (
-    <li className={s.evenement} data-module={e.module}>
-      <Badge statut={e.attention ? "attention" : STATUT_MODULE[e.module]}>{LIBELLE_MODULE[e.module]}</Badge>
-      <span className={s.titre}>{e.heure && <strong>{e.heure} </strong>}{e.titre}</span>
-      {e.lien && <Link href={e.lien.href}>{e.lien.libelle}</Link>}
+    <li className={s.evenement} data-module={e.module} data-attention={e.attention ? "1" : undefined}>
+      {e.lien ? <Link href={e.lien.href} className={s.evenementLien} title={e.lien.libelle}>{contenu}</Link> : <div className={s.evenementLien}>{contenu}</div>}
     </li>
   );
 }
@@ -82,7 +94,7 @@ export default function CalendrierCommun({ vue, date, modules, equipe, peutVoirE
         {avecEvenements.length === 0 ? <EtatVide icone="info" titre="Rien de prévu sur cette période.">Change de période ou ajoute un module.</EtatVide> : avecEvenements.map((j) => (
           <section key={j} className={s.groupe} aria-label={jourLong(j)}>
             <h3>{jourLong(j)}{j === aujourdhui && <Badge statut="neutre">Aujourd&apos;hui</Badge>}</h3>
-            <ul className={s.liste}>{evenementsDuJour(evenements, j).map((e) => <Evenement key={e.id + j} e={e} />)}</ul>
+            <ul className={s.liste}>{evenementsDuJour(evenements, j).map((e) => <Evenement key={e.id + j} e={e} avecModule />)}</ul>
           </section>
         ))}
       </Carte>
