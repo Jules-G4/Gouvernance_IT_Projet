@@ -174,3 +174,16 @@
 .boutonDemain { min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: none; border: 0; color: var(--jules-texte-doux, inherit); font: inherit; font-size: 0.875rem; text-decoration: underline; cursor: pointer; flex: 0 0 auto; }
 .boutonDemain:hover { color: var(--jules-action); }
 .boutonDemain:disabled { opacity: 0.6; cursor: default; }
+
+/* Accueil sur portable. L'ordre des blocs et les cibles tactiles sont conservés. */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .accueil { gap: var(--jules-esp-5); }
+  .accueil .aide { gap: var(--jules-esp-2); }
+}
+/* Entretiens de recrutement du jour uniquement. Les absences gardent leur présentation. */
+.calendrierAccueil { padding-inline: var(--jules-esp-2); scroll-padding-inline: var(--jules-esp-2); }
+.calendrierAccueil .storyLien { width: 9rem; gap: var(--jules-esp-1); }
+.calendrierAccueil .storyDates { overflow-wrap: anywhere; max-width: 100%; }
+@media (max-width: 639px) {
+  .calendrierAccueil .storyLien { width: 8rem; }
+}

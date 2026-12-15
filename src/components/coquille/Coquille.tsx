@@ -274,7 +274,15 @@ export default function Coquille({
             })}
             {secondaires.length > 0 && (
               <li>
-                <details className={s.autres} open={secondaires.some((e) => estActive(e.href, chemin, lat.map((x) => x.href)))}>
+                <details className={s.autres}
+                  onToggle={(ev) => {
+                    // En paysage, rendre les liens visibles sans déplacer la page derrière le menu.
+                    const liste = listeMenu.current;
+                    if (liste && ev.currentTarget.open && ev.currentTarget.contains(document.activeElement)) {
+                      liste.scrollTop = liste.scrollHeight;
+                    }
+                  }}
+                  open={secondaires.some((e) => estActive(e.href, chemin, lat.map((x) => x.href)))}>
                   <summary>{NAVIGATION.autresRubriques}</summary>
                   {secondaires.map((e) => (
                     <Link key={e.href} href={e.href} onClick={() => setMenuFlottant(false)}

@@ -277,7 +277,7 @@ export function TableauInteractif({
       {panneau === "filtres" && (
         <div id={idFiltres} className={s.panneauTableau} role="group" aria-label={TABLEAU.titreFiltres} onKeyDown={(e) => echap(e, "filtres")}>
           <p className="legende">{TABLEAU.aideFiltres}</p>
-          <div className={s.grilleFiltresTableau}>
+          <div className={cleStockage?.startsWith("liste-collaborateurs-") ? s.grilleAnnuaire : undefined}>
             {filtrables.map((c) => (
               <div key={c.cle} className={s.filtreTableau}>
                 <label htmlFor={`${idBase}-f-${c.cle}`} className={s.libelle}>{c.titre}</label>
