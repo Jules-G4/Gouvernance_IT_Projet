@@ -186,6 +186,7 @@ export const ECRAN = {
   panneauCommentaire: "Commentaire (facultatif)",
   panneauFermer: "Fermer",
   panneauChoisirJour: "Choisis un jour dans le calendrier.",
+  panneauOk: "OK, envoyer la demande",
   panneauEnvoyerMotif: "Envoyer la demande",
   ongletRegularisations: "Régularisations",
   regulTitre: "Régularisations",

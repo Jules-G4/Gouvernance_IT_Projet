@@ -43,9 +43,11 @@ export default function ChampMotif({ autorises, valeur, onChoisir, avecMaladie =
       if (motifs.length === 0) return;
       const p = motifs.indexOf(actif);
       setActif(motifs[(p + (e.key === "ArrowDown" ? 1 : -1) + motifs.length) % motifs.length]);
-    } else if (e.key === "Enter" && ouvert) {
+    } else if (e.key === "Enter") {
+      e.preventDefault(); // Entrée ne soumet jamais le formulaire : seul le bouton de confirmation envoie
+      if (!ouvert) return;
       const cible = entrees[actif] ?? (motifs.length === 1 ? entrees[motifs[0]] : undefined);
-      if (cible?.type === "motif") { e.preventDefault(); choisir(cible.code); }
+      if (cible?.type === "motif") { choisir(cible.code); }
     }
   };
 

@@ -60,3 +60,20 @@ describe("RG-GTA-195 autre motif dans le panneau", () => {
     expect(src).toMatch(/<Calendrier[\s\S]*marques=\{d\.existantes/);
   });
 });
+
+// Non-régression (15/12/2026) : choisir un motif ne soumet jamais ; seul le bouton « OK » envoie
+describe("choix du motif ≠ envoi", () => {
+  it("les puces n'appellent pas envoyer, et ChampMotif bloque Entrée", () => {
+    const src = readFileSync("src/components/absences/PanneauDemande.tsx", "utf8");
+    expect(src).not.toMatch(/onClick=\{\(\) => void envoyer\(t\)\}/);
+    expect(src).toMatch(/aria-pressed=\{rapide === t\} onClick=\{\(\) => \{ setRapide\(t\)/);
+    expect(src).toMatch(/onChoisir=\{setAutre\}/);
+    const champ = readFileSync("src/components/absences/ChampMotif.tsx", "utf8");
+    expect(champ).toMatch(/e\.key === "Enter"\) \{\s*e\.preventDefault\(\)/);
+  });
+  it("sans clic sur OK, actionEnvoyer n'est pas appelé au rendu", async () => {
+    const { actionEnvoyer } = await import("@/app/(app)/absences/actions");
+    renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-16" as never} donnees={d} onFait={() => {}} />);
+    expect(actionEnvoyer).not.toHaveBeenCalled();
+  });
+});
