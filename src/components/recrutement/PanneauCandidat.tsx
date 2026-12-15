@@ -159,11 +159,11 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
         )}
         {/* D-411 : fiche en deux colonnes (identité et décision à gauche, qui ne défilent pas ; dossier à droite en trois onglets). Grille d'entretien ouverte : la colonne d'identité cède la place à la grille. */}
         <div className={fiche && grille === null ? s.ficheDeuxColonnes : s.pile}>
-          {fiche && grille === null && <ColonneIdentite fiche={fiche} ouverte={ouverte} rh={estRh === true} />}
+          {fiche && grille === null && <ColonneIdentite poste={poste} fiche={fiche} ouverte={ouverte} rh={estRh === true} />}
           <div className={s.pile}>
             <OngletsEtat
               etiquette="Sections de la fiche" actif={onglet} onChoisir={setOnglet}
-              onglets={[{ id: "candidature", libelle: "Dossier" }, { id: "entretiens", libelle: fiche?.avis ? "Entretiens et avis" : "Entretiens" }, { id: "suivi", libelle: "Échanges et historique" }]}
+              onglets={[{ id: "candidature", libelle: "Dossier et CV" }, { id: "entretiens", libelle: fiche?.avis ? "Entretiens et avis" : "Entretiens" }, { id: "suivi", libelle: "Échanges et historique" }]}
             />
             {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} poste={poste} onRefuser={onRefuser} rh={estRh === true} grille={grille} onGrille={setGrille} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
             {fiche && onglet === "entretiens" && <OngletEntretiens fiche={fiche} ouverte={ouverte} recharger={charger} grille={grille} onGrille={setGrille} />}
@@ -495,16 +495,18 @@ const pastilles = (l: string[], statut: "succes" | "erreur" | "information") => 
 const liste = (l: string[]) => (l.length ? <ul className={s.liste}>{l.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="vide">Aucune.</p>);
 
 /** D-411 : colonne de gauche de la fiche : étape, correspondance, prochaine étape et contact, toujours visibles (les actions sont dans l'en-tête). */
-export function ColonneIdentite({ fiche, ouverte, rh }: { fiche: FicheVue; ouverte: boolean; rh: boolean }) {
+export function ColonneIdentite({ fiche, ouverte, rh, poste }: { poste?: string; fiche: FicheVue; ouverte: boolean; rh: boolean }) {
   const e = etiquetteCandidat(fiche.colonne, fiche.entretiens);
   const pct = fiche.correspondance?.pourcentage ?? null;
   const t = ouverte ? prochaineEtape(fiche.colonne, { rh, entretienAVenir: fiche.entretiens.some((x) => x.statut === "planifie"), entretienRealiseSansGrille: fiche.entretiens.some((x) => x.statut === "realise") && !fiche.avis }) : null;
   return (
-    <aside className={s.colIdentite} aria-label="Identité et décision">
+    <aside className={s.colIdentite} aria-label="Identité et décision" style={{ overflowWrap: "anywhere" }}>
+      {poste && <p><span className="legende">Offre suivie</span><br /><strong>{poste}</strong></p>}
       <p><span className={s.etiquette} data-ton={e.ton}>{e.texte}</span></p>
       {pct !== null && <p className={s.correspondance}><strong className={s.pourcentage} data-niveau={niveauCorrespondance(pct)}>{pct} %</strong><span className={s.niveauMatch} data-niveau={niveauCorrespondance(pct)}>{LIBELLE_NIVEAU[niveauCorrespondance(pct)]}</span></p>}
       {t && <p className={s.prochaineEtape}><strong>Prochaine étape :</strong> {t}</p>}
-      <p className={s.contactLigne}>
+      <p className={s.contactLigne} style={{ borderTop: "1px solid var(--jules-bordure-douce)", paddingTop: "var(--jules-esp-2)" }}>
+        <strong>Coordonnées</strong><br />
         <a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>
         {fiche.telephone && <><br /><a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></>}
         <br />{fiche.source} · reçue le {dateFr(fiche.dateCandidature)}
