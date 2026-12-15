@@ -110,7 +110,10 @@ F["Jules"] = [
 ("Lot L2 : People analytics (J-PA-01 à 16)", "En cours", "P1", "RH", "D-468 (jules)", "Contenu à relire par Elsa ; numéro D-468 en double avec GTA 6e vague : à renuméroter"),
 ("Lot L3 : Recrutement approfondi (où en est <personne> / <offre>, conseil)", "En cours", "P1", "RH, Manager", "D-471", "Écart au plan D-467 (nommer la personne dans le périmètre) à valider par Elsa"),
 ("Lots L4 / L7a : onboarding en retard + « Cocher » après Confirmer", "En cours", "P1", "RH", "D-470", "Première action d'écriture"),
-("Lots L5, L6, L7b à L11 (déplacer un candidat, planifier, relancer, etc.)", "À développer", "P2", "RH", "D-467", "Ordre validé jusqu'au 19/12 ; détail dans docs/produit/jules-expert-plan.md"),
+("Lot L4b : arrivées du mois et délai d'embauche moyen (RH)", "En cours", "P1", "RH", "D-485", "PR 466 mergée dans develop, pas en prod"),
+("Lot L8 : fiches de résolution des codes d'erreur fréquents", "En cours", "P2", "Tous", "D-487", "PR 468 ; « Y a-t-il un problème ? » couvre déjà Recrutement, Onboarding et PA"),
+("Lot L10 : matrice des droits Jules, audit sécurité/RGPD", "En cours", "P1", "Tous", "D-486", "docs/rgpd/jules-expert-droits.md ; E2E 3 rôles à jouer après retour du quota Vercel"),
+("Lots L5, L9, L11 et « relancer » (après cadrage des mails, PR 462)", "À développer", "P2", "RH", "D-467", "Ordre validé jusqu'au 19/12 ; détail dans docs/produit/jules-expert-plan.md"),
 ("Demandes à la RH depuis Jules ; journal Jules", "En prod", "-", "Tous", "migrations 40, 41", ""),
 ("Jules agentique (vision Instinct : messages RH, accompagnement de bout en bout)", "À développer", "P3", "Tous", "Mémoire projet 06/12 et 15/12", "Chantier de fond, après le 19/12 ; questions en langage naturel et offboarding : « non pour l'instant » (06/12)"),
 ]
