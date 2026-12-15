@@ -106,7 +106,7 @@ begin
     end if;
     for p in select id_collaborateur as id, code_service from public.collaborateurs
               where public.est_actif(date_embauche, date_fin_contrat) and type_contrat not in ('Freelance', 'Stage') and date_embauche < make_date(annee, 1, 1)
-                and (annee = 2026 or id_collaborateur % 2 = 0) and id_collaborateur <> rh
+                and (annee = 2026 or id_collaborateur % 2 = 0)
               order by id_collaborateur loop
       ev := nullif(p_evaluateurs->>(p.id::text), '')::integer;
       if ev is null or ev = p.id then continue; end if;
