@@ -1,11 +1,11 @@
 /**
  * Modèles de message de refus à copier (D-090 P2 étape 5). Texte pur : seuls le prénom, le nom et le poste de l'offre sont insérés.
- * JAMAIS le motif interne, le commentaire RH, une note, un e-mail ou une compétence. Aucun envoi : la personne copie puis colle dans sa messagerie.
+ * JAMAIS le motif interne, le commentaire RH, une note, un e-mail ou une compétence. Envoi possible par l'application (D-555, modèles « refus » de modeles-messages.ts) ; la copie reste disponible.
  */
 export interface ModeleRefus { id: "direct" | "apres_entretien"; libelle: string; texte: string }
 
 export const MENTION_RELIRE = "Relis avant d'envoyer.";
-export const MENTION_NON_ENVOYE = "Ce texte n'est pas envoyé par l'application : copie-le, colle-le dans ta messagerie et complète la signature.";
+export const MENTION_NON_ENVOYE = "Vous pouvez copier ce texte, ou l'envoyer depuis l'application (RH gestionnaire de l'offre) : il part de l'adresse Jules, signé de votre nom.";
 
 const nettoyer = (v: string) => v.replace(/\s+/g, " ").trim();
 

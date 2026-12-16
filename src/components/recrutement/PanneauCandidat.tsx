@@ -505,7 +505,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       </Repliable>
       </div>
       </Repliable>
-      {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} />}
+      {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} carteId={rh && fiche.email ? fiche.id : undefined} />}
     </div>
   );
 }

@@ -36,12 +36,12 @@ describe("Affichage", () => {
     expect(h).toContain("Copier le modèle « Refus direct »");
     expect(h).toContain("Copier le modèle « Refus après entretien »");
     expect(h).toContain("readOnly");
-    expect(h).toContain("n&#x27;est pas envoyé");
-    expect(h).not.toMatch(/mailto:|Envoyer l/);
+    expect(h).toContain("copier ce texte");
+    expect(h).not.toMatch(/mailto:|Envoyer le mail/); // sans carteId (manager) : pas de bouton d'envoi
   });
   it("le composant n'est affiché que pour une candidature en « Refusé » et ne reçoit que prénom, nom et poste", () => {
     const panneau = readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8");
-    expect(panneau).toMatch(/fiche\.colonne === "Refusé" && poste && <ModelesRefus prenom=\{fiche\.prenom\} nom=\{fiche\.nom\} poste=\{poste\} \/>/);
+    expect(panneau).toMatch(/fiche\.colonne === "Refusé" && poste && <ModelesRefus prenom=\{fiche\.prenom\} nom=\{fiche\.nom\} poste=\{poste\} carteId=\{rh && fiche\.email \? fiche\.id : undefined\} \/>/);
     expect(readFileSync("src/components/recrutement/ModelesRefus.tsx", "utf8")).not.toMatch(/fiche\.motif|\.commentaire|historique/);
   });
 });
