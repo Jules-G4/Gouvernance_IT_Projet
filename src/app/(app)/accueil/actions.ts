@@ -7,6 +7,8 @@
 import { chargerCarte, lignesDeLaCarte } from "@/components/accueil/AFaireMaintenant";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { effacerMasques, estIdTache, masquer } from "@/lib/accueil-taches-masquees";
+import { dateDuJourParis } from "@/lib/import/outils";
+import { enregistrerNotifications } from "@/lib/notifications-historique";
 
 export type ReponseTache = { statut: "ok" } | { statut: "refus" } | { statut: "erreur" };
 
@@ -45,7 +47,9 @@ export async function actionNotifications(): Promise<{ statut: "ok"; lignes: Lig
     const carte = await chargerCarte(undefined, true, true);
     if (!carte || carte.etat === "panne") return { statut: "erreur" };
     if (carte.etat === "a_jour") return { statut: "ok", lignes: [], masquees: carte.masquees };
-    return { statut: "ok", masquees: carte.masquees, lignes: carte.lignes.slice(0, PLAFOND_CLOCHE).map((l) => ({ id: l.id, texte: l.texte, href: l.lien.href, libelle: l.lien.libelle, attention: !!l.attention, information: !!l.information })) };
+    const lignes = carte.lignes.slice(0, PLAFOND_CLOCHE).map((l) => ({ id: l.id, texte: l.texte, href: l.lien.href, libelle: l.lien.libelle, attention: !!l.attention, information: !!l.information }));
+    await enregistrerNotifications(c.ctx.moi.id, c.ctx.vue, dateDuJourParis(), lignes.filter((l) => estIdTache(l.id))); // D-540 : l'historique garde ce qui a été reçu, même masqué ensuite
+    return { statut: "ok", masquees: carte.masquees, lignes };
   } catch {
     return { statut: "erreur" };
   }
