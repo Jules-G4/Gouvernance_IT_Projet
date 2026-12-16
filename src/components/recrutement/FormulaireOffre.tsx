@@ -9,11 +9,13 @@ import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { actionEnregistrerCanauxOffre, actionEnregistrerCddOffre, actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionAjouterPosteReference, actionSupprimerPosteReference, actionEnregistrerOffre, actionEnregistrerParcoursOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
 import { CANAUX, CANAUX_PAR_DEFAUT, normaliserCanaux } from "@/lib/recrutement/canaux-regles";
 import EditeurParcours from "./EditeurParcours";
+import { changerPeriode, versMensuel, type PeriodeSalaire } from "@/lib/recrutement/periode-salaire";
 import { PARCOURS_DEFAUT, validerParcours } from "@/lib/recrutement/parcours-regles";
 import ChoixCompetences from "./ChoixCompetences";
 import ChampsCdd, { type ValeursChampsCdd } from "./ChampsCdd";
@@ -64,6 +66,11 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   const [memoParcours, setMemoParcours] = useState(false);
   const [cout, setCout] = useState(""); // D-404 : coût de diffusion saisi à la publication
   const [salMin, setSalMin] = useState(fourchette?.min != null ? String(fourchette.min).replace(".", ",") : ""); // D-420 (RG-REC-151)
+  // D-560 : le stockage reste en brut mensuel ; l'annuel est converti à l'envoi
+  const [periode, setPeriode] = useState<PeriodeSalaire>("mensuel");
+  // D-561 : création / modification en 2 pages (1. l'offre ; 2. coûts, parcours, diffusion) ; toutes les saisies restent montées (masquées), rien ne se perd entre les pages
+  const [page, setPage] = useState<1 | 2>(1);
+  const [erreurPage, setErreurPage] = useState<string | null>(null);
   const [salMax, setSalMax] = useState(fourchette?.max != null ? String(fourchette.max).replace(".", ",") : "");
   const [vCdd, setVCdd] = useState<ValeursChampsCdd>({ cddMotif: cdd?.motif ?? "", cddDateDebut: cdd?.dateDebut ?? "", cddDateFin: cdd?.dateFin ?? "", cddSalarie: cdd?.salarieId != null ? String(cdd.salarieId) : "", cddPrecision: cdd?.precision ?? "" });
   const [erreurRelu, setErreurRelu] = useState(false);
@@ -87,8 +94,10 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       else setErreurAjout(("champs" in r && r.champs && typeof r.champs === "object" ? Object.values(r.champs as Record<string, string>)[0] : null) ?? "Je n'ai pas pu ajouter ce poste. Réessaie.");
     } catch { setErreurAjout("Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie."); }
   }
+  const [confirmerSuppr, setConfirmerSuppr] = useState(false);
   async function supprimerPoste() {
     const p = v.posteReference;
+    setConfirmerSuppr(false);
     setErreurAjout(null);
     try {
       const r = await actionSupprimerPosteReference(p);
@@ -136,6 +145,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       setOccupe(false);
       setErreurs(r.champs ?? {});
       setGlobal(r.message);
+      if (Object.keys(r.champs ?? {}).some((k) => k !== "parcours" && k !== "salaireMin")) setPage(1); // D-561 : l'erreur est sur la page de l'offre
       resume.current?.focus();
       return;
     }
@@ -163,8 +173,8 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
     }
     // D-420 (RG-REC-151) : fourchette de salaire (interne) ; en cas d'échec, l'offre est enregistrée et la fourchette se corrige depuis « Modifier »
     if (salMin.trim() || salMax.trim() || fourchette?.min != null || fourchette?.max != null) {
-      const f = await actionEnregistrerFourchetteOffre(r.id, salMin, salMax).catch(() => null);
-      if (!f || !("statut" in f) || f.statut !== "ok") { setOccupe(false); setGlobal("L'offre est enregistrée, mais la fourchette de salaire ne l'est pas : saisis des montants bruts mensuels en euros (le minimum ne dépasse pas le maximum), puis réessaie."); setErreurs({ salaireMin: " " }); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
+      const f = await actionEnregistrerFourchetteOffre(r.id, versMensuel(salMin, periode), versMensuel(salMax, periode)).catch(() => null);
+      if (!f || !("statut" in f) || f.statut !== "ok") { setOccupe(false); setGlobal("L'offre est enregistrée, mais la fourchette de salaire ne l'est pas : saisis des montants bruts en euros (le minimum ne dépasse pas le maximum), puis réessaie."); setErreurs({ salaireMin: " " }); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
     }
     // D-491 : parcours d'entretiens (jumelé au type de contrat si demandé) ; erreur de saisie : la personne reste sur le formulaire
     {
@@ -188,9 +198,13 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
     routeur.refresh();
   }
 
+  function suivant() {
+    if (!v.intitule.trim()) { setErreurPage("Saisis l'intitulé du poste avant de passer à la page suivante."); document.getElementById("intitule")?.focus(); return; }
+    setErreurPage(null); setPage(2); window.scrollTo(0, 0);
+  }
   const libelleOffre = (m: PersonneChoix) => `${m.prenom} ${m.nom} (${m.service})`;
   return (
-    <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); envoyer(false); }} noValidate>
+    <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); if (page === 1) suivant(); else envoyer(false); }} noValidate>
       <h1>{offre ? "Modifier l'offre" : "Nouvelle offre"}</h1>
       {demandeId && <p><LienBouton compact variante="secondaire" href={`/recrutement/demandes#demande-${demandeId}`}>Voir la demande du manager</LienBouton></p>}
       {demandeId && offre?.statut === "brouillon" && <Banniere statut="info"><p>Le manager a rédigé une partie de l'offre (description, profil, compétences, questions). Relis : garde, modifie ou retire chaque élément, puis publie.</p></Banniere>}
@@ -201,6 +215,12 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         </Banniere>
       )}
       {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}
+      <ol className={s.etapesFormulaire} aria-label="Étapes de l'offre">
+        <li aria-current={page === 1 ? "step" : undefined} data-actif={page === 1 ? "oui" : "non"}><span>1</span> L&apos;offre</li>
+        <li aria-current={page === 2 ? "step" : undefined} data-actif={page === 2 ? "oui" : "non"}><span>2</span> Coûts, parcours et diffusion</li>
+      </ol>
+      {erreurPage && <Banniere statut="erreur" role="alert"><p>{erreurPage}</p></Banniere>}
+      <div hidden={page !== 1} className={s.pageFormulaire}>
       <section className={s.blocFiche} aria-labelledby="h-poste-ref">
         <h2 id="h-poste-ref">Partir d'un poste existant (facultatif)</h2>
         <Selecteur id="poste" libelle="Poste de référence : pré-remplit l'offre" value={v.posteReference} onChange={(e) => { maj("posteReference", e.target.value); if (e.target.value) void preRemplir(e.target.value); }} erreur={erreurs.posteReference}>
@@ -209,7 +229,13 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           {v.posteReference && !listePostes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
         </Selecteur>
         {ajoutPoste === null ? (
-          <p><Bouton type="button" variante="secondaire" compact onClick={() => setAjoutPoste("")}>Ajouter un poste de référence</Bouton>{v.posteReference && <> <Bouton type="button" variante="secondaire" compact onClick={() => void supprimerPoste()}>Supprimer ce poste de la liste</Bouton></>}</p>
+          <>
+            <p>
+              <Bouton type="button" variante="secondaire" compact onClick={() => setAjoutPoste("")}>Ajouter un poste de référence</Bouton>{" "}
+              <Bouton type="button" variante="secondaire" compact disabled={!v.posteReference} aria-describedby="aide-suppr-poste" onClick={() => setConfirmerSuppr(true)}>Supprimer un poste de référence</Bouton>
+            </p>
+            <p id="aide-suppr-poste" className="legende">{v.posteReference ? "Seuls les postes ajoutés à la main se suppriment ; les offres existantes ne changent pas." : "Pour supprimer un poste, choisis-le d'abord dans la liste ci-dessus."}</p>
+          </>
         ) : (
           <div className={s.grille2}>
             <Champ id="poste-nouveau" libelle="Intitulé du nouveau poste" value={ajoutPoste} maxLength={120} onChange={(e) => setAjoutPoste(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void ajouterPoste(); } }} erreur={erreurAjout ?? undefined} />
@@ -218,6 +244,11 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
               <Bouton type="button" variante="secondaire" compact onClick={() => { setAjoutPoste(null); setErreurAjout(null); }}>Annuler</Bouton>
             </div>
           </div>
+        )}
+        {confirmerSuppr && (
+          <FenetreConfirmation titre={`Supprimer « ${v.posteReference} » de la liste ?`} libelleConfirmer="Supprimer ce poste" libelleAnnuler="Annuler" danger onAnnuler={() => setConfirmerSuppr(false)} onConfirmer={() => void supprimerPoste()}>
+            <p>Le poste disparaît de la liste des postes de référence. Les offres déjà créées gardent leur texte. Un poste issu des collaborateurs ou des offres existantes ne peut pas être supprimé ici.</p>
+          </FenetreConfirmation>
         )}
         {ajoutPoste === null && erreurAjout && <Banniere statut="attention"><p>{erreurAjout}</p></Banniere>}
         {prerempli && <Banniere statut="info"><p>{prerempli}</p></Banniere>}
@@ -243,17 +274,31 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           <ChampsCdd v={vCdd} onChange={(k, val) => setVCdd((x) => ({ ...x, [k]: val }))} erreurs={erreurs} prefixe="o-cdd" salaries={salaries} />
         </section>
       )}
-      {/* D-420 (RG-REC-151) : fourchette interne, jamais affichée aux candidats ; elle cadre l'entretien et la négociation de salaire */}
-      <div className={s.grille2}>
-        <Champ id="salaire-min" libelle="Fourchette de salaire : minimum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMin} onChange={(e) => setSalMin(e.target.value)} erreur={erreurs.salaireMin?.trim() || undefined} />
-        <Champ id="salaire-max" libelle="Fourchette de salaire : maximum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMax} onChange={(e) => setSalMax(e.target.value)} />
-      </div>
       <ChoixPersonne id="manager" libelle="Manager qui suit les candidatures" options={managers.map((m) => ({ id: m.id, libelle: libelleOffre(m) }))} value={manager} onChange={setManager} erreur={erreurs.idManager} aide="Écris les premières lettres du prénom ou du nom, puis choisis dans la liste." />
       <ZoneTexte id="description" libelle="Description du poste" value={v.description} onChange={(e) => maj("description", e.target.value)} aide={`${v.description.length} / 2 000 caractères`} erreur={erreurs.description} />
       <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
       {/* D-157, RG-REC-54 : liste déroulante issue du référentiel, avec ajout possible d'une compétence absente */}
       <ChoixCompetences id="competences" valeur={v.competences} onChange={(c) => maj("competences", c)} erreur={erreurs.competences} />
       <EditeurQuestions questions={qs} onChange={setQs} erreur={erreurs.questions} />
+        <div className={s.actions}>
+          <Bouton id="offre-suivant" type="button" onClick={suivant}>Suivant : coûts, parcours et diffusion</Bouton>
+          <Bouton variante="secondaire" enCours={occupe} onClick={() => envoyer(false)}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
+          <Bouton variante="discret" enCours={occupe} onClick={() => routeur.push("/recrutement")}>Annuler</Bouton>
+        </div>
+      </div>
+      <div hidden={page !== 2} className={s.pageFormulaire}>
+      {/* D-420 (RG-REC-151), D-560 : fourchette interne, jamais affichée aux candidats ; elle cadre l'entretien et la négociation de salaire. Mensuel ou annuel au choix : stockage en brut mensuel */}
+      <section className={s.blocFiche} aria-labelledby="h-salaire">
+        <h2 id="h-salaire">Fourchette de salaire (facultatif)</h2>
+        <Selecteur id="salaire-periode" libelle="Montants en brut" ordreFixe value={periode} onChange={(e) => { const n = e.target.value as PeriodeSalaire; setSalMin((x) => changerPeriode(x, periode, n)); setSalMax((x) => changerPeriode(x, periode, n)); setPeriode(n); }}>
+          <option value="mensuel">Mensuel</option>
+          <option value="annuel">Annuel</option>
+        </Selecteur>
+        <div className={s.grille2}>
+          <Champ id="salaire-min" libelle={`Fourchette de salaire : minimum (brut ${periode}, €)`} aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMin} onChange={(e) => setSalMin(e.target.value)} erreur={erreurs.salaireMin?.trim() || undefined} />
+          <Champ id="salaire-max" libelle={`Fourchette de salaire : maximum (brut ${periode}, €)`} aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMax} onChange={(e) => setSalMax(e.target.value)} />
+        </div>
+      </section>
       {/* D-491 (RG-REC-161) : parcours d'entretiens, selon le type de contrat */}
       <section className={s.blocFiche} aria-labelledby="h-parcours">
         <h2 id="h-parcours">Entretiens</h2>
@@ -282,10 +327,12 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           {erreurRelu && <MessageErreurChamp id="relu-erreur">Pour publier, coche d'abord cette case : les textes de l'offre seront lisibles par tout le monde.</MessageErreurChamp>}
         </div>
       )}
-      <div className={s.actions}>
+        <div className={s.actions} hidden={false}>
+          <Bouton type="button" variante="secondaire" onClick={() => { setPage(1); window.scrollTo(0, 0); }}>Précédent : l&apos;offre</Bouton>
         {(!offre || offre.statut === "brouillon") && <Bouton enCours={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}
         <Bouton id="offre-enregistrer" type="submit" variante={!offre || offre.statut === "brouillon" ? "secondaire" : undefined} enCours={occupe}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
         <Bouton variante="secondaire" enCours={occupe} onClick={() => routeur.push("/recrutement")}>Annuler</Bouton>
+        </div>
       </div>
     </form>
   );

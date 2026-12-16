@@ -26,6 +26,6 @@ describe("D-309 points 18, 21, 22", () => {
   });
   it("« Remplir la grille » pour un entretien passé sans grille terminée ; badge du vivier en en-tête (RH, offre ouverte)", () => {
     expect(readFileSync("src/components/recrutement/PlanificationEntretien.tsx", "utf8")).toContain('aRemplir ? "Remplir la grille"');
-    expect(readFileSync("src/components/recrutement/KanbanClient.tsx", "utf8")).toContain('ouverte && estRh && propositions.length > 0 && <a href="#h-propositions-vivier"');
+    expect(readFileSync("src/components/recrutement/KanbanClient.tsx", "utf8")).toContain('ouverte && estRh && propositions.length > 0 && <button type="button" className="lien-autonome" aria-haspopup="dialog" onClick={() => setPanneau("vivier")}');
   });
 });

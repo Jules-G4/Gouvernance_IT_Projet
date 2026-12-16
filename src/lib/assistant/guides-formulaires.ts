@@ -6,8 +6,8 @@
  */
 import type { Etape } from "./accompagnement";
 
-const champ = (repere: string, cible: string, nom: string, consigne: string, explication: string, idees: string[], facultatif = false): Etape =>
-  ({ repere, cible, zone: "champ", nom, consigne, explication, idees, facultatif });
+const champ = (repere: string, cible: string, nom: string, consigne: string, explication: string, idees: string[], facultatif = false, prealable?: string): Etape =>
+  ({ repere, cible, zone: "champ", nom, consigne, explication, idees, facultatif, ...(prealable ? { prealable } : {}) });
 
 /** Créer une offre (page /recrutement/offres/nouvelle) : de « Poste de référence » à l'enregistrement. */
 export const GUIDE_CREER_OFFRE: readonly Etape[] = [
@@ -25,18 +25,19 @@ export const GUIDE_CREER_OFFRE: readonly Etape[] = [
     "Le niveau de classification cible cadre le poste et, plus tard, la rémunération.", ["Prends le niveau de la grille de l'entreprise le plus proche du poste."]),
   champ("creer-offre-8", "cloture", "Date de clôture", "Fixe une date de clôture.",
     "Après cette date, l'offre n'accepte plus de candidatures et remonte dans les alertes de retard.", ["Compte 3 à 4 semaines : assez pour recevoir des candidatures, assez court pour garder le rythme."], true),
-  champ("creer-offre-9", "salaire-min", "Fourchette de salaire", "Renseigne la fourchette (facultatif).",
-    "Fourchette brute mensuelle, interne : jamais publiée. Elle cadre la négociation avec les candidats.", ["Mets une fourchette réaliste : elle te servira de garde-fou en fin de process."], true),
-  champ("creer-offre-10", "manager", "Manager", "Choisis le manager qui suit les candidatures.",
+  champ("creer-offre-9", "manager", "Manager", "Choisis le manager qui suit les candidatures.",
     "Ce manager voit les candidatures de l'offre et conduit les entretiens.", ["Le futur N+1 du poste : c'est lui qui connaît le besoin."]),
-  champ("creer-offre-11", "description", "Description du poste", "Décris le poste.",
+  champ("creer-offre-10", "description", "Description du poste", "Décris le poste.",
     "Texte public (2 000 caractères maximum) : missions et contexte. Il apparaît sur le site carrière.", ["Commence par la mission en une phrase, puis 4 à 6 missions concrètes.", "Dis ce que le poste apporte (équipe, projets, évolution).", "Aucune donnée interne ni nom de personne."]),
-  champ("creer-offre-12", "profil", "Profil recherché", "Décris le profil recherché.",
+  champ("creer-offre-11", "profil", "Profil recherché", "Décris le profil recherché.",
     "Texte public (2 000 caractères maximum) : expérience, formation, qualités.", ["Sépare l'indispensable du souhaitable : tu élargis ainsi le vivier.", "Dis combien d'années d'expérience, sans exclure les profils en reconversion."]),
-  champ("creer-offre-13", "competences", "Compétences", "Ajoute les compétences souhaitées.",
+  champ("creer-offre-12", "competences", "Compétences", "Ajoute les compétences souhaitées.",
     "Au moins une compétence est nécessaire pour publier. Elles servent à repérer les CV qui correspondent.", ["3 à 6 compétences suffisent.", "Choisis dans la liste du référentiel ; ajoute-en une seulement si elle manque."]),
+  // D-561 : la création se fait en 2 pages (1. l'offre ; 2. coûts, parcours d'entretiens, diffusion) : « Suivant » est actionné pour atteindre la page 2
+  champ("creer-offre-13", "salaire-min", "Fourchette de salaire", "Renseigne la fourchette (facultatif).",
+    "Page 2 : choisis d'abord brut mensuel ou brut annuel, puis saisis le minimum et le maximum. Interne : jamais publiée. Elle cadre la négociation avec les candidats.", ["Mets une fourchette réaliste : elle te servira de garde-fou en fin de process.", "Le montant est enregistré en brut mensuel : l'annuel est converti pour toi."], true, "offre-suivant"),
   champ("creer-offre-14", "h-parcours", "Entretiens", "Vérifie le parcours d'entretiens.",
-    "Le parcours proposé dépend du type de contrat : tu peux ajouter, retirer ou réordonner les étapes.", ["Un entretien RH puis un entretien manager suffit pour la plupart des postes."], true),
+    "Le parcours proposé dépend du type de contrat. Il se présente comme le tableau de candidatures de l'offre : tu renommes, déplaces ou retires les colonnes d'entretien, ou tu ajoutes une étape.", ["Un entretien RH puis un entretien manager suffit pour la plupart des postes."], true),
   champ("creer-offre-15", "h-canaux", "Diffusion", "Choisis les canaux de diffusion.",
     "Le site carrière est toujours inclus. Les autres canaux servent au suivi et aux statistiques : aucun envoi automatique.", ["Coche les canaux où tu publies vraiment, pour mesurer ce qui rapporte des candidats."], true),
   champ("creer-offre-16", "offre-enregistrer", "Enregistrer", "Enregistre en brouillon, ou publie.",

@@ -1,0 +1,49 @@
+// D-561, D-562, D-553 : formulaire d'offre en 2 pages, aperçu Kanban du parcours, page d'offre désencombrée
+import { readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import EditeurParcours from "@/components/recrutement/EditeurParcours";
+
+const lire = (f: string) => readFileSync(f, "utf8");
+
+describe("D-562 : le parcours se présente comme le Kanban de l'offre", () => {
+  const h = renderToStaticMarkup(<EditeurParcours etapes={["Entretien RH", "Entretien manager"]} onChange={() => {}} memoriser={false} onMemoriser={() => {}} typeContrat="CDI" />);
+  it("colonnes de base fixes côte à côte, colonnes d'entretien éditables, ajout d'étape", () => {
+    for (const nom of ["Nouveau", "Présélectionné", "Offre envoyée", "Refusé"]) expect(h).toContain(`${nom} (étape fixe)`);
+    expect(h).toContain('value="Entretien RH"');
+    expect(h).toContain("+ Ajouter une étape");
+    expect(h).toContain("Retirer l&#x27;entretien 2");
+  });
+});
+
+describe("D-561 : formulaire d'offre en 2 pages, saisies conservées", () => {
+  const f = lire("src/components/recrutement/FormulaireOffre.tsx");
+  it("les deux pages restent montées (masquées), boutons Suivant / Précédent, enregistrement sur la page 2", () => {
+    expect(f).toContain('hidden={page !== 1}');
+    expect(f).toContain('hidden={page !== 2}');
+    expect(f).toContain('id="offre-suivant"');
+    expect(f).toContain("Précédent : l&apos;offre");
+    expect(f).toContain("Enregistrer et publier");
+  });
+  it("D-560 : choix mensuel / annuel, conversion avant envoi", () => {
+    expect(f).toContain('id="salaire-periode"');
+    expect(f).toContain("versMensuel(salMin, periode)");
+  });
+  it("suppression d'un poste de référence toujours visible, avec confirmation", () => {
+    expect(f).toContain("Supprimer un poste de référence");
+    expect(f).toContain("FenetreConfirmation");
+  });
+});
+
+describe("D-553 : page d'une offre désencombrée, rien de supprimé", () => {
+  const k = lire("src/components/recrutement/KanbanClient.tsx");
+  it("plus de fil d'Ariane ni de bloc vivier en bas ; vivier, mails et gestion s'ouvrent en panneau", () => {
+    expect(k).not.toContain("ariane=");
+    expect(k).toContain('setPanneau("vivier")');
+    expect(k).toContain('setPanneau("mails")');
+    expect(k).toContain("Gérer l'offre");
+  });
+  it("demande d'origine, coût, parcours, Modifier l'offre restent accessibles", () => {
+    for (const x of ["voir la demande du manager", "<CoutOffre", "<PanneauParcours", "Modifier l&apos;offre"]) expect(k).toContain(x);
+  });
+});

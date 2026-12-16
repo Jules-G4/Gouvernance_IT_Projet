@@ -16,7 +16,7 @@ import s from "./recrutement.module.css";
 const cle = (l: LigneMail) => `${l.carteId}|${l.modeleId}`;
 const ERREUR = "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie. Rien n'a été envoyé.";
 
-export default function MailsMasseClient({ lignes, mode }: { lignes: LigneMail[]; mode: "reel" | "demo" }) {
+export default function MailsMasseClient({ lignes, mode, embarque = false }: { lignes: LigneMail[]; mode: "reel" | "demo"; /** D-553 : affiché dans la page d'une offre (lignes déjà limitées à cette offre : ni titre, ni choix d'offre). */ embarque?: boolean }) {
   const routeur = useRouter();
   const [offre, setOffre] = useState("");
   const [modele, setModele] = useState("");
@@ -53,7 +53,7 @@ export default function MailsMasseClient({ lignes, mode }: { lignes: LigneMail[]
 
   return (
     <div className={s.pile}>
-      <EnTetePage titre="Mails aux candidats" ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { libelle: "Mails" }]} />
+      {!embarque && <EnTetePage titre="Mails aux candidats" ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { libelle: "Mails" }]} />}
       {message && <Toast type={message.type} onFermer={() => setMessage(null)}>{message.texte}</Toast>}
       {mode === "demo" && <Banniere statut="attention"><p>Mode démonstration : le service d&apos;envoi n&apos;est pas encore configuré. Les mails sont enregistrés, aucun mail réel ne part.</p></Banniere>}
       {lignes.length === 0 ? (
@@ -61,10 +61,10 @@ export default function MailsMasseClient({ lignes, mode }: { lignes: LigneMail[]
       ) : (
         <>
           <div className={s.actions}>
-            <Selecteur id="mails-offre" libelle="Offre" largeur="auto" value={offre} onChange={(e) => setOffre(e.target.value)}>
+            {!embarque && <Selecteur id="mails-offre" libelle="Offre" largeur="auto" value={offre} onChange={(e) => setOffre(e.target.value)}>
               <option value="">Toutes mes offres</option>
               {offres.map(([id, nom]) => <option key={id} value={id}>{nom}</option>)}
-            </Selecteur>
+            </Selecteur>}
             <Selecteur id="mails-modele" libelle="Mail" largeur="auto" value={modele} onChange={(e) => setModele(e.target.value)}>
               <option value="">Tous les mails</option>
               {modeles.map(([id, nom]) => <option key={id} value={id}>{nom}</option>)}

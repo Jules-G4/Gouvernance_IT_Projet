@@ -6,7 +6,7 @@ const lire = (p: string) => readFileSync(p, "utf8");
 
 describe("D-233 recette recrutement", () => {
   it("1. Le Kanban d'une offre gérée par une autre personne RH n'affiche pas « Modifier l'offre »", () => {
-    expect(lire("src/components/recrutement/KanbanClient.tsx")).toMatch(/estRh && !kanban\.autrui && \(offre\.statut === "publiee"[^\n]*Modifier l'offre/);
+    expect(lire("src/components/recrutement/KanbanClient.tsx")).toMatch(/estRh && !kanban\.autrui && \(offre\.statut === "publiee"[^\n]*Modifier l(&apos;|')offre/);
   });
   it("2. Chevauchement d'agenda et erreur d'envoi : visibles sans défiler (agenda avant les interlocuteurs, erreur ramenée dans la vue)", () => {
     const src = lire("src/components/recrutement/PlanificationEntretien.tsx");

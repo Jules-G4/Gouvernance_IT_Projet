@@ -69,6 +69,7 @@ export default function Accompagnement() {
     const debut = Date.now();
     let nettoyer: (() => void) | null = null;
     let signale = false;
+    let prealableFait = false;
     const lier = (el: HTMLElement, versSuivant: boolean) => {
       const clic = (ev: MouseEvent) => {
         if (versSuivant && ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
@@ -90,6 +91,8 @@ export default function Accompagnement() {
       const el = cible ?? menu;
       if (!el) {
         if (element.current) { element.current = null; nettoyer?.(); nettoyer = null; setRect(null); setViseMenu(false); }
+        // D-561 : formulaire en pages : le champ visé est sur une autre page, on actionne une fois le bouton « Suivant » prévu par l'étape
+        if (enChamp && e.prealable && !prealableFait) { const b = document.getElementById(e.prealable); if (b && visible(b)) { prealableFait = true; b.click(); return; } }
         // Guide de formulaire : un champ absent (ex. bloc non affiché pour ce cas) est sauté, jamais un blocage
         if (enChamp && Date.now() - debut > 1500) { if (etapeDe(suite.chemin, suite.etape + 1)) accompagner(suite.chemin, suite.etape + 1, false); else arreter(); return; }
         if (!suite.silencieux && Date.now() - debut > 1500) setAbsente(true);

@@ -24,6 +24,8 @@ export interface Etape {
   idees?: readonly string[];
   /** Zone « champ » : champ facultatif (dit à la personne). */
   facultatif?: boolean;
+  /** Zone « champ » (D-561) : identifiant d'un bouton de la page (ex. « Suivant » d'un formulaire en pages) à actionner une fois si le champ visé n'est pas encore affiché. */
+  prealable?: string;
   /** Sous 1024 px, quand la cible n'est pas dans la barre du bas : autre entrée, du menu réel, qui y mène (ANO-QA-02). */
   mobile?: { cible: string; consigne: string };
 }
