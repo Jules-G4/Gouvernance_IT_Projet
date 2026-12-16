@@ -1,12 +1,12 @@
 "use client";
 /**
  * Bloc « Mes soldes » (RG-GTA-182, 188 ; retour de Marie-Lou du 14/12/2026) : un seul bloc avec CP, RTT et, s'il y a lieu, le solde N+1 (RG-GTA-190).
- * « Voir le détail » ouvre le choix de la date (31/12 par défaut) et la prise en compte des demandes en attente.
+ * « Comprendre son solde » ouvre le choix de la date (31/12 par défaut) et la prise en compte des demandes en attente.
  * Aperçu calculé par une fonction pure sur MES demandes déjà lues par le serveur ; aucune écriture, aucune donnée d'autrui.
  */
 import { useState } from "react";
 import { Bouton, Carte, Champ, Choix } from "@/components/ui/base";
-import { ECRAN, soldeTexte } from "@/lib/absences/ecrans";
+import { ECRAN, nombreJours, soldeTexte } from "@/lib/absences/ecrans";
 import { LIBELLES_TYPES } from "@/lib/absences/messages";
 import { dateParDefaut, soldeALaDate, type DemandeEnAttente } from "@/lib/absences/solde-a-date";
 import type { DateIso } from "@/lib/absences/calendrier";
@@ -17,23 +17,27 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integr
   const [date, setDate] = useState<DateIso>(dateParDefaut(aujourdhui ?? "2026-01-01" as DateIso));
   const [inclure, setInclure] = useState(false);
   const valide = /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= (aujourdhui ?? date);
-  const compteur = (titre: string, v: number, note?: string) => (
+  // Maquette de Marie-Lou (RG-GTA-198) : chaque solde dans un rond, le nom dessous ; solde négatif : rond rouge ET mot « solde négatif »
+  const compteur = (titre: string, v: number, secondaire: boolean, note?: string) => (
     <div className={s.soldeCompteur}>
+      <span className={`${s.soldeRond} ${secondaire ? s.soldeRondDoux : ""} ${v < 0 ? s.soldeRondNegatif : ""}`}>
+        <span className={s.soldeChiffre}>{v < 0 ? "−" : ""}{nombreJours(Math.abs(v))}</span>
+        <span className={s.soldeUnite}>{ECRAN.jours}</span>
+      </span>
       <span className={s.soldeCompteurTitre}>{titre}</span>
-      <span className={`${s.soldeChiffre} ${v < 0 ? s.soldeNegatif : ""}`}>{soldeTexte(v)}</span>
-      <span className="texte-2">{v < 0 ? ECRAN.soldeNegatif : note ?? ""}</span>
+      {(v < 0 || note) && <span className="texte-2">{v < 0 ? ECRAN.soldeNegatif : note}</span>}
     </div>
   );
   const corps = (
       <div className={s.soldeDetail}>
-        <h2 id="titre-soldes">{ECRAN.soldesTitre}</h2>
+        <h2 id="titre-soldes" className="sr-only">{ECRAN.soldesTitre}</h2>
         <div className={s.soldeGrille}>
-          {compteur(LIBELLES_TYPES.CP, cp)}
-          {compteur("RTT", rtt)}
-          {cpN1 !== 0 && compteur(ECRAN.soldeN1, cpN1, ECRAN.soldeN1Note)}
+          {compteur(LIBELLES_TYPES.CP, cp, false)}
+          {compteur("RTT", rtt, true)}
+          {cpN1 !== 0 && compteur(ECRAN.soldeN1, cpN1, true, ECRAN.soldeN1Note)}
         </div>
         {aujourdhui && <div>
-          <Bouton type="button" variante="discret" aria-expanded={detail} aria-controls="solde-detail" onClick={() => setDetail((o) => !o)}>{detail ? ECRAN.masquerDetail : ECRAN.voirDetail}</Bouton>
+          <Bouton type="button" variante="secondaire" compact aria-expanded={detail} aria-controls="solde-detail" onClick={() => setDetail((o) => !o)}>{detail ? ECRAN.masquerDetail : ECRAN.comprendreSolde}</Bouton>
         </div>}
         {aujourdhui && detail && (
           <div id="solde-detail" className={s.pileSerree}>

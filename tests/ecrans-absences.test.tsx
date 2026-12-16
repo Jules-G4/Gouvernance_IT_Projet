@@ -33,8 +33,8 @@ describe("Écrans des absences", () => {
     ok(await envoyerDemande(contexteAbs(m.depot, 1004, "2026-12-15"), saisie(), "envoyer"));
     const d = ok(await mesAbsences(contexteAbs(m.depot, 1004, "2026-12-15")));
     const html = renderToString(<MesAbsencesClient donnees={d} brouillonEnregistre={false} />);
-    expect(html).toContain("13,4 j");
-    expect(html).toContain("2,0 j");
+    expect(html).toContain("13,4"); // RG-GTA-198 : solde dans un rond, « jours » dessous
+    expect(html).toContain("2,0");
     expect(html).toContain("En attente");
     expect(html).toContain("chez Adrien FRANCOIS");
     expect(html).toContain("Après validation : CP 10,4 j");

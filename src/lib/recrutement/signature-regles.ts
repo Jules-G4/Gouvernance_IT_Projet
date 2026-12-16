@@ -59,8 +59,8 @@ export const expirationCode = (maintenant: Date): Date => new Date(maintenant.ge
 /** Courriel du code : jamais le lien ni le contenu de l'offre, seulement le code et sa durée. */
 export function courrielCode(prenom: string, code: string): { objet: string; corps: string } {
   return {
-    objet: "Ton code pour signer ton offre",
-    corps: `Bonjour ${prenom},\n\nTon code de confirmation : ${code}\n\nIl est valable ${VALIDITE_CODE_MINUTES} minutes et ne s'utilise qu'une fois. Saisis-le sur la page de signature de ton offre.\nSi tu n'as rien demandé, ignore ce message : rien ne sera signé sans ce code.`,
+    objet: "Votre code pour signer votre offre",
+    corps: `Bonjour ${prenom},\n\nVotre code de confirmation : ${code}\n\nIl est valable ${VALIDITE_CODE_MINUTES} minutes et ne s'utilise qu'une fois. Merci de le saisir sur la page de signature de votre offre.\nSi vous n'avez rien demandé, veuillez ignorer ce message : rien ne sera signé sans ce code.`,
   };
 }
 

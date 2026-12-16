@@ -4,6 +4,7 @@
  * Les contrôles viennent de cdd-regles (pur) : même règle côté navigateur (aide) et côté serveur (décision).
  */
 import { Champ, Selecteur, ZoneTexte, Banniere } from "@/components/ui/base";
+import ChoixPersonne from "@/components/ui/ChoixPersonne";
 import { MOTIFS_CDD, motifCdd, validerCdd } from "@/lib/recrutement/cdd-regles";
 
 export interface ValeursChampsCdd { cddMotif: string; cddDateDebut: string; cddDateFin: string; cddPrecision: string; /** D-428 : identifiant du salarié remplacé (liste déroulante). */ cddSalarie: string }
@@ -20,11 +21,8 @@ export default function ChampsCdd({ v, onChange, erreurs, prefixe, salaries = []
         {MOTIFS_CDD.map((x) => <option key={x.code} value={x.code}>{x.libelle} ({x.article})</option>)}
       </Selecteur>
       {m?.remplaceSalarie && (
-        <Selecteur id={`${prefixe}-salarie`} libelle="Salarié remplacé" obligatoire value={v.cddSalarie} onChange={(e) => onChange("cddSalarie", e.target.value)} erreur={erreurs.cddSalarie}
-          aide={salaries.length === 0 ? "Aucun salarié à proposer : tu n'as pas d'équipe active." : "Choisis dans ton équipe. Son nom est repris dans le contrat ; les candidats ne le voient pas."}>
-          <option value="">À choisir</option>
-          {salaries.map((x) => <option key={x.id} value={String(x.id)}>{x.libelle}</option>)}
-        </Selecteur>
+        <ChoixPersonne id={`${prefixe}-salarie`} libelle="Salarié remplacé" obligatoire options={salaries} value={v.cddSalarie} onChange={(id) => onChange("cddSalarie", id)} erreur={erreurs.cddSalarie}
+          aide={salaries.length === 0 ? "Aucun salarié à proposer : tu n'as pas d'équipe active." : "Cherche dans ton équipe en écrivant les premières lettres. Son nom est repris dans le contrat ; les candidats ne le voient pas."} />
       )}
       <Champ id={`${prefixe}-debut`} type="date" libelle="Date de début prévue" obligatoire value={v.cddDateDebut} onChange={(e) => onChange("cddDateDebut", e.target.value)} erreur={erreurs.cddDateDebut} />
       <Champ id={`${prefixe}-fin`} type="date" libelle={m?.termeImprecis ? "Date de fin prévue (facultative pour ce motif)" : "Date de fin prévue"} obligatoire={!m?.termeImprecis} value={v.cddDateFin} onChange={(e) => onChange("cddDateFin", e.target.value)} erreur={erreurs.cddDateFin} />

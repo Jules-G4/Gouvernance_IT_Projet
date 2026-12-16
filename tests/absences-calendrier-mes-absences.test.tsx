@@ -36,15 +36,16 @@ describe("Calendrier de « Mes absences »", () => {
     // RG-GTA-197 : « Mes soldes » et « Faire une demande d'absence » sont dans le panneau « Absences et congés », avant le calendrier
     expect(h.indexOf("Mes soldes")).toBeLessThan(i);
     expect(h.indexOf("Mes soldes")).toBeGreaterThan(h.indexOf("Absences et congés"));
-    expect(h.indexOf("Faire une demande d&#x27;absence")).toBeGreaterThan(h.indexOf("Mes soldes"));
+    // RG-GTA-198 : le bouton est en haut à droite du panneau, à côté du titre
+    expect(h.indexOf("Faire une demande d&#x27;absence")).toBeGreaterThan(h.indexOf("Absences et congés"));
     expect(h.indexOf("Faire une demande d&#x27;absence")).toBeLessThan(i);
     expect(h.indexOf('id="historique"')).toBeGreaterThan(h.indexOf('id="brouillons"'));
     expect(h).toContain("Historique (12 derniers mois)");
   });
-  it("RG-GTA-188 : un seul bloc de soldes, « Voir le détail » ouvre la date et les demandes ; les phrases retirées n'apparaissent plus", () => {
+  it("RG-GTA-188 : un seul bloc de soldes, « Comprendre son solde » ouvre la date et les demandes ; les phrases retirées n'apparaissent plus", () => {
     const h = page();
     expect((h.match(/id="titre-soldes"/g) ?? []).length).toBe(1);
-    expect(h).toContain("Voir le détail");
+    expect(h).toContain("Comprendre son solde"); // RG-GTA-198 : libellé de la maquette de Marie-Lou
     expect(h).not.toContain('id="solde-date"');
     for (const phrase of ["Soldes en jours ouvrés. Ils bougent", "Saisis jour, mois et année", "Droits acquis après aujourd"]) expect(h).not.toContain(phrase);
   });
@@ -53,11 +54,21 @@ describe("Calendrier de « Mes absences »", () => {
     const cal = h.slice(h.indexOf('id="calendrier"'), h.indexOf('id="a-venir"'));
     expect(cal).toMatch(/lundi 21 décembre 2026[^"]*absence validée/i);
     expect(cal).toMatch(/lundi 28 décembre 2026[^"]*en attente/i);
-    expect(cal).not.toContain("Absences posées"); // RG-GTA-197 : plus de légende sous le calendrier
+    expect(cal).not.toContain("Absences posées");
+    expect(cal).toContain("Afficher la légende"); // RG-GTA-198 : légende repliée (maquette de Marie-Lou du 16/12, remplace RG-GTA-197)
     // RG-GTA-196 : la légende « Aujourd'hui / Période choisie / Férié / Indisponible » et sa phrase sont supprimées
     for (const mot of ["Période choisie", "Légende :", "Indisponible"]) expect(cal).not.toContain(mot);
     expect(cal).toContain(">validée<");
     expect(cal).toContain(">attente<");
+  });
+  it("RG-GTA-198 : « Aller à une date », « Aujourd'hui », cartes « À venir » et « Nouvelle demande » ; code CP/RTT seulement, jamais Maladie", () => {
+    const h = page({ donnees: donnees({ aVenir: [l("a", "Maladie", "2026-12-21", "2026-12-22", "validee"), l("b", "CP", "2026-12-28", "2026-12-29", "en_attente")] }) });
+    expect(h).toContain("Aller à une date");
+    expect(h).toContain("Aujourd&#x27;hui");
+    expect(h).toContain("Nouvelle demande");
+    const cal = h.slice(h.indexOf('id="calendrier"'), h.indexOf('id="a-venir"'));
+    expect(cal).toMatch(/>CP<\/span>/);
+    expect(cal).not.toMatch(/>Maladie</);
   });
   it("ne montre aucun type d'absence (Maladie, CP, RTT) dans le calendrier, et une absence refusée ne bloque aucun jour", () => {
     const h = page();

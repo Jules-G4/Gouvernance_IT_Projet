@@ -1,6 +1,7 @@
 "use client";
 /** C-33 à C-37 : formulaire de correction. Les champs dépendent de l'avertissement ; le serveur revérifie tout. */
 import Link from "next/link";
+import ChoixPersonne from "@/components/ui/ChoixPersonne";
 import { useState } from "react";
 import { useFormulaireModifie } from "@/components/coquille/formulaires";
 import { Banniere, Bouton, Carte, Champ, Choix, LienRetour, Selecteur, ZoneTexte } from "@/components/ui/base";
@@ -119,11 +120,7 @@ export default function FormulaireCorrection({ d }: { d: DonneesFormulaire }) {
             </div>
           )}
           {estManager && (
-            <Selecteur id="manager" libelle={`${COR.nouvelleValeur} : manager`} value={manager} onChange={(e) => setManager(e.target.value)} required aide={d.managers.length < 8 ? COR.aideManager1094 : undefined}>
-              <option value="">—</option>
-              <option value="__aucun__">{COR.sansManager}</option>
-              {d.managers.map((m) => <option key={m.id} value={m.id}>{m.id} — {m.nom} {m.prenom}</option>)}
-            </Selecteur>
+            <ChoixPersonne id="manager" libelle={`${COR.nouvelleValeur} : manager`} obligatoire options={[{ id: "__aucun__", libelle: COR.sansManager }, ...d.managers.map((m) => ({ id: m.id, libelle: `${m.id} — ${m.nom} ${m.prenom}` }))]} value={manager} onChange={setManager} aide={d.managers.length < 8 ? COR.aideManager1094 : undefined} />
           )}
           <Selecteur id="motif" libelle={estManager ? COR.motif : COR.motifFacultatif} value={motif} onChange={(e) => setMotif(e.target.value)} required={estManager}>
             <option value="">—</option>

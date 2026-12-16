@@ -610,3 +610,13 @@ form.barreFiltresOffres > ul button { min-height: var(--jules-cible-tactile); ma
 .listeParcours { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
 .ligneParcours { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-2); }
 .ligneParcours > :first-child { flex: 1 1 14rem; }
+
+/* Parcours du Kanban en mode « Processus » : étapes fixes en pastilles, étapes d'entretien éditables, flèche entre chaque étape */
+.processus { list-style: none; margin: var(--jules-esp-3) 0; padding: 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.processus > li { position: relative; display: flex; align-items: center; }
+.processus > li:not(:last-child)::after { content: "›"; position: absolute; right: calc(var(--jules-esp-4) / -2 - 0.25rem); color: var(--jules-texte-2); font-weight: 700; }
+.etapeFixe .puceEtape { background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-2) var(--jules-esp-3); color: var(--jules-texte-2); white-space: nowrap; }
+.etapeEditable { flex-direction: column; align-items: stretch !important; gap: var(--jules-esp-1); background: var(--jules-blanc); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-2) var(--jules-esp-3); min-width: 12rem; }
+.actionsEtape { display: flex; gap: var(--jules-esp-1); }
+.etapeAjout { align-items: center; }
+.canauxListe { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2) var(--jules-esp-5); margin-top: var(--jules-esp-2); }

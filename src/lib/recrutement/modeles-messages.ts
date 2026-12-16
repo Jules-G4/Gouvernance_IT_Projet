@@ -41,7 +41,7 @@ function lieuEntretien(e: NonNullable<DonneesMessage["entretien"]>): string {
   return "dans nos locaux, [adresse à compléter]";
 }
 
-/** RG-REC-120 point 2 : modèles proposés pour une colonne ; liste vide pour « Refusé » (modèles de refus) et « Intégré » (dossier d'arrivée). */
+/** RG-REC-120 point 2 : modèles proposés pour une colonne ; liste vide pour « Intégré » (dossier d'arrivée). */
 export function modelesEtape(colonne: string, d: DonneesMessage): ModeleMessage[] {
   const nom = `${nettoyer(d.prenom)} ${nettoyer(d.nom)}`.trim();
   const poste = nettoyer(d.poste);
@@ -75,6 +75,12 @@ export function modelesEtape(colonne: string, d: DonneesMessage): ModeleMessage[
           texte: `${bonjour}\n\nNous revenons vers vous au sujet de notre proposition pour le poste de ${poste}. Votre réponse est attendue ${avant}.\n\nN'hésitez pas à nous contacter si vous avez des questions avant de vous décider.\n\n${SIGNATURE}` },
       ];
     }
+    case "Refusé": return [ // D-551 : les refus partent aussi depuis l'adresse Jules (texte formel, vouvoiement, signature du RH connecté)
+      { id: "refus_direct", libelle: "Refus", objet: `Suite de votre candidature au poste de ${poste}`,
+        texte: `${bonjour}\n\nNous vous remercions de l'intérêt que vous portez à notre entreprise et du temps consacré à votre candidature au poste de ${poste}.\n\nAprès étude attentive de votre dossier, nous ne pouvons malheureusement pas donner suite à votre candidature pour ce poste.\n\nNous vous souhaitons plein succès dans vos recherches.\n\n${SIGNATURE}` },
+      { id: "refus_apres_entretien", libelle: "Refus après entretien", objet: `Suite à notre entretien pour le poste de ${poste}`,
+        texte: `${bonjour}\n\nNous vous remercions d'avoir pris le temps d'échanger avec nous pour le poste de ${poste}, et de l'intérêt que vous portez à notre entreprise.\n\nAprès réflexion, nous avons décidé de ne pas poursuivre le processus de recrutement avec vous pour ce poste.\n\nNous vous souhaitons plein succès pour la suite de vos recherches.\n\n${SIGNATURE}` },
+    ];
     default: return [];
   }
 }

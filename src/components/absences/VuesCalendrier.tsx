@@ -8,7 +8,7 @@ import { Icone } from "@/components/ui/Icone";
 import ui from "@/components/ui/ui.module.css";
 import { estFerie, estWeekEnd, JOURS_FERIES, type DateIso } from "@/lib/absences/calendrier";
 import { ECRAN, dateFr, jourEnToutesLettres, nomMois } from "@/lib/absences/ecrans";
-import { cellulesDuMois, decalerAnnee, joursDeLaSemaine, marqueDuJour, teletravailLeJour, type MarqueAbsence, type StatutMarque } from "@/lib/absences/vues";
+import { cellulesDuMois, codeDuJour, decalerAnnee, joursDeLaSemaine, marqueDuJour, teletravailLeJour, type MarqueAbsence, type StatutMarque } from "@/lib/absences/vues";
 import s from "./absences.module.css";
 
 const CLASSE: Record<StatutMarque, string> = { validee: s.jourValidee, en_attente: s.jourAttente, brouillon: s.jourBrouillon };
@@ -45,6 +45,7 @@ export function VueSemaine({ jour, debut, fin, premierJour, marques, peutChoisir
             >
               <span className={s.nomJour}>{jourEnToutesLettres(j).split(" ")[0]}</span>
               <span className={s.numero}>{Number(j.slice(8, 10))}</span>
+              {marque && !tt && codeDuJour(j, marques) && <span className={s.codeType}>{codeDuJour(j, marques)}</span>}
               {ferie ? <span className={s.petit}>{ECRAN.jourFerie}</span> : marque ? <span className={s.petit}>{tt ? ECRAN.marqueTeletravail : ECRAN[MARQUE_TEXTE[marque]]}</span> : null}
             </button>
           );

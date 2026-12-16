@@ -24,8 +24,8 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
   const [occupe, setOccupe] = useState(false);
   const [refus, setRefus] = useState<DemandeVue | null>(null);
   const [motif, setMotif] = useState("");
-  // D-253 : filtre par statut ; le RH arrive sur « À traiter », le manager voit tout
-  const [filtre, setFiltre] = useState<"en_attente" | "acceptee" | "realisee" | "refusee" | "annulee" | "toutes">(rh && demandes.some((d) => d.statut === "en_attente") ? "en_attente" : "toutes");
+  // D-253 : filtre par statut ; tout le monde arrive sur « À faire » (D-530)
+  const [filtre, setFiltre] = useState<"en_attente" | "acceptee" | "realisee" | "refusee" | "annulee" | "toutes">("en_attente");
   // Arrivée par « Voir la demande » (adresse avec #demande-…) : on montre toutes les demandes et on se place sur la bonne
   useEffect(() => {
     const m = window.location.hash.match(/^#(demande-[0-9a-f-]+)$/);
