@@ -1604,3 +1604,10 @@ Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille termin�
 - **En masse** (onglet « Mails », RH, offres publiées qu'il gère) : 1 à 200 couples (candidature, modèle) après confirmation ; les mails déjà envoyés, sans adresse valable ou avec éléments à compléter (créneaux, adresse) sont signalés et non cochables ; résumé « envoyés / déjà envoyés / à compléter / en échec ».
 - **Courriel non configuré** (COURRIEL_API_CLE et COURRIEL_EXPEDITEUR absents) : mode démonstration, le mail est enregistré dans la boîte d'envoi de démonstration, rien ne part.
 - Droits : RH gestionnaire de l'offre, côté serveur, carte par carte. Refus (mail de refus) : hors lot, modèles de refus inchangés.
+
+### RG-REC-DEM-07 — Une demande de recrutement va au RH référent du manager (D-580)
+**Statut** : À valider par Elsa PAYAN (demande du 16/12/2026 ; modifie D-269 « le RH voit les demandes à traiter »)
+**Source** : écart au CDC §7.1 (D-244) ; organisation RH par référent
+**Règle** : (1) Chaque collaborateur peut avoir un **RH référent** (`collaborateurs.id_rh_referent`). (2) Une demande déposée par un manager n'est visible et traitable (liste, compteur « Demandes », cloche « À faire », décision, lien à une offre) que par le RH référent de ce manager. (3) **Repli** : manager sans référent, ou référent inactif / plus RH_ADMIN → tous les RH voient la demande (jamais orpheline). (4) Une demande déjà décidée reste visible de la personne qui l'a décidée. (5) Le contrôle est fait côté serveur (lecture et écriture) ; le manager garde la vue de ses propres demandes.
+**Rôles concernés** : RH_ADMIN (référent ou repli), MANAGER (inchangé)
+**Critères d'acceptation** : Étant donné un manager dont le référent est RH-A, quand RH-B ouvre « Demandes », alors la demande n'apparaît pas, le compteur ne la compte pas et une décision par appel direct est refusée ; RH-A la voit et la traite. Étant donné un manager sans référent, alors tous les RH la voient.
