@@ -60,12 +60,12 @@ describe("RG-REC-120 : affichage et droits", () => {
     const h = renderToString(<ModelesMessages fiche={fiche} poste="Chargé(e) de paie" />);
     expect(h).toContain("Mails au candidat");
     expect(h).toContain("Envoyer le mail « Accusé de réception » au candidat");
-    expect(h).toContain("Voir ou modifier le texte");
+    expect(h).toContain("Voir le mail");
     expect(h).not.toContain("Copier le message");
     expect(h).not.toContain("Ouvrir dans ma messagerie");
   });
   it("rien pour une colonne sans modèle ; réservé au RH sur une fiche modifiable (PanneauCandidat)", () => {
     expect(renderToString(<ModelesMessages fiche={{ ...fiche, colonne: "Intégré" } as FicheVue} poste="P" />)).toBe("");
-    expect(readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8")).toMatch(/\{rh && modifiable && poste && \([\s\S]*<ModelesMessages fiche=\{fiche\} poste=\{poste\} onEnvoye=\{recharger\} \/>/);
+    expect(readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8")).toMatch(/\{rh && modifiable && poste && \([\s\S]*<ModelesMessages key=\{versionMails\} fiche=\{fiche\} poste=\{poste\} onEnvoye=\{recharger\} \/>/);
   });
 });

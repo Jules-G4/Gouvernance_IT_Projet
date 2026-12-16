@@ -7,7 +7,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { Banniere, Bouton, Repliable, ZoneTexte } from "@/components/ui/base";
 import { actionEnvoyerMailAuto, actionEnvoyerMessageCandidat, actionMailsEnvoyes } from "@/app/(app)/recrutement/actions";
-import { modelesEtape, prochainEntretien } from "@/lib/recrutement/modeles-messages";
+import { modelesEtape, prochainEntretien, signer } from "@/lib/recrutement/modeles-messages";
 import { dateFr } from "@/lib/recrutement/regles";
 import type { FicheVue } from "@/lib/recrutement/fiche";
 import s from "./recrutement.module.css";
@@ -22,7 +22,7 @@ export default function ModelesMessages({ fiche, poste, onEnvoye }: { fiche: Fic
     prenom: fiche.prenom, nom: fiche.nom, poste,
     entretien: e ? { debut: e.debut, type: e.type, lienVisio: e.lienVisio } : null,
     delaiReponse: fiche.suiviOffre?.delai ?? null,
-  });
+  }).map((m) => ({ ...m, texte: fiche.signataire ? signer(m.texte, fiche.signataire) : m.texte })); // D-554 : la signature affichée est déjà celle du RH connecté
   useEffect(() => {
     if (!modeles.length) return;
     let actif = true;
@@ -50,7 +50,7 @@ export default function ModelesMessages({ fiche, poste, onEnvoye }: { fiche: Fic
   return (
     <section aria-labelledby="h-modeles-messages" className={s.blocFiche}>
       <h3 id="h-modeles-messages">Mails au candidat</h3>
-      <p className="legende">Le mail est personnalisé (prénom, nom, poste, entretien) et signé à ton nom. {fiche.email ? `Il part à ${fiche.email}.` : "Ajoute l'adresse e-mail du candidat pour l'envoyer."}</p>
+      <p className="legende">Le mail est personnalisé (prénom, nom, poste, entretien) et signé à votre nom. {fiche.email ? `Il part à ${fiche.email}.` : "Ajoutez l'adresse e-mail du candidat pour l'envoyer."}</p>
       <div className={s.pile}>
         {modeles.map((m) => {
           const deja = envoyes[m.id];
@@ -63,10 +63,10 @@ export default function ModelesMessages({ fiche, poste, onEnvoye }: { fiche: Fic
                     <Bouton variante="secondaire" compact disabled={envoi || !fiche.email} onClick={() => envoyer(m.id, m.texte, true)} aria-label={`Renvoyer le mail « ${m.libelle} »`}>Renvoyer</Bouton></>
                   : <Bouton compact disabled={envoi || !fiche.email} onClick={() => envoyer(m.id, m.texte, false)} aria-label={`Envoyer le mail « ${m.libelle} » au candidat`}>{envoi ? "Envoi…" : "Envoyer le mail"}</Bouton>}
               </div>
-              <Repliable resume="Voir ou modifier le texte" id={`message-candidat-${m.id}`}>
+              <Repliable resume="Voir le mail (relire ou modifier avant l'envoi)" id={`message-candidat-${m.id}`}>
                 <div className={s.pile}>
                   <p className="legende">Objet : {m.objet}</p>
-                  <ZoneTexte id={`message-${m.id}`} libelle={`Texte du mail « ${m.libelle} »`} libelleMasque rows={10} value={textes[m.id] ?? m.texte} onChange={(ev) => setTextes((t) => ({ ...t, [m.id]: ev.target.value }))} aide={m.texte.includes("[") ? "Complète les éléments entre crochets [ ] avant l'envoi." : undefined} />
+                  <ZoneTexte id={`message-${m.id}`} libelle={`Texte du mail « ${m.libelle} »`} libelleMasque rows={10} value={textes[m.id] ?? m.texte} onChange={(ev) => setTextes((t) => ({ ...t, [m.id]: ev.target.value }))} aide={m.texte.includes("[") ? "Complétez les éléments entre crochets [ ] avant l'envoi." : undefined} />
                   {m.id === "confirmation" && e && <p className="legende">L&apos;invitation au calendrier (.ics) de l&apos;entretien est jointe au mail.</p>}
                   {m.id === "offre" && <p className="legende">L&apos;offre de contrat (PDF) est jointe automatiquement quand le contrat le permet (CDI, CDD…).</p>}
                 </div>
