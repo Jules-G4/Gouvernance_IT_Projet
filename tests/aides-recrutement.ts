@@ -40,6 +40,7 @@ export function faussaire(m: Monde) {
     };
     b.gte = (c: string, v: string) => { filtres.push((r) => String(r[c]) >= v); return b; };
     b.lte = (c: string, v: string) => { filtres.push((r) => String(r[c]) <= v); return b; };
+    b.not = (c: string, op: string, v: unknown) => { filtres.push((r) => op === "is" ? (v === null ? r[c] != null : r[c] !== v) : !String(v).replace(/[()]/g, "").split(",").includes(String(r[c]))); return b; };
     b.in = (c: string, v: unknown[]) => { filtres.push((r) => v.includes(r[c])); return b; };
     b.maybeSingle = async () => ({ data: lignes()[0] ?? null, error: null });
     b.single = async () => ({ data: lignes()[0] ?? null, error: null });

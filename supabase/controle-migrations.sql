@@ -1176,6 +1176,7 @@ with attendus(mig, genre, objet) as (
     ('20261215000057','rls','mails_candidat_envoyes'),
     ('20261216000062','colonne','collaborateurs.id_rh_referent'),
     ('20261216000062','fonction','rec_rh_peut_traiter'),
+    ('20261216000062','fonction','modifier_fiche_collaborateur'),
     ('20261216000061','table','notifications_historique'),
     ('20261216000061','rls','notifications_historique'),
     ('20261216000063','table','liaison_linkedin'),

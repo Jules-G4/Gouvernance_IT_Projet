@@ -32,3 +32,13 @@ export async function managersReservesAutres(ctx: CtxRec): Promise<number[]> {
 export async function rhPeutTraiter(ctx: CtxRec, idManager: number): Promise<boolean> {
   return !(await managersReservesAutres(ctx)).includes(idManager);
 }
+
+/** Liste des RH_ADMIN actifs proposés comme référent (réservé au RH en vue RH ; noms seulement). */
+export async function listerRhReferents(ctx: CtxRec): Promise<{ id: number; nom: string }[] | null> {
+  if (!ctx.estRh) return null;
+  const r = await admin().from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").eq("profil_acces", "RH_ADMIN");
+  if (r.error) throw new Error("referents");
+  const j = ctx.dateRef;
+  return (r.data ?? []).filter((x) => x.date_embauche <= j && (!x.date_fin_contrat || x.date_fin_contrat >= j))
+    .map((x) => ({ id: x.id_collaborateur as number, nom: `${x.prenom} ${x.nom}` })).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+}
