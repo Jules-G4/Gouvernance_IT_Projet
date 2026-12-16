@@ -2484,3 +2484,136 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 39 : Renommage de l'onglet, plan de succession réservé à la RH, réponses aux questions ouvertes
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Renommer l'onglet en « Entretiens et performance », fixer qui désigne les postes clés et lancer en autonomie le reste du chantier (E-04, E-03, E-02b, mi-année, relance sélective, kit de préparation, équité, créneaux).
+
+**Prompt initial** : « Je pense, pour répondre à ton mot 3, en lisant ce que tu as dit, je pense qu'on devrait déjà revoir le nom. Parce que là, il y a écrit entretien annuel en anglais, mais c'est assez large. Donc voilà. Parce que dedans, enfin, c'est pas assez, je trouve, explicite pour tout ce qu'il y a dedans. Parce qu'il y a effectivement les entretiens annuels, etc., etc. Mais il y a aussi les entretiens mi-annuels, il y a aussi, du coup, l'onglet talent. Donc je sais pas si on doit trop réfléchir à comment on organise tout ça. Donc est-ce qu'on fait un onglet, je sais pas, un entretien, performance, enfin faut réfléchir à ça. J'avoue que je suis un peu fatiguée, donc j'ai un peu du mal à faire le lien dans ma tête, mais voilà. Pour ta question, c'est la RHL qui désigne les postes clés. Oui. Oui. Ouais, je suis d'accord avec près à 100%. Est-ce que les managers voient-ils J'ai pas compris. Redis-moi la dernière question. Et réfléchis à ce qu'on lance ce soir. Faudrait qu'on arrive à tout lancer ce soir sans que tu me poses de questions. En fait, pose-moi toutes les questions maintenant que tu peux avoir. Et au moins, je te lance en autonomie, tu me fais genre, entre guillemets, 95% du chantier qu'on a. Et au moins, demain, on corrige, tu vois. On revoit tout, on recorrige tout, et on remet tout au clair. Au moins, on a, entre guillemets, la base de tout ce qu'on veut avoir. Et est-ce qu'il manque des choses parmi le prompt initial que je t'avais envoyé ? Genre des informations que je voulais rajouter, etc. Est-ce qu'il manque des choses ? Parce que j'avoue que j'ai un petit peu oublié. » · « Après, c'est toujours priorité au cahier des charges. Hein, mais... Comme tu le sens. E-09, ok, sauf que j'ai une question. Il s'affiche où? Enfin, c'est quoi le système d'affichage? Il faut réfléchir à comment on le met en place, si on veut le mettre en place. Et de quelle manière? E-05. Yes, je suis d'accord de proposer des créneaux et que du coup, ça s'intègre dans le planning qui a, je crois, l'accueil, si je dis pas de bêtises. Je ne sais plus où est le planning. « 4, ok. Ok pour la 5. Ok. Et je te renvoie à la suite le prompt initial que je t'avais envoyé mais qu'il semblerait que tu aies oublié, mais c'est pas grave. : »
+
+**Résultat brut** : Onglet renommé ; plan de succession RH seule (migration 130, D-444) ; pistes de développement (E-03, migration 140, D-445) ; objectifs de l'équipe (E-02b, D-446) ; mi-année (migration 150, D-447) ; reconduire et relance sélective (migration 160, D-448) ; kit de préparation (D-449) ; démo (migration 170, D-450) ; équité (RG-ENT-61, D-451) ; créneaux (migration 180, D-452). Prompt initial du module C recollé par Éloïse : voir le début du journal pour son texte.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 40 : Échecs de déploiement Vercel, limite quotidienne, migrations Supabase faites par Claude
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Comprendre les échecs de déploiement Vercel, faire appliquer les migrations par Claude via le connecteur Supabase et poursuivre le chantier sans écraser le travail des autres modules.
+
+**Prompt initial** : « Donc je t'ai laissé, j'ai reçu plusieurs, fails de Vercel. Donc je sais pas si regarde, check, mais j'en ai reçu -4, tu vois? Donc check ce que c'est. Et je vais commencer j'ai d'autres trucs à faire, mais dis-moi ce que je fais. Et tu as fait tout ce qu'on a dit là? Tu as tout fini? » · « T'es mignon, tu donnes des consignes, sois plus passé. Comment je fais pour... Relance le déploiement. Comment je fais? » · « Après, j'avoue que j'ai peut-être plus de token Vercel, hein. Et par contre, je comprends pas pourquoi à chaque fois c'est moi qui dois faire les migrations sur Supabase alors que je suis censée faire les accès, donc je t'en supplie, fais-le. » · « toujours autoriser » · « ok Oui, j'ai plus de token Vercel, effectivement. Mais du coup, est-ce que tu peux continuer en attendant de faire la prod, entre guillemets, du reste, et on déploie tout demain? Je sais pas ce qu'il te reste à faire, mais tu peux t'avancer, quoi. Si t'es bloqué. Tu me dis, hein, moi je connais pas. Je te laisse en autonomie si t'as pas de questions. Lance le maximum que tu peux lancer ce soir. Au moins demain, on a juste à faire le déploiement Vercel et à faire le contrôle. » · « Je me permets de te rappeler un truc, tout ce que tu mets en prod, il faut jamais écraser ce que les filles ont déjà fait. D'accord? Elles ont touché la GTA, à l'accueil, au recrutement, elles ont touché à beaucoup de trucs. Il faut pas écraser, il faut prendre ce qui a déjà été fait et améliorer avec ce que nous on rajoute. Garde vraiment ça en tête, à chaque fois que tu lances quelque chose. »
+
+**Résultat brut** : Cause des 4 échecs : composant navigateur de la succession important le service serveur ; correctif 7d9d3d0. Limite Vercel de 100 déploiements par jour atteinte (erreur 402), déploiement impossible ce soir. Migrations 120 à 180 appliquées sur le projet Supabase par Claude et vérifiées (RLS, fonctions). Fusion de origin/main dans la branch, décision module C renumérotée D-453 (D-437 pris par la GTA), carte d'action « Mes entretiens » (C-15, RG-ENT-63, D-454).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 41 : Onglet « À réaliser » de la RH, doublon dans Talents, kit de préparation
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire revoir l'onglet « À réaliser » côté RH, supprimer le doublon dans Talents et redessiner le kit « Prépare ton entretien ».
+
+**Prompt initial** : « dans quel situation la rh vas réaliser des entretiens » (2 captures) · « sois plus visuel et compréhensibe dans le déroulement » · « l'onglet est pas explicite sois il n'est pas utile sois il est a repenser » · « Option A, masque l'onglet quand il est vide » · « la je trouve dans talents c'est répétion avec ce qui est en bas de plus je trouve ça pas beau et c'est pas évident qu'on peut ouvrir la liste des collaborateurs » (capture) · « c'ets laid refais » (capture « Prépare ton entretien »)
+
+**Résultat brut** : Onglet renommé « Mes évaluations à conduire » et masqué à zéro pour la RH (RG-ENT-66, D-458) ; bloc « Talents à fort potentiel » supprimé et listes repliables avec « Voir la liste » ; kit de préparation redessiné en cartes numérotées (commit 9217272).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 42 : Outils d'évolution, fausses formations, tutorat et départs : cadrage
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Cadrer avec le skill rh-metier la présentation des dispositifs d'évolution, les formations fictives, la mise en relation de salariés et l'anticipation des départs.
+
+**Prompt initial** : « mais ducoup on a mis en place les outils ? c'est quoi le CDC » (capture section 4 souhaits) · « juste question en plus on propose des outils a utiliser pour qu'il puisse evoluer vers leurs souhait est ce qu'on creer des outils fictifs vraiment existant ou c'est trop pousser » · « faut réfléchir avec skil RH mais si on leurs donne accès a des outils possibles SELON ce qu'ils veulent faire il faut creer un onglets en plus, ou, de quel manière comment on fait pour que ce soit clair et pas brouillon avec les outils possibles en vracs, si on creer des fausses formations pour faire lien aussi, ect c'est chantier pour convrir tous les choix d'envie d'évolution, même mettre en lien des salariés si le salariés veut évoluer vers un postes et qu'on veut metter en place tu tutorat. autre question est-ce qu'on prévois les départ ?» · « oui mais ça alourdie pas l'entretien ? réfléchis plus » · « donc on réponds pas au besoin de monter en compétences on le combles juste par cpf ect.. » · « on garde en tête alors » · « Pour anticipé le transfert en compétences » · « tu me dis si on fait du hors sujet n'hésite pas » · « Pour moi c'est une continuité pas un hors sujet genre me dire on se fait chier a faire un entretien NICKEL et que y'a pas de suite c'est bizarre mais oui je vois »
+
+**Résultat brut** : Questions Q-ENT-11 à 14 instruites dans docs/regles/module-c-entretiens.md (commit dcfdb6e) ; cadrage consigné en D-459 : tutorat (Q-ENT-13) et départs (Q-ENT-14) gardés « en tête » pour après la recette, avant le gel du 10/01/2027 si le temps le permet.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 43 : Ne plus demander d'autorisation inutile, journal et suite du déploiement
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Demander à Claude de ne solliciter l'équipe que lorsque c'est nécessaire et de poursuivre la suite en déployant.
+
+**Prompt initial** : « arrête de me demander l'autorisation a chaque fois que lorsque c'est nécéssaire, merci » · « arrete de me demander à chaque fois demande moi que si c'est nécéssaire » · « LOG option 1 et ajoute les deux phrases. et oui continue la suite et déploie »
+
+**Résultat brut** : Consigne enregistrée dans la mémoire de la session ; option 1 retenue pour la journalisation, deux phrases ajoutées, puis déploiement de la suite (voir entrées 112 et 113).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 44 : Questions ouvertes au skill rh-metier et réponses « A, A, A, A »
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire instruire par le skill rh-metier les questions ouvertes du module C et les trancher.
+
+**Prompt initial** : « Juste pour info » (avec capture) · « Tu peux lancer la RH et tout pour les trucs, le skills RH, l'agent skills RH pour les questions qu'on a. Voilà. Et c'est tout pour la journée, non? Donc on continue demain. » · « A, A, A, A »
+
+**Résultat brut** : Questions Q-ENT-07 à 10 instruites dans docs/regles/module-c-entretiens.md (commit 16ab9c0) ; réponses « A » consignées en D-457 (commit 46cd947).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 45 : Distinction parcours professionnel, annuel et mi-année : cohérence avec le CDC
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Vérifier que les trois types d'entretien du CDC §8 sont bien distingués dans ce que le module propose.
+
+**Prompt initial** : « on fait la distinction de ça ? » (capture) · « Oui, puis là, je suis en train de réviser un cours de compétences et piège, c'est une des parties du cours et je me suis fait la réflexion, est-ce qu'on le distingue bien même dans l'intérieur dans ce qu'on propose dans l'entretien et dans l'entretien annuel? Et nous, on fait les 3, on est d'accord? Et on a bien avancé sur les 3? » · « D'accord, que parcours professionnel, c'est là est-ce que c'est de nous dire dans ce qu'on a mis en place, en fait, de nos 40 conversations depuis le début? Exemple, quand je parle de possibilité de, d'évolution, de formation, enfin exactement tout ce qu'on a parlé avant, c'est dans le parcours pro. C'est ça, ce que je me dis qu'on a peut-être fait de la merde, parce qu'on a mis beaucoup de trucs dans l'annuel, mais en fait, j'ai zappé qu'il y a ces 3 distinctions et dans l'annuel, c'est objectif, tu vois ce que je veux dire? C'est performance. Est-ce qu'on ferait pas un hors sujet? » · « Ah, c'est dans le cahier des charges officiel du cours, enfin du prof, donc on est obligé de le faire comme ça en fait. Ok, bah, écoute, si c'est comme ça. Non, mais c'était dans ma tête dans un souci de cohérence. Bah, ça sert à rien de refaire 2 fois la même chose, hein. Non? »
+
+**Résultat brut** : Échange de cadrage sur les trois types d'entretien du CDC §8 (annuel, parcours professionnel, mi-année) ; aucun commit lié à cet échange.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

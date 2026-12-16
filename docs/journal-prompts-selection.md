@@ -106,3 +106,21 @@ Entrées copiées **mot pour mot** du journal source, seule la numérotation cha
 | 38 | 116 | GTA, sixième vague (panneau fusionné, légende, menu « Autre motif ») | 15/12 | Marie-Lou SIMON (retours transmis par Elsa PAYAN) |
 
 Effet : 38 entrées ; Marie-Lou SIMON 8 ; semaine du 14/12 couverte. **Restent à traiter** : aucune entrée du 07 au 13/12 ; les 2 entrées du 29/11 sans auteur ; qui a réellement envoyé les prompts de Marie-Lou (Éloïse le 02/12, Elsa les 14 et 15/12).
+
+## Ajout du 16/12/2026 : prompts d'Éloïse SCHMIT du 14 au 16/12 (module Entretiens et performance)
+
+Source : entrées 117 à 128 de la branch `claude/amazing-mayer-8dc3sr` (session « Entretiens et performances »), pas encore dans `develop`. Copiées **mot pour mot**, seule la numérotation change : source 117, 118, 121, 122, 125, 127, 128 = rendu 39 à 45.
+
+| Rendu | Source | Titre | Date | Raison |
+|---|---|---|---|---|
+| 39 | 117 | Renommage de l'onglet, plan de succession réservé à la RH | 14/12 | Arbitrage de vocabulaire et de droits |
+| 40 | 118 | Échecs de déploiement Vercel, migrations Supabase | 14/12 | Incident de déploiement et consigne de méthode |
+| 41 | 121 | Onglet « À réaliser » de la RH, doublon dans Talents | 15/12 | Critique d'un écran jugé peu explicite |
+| 42 | 122 | Outils d'évolution, fausses formations, tutorat | 15/12 | Questionnement du périmètre vis-à-vis du CDC |
+| 43 | 125 | Ne plus demander d'autorisation inutile | 14/12 | Correction d'un comportement de l'IA |
+| 44 | 127 | Questions ouvertes au skill rh-metier, réponses « A, A, A, A » | 14/12 | Arbitrages métier |
+| 45 | 128 | Parcours professionnel, annuel et mi-année : cohérence avec le CDC | 14/12 | Contrôle de cohérence avec le CDC §8 |
+
+Écartées : 119 (relance), 120 et 126 (retouches visuelles sur captures), 123 et 124 (validations courtes).
+
+**Attention** : les numéros 117 à 119 de cette branch sont déjà pris dans `develop` par des entrées d'Elsa PAYAN (mails candidats, People analytics). Renuméroter à la fusion du journal source ; le rendu n'est pas concerné.
