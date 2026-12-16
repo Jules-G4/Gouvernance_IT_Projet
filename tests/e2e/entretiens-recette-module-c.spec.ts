@@ -13,16 +13,16 @@ test.describe("Onglets réservés au RH : refus par URL pour manager et collabor
       test(`${compte} : /entretiens?onglet=${onglet} → onglet indisponible, aucune donnée`, async ({ page }) => {
         await seConnecter(page, compte);
         await page.goto(`/entretiens?onglet=${onglet}`);
-        await expect(page.getByText(INDISPONIBLE)).toBeVisible();
+        await expect(page.getByText(INDISPONIBLE).first()).toBeVisible();
         await expect(page.getByText("À relancer en premier")).toHaveCount(0);
         await expect(page.getByRole("button", { name: /^Relancer/ })).toHaveCount(0);
       });
     }
   }
-  test("rh : les 6 onglets du module sont visibles", async ({ page }) => {
+  test("rh : les onglets du module sont visibles (« À réaliser » est masqué quand il est vide, décision du 15/12)", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/entretiens");
-    for (const nom of ["Campagnes", "Pilotage", "Formulaires", "À réaliser", "Talents", "Succession"]) {
+    for (const nom of ["Campagnes", "Pilotage", "Formulaires", "Talents", "Succession"]) {
       await expect(page.getByRole("link", { name: nom, exact: true }).first()).toBeVisible();
     }
   });
