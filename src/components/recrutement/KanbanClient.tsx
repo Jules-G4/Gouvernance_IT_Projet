@@ -57,7 +57,7 @@ function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
 const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Par date de candidature, puis par nom" }];
 
-export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [], demandeId = null, questions = [], cout = null, canaux = [], mails = [], modeMails = "demo" }: { kanban: KanbanVue; demandeId?: string | null; /** D-553 : coût de diffusion (RH), canaux de diffusion, mails proposés pour cette offre (RH) et mode d'envoi. */ cout?: number | null; canaux?: string[]; mails?: LigneMail[]; modeMails?: "reel" | "demo"; /** D-403 : questions de l'offre (filtre sur les réponses). */ questions?: QuestionOffre[]; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
+export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [], demandeId = null, questions = [], cout = null, canaux = [], mails = [], modeMails = "demo" }: { kanban: KanbanVue; demandeId?: string | null; /** D-564 : coût de diffusion (RH), canaux de diffusion, mails proposés pour cette offre (RH) et mode d'envoi. */ cout?: number | null; canaux?: string[]; mails?: LigneMail[]; modeMails?: "reel" | "demo"; /** D-403 : questions de l'offre (filtre sur les réponses). */ questions?: QuestionOffre[]; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
   // D-381 : le manager consulte seulement (le RH trie, présélectionne et planifie) ; le serveur refuse aussi ces actions
   const { offre, estRh } = kanban;
@@ -66,7 +66,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [favLocal, setFavLocal] = useState<Record<string, boolean>>({});
   const estFavori = (c: { id: string; favori?: boolean }) => favLocal[c.id] ?? !!c.favori;
   const [menu, setMenu] = useState<string | null>(null);
-  // D-553 : les aides secondaires de l'offre s'ouvrent à la demande (plus de bandeaux dans la page)
+  // D-564 : les aides secondaires de l'offre s'ouvrent à la demande (plus de bandeaux dans la page)
   const [panneau, setPanneau] = useState<"vivier" | "mails" | "offre" | null>(null);
   const [toast, setToast] = useState<{ type: "succes" | "erreur" | "info"; actualiser?: boolean; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue; modeles?: CarteVue } | null>(null);
   const [annonce, setAnnonce] = useState("");

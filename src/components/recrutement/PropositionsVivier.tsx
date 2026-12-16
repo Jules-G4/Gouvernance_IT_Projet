@@ -13,7 +13,7 @@ import PanneauVivier from "./PanneauVivier";
 import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
 import s from "./recrutement.module.css";
 
-/** D-553 : s'ouvre depuis le lien « N profils du vivier » de l'en-tête de l'offre (plus de bloc en bas de page : il faisait doublon). */
+/** D-564 : s'ouvre depuis le lien « N profils du vivier » de l'en-tête de l'offre (plus de bloc en bas de page : il faisait doublon). */
 export default function PropositionsVivier({ offreId, propositions, onFermer }: { offreId: string; propositions: PropositionVivier[]; onFermer: () => void }) {
   const routeur = useRouter();
   const [choisie, setChoisie] = useState<PropositionVivier | null>(null);

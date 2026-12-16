@@ -43,7 +43,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
           k.kanban.estRh ? lireCoutOffre(id).catch(() => null) : Promise.resolve(null), // D-303 (RG-REC-130)
           questionsDeOffre(id).catch(() => []), // D-403 : filtre sur les réponses
           k.kanban.estRh ? lireCanauxOffre(id).catch(() => []) : Promise.resolve([] as string[]), // D-490 (RG-REC-160)
-          // D-553 : les mails partent de l'offre (mêmes modèles et mêmes contrôles que l'envoi en masse) ; une panne ne bloque pas le tableau
+          // D-564 : les mails partent de l'offre (mêmes modèles et mêmes contrôles que l'envoi en masse) ; une panne ne bloque pas le tableau
           k.kanban.estRh && k.kanban.ouverte ? mailsProposables(g.ctx).then((m) => (m.statut === "ok" ? m.lignes.filter((l) => l.offreId === id) : [])).catch(() => []) : Promise.resolve([]),
         ]);
         return (

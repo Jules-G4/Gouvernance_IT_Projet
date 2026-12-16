@@ -16,7 +16,7 @@ import s from "./recrutement.module.css";
 const cle = (l: LigneMail) => `${l.carteId}|${l.modeleId}`;
 const ERREUR = "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie. Rien n'a été envoyé.";
 
-export default function MailsMasseClient({ lignes, mode, embarque = false }: { lignes: LigneMail[]; mode: "reel" | "demo"; /** D-553 : affiché dans la page d'une offre (lignes déjà limitées à cette offre : ni titre, ni choix d'offre). */ embarque?: boolean }) {
+export default function MailsMasseClient({ lignes, mode, embarque = false }: { lignes: LigneMail[]; mode: "reel" | "demo"; /** D-564 : affiché dans la page d'une offre (lignes déjà limitées à cette offre : ni titre, ni choix d'offre). */ embarque?: boolean }) {
   const routeur = useRouter();
   const [offre, setOffre] = useState("");
   const [modele, setModele] = useState("");

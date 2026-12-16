@@ -45,7 +45,7 @@ describe("D-348 : fil d'Ariane", () => {
   });
 });
 
-describe("D-553 : parcours offres > offre > fiche candidat > fermeture > Retour aux offres", () => {
+describe("D-564 : parcours offres > offre > fiche candidat > fermeture > Retour aux offres", () => {
   it("l'adresse de retour ne contient jamais fiche=, filtres de la liste conservés", () => {
     expect(adresseSansFiche("/recrutement?statut=publiee&fiche=c1")).toBe("/recrutement?statut=publiee");
     expect(adresseSansFiche("/recrutement/offres/o1?fiche=c1")).toBe("/recrutement/offres/o1");

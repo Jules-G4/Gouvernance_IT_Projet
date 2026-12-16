@@ -1,4 +1,4 @@
-// D-561, D-562, D-553 : formulaire d'offre en 2 pages, aperçu Kanban du parcours, page d'offre désencombrée
+// D-561, D-562, D-564 : formulaire d'offre en 2 pages, aperçu Kanban du parcours, page d'offre désencombrée
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -35,7 +35,7 @@ describe("D-561 : formulaire d'offre en 2 pages, saisies conservées", () => {
   });
 });
 
-describe("D-553 : page d'une offre désencombrée, rien de supprimé", () => {
+describe("D-564 : page d'une offre désencombrée, rien de supprimé", () => {
   const k = lire("src/components/recrutement/KanbanClient.tsx");
   it("plus de fil d'Ariane ni de bloc vivier en bas ; vivier, mails et gestion s'ouvrent en panneau", () => {
     expect(k).not.toContain("ariane=");

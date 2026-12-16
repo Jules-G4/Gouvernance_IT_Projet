@@ -49,7 +49,7 @@ export function doitRevenirEnArriere(precedent: string | undefined, href: string
 }
 
 /**
- * D-298, D-346, D-553 : adresse de l'écran précédent débarrassée de `fiche=` (fiche candidat ouverte en superposition). Cause du bug « Retour aux offres rouvre une fiche » :
+ * D-298, D-346, D-564 : adresse de l'écran précédent débarrassée de `fiche=` (fiche candidat ouverte en superposition). Cause du bug « Retour aux offres rouvre une fiche » :
  * `history.back()` suit l'historique réel du navigateur, qui s'écarte de la pile tenue ici dès qu'une fiche est ouverte, changée (Précédent/Suivant) puis fermée ;
  * on naviguait alors vers une entrée `?fiche=…`. On navigue maintenant vers l'adresse mémorisée (filtres compris), jamais vers une entrée d'historique.
  */
