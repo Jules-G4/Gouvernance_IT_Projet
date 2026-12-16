@@ -490,7 +490,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                             </>
                           );
                         })()}
-                        {c.colonne === "Offre envoyée" && ouverte && estRh && (
+                        {/* D-565 : on intègre dès « Entretien planifié » (toutes les colonnes d'entretien) sans passer par « Offre envoyée » ; la base l'autorisait déjà (D-158) */}
+                        {(c.colonne === "Offre envoyée" || c.colonne === "Entretien planifié") && ouverte && estRh && (
                           <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Intégrer</Bouton>
                         )}
                         {mouvements.length > 0 && (

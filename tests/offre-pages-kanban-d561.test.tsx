@@ -47,3 +47,12 @@ describe("D-564 : page d'une offre désencombrée, rien de supprimé", () => {
     for (const x of ["voir la demande du manager", "<CoutOffre", "<PanneauParcours", "Modifier l&apos;offre"]) expect(k).toContain(x);
   });
 });
+
+describe("D-565 : « Intégrer » dès l'entretien, sans « Offre envoyée »", () => {
+  it("bouton sur les cartes « Entretien planifié » et « Offre envoyée » (RH)", () => {
+    expect(lire("src/components/recrutement/KanbanClient.tsx")).toContain('(c.colonne === "Offre envoyée" || c.colonne === "Entretien planifié") && ouverte && estRh');
+  });
+  it("la base autorise Intégré depuis toute étape active (D-158) : pas de migration", () => {
+    expect(lire("supabase/migrations/20261201000023_motif_plus_tard_competences_cv.sql")).toContain("l'intégration peut se faire depuis n'importe quelle étape active");
+  });
+});
