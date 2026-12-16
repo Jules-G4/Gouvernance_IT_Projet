@@ -263,3 +263,23 @@
 .storyNouvelle:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .storyPlus { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); }
 @media (max-width: 639px) { .enteteGta { padding: var(--jules-esp-5); } .storyItem { flex-basis: 80%; } .calGta .grilleMois .jour { min-height: 56px; font-size: 1rem; } }
+
+/* ===== RG-GTA-199 : maquette « Demande d'absence – 3 états » (16/12/2026) : cartes à pastille, carte choisie dépliée, soldes insuffisants en pastilles ===== */
+.panneauDate { margin: 2px 0 0; }
+.panneauCartes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.carteMotif { border-radius: var(--jules-radius-grande-carte); background: var(--jules-blanc); box-shadow: inset 0 0 0 1px var(--jules-bordure-champ); display: flex; flex-direction: column; }
+.carteMotifChoisie { background: var(--jules-action-doux); box-shadow: inset 0 0 0 2px var(--jules-action); }
+.carteMotifBouton { width: 100%; min-height: 64px; display: flex; align-items: center; gap: var(--jules-esp-3); padding: 10px 14px; border: 0; border-radius: inherit; background: transparent; text-align: left; font: inherit; font-weight: 700; font-size: 1rem; color: var(--jules-brun); cursor: pointer; }
+.carteMotifBouton:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.carteMotifBouton:disabled { cursor: default; opacity: 0.7; }
+.carteMotifLibelle { display: flex; flex-direction: column; min-width: 0; }
+.carteMotifAide { font-weight: 400; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
+.carteMotifCoche { margin-left: auto; flex: none; width: 24px; height: 24px; border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); display: inline-flex; align-items: center; justify-content: center; font-size: 0.875rem; }
+.carteMotifCorps { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 14px; }
+.pastilleMotif { width: 56px; height: 56px; flex: none; box-sizing: border-box; border: 2px solid var(--jules-action); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action-doux-texte); display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; }
+.pastilleAutre { font-size: 1.375rem; }
+.pastilleGrisee { background: var(--jules-surface-2); border-color: var(--jules-bordure); color: var(--jules-texte-2); }
+.titreSoldeInsuffisant { display: flex; align-items: center; gap: var(--jules-esp-2); margin: 0; }
+.titreSoldeInsuffisant::before { content: ""; width: 5px; height: 1.25em; border-radius: 3px; background: var(--jules-action); }
+.pastillesBloquees { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-4); }
+.pastillesBloquees li { display: flex; flex-direction: column; align-items: center; gap: var(--jules-esp-1); font-size: var(--jules-t-md); color: var(--jules-texte-2); }
