@@ -39,7 +39,12 @@ export function faussaire(m: Monde) {
     b.in = (c: string, v: unknown[]) => { filtres.push((r) => v.includes(r[c])); return b; };
     b.maybeSingle = async () => ({ data: lignes()[0] ?? null, error: null });
     b.single = async () => ({ data: lignes()[0] ?? null, error: null });
-    b.then = (ok: (v: unknown) => unknown) => ok({ data: lignes(), error: null, count: lignes().length });
+    let suppression = false;
+    b.delete = () => { suppression = true; return b; };
+    b.then = (ok: (v: unknown) => unknown) => {
+      if (suppression) { const a = lignes(); m.tables[table] = (m.tables[table] ?? []).filter((r) => !a.includes(r)); return ok({ data: null, error: null }); }
+      return ok({ data: lignes(), error: null, count: lignes().length });
+    };
     return b;
   };
   const storage = { from: () => ({ upload: async () => ({ error: null }), remove: async () => ({ error: null }), createSignedUrl: async (c: string) => ({ data: { signedUrl: `https://stockage.test/${c}?jeton=x` }, error: null }) }) };

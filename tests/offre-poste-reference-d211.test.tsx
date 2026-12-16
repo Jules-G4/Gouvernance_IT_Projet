@@ -55,3 +55,22 @@ describe("D-211 : pré-remplissage depuis le poste", () => {
     expect(await o.preRemplirDepuisPoste(ctx(1091, "RH_ADMIN", "rh"), "x".repeat(121))).toMatchObject({ statut: "echec" });
   });
 });
+
+describe("Suppression d'un poste de référence ajouté", () => {
+  it("supprime seulement les postes ajoutés ; refuse les intitulés issus des collaborateurs ; réservé à la RH", async () => {
+    vi.resetModules();
+    const m = monde();
+    m.tables.collaborateurs = [{ id_collaborateur: 1004, intitule_poste: "Gestionnaire paie", code_service: "RH", niveau_classification: "Employé N3", competences_cles: "Paie", date_embauche: "2015-01-01", date_fin_contrat: null }];
+    m.tables.postes_reference = [{ id: "p1", intitule: "Data analyst RH" }];
+    brancher(m);
+    const o = await import("@/lib/recrutement/offres");
+    const rh = ctx(1091, "RH_ADMIN", "rh");
+    const r = await o.supprimerPosteReference(rh, "data analyst rh");
+    expect(r).toMatchObject({ statut: "ok", encoreProposee: false });
+    expect((m.tables.postes_reference ?? []).length).toBe(0);
+    const r2 = await o.supprimerPosteReference(rh, "Gestionnaire paie");
+    expect(r2.statut).not.toBe("ok");
+    const r3 = await o.supprimerPosteReference(ctx(1004, "COLLABORATEUR", "collaborateur"), "Data analyst RH");
+    expect(r3.statut).not.toBe("ok");
+  });
+});

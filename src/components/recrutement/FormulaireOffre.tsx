@@ -4,10 +4,11 @@
  * D-157 : bandeau « Ces textes seront publics… » retiré du formulaire (la case « J'ai relu » reste) ; compétences par référentiel (RG-REC-54).
  */
 import { dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
+import ChoixPersonne from "@/components/ui/ChoixPersonne";
 import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { actionEnregistrerCanauxOffre, actionEnregistrerCddOffre, actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionAjouterPosteReference, actionEnregistrerOffre, actionEnregistrerParcoursOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
+import { actionEnregistrerCanauxOffre, actionEnregistrerCddOffre, actionEnregistrerCoutOffre, actionEnregistrerFourchetteOffre, actionAjouterPosteReference, actionSupprimerPosteReference, actionEnregistrerOffre, actionEnregistrerParcoursOffre, actionPreRemplirOffre, actionPublierOffre } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, MessageErreurChamp, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles";
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
@@ -84,6 +85,18 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       const r = await actionAjouterPosteReference(ajoutPoste ?? "");
       if (r.statut === "ok") { setListePostes(r.postes); maj("posteReference", r.intitule); setAjoutPoste(null); void preRemplir(r.intitule); }
       else setErreurAjout(("champs" in r && r.champs && typeof r.champs === "object" ? Object.values(r.champs as Record<string, string>)[0] : null) ?? "Je n'ai pas pu ajouter ce poste. Réessaie.");
+    } catch { setErreurAjout("Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie."); }
+  }
+  async function supprimerPoste() {
+    const p = v.posteReference;
+    setErreurAjout(null);
+    try {
+      const r = await actionSupprimerPosteReference(p);
+      if (r.statut === "ok") {
+        setListePostes(r.postes);
+        if (!r.encoreProposee) maj("posteReference", "");
+        setPrerempli(r.encoreProposee ? `« ${p} » est retiré de ta liste, mais reste proposé car des collaborateurs ou des offres portent cet intitulé. Les offres existantes ne changent pas.` : `« ${p} » est supprimé de la liste. Les offres existantes ne changent pas.`);
+      } else setErreurAjout(("champs" in r && r.champs && typeof r.champs === "object" ? Object.values(r.champs as Record<string, string>)[0] : null) ?? "Je n'ai pas pu supprimer ce poste. Réessaie.");
     } catch { setErreurAjout("Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie."); }
   }
   const [manager, setManager] = useState<string>(offre?.idManager && managers.some((m) => m.id === offre.idManager) ? String(offre.idManager) : posteLibere?.idManager && managers.some((m) => m.id === posteLibere.idManager) ? String(posteLibere.idManager) : "");
@@ -196,7 +209,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           {v.posteReference && !listePostes.includes(v.posteReference) && <option value={v.posteReference}>{v.posteReference}</option>}
         </Selecteur>
         {ajoutPoste === null ? (
-          <p><Bouton type="button" variante="secondaire" compact onClick={() => setAjoutPoste("")}>Ajouter un poste de référence</Bouton></p>
+          <p><Bouton type="button" variante="secondaire" compact onClick={() => setAjoutPoste("")}>Ajouter un poste de référence</Bouton>{v.posteReference && <> <Bouton type="button" variante="secondaire" compact onClick={() => void supprimerPoste()}>Supprimer ce poste de la liste</Bouton></>}</p>
         ) : (
           <div className={s.grille2}>
             <Champ id="poste-nouveau" libelle="Intitulé du nouveau poste" value={ajoutPoste} maxLength={120} onChange={(e) => setAjoutPoste(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void ajouterPoste(); } }} erreur={erreurAjout ?? undefined} />
@@ -206,6 +219,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
             </div>
           </div>
         )}
+        {ajoutPoste === null && erreurAjout && <Banniere statut="attention"><p>{erreurAjout}</p></Banniere>}
         {prerempli && <Banniere statut="info"><p>{prerempli}</p></Banniere>}
       </section>
       <Champ id="intitule" libelle="Intitulé du poste" obligatoire value={v.intitule} maxLength={120} onChange={(e) => maj("intitule", e.target.value)} erreur={erreurs.intitule} />
@@ -234,9 +248,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         <Champ id="salaire-min" libelle="Fourchette de salaire : minimum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMin} onChange={(e) => setSalMin(e.target.value)} erreur={erreurs.salaireMin?.trim() || undefined} />
         <Champ id="salaire-max" libelle="Fourchette de salaire : maximum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMax} onChange={(e) => setSalMax(e.target.value)} />
       </div>
-      <Selecteur id="manager" libelle="Manager qui suit les candidatures" value={manager} onChange={(e) => setManager(e.target.value)} erreur={erreurs.idManager}>
-        <option value="">À choisir</option>{managers.map((m) => <option key={m.id} value={m.id}>{libelleOffre(m)}</option>)}
-      </Selecteur>
+      <ChoixPersonne id="manager" libelle="Manager qui suit les candidatures" options={managers.map((m) => ({ id: m.id, libelle: libelleOffre(m) }))} value={manager} onChange={setManager} erreur={erreurs.idManager} aide="Écris les premières lettres du prénom ou du nom, puis choisis dans la liste." />
       <ZoneTexte id="description" libelle="Description du poste" value={v.description} onChange={(e) => maj("description", e.target.value)} aide={`${v.description.length} / 2 000 caractères`} erreur={erreurs.description} />
       <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
       {/* D-157, RG-REC-54 : liste déroulante issue du référentiel, avec ajout possible d'une compétence absente */}

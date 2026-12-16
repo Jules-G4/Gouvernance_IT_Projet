@@ -39,7 +39,7 @@ import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-reg
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre, reanalyserCv } from "@/lib/recrutement/analyse-cv";
-import { ajouterPosteReference, preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
+import { ajouterPosteReference, supprimerPosteReference, preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
 
@@ -279,6 +279,9 @@ export async function actionPreciserEnMasse(ids: string[], motif: string, commen
 }
 
 /** D-211 : pré-remplissage de l'offre depuis le poste de référence (RH ; aide à la saisie, rien n'est enregistré). */
+export async function actionSupprimerPosteReference(intitule: string) {
+  return avecCtx((ctx) => supprimerPosteReference(ctx, intitule));
+}
 export async function actionAjouterPosteReference(intitule: string) {
   return avecCtx((ctx) => ajouterPosteReference(ctx, intitule));
 }
