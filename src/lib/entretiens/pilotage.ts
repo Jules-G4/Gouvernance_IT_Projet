@@ -11,7 +11,9 @@ export interface LigneCampagnePil {
   /** Jours avant la clôture (négatif : clôture dépassée). */
   joursRestants: number; nonPlanifies: number; urgence: "retard" | "proche" | "ok";
 }
-export interface LigneServicePil { service: string; total: number; signes: number; pourcent: number }
+/** D-499 (PT-07) : sous SEUIL_SERVICE_PILOTAGE personnes évaluées, le service est masqué ; les nombres sont remis à 0 AVANT la réponse (rien à lire dans les outils du navigateur). */
+export const SEUIL_SERVICE_PILOTAGE = 5;
+export interface LigneServicePil { service: string; total: number; signes: number; pourcent: number; masque: boolean }
 /** `enRetard` : entretiens non signés d'une campagne dont la clôture est dépassée (seuls ceux-là donnent droit à une relance, RG-ENT-24). */
 export interface LigneManagerPil { id: number; nom: string; restants: number; total: number; enRetard: number }
 export interface VuePilotage {
@@ -53,8 +55,10 @@ export function calculerPilotage(campagnes: CampagnePil[], entretiens: Entretien
     if (estRetardataire(e.statut, clotureDe.get(e.campagneId) ?? jour, jour)) m.enRetard++;
     parManager.set(e.evaluateurId, m);
   }
-  const services = [...parService.entries()].map(([service, v]) => ({ service, ...v, pourcent: Math.round((v.signes * 100) / v.total) }))
-    .sort((a, b) => a.pourcent - b.pourcent || a.service.localeCompare(b.service, "fr"));
+  const services: LigneServicePil[] = [...parService.entries()].map(([service, v]) => v.total < SEUIL_SERVICE_PILOTAGE
+    ? { service, total: 0, signes: 0, pourcent: 0, masque: true }
+    : { service, ...v, pourcent: Math.round((v.signes * 100) / v.total), masque: false })
+    .sort((a, b) => Number(a.masque) - Number(b.masque) || a.pourcent - b.pourcent || a.service.localeCompare(b.service, "fr"));
   const managersTous = [...parManager.entries()].filter(([, v]) => v.restants > 0).map(([id, v]) => ({ id, nom: nomDe(id), ...v }))
     .sort((a, b) => b.restants - a.restants || a.nom.localeCompare(b.nom, "fr"));
   return {

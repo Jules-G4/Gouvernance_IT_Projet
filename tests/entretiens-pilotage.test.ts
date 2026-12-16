@@ -22,8 +22,14 @@ describe("RG-ENT-73 : calculs", () => {
     expect(v.kpi.pourcent).toBe(50);                         // 2 signés sur 4 (la campagne c2 n'est pas suivie)
     expect(v.kpi.nonPlanifies).toBe(1);                      // en cours sans créneau ; l'entretien avec créneau est exclu
     expect(v.campagnes[0]).toMatchObject({ pourcent: 50, joursRestants: 11, urgence: "proche" });
-    expect(v.services[0].service).toBe("RH");                // le moins avancé d'abord
+    expect(v.services.every((x) => x.masque)).toBe(true);    // D-499 : services de moins de 5 personnes masqués
     expect(v.managers[0]).toMatchObject({ id: 10, restants: 2, enRetard: 0 });  // clôture non dépassée : pas encore relançable (D-496)
+  });
+  it("D-499 (PT-07) : sous 5 personnes évaluées, le service est masqué et ses nombres sont à 0 ; dès 5, il s'affiche", () => {
+    const cinq = [1, 2, 3, 4, 5].map((n) => e({ evalueId: n, statut: n <= 2 ? "signe" : "en_cours" }));
+    const v = calculerPilotage([c1], [...cinq, e({ evalueId: 9, evaluateurId: 11, service: "IT", statut: "signe" })], "2026-12-15", () => "M");
+    expect(v.services[0]).toMatchObject({ service: "RH", masque: false, total: 5, signes: 2, pourcent: 40 });
+    expect(v.services[1]).toEqual({ service: "IT", masque: true, total: 0, signes: 0, pourcent: 0 });   // aucune valeur exploitable dans la réponse
   });
   it("campagne clôturée avec retardataires : suivie et « en retard » ; entretiens annulés ignorés", () => {
     const v = calculerPilotage([{ ...c1, dateCloture: "2026-12-10" }], [e({ statut: "en_cours" }), e({ evalueId: 2, statut: "annule" })], "2026-12-15", () => "M");

@@ -1438,6 +1438,7 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 - Aucune campagne ouverte → message « Aucune campagne ouverte » avec renvoi vers l'onglet Campagnes.
 - Campagne clôturée le 10/12/2026 avec 1 entretien En cours, jour 15/12/2026 → suivie, « Clôture dépassée de 5 jours », état « En retard ».
 - Un évaluateur sans entretien restant n'apparaît jamais dans « À relancer en premier ».
+- **Précision 16/12/2026 (D-499)** : un service de moins de 5 personnes évaluées est masqué dans « Par service » (mot « Effectif trop petit », nombres remis à 0 par le serveur) ; exemple : « IT » avec 1 personne → masqué, « RH » avec 5 → 40 % si 2 signés.
 **Critères d'acceptation** :
 - **Étant donné** « Entretien annuel 2027 » (66 brouillons) et « Entretiens de mi-année 2026 » ouverts, **quand** 1091 ouvre Pilotage, **alors** « Campagnes ouvertes » est supérieur ou égal à 2 et chaque campagne affiche un pourcentage signé et un délai.
 - **Étant donné** 1002 (manager), 1004 (collaborateur) ou 1091 en vue collaborateur, **quand** l'un appelle `/entretiens?onglet=pilotage`, **alors** il est refusé et l'onglet n'existe pas dans sa liste.

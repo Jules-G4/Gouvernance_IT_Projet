@@ -68,8 +68,10 @@ export default function PilotageEntretiens({ vue }: { vue: VuePilotage }) {
                   {vue.services.map((s) => (
                     <li key={s.service}>
                       <span className={c.etiquettePilotage}>{s.service}</span>
-                      <Barre pourcent={s.pourcent} />
-                      <span className={c.valeurPilotage}>{s.pourcent} % <span className={c.metaPilotage}>({s.signes}/{s.total})</span></span>
+                      {s.masque ? <span className={c.metaPilotage}>Effectif trop petit pour être affiché (moins de 5 personnes)</span> : (<>
+                        <Barre pourcent={s.pourcent} />
+                        <span className={c.valeurPilotage}>{s.pourcent} % <span className={c.metaPilotage}>({s.signes}/{s.total})</span></span>
+                      </>)}
                     </li>
                   ))}
                 </ul>
