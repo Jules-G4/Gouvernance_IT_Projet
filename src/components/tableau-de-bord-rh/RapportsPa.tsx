@@ -1,17 +1,32 @@
 "use client";
 /**
- * D-330, D-331 : constructeur de rapports (jeu, regroupement, mesure) + comparaison avec des références externes SAISIES par le RH.
+ * D-330 : constructeur de rapports (jeu, regroupement, mesure). D-620 : la comparaison avec le marché (références saisies) est dans l'onglet Marché (MarchePa) ;
+ * les rapports prêts à l'emploi sont présentés en cartes par thème (Talent, Gestion, Onboarding, Offboarding).
  * Les calculs et la confidentialité (groupes de moins de 5 réunis ou masqués) sont côté serveur ; ici : choix, tableau, barres, export CSV.
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { actionEnregistrerReference, actionEnregistrerRapport, actionExecuterRapport, actionSupprimerRapport } from "@/app/(app)/people-analytics/actions";
+import { actionEnregistrerRapport, actionExecuterRapport, actionSupprimerRapport } from "@/app/(app)/people-analytics/actions";
 import { Banniere, Bouton, Carte, Champ, Selecteur } from "@/components/ui/base";
 import { rapportXlsx } from "@/lib/tableau-de-bord-rh/export-xlsx";
 import { DIRECTIONS } from "@/lib/tableau-de-bord-rh/effectifs";
-import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, INDICATEURS_REFERENCE, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, PISTES_BENCHMARK, RAPPORTS_PREDEFINIS, rapportCsv, type ComparaisonInterne, type ComparaisonMarche, type Rapport, type RapportEnregistre } from "@/lib/tableau-de-bord-rh/rapports-regles";
+import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, RAPPORTS_PREDEFINIS, rapportCsv, type Rapport, type RapportEnregistre } from "@/lib/tableau-de-bord-rh/rapports-regles";
 import RapportSurMesure from "./RapportSurMesure";
+import Link from "next/link";
+import { classeBouton } from "@/components/ui/bouton-classes";
 import s from "@/components/recrutement/recrutement.module.css";
+import r from "./rapports-pa.module.css";
+
+/** D-620 : thèmes des rapports prêts à l'emploi. Onboarding et Offboarding ouvrent leur vue chiffrée (sous-onglets de Talent), dont les indicateurs ont leur définition « i ». */
+const THEMES = [{ code: "talent", titre: "Talent" }, { code: "gestion", titre: "Gestion" }, { code: "onboarding", titre: "Onboarding" }, { code: "offboarding", titre: "Offboarding" }] as const;
+const VUES_PARCOURS = [
+  { vue: "onboarding", titre: "Avancement des parcours d'intégration", question: "Les nouveaux arrivants avancent-ils dans leur parcours ?" },
+  { vue: "onboarding", titre: "Suivi à 30, 60 et 90 jours", question: "Le suivi d'intégration est-il tenu, et les recrues sont-elles satisfaites ?" },
+  { vue: "onboarding", titre: "Arrivées par service et par contrat", question: "Qui arrive, et où ?" },
+  { vue: "offboarding", titre: "Départs par motif", question: "Pourquoi les personnes partent-elles ?" },
+  { vue: "offboarding", titre: "Qualité des dossiers de départ", question: "Les dossiers sont-ils complets, les documents envoyés ?" },
+  { vue: "offboarding", titre: "Ancienneté et anticipation des départs", question: "Qui part, après combien de temps, et avec quel préavis ?" },
+] as const;
 
 const JEUX = {
   effectifs: { libelle: "Effectifs (personnes actives aujourd'hui)", dims: DIMENSIONS_EFFECTIFS, mesures: MESURES_EFFECTIFS },
@@ -29,7 +44,7 @@ function lireChoix(c?: { jeu?: string; dim?: string; mesure?: string }): { jeu: 
   return { jeu, dim: dim ?? JEUX[jeu].dims[0].code, mesure: mesure ?? JEUX[jeu].mesures[0].code, auto: !!(dim && mesure) };
 }
 
-export default function RapportsPa({ comparaison, choix, enregistres = [], interne = [] }: { comparaison: ComparaisonMarche[]; interne?: ComparaisonInterne[]; enregistres?: RapportEnregistre[]; choix?: { jeu?: string; dim?: string; mesure?: string } }) {
+export default function RapportsPa({ choix, enregistres = [] }: { enregistres?: RapportEnregistre[]; choix?: { jeu?: string; dim?: string; mesure?: string } }) {
   const init = lireChoix(choix);
   const routeur = useRouter();
   const [jeu, setJeu] = useState<Jeu>(init.jeu);
@@ -41,10 +56,7 @@ export default function RapportsPa({ comparaison, choix, enregistres = [], inter
   const [service, setService] = useState("");
   const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [occupe, setOccupe] = useState(false);
-  const [ref, setRef] = useState({ indicateur: "turnover", valeur: "", source: "", annee: String(new Date().getFullYear()) });
   const [nomRapport, setNomRapport] = useState("");
-  const [saisieOuverte, setSaisieOuverte] = useState(false);
-  const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const def = JEUX[jeu];
 
   // D-356 : l'adresse suit les choix (retour de page, rechargement, partage) ; un rapport complet dans l'adresse est relancé à l'arrivée
@@ -92,37 +104,39 @@ export default function RapportsPa({ comparaison, choix, enregistres = [], inter
     catch { setMessage({ type: "erreur", texte: "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie." }); }
     finally { setOccupe(false); }
   }
-  async function sauverRef() {
-    setOccupe(true); setMessage(null); setErreurs({});
-    try {
-      const r = await actionEnregistrerReference(ref);
-      if (r.statut === "ok") { setMessage({ type: "succes", texte: "Référence enregistrée." }); setRef((x) => ({ ...x, valeur: "", source: "" })); routeur.refresh(); }
-      else if (r.statut === "echec") { setErreurs(r.champs ?? {}); setMessage({ type: "erreur", texte: r.message ?? "Référence non enregistrée." }); }
-      else setMessage({ type: "erreur", texte: "Oups, cette action n'est pas pour toi." });
-    } catch { setMessage({ type: "erreur", texte: "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie." }); }
-    finally { setOccupe(false); }
-  }
   const max = rapport ? Math.max(1, ...rapport.lignes.map((l) => l.valeur ?? 0)) : 1;
 
   return (
     <div className={s.pile}>
       <Carte as="section" aria-labelledby="h-predefinis" className={s.pile}>
         <h2 id="h-predefinis">Rapports prêts à l&apos;emploi</h2>
-        <p className="legende">Un clic affiche le rapport ; filtre ensuite par service ou par période, puis télécharge-le en Excel (avec son graphique) ou en CSV.</p>
-        {(["talent", "gestion"] as const).map((cat) => (
-          <section key={cat} aria-labelledby={`h-pre-${cat}`}>
-            <h3 id={`h-pre-${cat}`}>{cat === "talent" ? "Talent" : "Gestion"}</h3>
-            <ul className={s.actions}>
-              {RAPPORTS_PREDEFINIS.filter((p) => p.categorie === cat).map((p) => (
-                <li key={p.code}><Bouton type="button" variante="secondaire" compact disabled={occupe} title={p.question} onClick={() => ouvrirPredefini({ jeu: p.jeu, dimension: p.dimension, mesure: p.mesure })}>{p.titre}</Bouton></li>
+        <p className="legende">Un clic sur « Afficher » ouvre le rapport ; filtre-le ensuite par service, puis télécharge-le en Excel (avec son graphique) ou en CSV.</p>
+        <div className={r.filtreRapports}>
+          <Selecteur id="r-service" libelle="Service" value={service} onChange={(e) => { setService(e.target.value); setRapport(null); }}>
+            <option value="">Toute l&apos;entreprise</option>
+            {[...DIRECTIONS].sort((x, y) => x.libelle.localeCompare(y.libelle, "fr")).map((d) => <option key={d.code} value={d.code}>{d.libelle}</option>)}
+          </Selecteur>
+        </div>
+        {THEMES.map((th) => (
+          <section key={th.code} aria-labelledby={`h-pre-${th.code}`} className={r.theme}>
+            <h3 id={`h-pre-${th.code}`}>{th.titre}</h3>
+            <ul className={r.cartes}>
+              {th.code === "talent" || th.code === "gestion" ? RAPPORTS_PREDEFINIS.filter((p) => p.categorie === th.code).map((p) => (
+                <li key={p.code} className={r.carteRapport}>
+                  <h4>{p.titre}</h4>
+                  <p>{p.question}</p>
+                  <Bouton type="button" variante="secondaire" compact disabled={occupe} aria-label={`Afficher le rapport : ${p.titre}`} onClick={() => ouvrirPredefini({ jeu: p.jeu, dimension: p.dimension, mesure: p.mesure })}>Afficher</Bouton>
+                </li>
+              )) : VUES_PARCOURS.filter((v) => v.vue === th.code).map((v) => (
+                <li key={v.titre} className={r.carteRapport}>
+                  <h4>{v.titre}</h4>
+                  <p>{v.question}</p>
+                  <Link href={`/people-analytics?onglet=talent&vue=${v.vue}`} className={classeBouton({ variante: "secondaire", compact: true })} aria-label={`Afficher : ${v.titre}`}>Afficher</Link>
+                </li>
               ))}
             </ul>
           </section>
         ))}
-        <Selecteur id="r-service" libelle="Service (filtre)" value={service} onChange={(e) => { setService(e.target.value); setRapport(null); }}>
-          <option value="">Toute l&apos;entreprise</option>
-          {[...DIRECTIONS].sort((x, y) => x.libelle.localeCompare(y.libelle, "fr")).map((d) => <option key={d.code} value={d.code}>{d.libelle}</option>)}
-        </Selecteur>
       </Carte>
       <Carte as="section" aria-labelledby="h-rapport" className={s.pile}>
         <h2 id="h-rapport">Rapport simple</h2>
@@ -191,76 +205,6 @@ export default function RapportsPa({ comparaison, choix, enregistres = [], inter
 
       <RapportSurMesure enregistres={enregistres} />
 
-      <Carte as="section" aria-labelledby="h-interne" className={s.pile}>
-        <h2 id="h-interne">Nous dans le temps</h2>
-        <p className="legende">Aujourd&apos;hui contre il y a un an (effectifs : personnes actives à chaque date ; recrutement : les 12 derniers mois contre les 12 mois précédents). « n.d. » : moins de 5 personnes ou candidatures. Le salaire n&apos;est pas comparé : seul le salaire actuel est conservé.</p>
-        {interne.length === 0 ? <p className="vide">Comparaison indisponible pour le moment.</p> : (
-          <div className={s.defilementRapport}><table className={s.tableauRapport}>
-            <thead><tr><th scope="col">Indicateur</th><th scope="col">Il y a un an</th><th scope="col">Aujourd&apos;hui</th><th scope="col">Évolution</th></tr></thead>
-            <tbody>
-              {interne.map((c) => (
-                <tr key={c.code}>
-                  <th scope="row">{c.libelle}</th>
-                  <td>{fmt(c.precedent, c.unite)}</td>
-                  <td>{fmt(c.actuel, c.unite)}</td>
-                  <td>{c.ecartPct === null ? "n.d." : `${c.ecartPct > 0 ? "+" : ""}${String(c.ecartPct).replace(".", ",")} %`}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table></div>
-        )}
-      </Carte>
-
-      <Carte as="section" aria-labelledby="h-marche" className={s.pile}>
-        <h2 id="h-marche">Nous et le marché</h2>
-        <p className="legende">Compare tes chiffres à des références externes (études Apec, DARES, baromètres de branche…). Jules ne fournit aucun chiffre de marché : saisis celui de ta source, avec son nom et son année.</p>
-        <div className={s.defilementRapport}><table className={s.tableauRapport}>
-          <thead><tr><th scope="col">Indicateur</th><th scope="col">Nous</th><th scope="col">Référence</th><th scope="col">Écart</th></tr></thead>
-          <tbody>
-            {comparaison.map((c) => (
-              <tr key={c.code}>
-                <th scope="row">{c.libelle}</th>
-                <td>{fmt(c.nous, c.unite)}</td>
-                <td>{c.reference === null ? "À saisir" : `${fmt(c.reference, c.unite)} (${c.source}, ${c.annee})`}</td>
-                <td>{c.ecartPct === null ? "n.d." : `${c.ecartPct > 0 ? "+" : ""}${String(c.ecartPct).replace(".", ",")} %`}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table></div>
-        <details>
-          <summary>Où trouver le chiffre ? Les pistes de Jules</summary>
-          <p className="legende">Jules ne donne pas de chiffre de marché de lui-même : il indique les sources publiques officielles à consulter. Rien de ton entreprise n&apos;est envoyé à ces sites. Lis le chiffre sur la page, puis saisis-le ci-dessous avec sa source et son année.</p>
-          <ul>
-            {INDICATEURS_REFERENCE.map((i) => (
-              <li key={i.code}>
-                <strong>{i.libelle}</strong>
-                <ul>
-                  {PISTES_BENCHMARK.filter((p) => p.indicateur === i.code).map((p) => (
-                    <li key={p.url}>
-                      <a href={p.url} target="_blank" rel="noopener noreferrer">{p.organisme} : {p.titre}<span className="sr-only"> (s&apos;ouvre dans un nouvel onglet)</span></a>{" "}
-                      <Bouton type="button" variante="discret" compact onClick={() => { setRef((x) => ({ ...x, indicateur: i.code, source: `${p.organisme}, ${p.titre}` })); setSaisieOuverte(true); }}>Utiliser cette source</Bouton>
-                    </li>
-                  ))}
-                  {PISTES_BENCHMARK.every((p) => p.indicateur !== i.code) && <li className="legende">Pas de piste publique fiable : saisis ta propre source (baromètre de branche, étude achetée).</li>}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </details>
-        <details open={saisieOuverte} onToggle={(e) => setSaisieOuverte(e.currentTarget.open)}>
-          <summary>Saisir ou mettre à jour une référence</summary>
-        <p className="legende">Valeur en nombre, avec la virgule ou le point (ex. 12,5), dans l&apos;unité de l&apos;indicateur choisi.</p>
-        <div className={s.formulaire}>
-          <Selecteur id="ref-ind" libelle="Indicateur" value={ref.indicateur} onChange={(e) => setRef((x) => ({ ...x, indicateur: e.target.value }))} erreur={erreurs.indicateur}>
-            {INDICATEURS_REFERENCE.map((i) => <option key={i.code} value={i.code}>{i.libelle} ({i.unite})</option>)}
-          </Selecteur>
-          <Champ id="ref-val" libelle="Valeur de référence" obligatoire value={ref.valeur} onChange={(e) => setRef((x) => ({ ...x, valeur: e.target.value }))} erreur={erreurs.valeur} />
-          <Champ id="ref-src" libelle="Source (étude, organisme)" obligatoire value={ref.source} onChange={(e) => setRef((x) => ({ ...x, source: e.target.value }))} erreur={erreurs.source} />
-          <Champ id="ref-an" type="number" libelle="Année du chiffre" obligatoire value={ref.annee} onChange={(e) => setRef((x) => ({ ...x, annee: e.target.value }))} erreur={erreurs.annee} />
-          <div className={s.actions}><Bouton type="button" enCours={occupe} onClick={sauverRef}>Enregistrer la référence</Bouton></div>
-        </div>
-        </details>
-      </Carte>
     </div>
   );
 }
