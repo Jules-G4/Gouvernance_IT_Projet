@@ -202,3 +202,64 @@
 /* RG-GTA-196 : colonne de droite = Mes soldes puis demande d'absence ; en-tête du panneau avec bouton Fermer */
 .colonneDroite { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
 .panneauEntete { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); }
+
+/* ===== Maquette de Marie-Lou du 16/12/2026 (RG-GTA-198, D-495) : mêmes jetons de la charte, nouvelle mise en page ===== */
+/* En-tête : un panneau lavande (titre, demande d'absence, soldes en ronds) */
+.enteteGta { display: flex; flex-direction: column; gap: var(--jules-esp-5); padding: var(--jules-esp-8) var(--jules-esp-8); background: var(--jules-action-doux); border-radius: var(--jules-radius-bandeau); }
+.enteteGta h1 { font-size: 2.25rem; letter-spacing: -0.02em; }
+.soldeGrille { display: flex; flex-wrap: wrap; gap: var(--jules-esp-6); }
+.soldeCompteur { align-items: center; text-align: center; max-width: 9rem; }
+.soldeRond { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 96px; height: 96px; border: 4px solid var(--jules-action); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-brun); }
+.soldeRondDoux { border-color: color-mix(in srgb, var(--jules-action) 45%, var(--jules-blanc)); }
+.soldeRondNegatif { border-color: var(--jules-erreur-texte); color: var(--jules-erreur-texte); }
+.soldeRond .soldeChiffre { font-size: 1.75rem; font-weight: 700; }
+.soldeUnite { font-size: var(--jules-t-sm); color: var(--jules-texte-2); line-height: 1; }
+.soldeRondNegatif .soldeUnite { color: inherit; }
+.soldeCompteurTitre { font-size: var(--jules-t-md); }
+
+/* Calendrier : carte, onglets Semaine / Mois / Année, « Aller à une date », un seul mois, cases hautes */
+.calGta { gap: var(--jules-esp-5); }
+.barreCalendrier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+.allerA { display: flex; align-items: center; gap: var(--jules-esp-3); }
+.champDate { display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: 44px; padding: 0 var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); color: var(--jules-action); }
+.champDate input { border: 0; background: transparent; font: inherit; color: var(--jules-brun); min-height: 40px; }
+.champDate:focus-within { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.boutonAujourdhui { min-height: 44px; padding: 0 var(--jules-esp-4); border: 0; border-radius: var(--jules-radius-champ); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font: inherit; font-weight: var(--jules-poids-action); cursor: pointer; }
+.boutonAujourdhui:hover { background: color-mix(in srgb, var(--jules-action) 18%, var(--jules-blanc)); }
+.boutonAujourdhui:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.moisUnique { display: grid; grid-template-columns: 1fr; }
+.moisUnique .entreteMois { margin-bottom: var(--jules-esp-3); }
+.moisUnique .entreteMois h3 { font-size: var(--jules-t-action); }
+.calGta .grilleMois .jour { min-height: 76px; border-radius: 12px; font-size: 1.125rem; font-weight: 500; gap: 1px; }
+.calGta .grilleMois .jour:not(:disabled):not(.jourWeekEnd):not(.jourFerie):not(.jourValidee):not(.jourAttente):not(.jourBrouillon):not(.jourBorne):not(.jourInclus) { border-color: transparent; background: transparent; }
+.calGta .grilleMois .jour:hover:not(:disabled) { background: var(--jules-surface-2); }
+.calGta .grilleMois .jourBorne { background: var(--jules-action); }
+.calGta .grilleMois .jourAttente, .calGta .grilleMois .jourAttente:disabled { font-weight: 600; }
+.codeType { font-size: var(--jules-t-xs); font-weight: 700; line-height: 1; }
+.legendeRepliee > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--jules-esp-4); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); cursor: pointer; font-weight: var(--jules-poids-action); }
+.legendeRepliee > summary:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.legendeListeGta { list-style: none; margin: var(--jules-esp-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2) var(--jules-esp-5); font-size: var(--jules-t-md); color: var(--jules-texte-2); }
+.legendeListeGta li { display: inline-flex; align-items: center; gap: var(--jules-esp-2); }
+.echGta { display: inline-block; width: 24px; height: 24px; border-radius: 8px; background: var(--jules-blanc); border: 1px solid var(--jules-bordure); }
+
+/* « À venir et en cours » : cartes défilantes + carte « Nouvelle demande » en pointillés */
+.stories { list-style: none; margin: 0; padding: 0 0 var(--jules-esp-2); display: flex; gap: var(--jules-esp-4); overflow-x: auto; scroll-snap-type: x proximity; }
+.stories:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.storyItem { flex: 0 0 15rem; display: flex; scroll-snap-align: start; }
+.story { flex: 1; display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-4); background: var(--jules-action-doux); border-radius: var(--jules-radius-grande-carte); }
+.story h3 { margin: 0; }
+.storyEtapes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--jules-esp-2); }
+.storyEtape { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--jules-action) 25%, var(--jules-blanc)); }
+.storyEtape[data-fait="oui"] { background: var(--jules-action); }
+.storyType { font-size: var(--jules-t-md); font-weight: 400; color: var(--jules-texte-2); }
+.storyDuree { margin: 0; display: flex; flex-direction: column; font-size: var(--jules-t-md); }
+.storyChiffre { font-family: var(--jules-font-titre); font-size: 3rem; font-weight: 800; line-height: 1; color: var(--jules-action); }
+.storyDates { margin: 0; font-size: var(--jules-t-action); font-weight: 600; }
+.storyStatut { display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-1); }
+.storyActions { margin-top: auto; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.storyActions > a, .storyActions > button { width: 100%; justify-content: center; }
+.storyNouvelle { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--jules-esp-3); padding: var(--jules-esp-4); background: transparent; border: 2px dashed color-mix(in srgb, var(--jules-action) 45%, var(--jules-blanc)); border-radius: var(--jules-radius-grande-carte); color: var(--jules-brun); font: inherit; font-weight: var(--jules-poids-action); cursor: pointer; }
+.storyNouvelle:hover { background: var(--jules-action-doux); }
+.storyNouvelle:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.storyPlus { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); }
+@media (max-width: 639px) { .enteteGta { padding: var(--jules-esp-5); } .storyItem { flex-basis: 80%; } .calGta .grilleMois .jour { min-height: 56px; font-size: 1rem; } }

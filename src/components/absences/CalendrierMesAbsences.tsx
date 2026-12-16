@@ -4,19 +4,22 @@
  * Le composant Calendrier existant est réutilisé tel quel. Choisir un jour libre (ou une plage) propose « Faire une demande d'absence » : le lien ouvre le formulaire
  * existant avec les dates en valeurs de départ ; aucun calcul ici (durée, solde et chevauchements restent ceux du serveur).
  * Vues Semaine / Mois (par défaut) / Année (RG-GTA-160, D-150) : le choix n'est qu'un affichage, rien n'est envoyé au serveur.
+ * Maquette de Marie-Lou (16/12/2026, RG-GTA-198) : carte blanche, onglets Semaine / Mois / Année, « Aller à une date » et « Aujourd'hui », un seul mois,
+ * légende repliée. Rien de tout cela n'est envoyé au serveur (affichage seulement).
  * Il ne reçoit que les absences de la personne connectée (déjà lues par le serveur pour elle) : jamais de données de l'équipe.
  */
 import { useRef, useState, type ReactNode } from "react";
-import { LienBouton } from "@/components/ui/base";
+import { Carte, LienBouton } from "@/components/ui/base";
+import { Icone } from "@/components/ui/Icone";
 import PanneauDemande, { type DonneesPanneau } from "./PanneauDemande";
 import { ECRAN, dateFr } from "@/lib/absences/ecrans";
-import { DATE_MIN, type DateIso } from "@/lib/absences/calendrier";
+import { DATE_MAX, DATE_MIN, type DateIso } from "@/lib/absences/calendrier";
 import { decalerAnnee, decalerSemaine, VUE_PAR_DEFAUT, VUES, type VueCalendrier } from "@/lib/absences/vues";
 import Calendrier from "./Calendrier";
 import { VueAnnee, VueSemaine } from "./VuesCalendrier";
 import s from "./absences.module.css";
 
-export type MarqueAbsence = { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon"; teletravail?: boolean };
+export type MarqueAbsence = { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon"; teletravail?: boolean; code?: "CP" | "RTT" };
 
 export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, panneau, soldes, demandeOuverte = false, onDemandeFermee }: { marques: MarqueAbsence[]; aujourdhui: DateIso; peutPoser: boolean; /** Données du panneau latéral (RG-GTA-185) ; absentes : lien vers le formulaire complet. */ panneau?: DonneesPanneau; /** Bloc « Mes soldes », rangé au-dessus du panneau dans la colonne de droite (RG-GTA-196). */ soldes?: ReactNode; /** Ouvre le panneau sans jour choisi (bouton « Faire une demande d'absence »). */ demandeOuverte?: boolean; onDemandeFermee?: (envoyee: boolean) => void }) {
   const [debut, setDebut] = useState<DateIso | "">("");
@@ -26,6 +29,12 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
   const [jourSemaine, setJourSemaine] = useState<DateIso>(aujourdhui);
   const [annee, setAnnee] = useState(() => Number(aujourdhui.slice(0, 4)));
   const [moisDepart, setMoisDepart] = useState<DateIso | undefined>(undefined);
+  const [cleMois, setCleMois] = useState(0);
+  // « Aller à une date » et « Aujourd'hui » : un simple déplacement d'affichage, jamais une sélection de jours
+  const allerA = (d: DateIso | "") => {
+    if (!d || d < DATE_MIN || d > DATE_MAX) return;
+    setMoisDepart(d); setCleMois((n) => n + 1); setJourSemaine(d); setAnnee(Number(d.slice(0, 4)));
+  };
   const onglets = useRef<(HTMLButtonElement | null)[]>([]);
   const LIBELLE: Record<VueCalendrier, string> = { semaine: ECRAN.vueSemaine, mois: ECRAN.vueMois, annee: ECRAN.vueAnnee };
   const panneauVisible = Boolean(panneau && peutPoser && (debut || demandeOuverte));
@@ -43,8 +52,9 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
     onglets.current[k]?.focus();
   };
   return (
-    <section className={s.pile} aria-labelledby="titre-calendrier" id="calendrier">
+    <Carte as="section" className={`${s.pile} ${s.calGta}`} aria-labelledby="titre-calendrier" id="calendrier">
       <h2 id="titre-calendrier">{ECRAN.calendrierTitre}</h2>
+      <div className={s.barreCalendrier}>
       <div className={s.vues} role="tablist" aria-label={ECRAN.vueEtiquette}>
         {VUES.map((v, i) => (
           <button
@@ -53,11 +63,20 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
           >{LIBELLE[v]}</button>
         ))}
       </div>
+      <div className={s.allerA}>
+        <label className={s.champDate}>
+          <span className="sr-only">{ECRAN.allerADate}</span>
+          <input type="date" value={vue === "semaine" ? jourSemaine : moisDepart ?? aujourdhui} min={DATE_MIN} max={DATE_MAX} onChange={(e) => allerA(e.target.value as DateIso | "")} />
+          <Icone nom="calendrier" />
+        </label>
+        <button type="button" className={s.boutonAujourdhui} onClick={() => allerA(aujourdhui)}>{ECRAN.aujourdhuiBouton}</button>
+      </div>
+      </div>
       <div className={soldes || panneauVisible ? s.avecPanneau : undefined}>
       <div role="tabpanel" aria-labelledby={`vue-${vue}`}>
         {vue === "mois" && (
           <Calendrier
-            key={moisDepart ?? "mois"} debut={debut} fin={fin} premierJour={peutPoser && panneau ? DATE_MIN as DateIso : aujourdhui} aujourdhui={aujourdhui} marques={marques} moisDepart={moisDepart}
+            key={`${moisDepart ?? "mois"}-${cleMois}`} unSeulMois debut={debut} fin={fin} premierJour={peutPoser && panneau ? DATE_MIN as DateIso : aujourdhui} aujourdhui={aujourdhui} marques={marques} moisDepart={moisDepart}
             onChange={(a, b) => { if (peutPoser) { setDebut(a); setFin(b); } }}
           />
         )}
@@ -85,6 +104,17 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
           <LienBouton href={`/absences/nouvelle?debut=${debut}&fin=${f}`} icone="ajouter">{ECRAN.poserCes(dateFr(debut), dateFr(f as string))}</LienBouton>
         </div>
       )}
-    </section>
+      <details className={s.legendeRepliee}>
+        <summary>{ECRAN.afficherLegende}</summary>
+        <ul className={s.legendeListeGta}>
+          <li><span className={`${s.echGta} ${s.jourValidee}`} aria-hidden="true" />{ECRAN.legendeValidee}</li>
+          <li><span className={`${s.echGta} ${s.jourAttente}`} aria-hidden="true" />{ECRAN.legendeAttente}</li>
+          <li><span className={`${s.echGta} ${s.jourBrouillon}`} aria-hidden="true" />{ECRAN.legendeBrouillon}</li>
+          <li><span className={`${s.echGta} ${s.jourTeletravail}`} aria-hidden="true" />{ECRAN.marqueTeletravail.charAt(0).toUpperCase() + ECRAN.marqueTeletravail.slice(1)}</li>
+          <li><span className={`${s.echGta} ${s.jourFerie}`} aria-hidden="true" />{ECRAN.legendeFerie}</li>
+          <li><span className={`${s.echGta} ${s.jourWeekEnd}`} aria-hidden="true" />{ECRAN.legendeWeekEnd}</li>
+        </ul>
+      </details>
+    </Carte>
   );
 }

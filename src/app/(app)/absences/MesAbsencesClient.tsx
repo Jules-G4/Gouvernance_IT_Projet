@@ -1,5 +1,5 @@
 "use client";
-/** A-03 et A-04 (cartes) : suivre ses demandes, annuler, reprendre ou supprimer un brouillon. Historique 12 mois (CDC §5.3) en section repliée sous les brouillons (RG-GTA-188, D-436). */
+/** A-03 et A-04 (cartes) : mise en page de la maquette de Marie-Lou du 16/12/2026 (RG-GTA-198, D-495) ; suivre ses demandes, annuler, reprendre ou supprimer un brouillon. Historique 12 mois (CDC §5.3) en section repliée sous les brouillons (RG-GTA-188, D-436). */
 import { texteEchecAction } from "@/lib/erreurs-base";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -7,10 +7,11 @@ import { useState } from "react";
 import BadgeStatut from "@/components/absences/BadgeStatut";
 import s from "@/components/absences/absences.module.css";
 import { JulesState } from "@/components/jules/Jules";
-import { Bouton, Carte, CarteCompteur, EnTetePage, LienBouton, Tableau } from "@/components/ui/base";
+import { Bouton, Carte, EnTetePage, LienBouton, Tableau } from "@/components/ui/base";
+import { Icone } from "@/components/ui/Icone";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
-import { ECRAN, dateSeule, dureeCourte, libelleType, periodeCourte, periodeTexte, soldeTexte } from "@/lib/absences/ecrans";
-import { LIBELLES_TYPES, M } from "@/lib/absences/messages";
+import { ECRAN, dateSeule, dureeCourte, libelleType, nombreJours, periodeCourte, periodeTexte, soldeTexte } from "@/lib/absences/ecrans";
+import { M } from "@/lib/absences/messages";
 import { circuitRh } from "@/lib/absences/regles";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
 import { ALT_JULES, BASE_PAS_A_JOUR } from "@/lib/libelles";
@@ -99,10 +100,38 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
     </li>
   );
 
+  // RG-GTA-198 : « À venir et en cours » en cartes (maquette de Marie-Lou) ; la carte garde le détail, l'annulation et les mentions d'avant
+  const story = (l: LigneMesAbsences) => (
+    <li key={l.id} className={s.storyItem}>
+      <article className={`${s.story} ${l.statut === "validee" ? s.storyValidee : ""}`} aria-label={`${libelleType(l.type)}, ${periodeCourte(l)}`}>
+        <div className={s.storyEtapes} role="img" aria-label={l.statut === "validee" ? ECRAN.etapeDecidee : ECRAN.etapeEnvoyee}>
+          <span className={s.storyEtape} data-fait="oui" />
+          <span className={s.storyEtape} data-fait={l.statut === "validee" ? "oui" : "non"} />
+        </div>
+        <h3 className={s.storyType}>{libelleType(l.type)}</h3>
+        <p className={s.storyDuree}>
+          <span className={s.storyChiffre}>{l.duree !== null ? nombreJours(l.duree).replace(/,0$/, "") : "—"}</span>
+          <span>{l.duree === 1 ? ECRAN.jourOuvre : ECRAN.joursOuvres}</span>
+        </p>
+        <p className={s.storyDates}>{periodeCourte(l)}</p>
+        <div className={s.storyStatut}>
+          <BadgeStatut statut={l.statut} />
+          {mentions(l).map((m) => <span key={m} className={s.meta}>{m}</span>)}
+          {l.apresValidation && <span className={s.meta}>{ECRAN.apresValidation(l.apresValidation.type, l.apresValidation.valeur)}</span>}
+          {l.dejaCommencee && <span className={s.meta}>{ECRAN.commencee}</span>}
+        </div>
+        <div className={s.storyActions}>
+          <LienBouton href={`/absences/demande/${l.id}`} compact pleineLargeurMobile>{ECRAN.voirDetail}</LienBouton>
+          {l.peutAnnuler && <Bouton variante="discretDanger" compact pleineLargeurMobile onClick={() => setConfirmer({ type: "annuler", l })}>{ECRAN.annulerDemande}</Bouton>}
+        </div>
+      </article>
+    </li>
+  );
+
   // Mes propres absences seulement (déjà dans `donnees`, lues pour la personne connectée) ; les refusées et annulées ne bloquent aucun jour
   const marques: MarqueAbsence[] = [...d.aVenir, ...d.brouillons, ...d.historique]
     .filter((l) => l.statut === "validee" || l.statut === "en_attente" || l.statut === "brouillon")
-    .map((l) => ({ debut: l.debut, fin: l.fin, statut: l.statut as MarqueAbsence["statut"], teletravail: l.type === "TELETRAVAIL" }));
+    .map((l) => ({ debut: l.debut, fin: l.fin, statut: l.statut as MarqueAbsence["statut"], teletravail: l.type === "TELETRAVAIL", code: l.type === "CP" || l.type === "RTT" ? l.type : undefined }));
   // RG-GTA-196 : « Faire une demande d'absence » ouvre le panneau à droite du calendrier (plus de seconde page)
   const ouvrirDemande = () => { setDemandeOuverte(true); document.getElementById("calendrier")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   // RG-GTA-197 (retour du 15/12) : « Absences et congés », « Mes soldes » et « Faire une demande d'absence » forment UN seul panneau, en haut de la page
@@ -119,13 +148,10 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   const vide = d.aVenir.length === 0 && d.brouillons.length === 0 && d.historique.length === 0;
   return (
     <div className={s.pile}>
-      <Carte as="div">
-        <div className={s.pile}>
-          <EnTetePage titre={ECRAN.absences} />
-          {blocSoldes}
-          {peutPoser && <div><Bouton type="button" icone="ajouter" pleineLargeurMobile onClick={ouvrirDemande}>{ECRAN.poser}</Bouton></div>}
-        </div>
-      </Carte>
+      <div className={s.enteteGta}>
+        <EnTetePage titre={ECRAN.absences} actions={peutPoser ? <Bouton type="button" icone="ajouter" pleineLargeurMobile onClick={ouvrirDemande}>{ECRAN.poser}</Bouton> : undefined} />
+        {blocSoldes}
+      </div>
 
       {aujourdhui && <CalendrierMesAbsences
         marques={marques} aujourdhui={aujourdhui as never} peutPoser={peutPoser} demandeOuverte={demandeOuverte}
@@ -145,10 +171,22 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
 
       {!vide && (
         <>
-          <section className={s.pile} id="a-venir" aria-labelledby="titre-a-venir">
+          <Carte as="section" className={s.pile} id="a-venir" aria-labelledby="titre-a-venir">
             <h2 id="titre-a-venir">{ECRAN.aVenir}</h2>
-            {d.aVenir.length ? <ul className={s.liste}>{d.aVenir.map(carte)}</ul> : <p className="texte-2">—</p>}
-          </section>
+            {/* région défilante : focalisable au clavier pour parcourir les cartes */}
+            <ul className={s.stories} tabIndex={0} aria-label={ECRAN.aVenirListe}>
+              {d.aVenir.map(story)}
+              {peutPoser && (
+                <li className={s.storyItem}>
+                  <button type="button" className={s.storyNouvelle} onClick={ouvrirDemande}>
+                    <span className={s.storyPlus}><Icone nom="ajouter" /></span>
+                    {ECRAN.nouvelleDemande}
+                  </button>
+                </li>
+              )}
+            </ul>
+          </Carte>
+          <Carte as="div" className={s.pile}>
           <SectionRepliable id="brouillons" titre={ECRAN.brouillons} nombre={d.brouillons.length} ouvertParDefaut={false}>
             {d.brouillons.length ? <ul className={s.liste}>{d.brouillons.map(carte)}</ul> : <p className="texte-2">{ECRAN.aucunBrouillon}</p>}
           </SectionRepliable>
@@ -172,6 +210,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
               />
             ) : <p className="texte-2">{ECRAN.aucunHistorique}</p>}
           </SectionRepliable>
+          </Carte>
         </>
       )}
 
