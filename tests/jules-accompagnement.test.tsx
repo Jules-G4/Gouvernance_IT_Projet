@@ -190,3 +190,20 @@ describe("Guide de formulaire « Créer une offre » (Jules mène jusqu'au bout)
     expect(t).toContain('zone !== "champ"');
   });
 });
+
+describe("Repérage robuste des boutons visés (D-500)", () => {
+  it("« Nouvelle offre » est un bouton du routeur : il porte l'attribut dédié data-jules-cible, repéré par comparaison exacte", () => {
+    const e2 = etapeDe("creer-offre", 2)!;
+    expect(readFileSync("src/components/recrutement/OffresClient.tsx", "utf8")).toContain(`data-jules-cible="${e2.cible}"`);
+    const t = readFileSync("src/components/jules/Accompagnement.tsx", "utf8");
+    expect(t).toContain('getAttribute("data-jules-cible") === cible');
+    expect(t).not.toMatch(/querySelector(All)?\(\s*`/);
+  });
+  it("chaque cible « page » du guide existe dans le code d'un écran : lien (href) ou attribut data-jules-cible", () => {
+    const sources = ["src/components", "src/app"].flatMap((d) => (require("node:child_process").execSync(`grep -rl --include=*.tsx -e 'href' -e 'data-jules-cible' ${d}`).toString() as string).split("\n").filter(Boolean)).map((f) => readFileSync(f, "utf8")).join("\n");
+    for (const c of Object.values(CHEMINS)) for (const e of c.filter((x) => x.zone === "page")) {
+      const chemin = e.cible.split("?")[0];
+      expect(sources, e.repere).toContain(chemin.length > 1 ? chemin : "/");
+    }
+  });
+});

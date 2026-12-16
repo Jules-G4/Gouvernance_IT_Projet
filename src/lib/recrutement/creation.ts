@@ -14,7 +14,7 @@ export interface SaisieCreation {
 }
 
 export interface ValeursCreation {
-  nom: string; prenom: string; email: string; date_naissance: string; salaire: number; taux: number; solde_cp: number; solde_rtt: number;
+  nom: string; prenom: string; email: string; date_naissance: string | null; salaire: number; taux: number; solde_cp: number; solde_rtt: number;
   niveau_classification: string; categorie: string; intitule_poste: string; competences_cles: string; niveau_formation: string; date_fin_contrat: string;
 }
 
@@ -43,9 +43,10 @@ export function controlerCreation(s: SaisieCreation, ctx: { arrivee: string; typ
   texte("niveauFormation", s.niveauFormation, 255, "", false);
   // D-190 : adresse laissée vide = adresse créée automatiquement (initiale du prénom + nom @entreprise.fr, suffixe 1, 2, 3… si prise)
   if (s.email && !estEmail(s.email)) e.email = "Cette adresse e-mail n'est pas valide. Vérifie-la (exemple : prenom.nom@entreprise.fr).";
-  if (!s.dateNaissance || !estDateIso(s.dateNaissance)) e.dateNaissance = "Saisis la date de naissance.";
-  else if (s.dateNaissance >= ctx.arrivee) e.dateNaissance = `La date de naissance doit être avant le ${ctx.arrivee.split("-").reverse().join("/")} (date d'arrivée).`;
-  else if (ageA(s.dateNaissance, ctx.arrivee) < 16) avert.push("Âge à l'embauche inférieur à 16 ans : vérifie les dates.");
+  /* D-569 : facultative, le salarié la renseigne dans son parcours d'arrivée ; contrôlée seulement si saisie */
+  if (s.dateNaissance && !estDateIso(s.dateNaissance)) e.dateNaissance = "Date de naissance invalide.";
+  else if (s.dateNaissance && s.dateNaissance >= ctx.arrivee) e.dateNaissance = `La date de naissance doit être avant le ${ctx.arrivee.split("-").reverse().join("/")} (date d'arrivée).`;
+  else if (s.dateNaissance && ageA(s.dateNaissance, ctx.arrivee) < 16) avert.push("Âge à l'embauche inférieur à 16 ans : vérifie les dates.");
   const saisi = nombre(s.salaire);
   const taux = nombre(s.taux);
   const tauxOk = taux > 0 && taux <= 1 && !/%/.test(s.taux);
@@ -76,7 +77,7 @@ export function controlerCreation(s: SaisieCreation, ctx: { arrivee: string; typ
   return {
     erreurs: {}, avertissements: avert, smicRefuse: false,
     valeurs: {
-      nom: s.nom.trim().toLocaleUpperCase("fr-FR"), prenom: s.prenom, email: s.email.toLowerCase(), date_naissance: s.dateNaissance, salaire: sal, taux, solde_cp: cp, solde_rtt: rtt,
+      nom: s.nom.trim().toLocaleUpperCase("fr-FR"), prenom: s.prenom, email: s.email.toLowerCase(), date_naissance: s.dateNaissance || null, salaire: sal, taux, solde_cp: cp, solde_rtt: rtt,
       niveau_classification: s.niveau, categorie: cat, intitule_poste: s.intitule, competences_cles: comp, niveau_formation: s.niveauFormation, date_fin_contrat: s.dateFinContrat,
     },
   };

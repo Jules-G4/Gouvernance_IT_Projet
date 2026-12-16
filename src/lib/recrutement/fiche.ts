@@ -31,6 +31,7 @@ export interface EntretienVue {
 export interface FicheVue {
   id: string; nom: string; prenom: string; email: string; telephone: string | null; source: string; dateCandidature: string; competences: string[];
   colonne: Colonne; lectureSeule: boolean;
+  /** D-554 : prénom et nom du RH connecté, qui signe les mails au candidat (relu côté serveur). */ signataire?: string;
   cv: { type: "pdf" | "lien"; nom: string | null; lien: string | null } | null;
   /** null : comparatif impossible (RG-REC-19 pt 5). */ comparatif: Comparatif | null;
   /** D-188 : refus enregistré sans motif : le motif est à préciser. */ motifAPreciser: boolean;
@@ -106,7 +107,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
     statut: "ok",
     fiche: {
       id: c.data.id, nom: c.data.nom, prenom: c.data.prenom, email: c.data.email, telephone: c.data.telephone, source: c.data.source,
-      dateCandidature: c.data.date_candidature, competences: c.data.competences ?? [], colonne, lectureSeule: !estActive(colonne),
+      dateCandidature: c.data.date_candidature, competences: c.data.competences ?? [], colonne, lectureSeule: !estActive(colonne), signataire: ctx.libelle,
       cv: c.data.cv_type ? { type: c.data.cv_type, nom: c.data.cv_nom, lien: c.data.cv_type === "lien" ? c.data.cv_lien : null } : null,
       comparatif: comp,
       motifAPreciser: colonne === "Refusé" && c.data.motif_refus === MOTIF_A_PRECISER,

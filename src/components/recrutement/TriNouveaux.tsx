@@ -73,7 +73,7 @@ export default function TriNouveaux(p: PropsTri) {
               {MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
             </Selecteur>
           )}
-          {!p.motifPlusTard && <MotifParDefaut motif={p.motif} />}
+          {!p.motifPlusTard && <div className={s.triAideMotif}><MotifParDefaut motif={p.motif} /></div>}
           <label className={s.triCase}>
             <input type="checkbox" checked={p.motifPlusTard} onChange={(e) => p.onMotifPlusTard(e.target.checked)} />
             <span>Je préciserai le motif plus tard</span>

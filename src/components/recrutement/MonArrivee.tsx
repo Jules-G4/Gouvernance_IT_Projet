@@ -111,7 +111,7 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
           <div className={s.grille}>
             <Champ id="a-nom" libelle={ARRIVEE.infos.nom} value={nom} maxLength={100} disabled={verrouille} erreur={erreurs.nom} onChange={(e) => setNom(e.target.value)} />
             <Champ id="a-prenom" libelle={ARRIVEE.infos.prenom} value={prenom} maxLength={100} disabled={verrouille} erreur={erreurs.prenom} onChange={(e) => setPrenom(e.target.value)} />
-            <Champ id="a-naissance" libelle={ARRIVEE.infos.naissance} type="date" value={naissance} disabled={verrouille} erreur={erreurs.naissance} onChange={(e) => setNaissance(e.target.value)} />
+            <Champ id="a-naissance" libelle={d.naissance ? ARRIVEE.infos.naissance : `${ARRIVEE.infos.naissance} (à renseigner)`} type="date" value={naissance} disabled={verrouille} erreur={erreurs.naissance} onChange={(e) => setNaissance(e.target.value)} />
           </div>
           {!verrouille && infosChangees && <div><Bouton enCours={occupe} onClick={() => appeler(() => actionModifierMesInfos({ nom, prenom, naissance }), ARRIVEE.infos.enregistre)}>{ARRIVEE.infos.enregistrer}</Bouton></div>}
           <h3>{ARRIVEE.infos.entreprise}</h3>
@@ -124,7 +124,7 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
             { cle: "email", terme: ARRIVEE.infos.email, valeur: d.entreprise.email },
           ]} />
           {!verrouille && (
-            <Choix id="a-correct" checked={d.infosConfirmees} disabled={occupe || infosChangees}
+            <Choix id="a-correct" checked={d.infosConfirmees} disabled={occupe || infosChangees || !d.naissance}
               onChange={(e) => { if (e.target.checked) void appeler(() => actionConfirmerMesInfos(sejour), null); }}>{ARRIVEE.infos.confirmer}</Choix>
           )}
         </section>

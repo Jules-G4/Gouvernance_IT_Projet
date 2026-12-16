@@ -228,7 +228,27 @@ export async function corrigerArrivee(ctx: CtxRec, onboardingId: unknown, date: 
 // ---------------------------------------------------------------------------
 // Créer le collaborateur (D-071)
 // ---------------------------------------------------------------------------
+/** D-566 : première adresse libre (collaborateurs, casse ignorée, + adresses déjà refusées par le service de comptes). */
+async function emailAutoLibre(prenom: string, nom: string, supplement: ReadonlySet<string>): Promise<string> {
+  const racine = racineEmailAuto(prenom, nom);
+  const prises = await admin().from("collaborateurs").select("email").ilike("email", `${racine.replace(/[\\%_]/g, "\\$&")}%@${DOMAINE_EMAIL_AUTO}`).limit(1000);
+  if (prises.error) throw new Error("email");
+  return genererEmailAuto(prenom, nom, new Set([...(prises.data ?? []).map((x) => String(x.email).toLowerCase()), ...supplement]));
+}
+
+/** D-568 : compétences proposées à la création = déclarées par le candidat + détectées dans son CV (RG-FIL-19), sans doublon (casse ignorée), 20 au plus ; modifiables avant validation. */
+export function fusionnerCompetences(declarees: readonly string[], cv: readonly string[]): string[] {
+  const vus = new Set<string>();
+  const res: string[] = [];
+  for (const x of [...declarees, ...cv]) {
+    const c = typeof x === "string" ? x.trim() : "";
+    if (c && !vus.has(c.toLowerCase())) { vus.add(c.toLowerCase()); res.push(c); }
+  }
+  return res.slice(0, 20);
+}
+
 export interface FormulaireCreation {
+  /** D-566 : adresse professionnelle prévue (aperçu, grisée) ; recalculée et confirmée par le serveur à la création. */ emailPrevu: string;
   onboardingId: string; nom: string; prenom: string; email: string; arrivee: string; contrat: string; service: string; niveau: string;
   intitule: string; competences: string; managerId: number | null; managerNom: string | null; managerInactif: boolean;
   managers: { id: number; nom: string; prenom: string }[]; soldesForces: boolean;
@@ -247,7 +267,7 @@ export async function formulaireCreation(ctx: CtxRec, onboardingId: unknown): Pr
   const l = await charger(ctx, onboardingId, "collaborateur_creation");
   if (!l || l.acces !== "rh" || !(await peutCreer(ctx)) || l.ob.id_collaborateur !== null) { if (l) await tracerRefus(ctx, "collaborateur_creation", l.offre.id, l.carte.id); return refuse; }
   const a = admin();
-  const c = await a.from("candidatures").select("email, competences, colonne").eq("id", l.carte.id).single();
+  const c = await a.from("candidatures").select("email, competences, competences_cv, colonne").eq("id", l.carte.id).single();
   if (c.error || !c.data || c.data.colonne !== "Intégré") return refuse;
   const m = await a.from("collaborateurs").select("id_collaborateur, nom, prenom, date_embauche, date_fin_contrat").eq("profil_acces", "MANAGER").limit(500);
   if (m.error) throw new Error("managers");
@@ -263,10 +283,11 @@ export async function formulaireCreation(ctx: CtxRec, onboardingId: unknown): Pr
     statut: "ok",
     formulaire: {
       onboardingId: l.ob.id, nom: nomMajuscules(l.carte.nom), prenom: l.carte.prenom, email: c.data.email, arrivee: l.ob.date_arrivee, contrat: l.offre.type_contrat, service: l.offre.code_service,
-      niveau: l.offre.niveau_classification, intitule: l.offre.intitule, competences: ((c.data.competences ?? []) as string[]).join("|"),
+      niveau: l.offre.niveau_classification, intitule: l.offre.intitule, competences: fusionnerCompetences((c.data.competences ?? []) as string[], (c.data.competences_cv ?? []) as string[]).join("|"),
       managerId: prop ? prop.id_collaborateur : null, managerNom: prop ? `${prop.prenom} ${prop.nom}` : null, managerInactif: !prop,
       managers: actifs.map((x) => ({ id: x.id_collaborateur, nom: x.nom, prenom: x.prenom })).sort((x, y) => x.nom.localeCompare(y.nom, "fr")),
       soldesForces: l.offre.type_contrat === "Stage" || l.offre.type_contrat === "Freelance", salaireSuggere,
+      emailPrevu: await emailAutoLibre(l.carte.prenom, l.carte.nom, new Set()),
     },
   };
 }
@@ -288,6 +309,7 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
   }
   // 2. saisie : tout est contrôlé, rien n'est repris du navigateur hors les valeurs du formulaire
   const s = lireSaisieCreation(brut);
+  s.email = ""; // D-566 : l'adresse professionnelle est TOUJOURS calculée ici ; la valeur du navigateur n'est jamais reprise
   const soldesForces = l.offre.type_contrat === "Stage" || l.offre.type_contrat === "Freelance";
   const ctl = controlerCreation(s, { arrivee: l.ob.date_arrivee, typeContrat: l.offre.type_contrat, soldesForces });
   // 3. manager : celui de l'offre s'il est actif ; sinon un autre choisi, ou « aucun » confirmé
@@ -304,13 +326,9 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
   if (ctl.smicRefuse) await tracerRefus(ctx, "collaborateur_creation_smic", l.offre.id, l.carte.id);
   if (Object.keys(ctl.erreurs).length || !ctl.valeurs) return echec("REC_VALIDATION", { champs: ctl.erreurs });
   const v = ctl.valeurs;
-  // D-190 : adresse vide = adresse automatique (initiale + nom @entreprise.fr, suffixe si prise) ; l'unicité est contrôlée ci-dessous comme pour une adresse saisie
-  if (!v.email) {
-    const racine = racineEmailAuto(v.prenom, v.nom);
-    const prises = await admin().from("collaborateurs").select("email").ilike("email", `${racine.replace(/[\\%_]/g, "\\$&")}%@${DOMAINE_EMAIL_AUTO}`).limit(1000);
-    if (prises.error) throw new Error("email");
-    v.email = genererEmailAuto(v.prenom, v.nom, new Set((prises.data ?? []).map((x) => String(x.email).toLowerCase())));
-  }
+  // D-190, D-566 : adresse automatique (initiale + nom @entreprise.fr, suffixe si prise), recalculée ICI au moment de la création
+  const prisesConcurrence = new Set<string>();
+  v.email = await emailAutoLibre(v.prenom, v.nom, prisesConcurrence);
   // 4. e-mail unique parmi les collaborateurs, actifs ou inactifs, casse ignorée
   const dup = await admin().from("collaborateurs").select("id_collaborateur").ilike("email", v.email.replace(/[\\%_]/g, "\\$&")).limit(1);
   if (dup.error) throw new Error("email");
@@ -322,7 +340,13 @@ export async function creerCollaborateur(ctx: CtxRec, onboardingId: unknown, bru
   const futur = l.ob.date_arrivee > ctx.dateRef;
   const mdp = futur ? `${randomBytes(24).toString("base64url")}Aa1!` : motDePasseDemo();
   if (!a || !mdp) return echec("REC_COMPTE");
-  const cree = await a.auth.admin.createUser({ email: v.email, password: mdp, email_confirm: true });
+  // D-566 : adresse prise entre l'aperçu et la création (concurrence) : on passe au numéro suivant, jamais d'erreur pour un doublon
+  let cree = await a.auth.admin.createUser({ email: v.email, password: mdp, email_confirm: true });
+  for (let essai = 0; essai < 5 && cree.error && /already|exist|registered|duplicate/i.test(cree.error.message ?? ""); essai++) {
+    prisesConcurrence.add(v.email.toLowerCase());
+    v.email = await emailAutoLibre(v.prenom, v.nom, prisesConcurrence);
+    cree = await a.auth.admin.createUser({ email: v.email, password: mdp, email_confirm: true });
+  }
   if (cree.error || !cree.data.user) return echec("REC_COMPTE");
   const authId = cree.data.user.id;
   try {

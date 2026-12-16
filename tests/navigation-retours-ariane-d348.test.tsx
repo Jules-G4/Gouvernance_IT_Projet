@@ -1,7 +1,7 @@
 // D-348 : « Retour » annonce l'écran où il ramène, vocabulaire unique, fil d'Ariane des écrans profonds
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { doitRevenirEnArriere, libelleRetourVers } from "@/components/ui/RetourIntelligent";
+import { adresseSansFiche, doitRevenirEnArriere, libelleRetourVers, majPile } from "@/components/ui/RetourIntelligent";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
 
@@ -42,5 +42,22 @@ describe("D-348 : fil d'Ariane", () => {
     expect(h).toContain('href="/onboarding"');
     expect(h).toContain('aria-current="page">Départs');
     expect(h.match(/<a /g)).toHaveLength(2);
+  });
+});
+
+describe("D-564 : parcours offres > offre > fiche candidat > fermeture > Retour aux offres", () => {
+  it("l'adresse de retour ne contient jamais fiche=, filtres de la liste conservés", () => {
+    expect(adresseSansFiche("/recrutement?statut=publiee&fiche=c1")).toBe("/recrutement?statut=publiee");
+    expect(adresseSansFiche("/recrutement/offres/o1?fiche=c1")).toBe("/recrutement/offres/o1");
+    expect(adresseSansFiche("/recrutement")).toBe("/recrutement");
+  });
+  it("pile simulée : fiche ouverte, changée, fermée : le retour vise la liste, pas une fiche", () => {
+    let pile: string[] = [];
+    for (const u of ["/recrutement?statut=publiee", "/recrutement/offres/o1", "/recrutement/offres/o1?fiche=A", "/recrutement/offres/o1?fiche=B", "/recrutement/offres/o1"]) pile = majPile(pile, u);
+    const prec = pile[pile.length - 2];
+    const cible = doitRevenirEnArriere(prec, "/recrutement", "/recrutement/offres/o1") ? adresseSansFiche(prec) : "/recrutement";
+    expect(cible).not.toContain("fiche=");
+    expect(cible.startsWith("/recrutement")).toBe(true);
+    expect(cible).not.toContain("/offres/");
   });
 });

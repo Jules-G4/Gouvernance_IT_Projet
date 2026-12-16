@@ -5,7 +5,7 @@
  * L'historique interne est tenu dans sessionStorage par SuiviNavigation (monté une fois dans la coquille).
  */
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 const CLE = "jules.navigation";
@@ -48,6 +48,19 @@ export function doitRevenirEnArriere(precedent: string | undefined, href: string
   return chemin(precedent) === chemin(href) || libelleRetourVers(precedent) !== null;
 }
 
+/**
+ * D-298, D-346, D-564 : adresse de l'écran précédent débarrassée de `fiche=` (fiche candidat ouverte en superposition). Cause du bug « Retour aux offres rouvre une fiche » :
+ * `history.back()` suit l'historique réel du navigateur, qui s'écarte de la pile tenue ici dès qu'une fiche est ouverte, changée (Précédent/Suivant) puis fermée ;
+ * on naviguait alors vers une entrée `?fiche=…`. On navigue maintenant vers l'adresse mémorisée (filtres compris), jamais vers une entrée d'historique.
+ */
+export function adresseSansFiche(url: string): string {
+  const [chemin, requete = ""] = url.split("?");
+  const p = new URLSearchParams(requete);
+  p.delete("fiche");
+  const q = p.toString();
+  return q ? `${chemin}?${q}` : chemin;
+}
+
 /** D-348 : libellé du retour d'après l'écran précédent (pur) ; null si l'écran n'est pas connu (on garde le libellé de la page). */
 export function libelleRetourVers(url: string | undefined): string | null {
   if (!url) return null;
@@ -70,13 +83,14 @@ export function libelleRetourVers(url: string | undefined): string | null {
 
 export default function RetourIntelligent({ href, className, children, avant }: { href: string; className?: string; children: ReactNode; avant?: ReactNode }) {
   // D-348 : après le montage seulement (pas d'écart serveur/navigateur), le libellé annonce l'écran où le clic ramène vraiment
+  const routeur = useRouter();
   const [libelle, setLibelle] = useState<string | null>(null);
   useEffect(() => { const pile = lire(); const prec = pile[pile.length - 2]; setLibelle(prec && doitRevenirEnArriere(prec, href, window.location.pathname) ? libelleRetourVers(prec) : null); }, [href]);
   return (
     <Link href={href} className={className} onClick={(e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // ouverture dans un nouvel onglet : lien normal
       const pile = lire();
-      if (pile.length >= 2 && doitRevenirEnArriere(pile[pile.length - 2], href, window.location.pathname)) { e.preventDefault(); window.history.back(); }
+      if (pile.length >= 2 && doitRevenirEnArriere(pile[pile.length - 2], href, window.location.pathname)) { e.preventDefault(); routeur.push(adresseSansFiche(pile[pile.length - 2])); }
     }}>{avant}{libelle ?? children}</Link>
   );
 }

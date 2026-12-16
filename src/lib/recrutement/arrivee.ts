@@ -135,7 +135,7 @@ export async function monDossier(f: FuturCtx): Promise<DossierPersonne> {
   const lus = await lireAccuses(f.onboardingId);
   return {
     semaine, accuses: lus,
-    prenom: c.data.prenom, nom: c.data.nom, naissance: c.data.date_naissance,
+    prenom: c.data.prenom, nom: c.data.nom, naissance: c.data.date_naissance ?? "", /* D-569 : peut être absente, la personne la saisit */
     entreprise: { poste: c.data.intitule_poste, service: c.data.code_service, contrat: c.data.type_contrat, arrivee: ob.date_arrivee, manager, email: c.data.email },
     statut: ob.dossier_statut as StatutDossier, infosConfirmees: ob.infos_confirmees_le !== null, sejour: ob.sejour_concerne, infosModifiees: ob.infos_modifiees, motifReouverture: ob.rouvert_motif,
     pieces: pieces(ob.sejour_concerne, presents), obligatoires: piecesObligatoires(ob.sejour_concerne),
@@ -150,6 +150,8 @@ export async function modifierMesInfos(f: FuturCtx, brut: Record<string, unknown
 }
 
 export async function confirmerMesInfos(f: FuturCtx, sejour: unknown): Promise<{ statut: "ok" } | Echec> {
+  const n = await admin().from("collaborateurs").select("date_naissance").eq("id_collaborateur", f.idCollaborateur).single();
+  if (!n.error && n.data && !n.data.date_naissance) return echec("ONB_NAISSANCE_MANQUANTE"); // D-569
   const r = await rpc("rec_arrivee_confirmer", { p_onboarding: f.onboardingId, p_sejour: sejour === true });
   return r.ok ? { statut: "ok" } : echec(r.code);
 }

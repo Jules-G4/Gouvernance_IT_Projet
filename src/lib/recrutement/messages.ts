@@ -137,6 +137,7 @@ export const MSG: Record<string, string> = {
   REC_NON_INTEGRE: "Cette candidature n'est pas « Intégré » : aucun collaborateur ne peut être créé.",
   REC_EMAIL_PRIS: "Cet e-mail est déjà utilisé par un collaborateur. Saisis une autre adresse.",
   // Dossier d'arrivée (RG-REC-109 à 115, D-265)
+  ONB_NAISSANCE_MANQUANTE: "Renseigne ta date de naissance et enregistre-la avant de confirmer tes informations.",
   ONB_INTROUVABLE: "Cette page n'existe pas ou n'est pas pour toi.",
   ONB_TRANSMIS: "Ton dossier est déjà transmis : il ne se modifie plus. Si une correction est nécessaire, le service RH peut le rouvrir.",
   ONB_NON_TRANSMIS: "Le dossier n'a pas encore été transmis par la personne : la DPAE ne peut être enregistrée qu'après la transmission.",

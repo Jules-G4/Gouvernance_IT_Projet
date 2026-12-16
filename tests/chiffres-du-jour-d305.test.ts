@@ -22,8 +22,10 @@ describe("D-305 droits", () => {
     expect(svc).toContain('.in("offre_id", ids)');
     expect(svc).toContain("interlocuteurs.cs.");
   });
-  it("D-367 : le lien des entretiens ouvre le jour, pas la semaine", () => {
+  it("D-570 : carte « Entretien programmé » (entretiens à venir) avec lien Calendrier", () => {
     const cmp = readFileSync("src/components/accueil/ChiffresDuJourRh.tsx", "utf8");
-    expect(cmp).toContain("/recrutement/calendrier?vue=jour&date=${c.ctx.dateRef}");
+    expect(cmp).toContain('titre: "Entretien programmé"');
+    expect(cmp).toContain('href: "/recrutement/calendrier"');
+    expect(cmp).toContain('lien: "Calendrier"');
   });
 });

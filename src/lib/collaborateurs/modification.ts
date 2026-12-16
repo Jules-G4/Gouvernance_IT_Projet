@@ -7,12 +7,12 @@ import { libelleSensible } from "@/lib/recrutement/mots";
 
 export type ChampModifiable =
   | "nom" | "prenom" | "date_naissance" | "date_embauche" | "date_fin_contrat" | "type_contrat" | "code_service" | "intitule_poste"
-  | "categorie" | "taux_temps_travail" | "niveau_formation" | "competences_cles" | "id_manager" | "adresse" | "code_postal" | "ville" | "telephone";
+  | "categorie" | "taux_temps_travail" | "niveau_formation" | "competences_cles" | "id_manager" | "id_rh_referent" | "adresse" | "code_postal" | "ville" | "telephone";
 
 /** RG-FIC-01 : le RH_ADMIN en vue RH modifie tous ces champs (hors e-mail, salaire, soldes, profil d'accès, identifiant). D-171 : l'e-mail n'est modifiable par personne. */
 export const CHAMPS_RH: readonly ChampModifiable[] = [
   "nom", "prenom", "date_naissance", "date_embauche", "date_fin_contrat", "type_contrat", "code_service", "intitule_poste",
-  "categorie", "taux_temps_travail", "niveau_formation", "competences_cles", "id_manager", "adresse", "code_postal", "ville", "telephone",
+  "categorie", "taux_temps_travail", "niveau_formation", "competences_cles", "id_manager", "id_rh_referent", "adresse", "code_postal", "ville", "telephone",
 ];
 /** RG-FIC-02 : chacun corrige, sur SA fiche, ses coordonnées (adresse, code postal, ville, téléphone), son niveau de formation et ses compétences. */
 export const CHAMPS_SOI: readonly ChampModifiable[] = ["adresse", "code_postal", "ville", "telephone", "niveau_formation", "competences_cles"];
@@ -118,6 +118,11 @@ export function controlerModification(brut: unknown, autorises: readonly ChampMo
         else valeurs[k] = liste.length ? liste.join("|") : null;
         break;
       }
+      case "id_rh_referent": // D-580 : RH référent (vide = aucun) ; la base contrôle qu'il est RH_ADMIN actif
+        if (t === "") valeurs[k] = null;
+        else if (!/^[1-9]\d{0,8}$/.test(t)) erreurs[k] = "Identifiant de RH référent invalide.";
+        else valeurs[k] = Number(t);
+        break;
       case "id_manager":
         if (t === "") valeurs[k] = null;
         else if (!/^[1-9]\d{0,8}$/.test(t)) erreurs[k] = "Identifiant de manager invalide.";
@@ -139,6 +144,7 @@ export const MESSAGES_MODIFICATION: Record<string, string> = {
   FIC_RIEN: "Aucune modification à enregistrer.",
   FIC_CHAMP_INTERDIT: "Tu ne peux pas modifier ce champ.",
   FIC_MANAGER: "Ce manager n'existe pas ou n'est pas actif.",
+  FIC_REFERENT: "Le RH référent doit être une personne RH active, autre que cette personne.",
   FIC_MANAGER_BOUCLE: "Ce manager dépend déjà de cette personne : choisis un autre manager.",
   FIC_VALEUR: "Une valeur n'est pas acceptée. Vérifie les champs.",
   FIC_DATES: "La fin de contrat ne peut pas précéder l'embauche.",
