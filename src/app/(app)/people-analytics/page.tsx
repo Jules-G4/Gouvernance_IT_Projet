@@ -78,7 +78,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
           { href: lien("rapports"), libelle: "Rapports", actif: o === "rapports" },
         ]}
       />
-      <p className="legende" data-question-onglet={o}>{QUESTION[o]}</p>
+      <p id="pa-question" className="legende" data-question-onglet={o}>{QUESTION[o]}</p>
       {o === "general" && <SyntheseDashboard ctx={g.ctx} q={q} />}
       {o === "gestion" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><EvolutionEffectifs /><VigilanceRetention /><AideALaLecture integre /></>}
       {o === "talent" && <StatistiquesRecrutement searchParams={Promise.resolve(filtreRecrutement)} />}

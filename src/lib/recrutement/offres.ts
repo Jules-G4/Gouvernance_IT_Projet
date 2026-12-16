@@ -347,6 +347,24 @@ export async function ajouterPosteReference(ctx: CtxRec, brut: unknown): Promise
   return { statut: "ok", intitule: deja ?? intitule, postes: await postesDeReference(ctx) };
 }
 
+/**
+ * Supprime un poste de référence AJOUTÉ à la main (RH, vue RH). Aucune perte de données : les offres gardent leur texte « poste_reference » (pas de clé étrangère).
+ * Un intitulé issu des collaborateurs ou des offres reste proposé tant que ces données existent : on le dit (`encoreProposee`).
+ */
+export async function supprimerPosteReference(ctx: CtxRec, brut: unknown): Promise<{ statut: "ok"; postes: string[]; encoreProposee: boolean } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
+  const intitule = typeof brut === "string" ? brut.replace(/\s+/g, " ").trim() : "";
+  if (intitule.length < 2 || intitule.length > 120) return echec("REC_VALIDATION", { champs: { posteReference: "Choisis un poste de référence de la liste." } });
+  const l = await admin().from("postes_reference").select("id, intitule").limit(2000);
+  if (l.error) return echec("REC_ERREUR");
+  const lignes = (l.data ?? []).filter((x) => typeof x.intitule === "string" && clePoste(x.intitule) === clePoste(intitule));
+  if (lignes.length === 0) return echec("REC_VALIDATION", { champs: { posteReference: "Ce poste vient des collaborateurs ou des offres existantes : il ne peut pas être supprimé ici." } });
+  const d = await admin().from("postes_reference").delete().in("id", lignes.map((x) => x.id));
+  if (d.error) return echec("REC_ERREUR");
+  const postes = await postesDeReference(ctx);
+  return { statut: "ok", postes, encoreProposee: postes.some((p) => clePoste(p) === clePoste(intitule)) };
+}
+
 export interface PreRemplissage {
   intitule: string; codeService: string | null; niveau: string | null; typeContrat: string | null; competences: string[];
   description: string | null; profil: string | null; idManager: number | null;

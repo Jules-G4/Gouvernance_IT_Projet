@@ -12,13 +12,13 @@ const renderToString = (e: ReactElement) => rendre(e).replaceAll("<!-- -->", "")
 const D = { prenom: " Karim ", nom: "BENALI", poste: "Chargé(e)  de paie", entretien: null, delaiReponse: null };
 
 describe("RG-REC-120 : modèles par étape", () => {
-  it("point 2 : un jeu de modèles par colonne active ; rien pour Refusé (modèles de refus) ni Intégré", () => {
+  it("point 2 : un jeu de modèles par colonne active ; refus envoyables (D-551) pour Refusé, rien pour Intégré", () => {
     const ids = (c: string) => modelesEtape(c, D).map((m) => m.id);
     expect(ids("Nouveau")).toEqual(["accuse"]);
     expect(ids("Présélectionné")).toEqual(["proposition", "accuse"]);
     expect(ids("Entretien planifié")).toEqual(["confirmation", "proposition"]);
     expect(ids("Offre envoyée")).toEqual(["offre", "relance"]);
-    expect(ids("Refusé")).toEqual([]);
+    expect(ids("Refusé")).toEqual(["refus_direct", "refus_apres_entretien"]); // D-551
     expect(ids("Intégré")).toEqual([]);
   });
   it("prénom, nom et poste nettoyés et insérés, objet renseigné, signature à compléter", () => {
@@ -65,7 +65,7 @@ describe("RG-REC-120 : affichage et droits", () => {
     expect(h).not.toContain("Ouvrir dans ma messagerie");
   });
   it("rien pour une colonne sans modèle ; réservé au RH sur une fiche modifiable (PanneauCandidat)", () => {
-    expect(renderToString(<ModelesMessages fiche={{ ...fiche, colonne: "Refusé" } as FicheVue} poste="P" />)).toBe("");
+    expect(renderToString(<ModelesMessages fiche={{ ...fiche, colonne: "Intégré" } as FicheVue} poste="P" />)).toBe("");
     expect(readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8")).toMatch(/\{rh && modifiable && poste && \([\s\S]*<ModelesMessages fiche=\{fiche\} poste=\{poste\} onEnvoye=\{recharger\} \/>/);
   });
 });
