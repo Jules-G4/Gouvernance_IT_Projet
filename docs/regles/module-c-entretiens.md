@@ -1473,3 +1473,93 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 - **Étant donné** 1002 ou 1004, **quand** il appelle `/entretiens/succession/pdf`, **alors** il reçoit un refus.
 **Simplification assumée** : aucune.
 
+
+
+---
+
+## Module « Dispositifs et pistes » (instruction rh-metier du 16/12/2026, D-497 proposée) — **statut Proposée, rien n'est codé**
+
+> Origine : Éloïse SCHMIT, 16/12/2026 : « créer un module avec les possibilités d'outils selon l'entretien pro… ça fait tas de le faire apparaître en dessous directement : chaque interface doit être claire, fluide, épurée ». Contenu retenu : **fiches de dispositifs**, **pistes selon l'entretien**, **suivi des pistes** (À lancer / En cours / Fait). **Synthèse RH par service : plus tard, hors lot** (gardée en tête). Nouveau module = changement de périmètre (CLAUDE.md §7, déclencheur 3) : **aucune règle n'est Validée, aucun écran ni donnée n'est créé avant accord**.
+> Ce qui **existe déjà et ne change pas** : RG-ENT-55 (13 dispositifs, pistes par règles explicites, « Pourquoi cette piste ? »), RG-ENT-56 (retenir une piste, suivi par la personne évaluée), RG-ENT-68 (écart de compétences), RG-ENT-57 (catalogue modifiable par la RH, Proposée, non codé). Le module **réorganise et complète** ; il ne crée **aucun nouveau calcul de piste** et **aucun budget ni plan de formation** (S-ENT, module A hors périmètre).
+> **Repère légal (vérifié en ligne le 16/12/2026)** : l'état des lieux récapitulatif du parcours est désormais **tous les 8 ans** (art. L6315-1 II, rédaction issue de la loi n° 2025-989 du 24/10/2025, en vigueur depuis le 31/12/2025) ; les pages qui parlent de **6 ans** sont antérieures à la réforme. La **périodicité de l'entretien lui-même (4 ans retenus par RG-ENT-11)** n'a pas pu être relue dans le texte consolidé : **à confirmer sur Légifrance avant le jury**. Le texte prévoit aussi que l'entretien comporte des **informations sur la VAE, l'activation du CPF, ses abondements et le CEP** : les fiches du catalogue remplissent exactement ce rôle d'information (formulation à relire sur Légifrance). Le module **n'ajoute aucune obligation** à l'employeur et ne prouve pas la conformité légale (hors périmètre).
+
+### RG-ENT-76 — Fiches de dispositifs (catalogue lisible)
+**Statut** : Proposée
+**Validation** : non validée (Q-DISP-01)
+**Source** : RG-ENT-55 ; art. L6315-1 (information sur VAE, CPF, CEP, à confirmer) ; S-ENT.
+**Règle** : chaque dispositif du catalogue a **une fiche** : nom, **À quoi ça sert** (une phrase), **Pour qui**, **Conditions** (3 lignes au plus), **Comment faire** (démarche en 2 à 4 étapes), **lien officiel** (https, domaines de l'État ou de l'organisme officiel seulement, ou lien interne « Offres ouvertes ») et **date de dernière vérification**. Un dispositif sans lien officiel (tutorat, formation interne, mission, immersion, mobilité à l'étranger) est marqué « Dispositif interne : conditions à définir avec la RH ». Le catalogue est **une information générale, sans donnée personnelle** : lisible par tout compte connecté (RH_ADMIN, MANAGER, COLLABORATEUR), quelle que soit la vue. Lot 1 : catalogue **en dur** (13 fiches enrichies) ; l'édition par la RH reste RG-ENT-57.
+**Rôles concernés** : tous (lecture).
+**Cas limites** :
+- Lien hors liste des domaines autorisés ou non https → refusé à la mise en code (test), jamais affiché.
+- Dispositif sans date de vérification → non affiché (test de complétude du catalogue).
+**Critères d'acceptation** :
+- **Étant donné** le catalogue, **quand** 1004 (COLLABORATEUR) ouvre « Dispositifs », **alors** il voit **13 fiches**, chacune avec usage, public, conditions, démarche et date de vérification.
+- **Étant donné** la fiche « Mobilité à l'étranger », **quand** 1091 la lit, **alors** elle affiche « Dispositif interne » et aucun lien externe.
+- **Étant donné** 1015 (freelance), **quand** il ouvre le catalogue, **alors** il le lit (information générale) mais n'a aucune piste personnelle (RG-ENT-77).
+**Simplification assumée** : informations générales non juridiquement contraignantes ; aucune donnée de budget, de droits CPF individuels ni d'organisme de formation.
+
+### RG-ENT-77 — « Mes pistes » : les pistes issues de MES entretiens, regroupées
+**Statut** : Proposée
+**Validation** : non validée (Q-DISP-02)
+**Source** : RG-ENT-55, 56, 68 (inchangées) ; demande d'Éloïse SCHMIT du 16/12/2026.
+**Règle** : la personne évaluée voit, **en un seul endroit**, (a) les **pistes retenues** dans ses entretiens avec leur suivi (RG-ENT-78), (b) les **pistes proposées** pour son **souhait structuré le plus récent** (entretien Soumis ou Signé, tous types de campagne), **recalculées par le serveur avec les mêmes règles** (RG-ENT-55 et RG-ENT-68) et leur « Pourquoi cette piste ? ». Aucun nouveau critère : **ni ancienneté, ni type de contrat, ni salaire, ni évaluation, ni potentiel** n'entrent dans le calcul. Sans souhait enregistré : message « Dis ce que tu souhaites lors de ton prochain entretien, des pistes apparaîtront ici ». Stagiaires et freelances n'ont pas de campagne (S-ENT-02) donc pas de pistes. Sous les souhaits de l'entretien, l'affichage des pistes est **remplacé par un seul lien « Voir mes pistes »** (amende RG-ENT-55 et D-459 : **à valider explicitement**, Q-DISP-06).
+**Rôles concernés** : COLLABORATEUR (ses pistes, vue Collaborateur seulement, comme « Mes entretiens », RG-ENT-28) ; MANAGER évaluateur : lecture, **dans l'entretien de la personne seulement** (RG-ENT-56) ; RH_ADMIN : lecture, sans l'écart de compétences (RG-ENT-68).
+**Cas limites** :
+- Plusieurs entretiens avec souhaits : seul le **plus récent** donne les pistes proposées ; toutes les pistes retenues restent visibles (au plus 8 par entretien, RG-ENT-56).
+- Souhait « Je ne m'exprime pas » ou vide : aucune piste proposée (RG-ENT-55).
+- Personne en vue Manager ou RH : « Mes pistes » absent (comme « Mes entretiens »).
+**Critères d'acceptation** :
+- **Étant donné** 1004 dont le dernier souhait est « Mobilité géographique » avec « partir à l'étranger », **quand** il ouvre « Mes pistes » en vue Collaborateur, **alors** « Mobilité à l'étranger » et « Formation en langues » sont proposées avec leur « pourquoi ».
+- **Étant donné** 1042 (évaluateur 1046), **quand** 1043 (manager hors de sa ligne) appelle directement ses pistes, **alors** il est refusé et le refus est tracé.
+- **Étant donné** 1004 sans souhait enregistré, **quand** il ouvre « Mes pistes », **alors** il lit le message d'invitation et aucune piste.
+**Simplification assumée** : pas de questionnaire propre au module ; les pistes viennent des souhaits de l'entretien.
+
+### RG-ENT-78 — Suivi des pistes, même après la signature
+**Statut** : Proposée
+**Validation** : non validée (Q-DISP-03, Q-DISP-04)
+**Source** : RG-ENT-56 ; S-ENT-05 (entretien signé non modifiable).
+**Règle** : le suivi d'une piste retenue (**À lancer → En cours → Fait**, dans les deux sens) est tenu par **la personne évaluée seule** et **reste modifiable après la signature** : c'est un suivi d'avancement, pas le contenu signé. Le **PDF signé** garde l'état figé **à la date de signature** ; « Mes pistes » affiche l'état courant avec la date de dernière mise à jour. Le suivi n'est ni une note, ni une obligation, ni un critère d'évaluation. Pas de statut « Abandonnée » (trois statuts, comme demandé) : une piste retenue ne se **retire** que **tant que « Vu et pris connaissance » n'est pas fait** (RG-ENT-56). Personne qui **quitte l'entreprise** (contrat échu, inactivation) : suivi **figé** et conservé **avec l'entretien**, lisible par la RH seulement.
+**Rôles concernés** : COLLABORATEUR (écriture, vue Collaborateur) ; MANAGER évaluateur et RH_ADMIN (lecture).
+**Cas limites** :
+- Le manager ou la RH tente de changer le suivi (appel direct) : refusé et tracé.
+- Entretien annulé : ses pistes ne sont plus affichées dans « Mes pistes » (l'entretien n'existe plus pour la personne).
+- Piste passée à « Fait » puis rouverte : autorisé, aucun historique de suivi conservé (simplification).
+**Critères d'acceptation** :
+- **Étant donné** 1004 avec la piste « CPF » retenue dans un annuel signé, **quand** il la passe de « À lancer » à « En cours » le 04/01/2027, **alors** « Mes pistes » affiche « En cours » et la date, **et** le PDF signé de l'annuel n'est pas modifié.
+- **Étant donné** 1002 (évaluateur de 1004), **quand** il appelle directement le changement de suivi, **alors** il est refusé, rien n'est modifié, le refus est tracé.
+**Simplification assumée** : aucun historique des changements de suivi ; pas de rappel automatique par courriel (S-ENT-07).
+
+### RG-ENT-79 — Liens, mise à jour et responsabilité du contenu
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : RG-ENT-55 (« liens d'information officiels à revérifier avant le rendu »).
+**Règle** : chaque fiche porte sa **date de vérification** ; avant le rendu (gel du 10/01/2027), l'équipe **ouvre chaque lien officiel** et inscrit la date dans le catalogue ; un lien qui ne répond plus est **retiré de la fiche** (mention « Lien à vérifier avec la RH ») plutôt que laissé mort. L'application **ne vérifie aucun lien automatiquement** et **ne promet aucun droit** : chaque fiche précise « Informations générales : conditions et montants à vérifier auprès de l'organisme ».
+**Rôles concernés** : équipe (mise à jour du catalogue).
+**Critère d'acceptation** : **Étant donné** le catalogue au 10/01/2027, **quand** on le contrôle, **alors** les 8 dispositifs avec lien officiel ont tous une date de vérification postérieure au 16/12/2026.
+**Simplification assumée** : vérification manuelle des liens.
+
+### RG-ENT-80 — Données personnelles des pistes (RGPD)
+**Statut** : Proposée
+**Validation** : non validée (à relire par rgpd-securite)
+**Source** : RGPD art. 5 (minimisation, limitation de conservation) ; RG-ENT-26.
+**Règle** : les pistes retenues et leur suivi sont des **données personnelles liées à l'entretien** (pas des données sensibles) ; ils suivent **la conservation de l'entretien** et sont **supprimés avec lui**. Le texte libre est **exclu** (aucun champ commentaire sur une piste) : aucune donnée de santé, de famille ou d'opinion ne peut y être saisie. **Jamais** de 9-box, de potentiel ni de note dans « Mes pistes ». La **synthèse RH par service** (hors lot) ne pourra être que **statistique, par service d'au moins 5 personnes, sans nom** (comme People Insights, D-108).
+**Rôles concernés** : tous.
+**Critère d'acceptation** : **Étant donné** 1004, **quand** on inspecte la réponse du serveur de « Mes pistes », **alors** elle ne contient ni potentiel, ni note, ni donnée d'une autre personne.
+**Simplification assumée** : durée de conservation alignée sur l'entretien (pas de règle propre).
+
+### Questions fermées à trancher (recommandation en premier)
+- **Q-DISP-01 — Catalogue** : **A.** en dur, 13 fiches enrichies, lot 1 (recommandé : tenable avant le gel, contenu maîtrisé) ; B. éditable par la RH dès maintenant (RG-ENT-57 : nouvel écran, validations, plus de tests).
+- **Q-DISP-02 — Source des pistes hors entretien** : **A.** souhait structuré le plus récent de la personne, mêmes règles qu'aujourd'hui (recommandé : aucune nouvelle saisie ni nouvelle règle) ; B. questionnaire propre au module (nouvel écran, nouvelle donnée) ; C. catalogue seul, sans pistes personnalisées.
+- **Q-DISP-03 — Suivi après la signature** : **A.** modifiable, le PDF signé reste figé à la date de signature (recommandé) ; B. figé à la signature (le suivi n'aurait alors aucun sens).
+- **Q-DISP-04 — Fin de vie d'une piste** : **A.** trois statuts seulement, retrait possible avant « Vu et pris connaissance », suivi figé si la personne part (recommandé) ; B. ajouter « Abandonnée » (un 4e statut que tu n'as pas demandé).
+- **Q-DISP-05 — Vue du manager** : **A.** lecture dans l'entretien de la personne seulement (recommandé : minimisation) ; B. en plus, une vue « Mon équipe » des pistes en cours.
+- **Q-DISP-06 — Emplacement des pistes dans l'entretien** : **A.** un seul lien « Voir mes pistes » sous les souhaits (recommandé, répond à « ça fait tas ») ; B. garder les pistes repliées comme aujourd'hui (D-459) **et** ajouter le module. **L'emplacement du module (onglet ou menu) est tranché par ux-ui avec l'équipe.**
+
+### Décision proposée
+**D-497 (proposée, 16/12/2026)** : créer le module « Dispositifs et pistes » (fiches, Mes pistes, suivi) dans le module C, sans synthèse RH, sans nouveau calcul de piste, sans budget ni plan de formation, **après** validation de Q-DISP-01 à 06. Écart à D-459 (pistes repliées sous les souhaits) : à confirmer par Éloïse SCHMIT.
+
+### Points à transmettre
+- **rgpd-securite** : matrice des droits (catalogue lisible par tous ; « Mes pistes » vue Collaborateur seulement ; refus serveur sur toute URL d'un tiers) ; aucune donnée sensible ni texte libre ; conservation = entretien ; cas de contournement : manager hors ligne, RH en vue Collaborateur, appel direct du suivi par l'évaluateur.
+- **ux-ui** : emplacement (onglet ou menu) ; remplacer le bloc empilé par un lien ; fiche claire (4 blocs courts), « Mes pistes » avec trois colonnes de suivi ; message d'invitation sans souhait ; accessibilité (statut jamais en couleur seule).
+- **qa-e2e** : 3 rôles × catalogue / Mes pistes / suivi après signature ; PDF signé inchangé après un changement de suivi ; liens officiels présents ; RH ou manager en appel direct du suivi refusés.
+- **Impact développement** (hors rh-metier) : la fonction SQL `ent_piste_suivi` ne contrôle pas le statut de l'entretien : le suivi est donc **déjà modifiable après la signature**. Reste à vérifier que le PDF signé affiche bien l'état **figé à la signature** (aujourd'hui il peut relire l'état courant) : si oui, il faudra figer la valeur à la signature.
