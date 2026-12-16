@@ -184,7 +184,12 @@ export const ECRAN = {
   motifAutreVide: "Aucun motif ne correspond.",
   panneauEnvoyee: "C'est envoyé. Tu retrouves ta demande dans « À venir ».",
   panneauSoldeInsuffisant: "Solde insuffisant",
-  panneauAutreMotif: "Autre motif (arrêt maladie, famille, demi-journée…)",
+  panneauAutreMotif: "Autre motif",
+  panneauAutreMotifAide: "Arrêt maladie, famille, demi-journée…", // RG-GTA-199 : sous-titre de la carte « Autre motif »
+  panneauTitre: "Demande d'absence", // RG-GTA-199
+  panneauMotif: "Motif",
+  panneauDuree: "Durée",
+  panneauDuDebutAuFin: (debut: string, fin: string) => `Du ${debut} au ${fin}`,
   panneauFormulaireComplet: "Arrêt maladie ou autre cas : formulaire complet",
   panneauCommentaire: "Commentaire (facultatif)",
   panneauFermer: "Fermer",

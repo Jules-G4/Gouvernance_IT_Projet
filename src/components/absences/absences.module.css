@@ -263,3 +263,34 @@
 .storyNouvelle:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .storyPlus { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); }
 @media (max-width: 639px) { .enteteGta { padding: var(--jules-esp-5); } .storyItem { flex-basis: 80%; } .calGta .grilleMois .jour { min-height: 56px; font-size: 1rem; } }
+
+/* ===== RG-GTA-199 : maquette « Demande d'absence – 3 états » (16/12/2026), valeurs reprises à la lettre (couleurs et cotes du PDF) ===== */
+.feuille { box-sizing: border-box; padding: 20px 16px; background: var(--jules-feuille-blanc); border: 1px solid var(--jules-feuille-bord); border-radius: 22px; box-shadow: 0 1px 4px var(--jules-feuille-ombre); color: var(--jules-feuille-encre); font-family: inherit; }
+.feuilleContenu { display: flex; flex-direction: column; gap: 18px; }
+.feuillePoignee { width: 44px; height: 5px; border-radius: 3px; background: var(--jules-feuille-trait); align-self: center; }
+.feuilleTitre { margin: 0; font-family: var(--jules-font-titre), sans-serif; font-size: 24px; line-height: 1.2; }
+.panneauDate { margin: 2px 0 0; font-size: 15px; color: var(--jules-feuille-texte-2); }
+.feuilleFermer { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--jules-feuille-fond-doux); color: var(--jules-feuille-encre); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.feuilleFermer:focus-visible { outline: 2px solid var(--jules-feuille-indigo); outline-offset: 2px; }
+.panneauCartes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.carteMotif { border-radius: 16px; background: var(--jules-feuille-blanc); box-shadow: inset 0 0 0 1px var(--jules-feuille-trait); display: flex; flex-direction: column; }
+.carteMotifChoisie { background: var(--jules-feuille-indigo-fond); box-shadow: inset 0 0 0 2px var(--jules-feuille-indigo); }
+.carteMotifBouton { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 0; border-radius: inherit; background: transparent; text-align: left; font: 700 16px inherit; font-family: inherit; color: var(--jules-feuille-encre); cursor: pointer; }
+.carteMotifBouton:focus-visible { outline: 2px solid var(--jules-feuille-indigo); outline-offset: 2px; }
+.carteMotifBouton:disabled { cursor: default; opacity: 0.7; }
+.carteMotifLibelle { display: flex; flex-direction: column; min-width: 0; }
+.carteMotifAide { font-weight: 400; font-size: 14px; color: var(--jules-feuille-texte-2); }
+.carteMotifCoche { margin-left: auto; flex: none; }
+.carteMotifCorps { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 14px; }
+.carteMotifCorps label { font-size: 14px; font-weight: 700; color: var(--jules-feuille-encre); }
+.carteMotifCorps input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):not([type="date"]), .carteMotifCorps select { height: 48px; border: 1px solid var(--jules-feuille-champ); border-radius: 12px; background: var(--jules-feuille-blanc); padding: 0 16px; font: 400 15px inherit; font-family: inherit; color: var(--jules-feuille-encre); }
+.carteMotifCorps textarea { height: 72px; box-sizing: border-box; border: 1px solid var(--jules-feuille-champ); border-radius: 12px; background: var(--jules-feuille-blanc); padding: 12px 16px; font: 400 15px inherit; font-family: inherit; color: var(--jules-feuille-encre); resize: vertical; }
+.carteMotifCorps ::placeholder { color: var(--jules-feuille-aide); opacity: 1; }
+.boutonEnvoi button { width: 100%; min-height: 50px; border: 0; border-radius: 12px; font: 700 16px inherit; font-family: inherit; background: var(--jules-feuille-indigo); color: var(--jules-feuille-blanc); cursor: pointer; }
+.boutonEnvoi button:disabled { opacity: 0.6; cursor: default; }
+.pastilleMotif { width: 56px; height: 56px; flex: none; box-sizing: border-box; border: 2px solid var(--jules-feuille-pastille-bord); border-radius: 50%; background: var(--jules-feuille-pastille-fond); color: var(--jules-feuille-pastille-texte); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+.pastilleAutre { font-size: 22px; }
+.pastilleGrisee { background: var(--jules-feuille-fond-doux); border-color: var(--jules-feuille-trait); color: var(--jules-feuille-texte-2); }
+.titreSoldeInsuffisant { margin: 0; font-size: 16px; font-weight: 700; border-left: 5px solid var(--jules-feuille-indigo); border-radius: 3px; padding-left: 10px; }
+.pastillesBloquees { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; }
+.pastilleBloquee { width: 88px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--jules-feuille-texte-2); font: 600 13px inherit; font-family: inherit; }
