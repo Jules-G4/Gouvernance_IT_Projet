@@ -13,6 +13,21 @@
   --jules-terracotta-survol: #9C3B20; /* survol du bouton primaire (blanc dessus : 6,9:1) */
   --jules-terracotta-fonce: #7A2A14;  /* pressé ; texte sur poudre */
   --jules-poudre: #F6DDD3;
+  /* RG-GTA-199 : couleurs de la maquette « Demande d'absence – 3 états » (16/12/2026), reprises à la lettre */
+  --jules-feuille-bord: #E5DED0;
+  --jules-feuille-encre: #2A2622;
+  --jules-feuille-trait: #C9C0B0;
+  --jules-feuille-texte-2: #625C52;
+  --jules-feuille-fond-doux: #F1ECE2;
+  --jules-feuille-indigo: #3F4B8C;
+  --jules-feuille-indigo-fond: #E4E8F5;
+  --jules-feuille-champ: #8A8072;
+  --jules-feuille-aide: #756E64;
+  --jules-feuille-pastille-bord: #B5452A;
+  --jules-feuille-pastille-fond: #F5DDD3;
+  --jules-feuille-pastille-texte: #7A2A12;
+  --jules-feuille-blanc: #FFFFFF;
+  --jules-feuille-ombre: rgba(42, 38, 34, 0.08);
   --jules-brun: #2A2622;              /* encre chaude (D-094) */
   --jules-papier: #FAF7F0;            /* crème (D-094) */
   --jules-blanc: #FFFFFF;
