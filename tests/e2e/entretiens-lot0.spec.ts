@@ -12,7 +12,7 @@ const MESSAGE_INCONNU = "Cet onglet n'existe pas dans ta vue actuelle.";
 
 const ONGLETS: Record<"rh" | "manager" | "collaborateur", string[]> = {
   rh: ["Campagnes", "Talents"],
-  manager: ["À réaliser", "Mon équipe", "Talents"],
+  manager: ["Mon équipe", "Talents"], // D-439 : « À réaliser » fusionné dans « Mon équipe »
   collaborateur: [],
 };
 
@@ -40,7 +40,7 @@ for (const compte of ["rh", "manager"] as const) {
     test("onglet inconnu : message clair, pas de page vide (C-08)", async ({ page }) => {
       await seConnecter(page, compte as Compte);
       await page.goto("/entretiens?onglet=nimporte");
-      await expect(page.getByText(MESSAGE_INCONNU)).toBeVisible();
+      await expect(page.getByText(MESSAGE_INCONNU).first()).toBeVisible();
     });
   });
 }
@@ -49,13 +49,13 @@ test.describe("collaborateur : seulement « Mes entretiens » ; ni Talents ni su
   test("Talents par URL : onglet indisponible, aucune grille", async ({ page }) => {
     await seConnecter(page, "collaborateur");
     await page.goto("/entretiens?onglet=talents");
-    await expect(page.getByText(MESSAGE_INCONNU)).toBeVisible();
+    await expect(page.getByText(MESSAGE_INCONNU).first()).toBeVisible();
     await expect(page.getByRole("table", { name: /9-box/ })).toHaveCount(0);
   });
   test("Campagnes par URL : onglet indisponible", async ({ page }) => {
     await seConnecter(page, "collaborateur");
     await page.goto("/entretiens?onglet=campagnes");
-    await expect(page.getByText(MESSAGE_INCONNU)).toBeVisible();
+    await expect(page.getByText(MESSAGE_INCONNU).first()).toBeVisible();
   });
 });
 
@@ -67,9 +67,9 @@ test.describe("RH : suivi de campagne (RG-ENT-29, 30 ; C-02, C-03)", () => {
     test.skip((await suivi.count()) === 0, "aucune campagne à suivre sur cette cible");
     await suivi.click();
     await expect(page.getByRole("group", { name: "Filtrer par statut" })).toBeVisible();
-    for (const nom of ["Brouillon", "En cours", "Soumis", "Signé", "En retard"]) await expect(page.getByRole("button", { name: new RegExp(`^${nom}`) })).toBeVisible();
+    for (const nom of ["Brouillon", "En cours", "Soumis", "Signé", "En retard"]) await expect(page.getByRole("button", { name: new RegExp(`${nom}$`) })).toBeVisible();
     await expect(page.getByRole("columnheader", { name: /Prochaine étape/ }).or(page.getByText("Prochaine étape").first())).toBeVisible();
-    const carte = page.getByRole("button", { name: /^Signé/ });
+    const carte = page.getByRole("button", { name: /Signé$/ });
     await carte.click();
     await expect(carte).toHaveAttribute("aria-pressed", "true");
     await carte.click();
@@ -86,7 +86,7 @@ test.describe("Talents : cases cliquables et non positionnés repliés (RG-ENT-3
       const voir = page.getByRole("button", { name: /^Voir la case/ }).first();
       await voir.click();
       await expect(page.getByRole("heading", { name: /^Personnes de la case/ })).toBeVisible();
-      const replie = page.locator("details", { has: page.getByText("Non positionnés", { exact: true }) });
+      const replie = page.locator("details", { has: page.getByText("Non positionnés", { exact: true }) }).first();
       await expect(replie).not.toHaveAttribute("open", "");
     });
   }
