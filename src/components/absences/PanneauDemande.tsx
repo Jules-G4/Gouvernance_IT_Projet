@@ -10,7 +10,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ChampMotif from "./ChampMotif";
-import { Banniere, Bouton, Carte, Champ, ChampFichier, Choix, GroupeChoix, Selecteur, ZoneTexte } from "@/components/ui/base";
+import { Banniere, Bouton, Champ, ChampFichier, Choix, GroupeChoix, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { calculerDuree, type DateIso } from "@/lib/absences/calendrier";
 import { ECRAN, jourEnToutesLettres } from "@/lib/absences/ecrans";
 import { LIBELLES_TYPES } from "@/lib/absences/messages";
@@ -95,14 +95,19 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
 
   return (
     <aside className={s.panneau} aria-labelledby="titre-panneau">
-      <Carte as="div">
-        <div className={s.pileSerree}>
+      <div className={s.feuille}>
+        <div className={s.feuilleContenu}>
+          <div aria-hidden="true" className={s.feuillePoignee} />
           <div className={s.panneauEntete}>
-            <div>
-              <h3 id="titre-panneau">{ECRAN.panneauTitre}</h3>
-              {sousTitre && <p className={`texte-2 ${s.panneauDate}`}>{sousTitre}</p>}
+            <div style={{ flex: 1 }}>
+              <h3 id="titre-panneau" className={s.feuilleTitre}>{ECRAN.panneauTitre}</h3>
+              {sousTitre && <p className={s.panneauDate}>{sousTitre}</p>}
             </div>
-            {onFermer && <Bouton type="button" variante="discret" compact icone="croix" onClick={onFermer} aria-label={ECRAN.panneauFermer}>{ECRAN.panneauFermer}</Bouton>}
+            {onFermer && (
+              <button type="button" className={s.feuilleFermer} onClick={onFermer} aria-label={ECRAN.panneauFermer}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            )}
           </div>
           {!choisi ? <p className="texte-2">{ECRAN.panneauChoisirJour}</p> : jours === 0 && !passe ? <p className="texte-2">{ECRAN.aucunJourBulle}</p> : (
             <>
@@ -112,12 +117,12 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
                     <button type="button" className={s.carteMotifBouton} aria-pressed={rapide === t} aria-expanded={rapide === t} disabled={enCours !== null} onClick={() => choisirRapide(t)}>
                       <span aria-hidden="true" className={s.pastilleMotif}>{pastille(t)}</span>
                       <span className={s.carteMotifLibelle}>{LIBELLES_TYPES[t]}</span>
-                      {rapide === t && <span aria-hidden="true" className={s.carteMotifCoche}>✓</span>}
+                      {rapide === t && <svg aria-hidden="true" className={s.carteMotifCoche} width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3F4B8C" /><path d="M7 12.5l3.5 3.5 6.5-7" fill="none" stroke="#fff" strokeWidth="2.5" /></svg>}
                     </button>
                     {rapide === t && (
                       <div className={s.carteMotifCorps}>
                         {zoneCommentaire}
-                        <Bouton type="button" pleineLargeur disabled={enCours !== null} enCours={enCours === t} onClick={() => void envoyer(t, { debutApresMidi: false, finAMidi: false, commentaire })}>{ECRAN.panneauEnvoyerMotif}</Bouton>
+                        <div className={s.boutonEnvoi}><Bouton type="button" pleineLargeur disabled={enCours !== null} enCours={enCours === t} onClick={() => void envoyer(t, { debutApresMidi: false, finAMidi: false, commentaire })}>{ECRAN.panneauEnvoyerMotif}</Bouton></div>
                       </div>
                     )}
                   </li>
@@ -127,7 +132,7 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
                   <button type="button" className={s.carteMotifBouton} aria-pressed={ouvert} aria-expanded={ouvert} aria-controls="panneau-autre-motif" onClick={basculerAutre}>
                     <span aria-hidden="true" className={`${s.pastilleMotif} ${s.pastilleAutre}`}>…</span>
                     <span className={s.carteMotifLibelle}>{ECRAN.panneauAutreMotif}<span className={s.carteMotifAide}>{ECRAN.panneauAutreMotifAide}</span></span>
-                    {ouvert && <span aria-hidden="true" className={s.carteMotifCoche}>✓</span>}
+                    {ouvert && <svg aria-hidden="true" className={s.carteMotifCoche} width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3F4B8C" /><path d="M7 12.5l3.5 3.5 6.5-7" fill="none" stroke="#fff" strokeWidth="2.5" /></svg>}
                   </button>
                   {ouvert && (
                     <div className={s.carteMotifCorps} id="panneau-autre-motif">
@@ -162,7 +167,7 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
                         </>
                       )}
                       {autre !== null && circuitRh(autre) ? <p className="texte-2">{ECRAN.maladieSansCommentaire}</p> : zoneCommentaire}
-                      <Bouton type="button" pleineLargeur disabled={autre === null || enCours !== null} enCours={autre !== null && enCours === autre} onClick={() => autre && void envoyer(autre, { debutApresMidi, finAMidi, commentaire, arret: maladie ? { prolongation, dateEffet, sortie, fichier } : undefined })}>{maladie ? ECRAN.declarerArret : ECRAN.panneauEnvoyerMotif}</Bouton>
+                      <div className={s.boutonEnvoi}><Bouton type="button" pleineLargeur disabled={autre === null || enCours !== null} enCours={autre !== null && enCours === autre} onClick={() => autre && void envoyer(autre, { debutApresMidi, finAMidi, commentaire, arret: maladie ? { prolongation, dateEffet, sortie, fichier } : undefined })}>{maladie ? ECRAN.declarerArret : ECRAN.panneauEnvoyerMotif}</Bouton></div>
                     </div>
                   )}
                 </li>
@@ -174,9 +179,10 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
                   <ul className={s.pastillesBloquees}>
                     {bloques.map((t) => (
                       <li key={t}>
-                        <span aria-hidden="true" className={`${s.pastilleMotif} ${s.pastilleGrisee}`}>{pastille(t)}</span>
-                        <span>{LIBELLES_TYPES[t]}</span>
-                        <span className="sr-only">{ECRAN.panneauSoldeInsuffisant}</span>
+                        <button type="button" disabled className={s.pastilleBloquee}>
+                          <span aria-hidden="true" className={`${s.pastilleMotif} ${s.pastilleGrisee}`}>{pastille(t)}</span>
+                          {LIBELLES_TYPES[t]}
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -186,7 +192,7 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
           )}
           {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"}><p role="status">{message.texte}</p></Banniere>}
         </div>
-      </Carte>
+      </div>
     </aside>
   );
 }
