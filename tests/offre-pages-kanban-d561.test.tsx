@@ -56,3 +56,23 @@ describe("D-565 : « Intégrer » dès l'entretien, sans « Offre envoyée »", 
     expect(lire("supabase/migrations/20261201000023_motif_plus_tard_competences_cv.sql")).toContain("l'intégration peut se faire depuis n'importe quelle étape active");
   });
 });
+
+import { fusionnerCompetences } from "@/lib/recrutement/onboarding";
+import { messageSmic } from "@/lib/recrutement/smic";
+describe("D-566 à D-568 : création du collaborateur", () => {
+  it("compétences : déclarées + détectées dans le CV, sans doublon", () => {
+    expect(fusionnerCompetences(["Excel", "paie"], ["excel", "Paie", "SIRH"])).toEqual(["Excel", "paie", "SIRH"]);
+    expect(fusionnerCompetences([], [])).toEqual([]);
+  });
+  it("SMIC au 01/06/2026 : 1 867,02 € brut/mois à temps plein ; 100 € refusé, CDI et CDD seulement", () => {
+    expect((messageSmic({ typeContrat: "CDI", arrivee: "2027-01-04", taux: 1, salaireMensuel: 100 }) ?? "").replace(/\s/g, " ")).toContain("1 867,02 €");
+    expect(messageSmic({ typeContrat: "CDI", arrivee: "2027-01-04", taux: 1, salaireMensuel: 1867.02 })).toBeNull();
+    expect(messageSmic({ typeContrat: "Stage", arrivee: "2027-01-04", taux: 1, salaireMensuel: 100 })).toBeNull();
+  });
+  it("l'adresse pro est grisée et jamais saisie ; le message SMIC est sous le champ", () => {
+    const c = lire("src/components/recrutement/CreationCollaborateurClient.tsx");
+    expect(c).toContain('id="f-ro-email"');
+    expect(c).toContain('k === "salaire" ? smic');
+    expect(c).not.toContain("Laisse vide");
+  });
+});

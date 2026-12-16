@@ -15,6 +15,7 @@ import { CODES_SERVICE, NIVEAUX, TYPES_CONTRAT } from "@/lib/recrutement/regles"
 import type { OffreVue, PersonneChoix } from "@/lib/recrutement/offres";
 import { CANAUX, CANAUX_PAR_DEFAUT, normaliserCanaux } from "@/lib/recrutement/canaux-regles";
 import EditeurParcours from "./EditeurParcours";
+import { messageSmic } from "@/lib/recrutement/smic";
 import { changerPeriode, versMensuel, type PeriodeSalaire } from "@/lib/recrutement/periode-salaire";
 import { PARCOURS_DEFAUT, validerParcours } from "@/lib/recrutement/parcours-regles";
 import ChoixCompetences from "./ChoixCompetences";
@@ -298,6 +299,12 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           <Champ id="salaire-min" libelle={`Fourchette de salaire : minimum (brut ${periode}, €)`} aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMin} onChange={(e) => setSalMin(e.target.value)} erreur={erreurs.salaireMin?.trim() || undefined} />
           <Champ id="salaire-max" libelle={`Fourchette de salaire : maximum (brut ${periode}, €)`} aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMax} onChange={(e) => setSalMax(e.target.value)} />
         </div>
+        {/* D-567 : avertissement doux (jamais bloquant) si le minimum est sous le SMIC d'un temps plein en CDI / CDD */}
+        {(() => {
+          const n = Number(versMensuel(salMin, periode).trim().replace(/\s/g, "").replace(",", "."));
+          const m = salMin.trim() && Number.isFinite(n) && n > 0 && (v.typeContrat === "CDI" || v.typeContrat === "CDD") ? messageSmic({ typeContrat: v.typeContrat, arrivee: dateDuJourParis(), taux: 1, salaireMensuel: n }) : null;
+          return m ? <Banniere statut="attention" role="status"><p>{m.replace(" Augmente le salaire ou vérifie le taux de temps de travail.", "")} Tu peux garder ce minimum (c'est une fourchette de cadrage), mais le salaire d'embauche ne pourra pas être inférieur au SMIC.</p></Banniere> : null;
+        })()}
       </section>
       {/* D-491 (RG-REC-161) : parcours d'entretiens, selon le type de contrat */}
       <section className={s.blocFiche} aria-labelledby="h-parcours">
