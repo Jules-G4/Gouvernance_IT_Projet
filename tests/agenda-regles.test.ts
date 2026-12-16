@@ -19,6 +19,7 @@ describe("agenda commun : règles pures", () => {
     expect(lireDate("n'importe quoi", "2026-12-15")).toBe("2026-12-15");
     expect(lireModules("absences,piratage")).toEqual(["absences"]);
     expect(lireModules("rien")).toEqual([...MODULES]);
+    expect(lireModules("recrutement,absences")).toEqual(["absences", "recrutement"]);
   });
   it("RG-CAL-02 : navigation bornée à 2026-2027", () => {
     expect(navigation("mois", "2026-01-10").precedent).toBeNull();

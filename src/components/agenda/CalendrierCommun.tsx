@@ -10,7 +10,7 @@ import { evenementsDuJour, jourLong, LIBELLE_MODULE, libellePeriode, lienAgenda,
 import s from "./agenda.module.css";
 
 const ENTETES = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
-const ICONE_MODULE = { absences: "personne", entretiens: "historique", feries: "calendrier" } as const;
+const ICONE_MODULE = { absences: "personne", entretiens: "historique", recrutement: "personneAjout", feries: "calendrier" } as const;
 const MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const jourCourt = (d: string) => `${Number(d.slice(8, 10))} ${MOIS_COURT[Number(d.slice(5, 7)) - 1]}`;
 

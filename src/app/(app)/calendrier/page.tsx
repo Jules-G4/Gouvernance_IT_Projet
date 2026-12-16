@@ -27,7 +27,7 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
     const { evenements, indisponibles } = await chargerAgenda(g.ctx, modules, du, au, equipe);
     return (
       <>
-        <EnTetePage titre="Calendrier" sousTitre="Absences, entretiens et jours fériés au même endroit. Lecture seule." />
+        <EnTetePage titre="Calendrier" sousTitre="Absences, entretiens, recrutement et jours fériés au même endroit. Lecture seule." />
         <CalendrierCommun vue={vue} date={date} modules={modules} equipe={equipe} peutVoirEquipe={peutVoirEquipe} evenements={evenements} indisponibles={indisponibles} aujourdhui={aujourdhui} />
       </>
     );

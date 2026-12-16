@@ -1,13 +1,13 @@
 /**
  * Agenda commun aux modules (lot 1, D-492) : calculs PURS (périodes, navigation, filtres, regroupement par jour). Aucun accès base ni réseau.
- * L'agenda est un module à part : GTA, entretiens et jours fériés y publient des événements en lecture seule (registre de fournisseurs).
+ * L'agenda est un module à part : GTA, entretiens (module C), recrutement et jours fériés y publient des événements en lecture seule (registre de fournisseurs).
  * Dates : « AAAA-MM-JJ », calcul en UTC (jamais dépendant du fuseau). Bornes de l'application : 2026-2027.
  */
 import { ajouterJours, DATE_MAX, DATE_MIN, estDateIso } from "@/lib/absences/calendrier";
 
-export type ModuleAgenda = "absences" | "entretiens" | "feries";
-export const MODULES: readonly ModuleAgenda[] = ["absences", "entretiens", "feries"];
-export const LIBELLE_MODULE: Record<ModuleAgenda, string> = { absences: "Absences", entretiens: "Entretiens", feries: "Jours fériés" };
+export type ModuleAgenda = "absences" | "entretiens" | "recrutement" | "feries";
+export const MODULES: readonly ModuleAgenda[] = ["absences", "entretiens", "recrutement", "feries"];
+export const LIBELLE_MODULE: Record<ModuleAgenda, string> = { absences: "Absences", entretiens: "Entretiens", recrutement: "Recrutement", feries: "Jours fériés" };
 export type VueAgenda = "semaine" | "mois";
 
 /** Un événement publié par un module : jamais de contenu sensible (le fournisseur applique SES règles de droits). `fin` = dernier jour inclus. */

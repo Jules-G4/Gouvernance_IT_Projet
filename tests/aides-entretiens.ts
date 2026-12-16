@@ -84,9 +84,18 @@ export function clientPglite(db: PGlite) {
   const rpc = async (nom: string, args: Record<string, unknown>) => {
     try {
       const cles = Object.keys(args);
+      const sql = `select public.${nom}(${cles.map((k, i) => `${k} => $${i + 1}`).join(", ")}) as r`;
       const params = cles.map((k) => (args[k] !== null && typeof args[k] === "object" ? JSON.stringify(args[k]) : args[k]));
-      const r = await db.query(`select public.${nom}(${cles.map((k, i) => `${k} => $${i + 1}`).join(", ")}) as r`, params);
-      return { data: (r.rows[0] as { r: unknown }).r, error: null };
+      try {
+        const r = await db.query(sql, params);
+        return { data: (r.rows[0] as { r: unknown }).r, error: null };
+      } catch (e) {
+        // PostgREST accepte un tableau JSON pour un paramètre integer[] ; PGlite veut un littéral {1,2} : nouvel essai seulement pour les tableaux de nombres
+        if (!cles.some((k) => Array.isArray(args[k]))) throw e;
+        const params2 = cles.map((k, i) => (Array.isArray(args[k]) && (args[k] as unknown[]).every((x) => typeof x === "number") ? `{${(args[k] as number[]).join(",")}}` : params[i]));
+        const r = await db.query(sql, params2);
+        return { data: (r.rows[0] as { r: unknown }).r, error: null };
+      }
     } catch (e) { return { data: null, error: e as Error }; }
   };
   return { from, rpc };

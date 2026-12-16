@@ -23,11 +23,12 @@ describe("RG-ENT-73 : calculs", () => {
     expect(v.kpi.nonPlanifies).toBe(1);                      // en cours sans créneau ; l'entretien avec créneau est exclu
     expect(v.campagnes[0]).toMatchObject({ pourcent: 50, joursRestants: 11, urgence: "proche" });
     expect(v.services[0].service).toBe("RH");                // le moins avancé d'abord
-    expect(v.managers[0]).toMatchObject({ id: 10, restants: 2 });
+    expect(v.managers[0]).toMatchObject({ id: 10, restants: 2, enRetard: 0 });  // clôture non dépassée : pas encore relançable (D-496)
   });
   it("campagne clôturée avec retardataires : suivie et « en retard » ; entretiens annulés ignorés", () => {
     const v = calculerPilotage([{ ...c1, dateCloture: "2026-12-10" }], [e({ statut: "en_cours" }), e({ evalueId: 2, statut: "annule" })], "2026-12-15", () => "M");
     expect(v.campagnes[0]).toMatchObject({ total: 1, retardataires: 1, joursRestants: -5, urgence: "retard" });
+    expect(v.managers[0]).toMatchObject({ id: 10, restants: 1, enRetard: 1 });                        // relançable (D-496)
   });
 });
 

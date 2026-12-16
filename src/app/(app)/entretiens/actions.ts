@@ -5,7 +5,7 @@
  */
 import { proposerCreneaux, choisirCreneau, refuserCreneaux, occupationsAgenda } from "@/lib/entretiens/creneaux-service";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
-import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
+import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, relancerUnEvaluateur, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
 import { ajouterCompetence, enregistrerEntretien, ficheEntretien, retenirPiste, suivrePiste, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien, type Mode } from "@/lib/entretiens/entretien";
 import { basculerModele, dupliquerModele, enregistrerModele, listeModeles, ouvrirModele, type SaisieModele } from "@/lib/entretiens/formulaires";
 import { deciderAvancement, majAvancement, majObjectif } from "@/lib/entretiens/objectifs";
@@ -22,6 +22,7 @@ export async function actionModifierCampagne(id: string, saisie: SaisieCampagne)
 export async function actionSupprimerCampagne(id: string, confirmation: unknown) { return avecCtx((ctx) => supprimerCampagne(ctx, id, confirmation)); }
 export async function actionAnnulerCampagne(id: string, saisie: unknown) { return avecCtx((ctx) => annulerCampagne(ctx, id, obj(saisie))); }
 export async function actionRelancerEvaluateurs(id: string, evaluateurs?: number[]) { return avecCtx((ctx) => relancerEvaluateurs(ctx, id, evaluateurs)); }
+export async function actionRelancerUnEvaluateur(evaluateur: number) { return avecCtx((ctx) => relancerUnEvaluateur(ctx, evaluateur)); }
 export async function actionLancerCampagne(id: string) { return avecCtx((ctx) => lancerCampagne(ctx, id)); }
 export async function actionSuivi(id: string) { return avecCtx((ctx) => suiviCampagne(ctx, id)); }
 

@@ -444,6 +444,7 @@ Les contrôles de RG-ENT-01 s'appliquent (clôture postérieure au début, nom u
 1. **Relancer les évaluateurs en retard** (RH_ADMIN, depuis le suivi de campagne Clôturée) : **une relance par évaluateur** (pas par entretien), indiquant le nombre d'entretiens non Signés ; affichée dans son interface et sa carte « À faire maintenant ». Maximum **une relance par évaluateur et par jour**. Aucun courriel.
 2. **Exporter la liste des retardataires** n'est pas retenu (donnée nominative hors application). **Ajouter à une campagne ouverte** les arrivants postérieurs au lancement n'est **pas retenu** : il contredit S-ENT-13 (RG-ENT-20).
 Justification : l'action 1 réutilise la relance visuelle déjà prévue (RG-ENT-12), sans nouvelle donnée ni droit.
+**Précision D-496 (16/12/2026)** : le bouton « Relancer » d'une ligne du Pilotage relance UN évaluateur sur toutes ses campagnes lancées dont la clôture est dépassée (une relance par campagne et par jour, résultat « déjà relancé » sinon) ; sans entretien en retard, le bouton n'est pas proposé (« Pas encore en retard »). Droit et contrôle serveur identiques (RH_ADMIN en vue RH).
 **Rôles concernés** : RH_ADMIN (déclenche), MANAGER évaluateur (reçoit).
 **Cas limites** :
 - Évaluateur sans entretien en retard : pas de relance.

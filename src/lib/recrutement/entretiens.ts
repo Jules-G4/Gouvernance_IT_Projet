@@ -311,6 +311,34 @@ export async function entretiensPourAgenda(ctx: CtxRec): Promise<CreneauVue[]> {
   return (await creneaux(ctx, ajouterJours(ctx.dateRef, -7), ajouterJours(ctx.dateRef, 120), ["planifie"], true)) ?? [];
 }
 
+/** Agenda commun (D-495, RG-CAL-05) : MES entretiens de recrutement planifiés, c'est-à-dire ceux où je suis interlocuteur. Poste et heure seulement : jamais le nom du candidat.
+ *  Vue collaborateur : rien. `lien` seulement si le calendrier du recrutement m'est ouvert pour cette offre (sinon il serait refusé). */
+export interface EvenementAgendaRec { id: string; date: string; heure: string; dureeMinutes: number; type: string; poste: string; lien: boolean }
+export async function entretiensPourAgendaCommun(ctx: CtxRec, du: string, au: string): Promise<EvenementAgendaRec[]> {
+  if (ctx.vue === "collaborateur") return [];
+  const a = admin();
+  const e = await a.from("entretiens_recrutement").select("id, candidature_id, type_entretien, debut, duree_minutes, interlocuteurs")
+    .eq("statut", "planifie").gte("debut", `${ajouterJours(du, -1)}T00:00:00Z`).lte("debut", `${ajouterJours(au, 1)}T23:59:59Z`).limit(2000);
+  if (e.error) throw new Error("entretiens");
+  const miens = (e.data ?? []).filter((x) => ((x.interlocuteurs as number[]) ?? []).includes(ctx.moi.id));
+  if (miens.length === 0) return [];
+  const c = await a.from("candidatures").select("id, offre_id").in("id", [...new Set(miens.map((x) => x.candidature_id as string))]);
+  if (c.error) throw new Error("cartes");
+  const offreDe = new Map((c.data ?? []).map((x) => [x.id as string, x.offre_id as string]));
+  const o = await a.from("offres_emploi").select("id, intitule").in("id", [...new Set(offreDe.values())]);
+  if (o.error) throw new Error("offres");
+  const titre = new Map((o.data ?? []).map((x) => [x.id as string, x.intitule as string]));
+  const vis = await offresVisibles(ctx);
+  return miens
+    .map((x): EvenementAgendaRec => {
+      const { date, heure } = utcVersParis(x.debut);
+      const offre = offreDe.get(x.candidature_id) ?? "";
+      return { id: x.id, date, heure, dureeMinutes: x.duree_minutes, type: x.type_entretien, poste: titre.get(offre) ?? "", lien: vis === "toutes" || (Array.isArray(vis) && vis.includes(offre)) };
+    })
+    .filter((x) => x.date >= du && x.date <= au)
+    .sort((x, y) => (x.date + x.heure).localeCompare(y.date + y.heure));
+}
+
 /** QMB-04 : nombre (seulement) de candidatures dans « Nouveau », pour le RH et le manager rattaché ; null = rien à montrer. */
 export async function nbNouvellesCandidatures(ctx: CtxRec): Promise<number | null> {
   if (await offresVisibles(ctx) === null) return null;

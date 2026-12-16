@@ -7,6 +7,8 @@ import { agenda as agendaAbsences, type ContexteAbs } from "@/lib/absences/servi
 import { contexteRec, vueDeGestion } from "@/lib/entretiens/contexte";
 import { listeEntretiens, type LigneListe } from "@/lib/entretiens/entretien";
 import { ajouterJours } from "@/lib/absences/calendrier";
+import { contexteRec as contexteRecrutement } from "@/lib/recrutement/contexte";
+import { entretiensPourAgendaCommun } from "@/lib/recrutement/entretiens";
 import { lundiDe, type EvenementAgenda, type ModuleAgenda } from "./regles";
 
 type Fournisseur = (abs: ContexteAbs, du: string, au: string, equipe: boolean) => Promise<EvenementAgenda[]>;
@@ -65,7 +67,18 @@ const entretiens: Fournisseur = async (_abs, du, au) => {
   return sortie;
 };
 
-export const FOURNISSEURS: Record<ModuleAgenda, Fournisseur> = { absences, entretiens, feries };
+/** Recrutement (D-495, RG-CAL-05) : MES entretiens de candidats (je suis interlocuteur), poste et heure seulement, sans nom de candidat ; rien en vue collaborateur. */
+const recrutement: Fournisseur = async (_abs, du, au) => {
+  const c = await contexteRecrutement();
+  if (c.etat !== "actif") return [];
+  const l = await entretiensPourAgendaCommun(c.ctx, du, au);
+  return l.map((x): EvenementAgenda => ({
+    id: `rec-${x.id}`, module: "recrutement", titre: `${x.type} · ${x.poste || "Poste"}`, debut: x.date, fin: x.date, heure: x.heure,
+    lien: x.lien ? { href: `/recrutement/calendrier?vue=jour&date=${x.date}`, libelle: "Voir dans le calendrier du recrutement" } : undefined,
+  }));
+};
+
+export const FOURNISSEURS: Record<ModuleAgenda, Fournisseur> = { absences, entretiens, recrutement, feries };
 
 export async function chargerAgenda(abs: ContexteAbs, modules: readonly ModuleAgenda[], du: string, au: string, equipe = false): Promise<{ evenements: EvenementAgenda[]; indisponibles: ModuleAgenda[] }> {
   const evenements: EvenementAgenda[] = [];

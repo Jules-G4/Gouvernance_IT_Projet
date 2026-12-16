@@ -13,7 +13,7 @@ let db: PGlite;
 vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => (globalThis as unknown as { __client: unknown }).__client, motDePasseDemo: () => null }));
 
 import type { CtxRec } from "@/lib/entretiens/contexte";
-import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, suiviCampagne, supprimerCampagne } from "@/lib/entretiens/campagnes";
+import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, relancerUnEvaluateur, suiviCampagne, supprimerCampagne } from "@/lib/entretiens/campagnes";
 import { compteursEntretiens, enregistrerEntretien, ficheEntretien, finaliserEntretien, listeEntretiens, prendreConnaissance, soumettreEntretien } from "@/lib/entretiens/entretien";
 import { confirmerLotPotentiel, preparerLotPotentiel, type RecapLot } from "@/lib/entretiens/lot-potentiel";
 import { donneesPdf } from "@/lib/entretiens/pdf";
@@ -376,6 +376,26 @@ describe("RG-ENT-24 : relance en masse des évaluateurs en retard", () => {
   it("Seconde relance le même jour : ignorée et signalée, aucune relance de plus", async () => {
     expect(await relancerEvaluateurs(RH, id)).toEqual({ statut: "ok", envoyees: 0, deja: evaluateursEnRetard.length });
     expect(await nb("select count(*) n from relances_evaluateurs where campagne_id=$1", [id])).toBe(evaluateursEnRetard.length);
+  });
+  it("D-496 : « Relancer » sur UNE ligne du Pilotage : le serveur retrouve les campagnes en retard de l'évaluateur, une relance par campagne et par jour", async () => {
+    const id3 = await lancee("Annuel relance une personne", { debut: "2026-01-01", cloture: "2026-06-30" });
+    const ev1042 = (await entretienDe(id3, 1042)).id_evaluateur;
+    const ev = ((await db.query("select distinct id_evaluateur e from entretiens where campagne_id=$1 and id_evaluateur<>$2 order by 1", [id3, ev1042])).rows as { e: number }[])[0].e;   // autre évaluateur : les tests suivants lisent la relance de celui de 1042
+    const n = await nb("select count(*) n from entretiens where campagne_id=$1 and id_evaluateur=$2", [id3, ev]);
+    const r = await relancerUnEvaluateur(RH, ev);
+    expect(r).toMatchObject({ statut: "ok" });
+    expect((r as { envoyees: number }).envoyees).toBeGreaterThanOrEqual(1);
+    expect(await nb("select nombre n from relances_evaluateurs where campagne_id=$1 and id_evaluateur=$2", [id3, ev])).toBe(n);
+    expect(await relancerUnEvaluateur(RH, ev)).toMatchObject({ statut: "ok", envoyees: 0 });          // seconde relance le même jour : ignorée
+    expect(await relancerUnEvaluateur(RH, 987654)).toEqual({ statut: "aucune" });                       // personne sans entretien en retard
+  });
+  it.each(SANS_DROIT)("D-496 / CT-ENT-41 : %s appelle directement la relance d'une personne : refusé, aucune relance créée", async (_n, c) => {
+    const avant = await nb("select count(*) n from relances_evaluateurs", []);
+    expect(await relancerUnEvaluateur(c, 1044)).toEqual({ statut: "refuse" });
+    expect(await nb("select count(*) n from relances_evaluateurs", [])).toBe(avant);
+  });
+  it("D-496 : identifiant invalide (texte, négatif, décimal) : refusé", async () => {
+    for (const v of ["1044", -1, 1.5, null, undefined]) expect(await relancerUnEvaluateur(RH, v)).toEqual({ statut: "refuse" });
   });
   it("L'évaluateur lit « Le service RH te relance : N entretiens en retard » (nombre et campagne, aucun nom) dans son interface et dans « À faire maintenant »", async () => {
     const ev1042 = (await entretienDe(id, 1042)).id_evaluateur;

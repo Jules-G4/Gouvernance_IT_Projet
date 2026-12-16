@@ -17,6 +17,7 @@ F["Général"] = [
 ("Exports PDF / Excel / CSV serveur sans bibliothèque", "En prod", "-", "RH, Manager", "RG-EXP-01 à 12, D-099", ""),
 ("Assistant de recherche globale (palette)", "En prod", "-", "Tous", "pv-palette", ""),
 ("Agenda de l'accueil (widget Google Agenda)", "Retiré", "P3", "-", "roadmap.md", "Widget et page /agenda conservés mais non affichés ; synchro Google Agenda = .ics seulement"),
+("Calendrier commun : module Recrutement (mes entretiens de candidats, sans nom)", "En cours", "P1", "RH, Manager", "RG-CAL-05, D-495", "Codé et testé en Vitest ; E2E à rejouer en ligne"),
 ("Bloc « À faire » de l'accueil", "Abandonné", "-", "Tous", "D-439", "Supprimé sur demande d'Elsa ; tâches gardées dans la cloche « À faire » du header"),
 ("Envoi automatique des e-mails (boîte Jules, Resend)", "À développer", "P1", "RH", "Demande Elsa 15/12 ; D-116 (aucun e-mail réel jusqu'ici)", "COURRIEL_API_CLE et COURRIEL_EXPEDITEUR à poser dans Vercel par Elsa (semaine du 21/12) ; voir module Recrutement pour la partie fonctionnelle"),
 ("Gel de l'application après le 10/01/2027 23 h 59", "À confirmer", "P2", "-", "CLAUDE.md §4", "Aucune modification après l'envoi L1-L4"),
@@ -102,6 +103,7 @@ F["Entretiens et performance"] = [
 ("Objectifs, historique 3 entretiens, 9-box, page Talent", "En prod", "-", "RH, Manager", "RG-ENT-15 à 25", ""),
 ("Entretien de parcours professionnel (formulaire allégé)", "En prod", "-", "Tous", "RG-ENT-11", ""),
 ("Accusés de lecture", "En prod", "-", "Tous", "D-316", ""),
+("Bouton « Relancer » par évaluateur dans le Pilotage (À relancer en premier)", "En cours", "P1", "RH", "RG-ENT-24, D-496", "Codé et testé en Vitest ; E2E à rejouer en ligne"),
 ]
 
 F["Jules"] = [

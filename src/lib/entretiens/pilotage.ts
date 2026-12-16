@@ -12,7 +12,8 @@ export interface LigneCampagnePil {
   joursRestants: number; nonPlanifies: number; urgence: "retard" | "proche" | "ok";
 }
 export interface LigneServicePil { service: string; total: number; signes: number; pourcent: number }
-export interface LigneManagerPil { id: number; nom: string; restants: number; total: number }
+/** `enRetard` : entretiens non signés d'une campagne dont la clôture est dépassée (seuls ceux-là donnent droit à une relance, RG-ENT-24). */
+export interface LigneManagerPil { id: number; nom: string; restants: number; total: number; enRetard: number }
 export interface VuePilotage {
   kpi: { campagnesOuvertes: number; pourcent: number; retardataires: number; nonPlanifies: number; managersEnRetard: number };
   campagnes: LigneCampagnePil[]; services: LigneServicePil[]; managers: LigneManagerPil[];
@@ -44,10 +45,13 @@ export function calculerPilotage(campagnes: CampagnePil[], entretiens: Entretien
 
   const base = entretiens.filter((e) => ids.has(e.campagneId) && COMPTE(e.statut));
   const parService = new Map<string, { total: number; signes: number }>();
-  const parManager = new Map<number, { total: number; restants: number }>();
+  const parManager = new Map<number, { total: number; restants: number; enRetard: number }>();
+  const clotureDe = new Map(suivies.map((c) => [c.id, c.dateCloture]));
   for (const e of base) {
     const s = parService.get(e.service) ?? { total: 0, signes: 0 }; s.total++; if (e.statut === "signe") s.signes++; parService.set(e.service, s);
-    const m = parManager.get(e.evaluateurId) ?? { total: 0, restants: 0 }; m.total++; if (e.statut !== "signe") m.restants++; parManager.set(e.evaluateurId, m);
+    const m = parManager.get(e.evaluateurId) ?? { total: 0, restants: 0, enRetard: 0 }; m.total++; if (e.statut !== "signe") m.restants++;
+    if (estRetardataire(e.statut, clotureDe.get(e.campagneId) ?? jour, jour)) m.enRetard++;
+    parManager.set(e.evaluateurId, m);
   }
   const services = [...parService.entries()].map(([service, v]) => ({ service, ...v, pourcent: Math.round((v.signes * 100) / v.total) }))
     .sort((a, b) => a.pourcent - b.pourcent || a.service.localeCompare(b.service, "fr"));

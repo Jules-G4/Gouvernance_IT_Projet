@@ -283,3 +283,27 @@ export async function relancerEvaluateurs(ctx: CtxRec, id: unknown, evaluateurs?
   if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_relancer", null), refuse) : echec(r.code);
   return { statut: "ok", envoyees: Number(r.envoyees), deja: Number(r.deja) };
 }
+
+/**
+ * D-496, RG-ENT-24 (précision, Pilotage des entretiens) : relancer UN évaluateur depuis « À relancer en premier ». Le serveur retrouve lui-même les campagnes lancées dont la clôture
+ * est dépassée et où cet évaluateur a des entretiens non signés (le navigateur n'envoie que son identifiant), puis réutilise la relance par évaluateur : une par campagne et par jour.
+ */
+export async function relancerUnEvaluateur(ctx: CtxRec, evaluateur: unknown): Promise<{ statut: "ok"; envoyees: number; deja: number } | { statut: "aucune" } | Refus | Echec> {
+  if (!(await autoriseRh(ctx, "campagne_relancer"))) return refuse;
+  if (typeof evaluateur !== "number" || !Number.isInteger(evaluateur) || evaluateur <= 0) { await tracerRefus(ctx, "campagne_relancer", null); return refuse; }
+  if (!(await limiter(ctx, "campagne_relancer", 10))) return echec("ENT_TROP_DE_DEMANDES");
+  const a = admin();
+  const e = await a.from("entretiens").select("campagne_id").eq("id_evaluateur", evaluateur).in("statut", ["brouillon", "en_cours", "soumis"]).limit(5000);
+  if (e.error) return echec("ENT_ERREUR");
+  const ids = [...new Set((e.data ?? []).map((x) => x.campagne_id as string))];
+  if (ids.length === 0) return { statut: "aucune" };
+  const c = await a.from("campagnes_entretien").select("id, statut, date_cloture").in("id", ids).limit(200);
+  if (c.error) return echec("ENT_ERREUR");
+  let envoyees = 0, deja = 0, tentees = 0;
+  for (const k of (c.data ?? []).filter((x) => x.statut === "lancee" && String(x.date_cloture).slice(0, 10) < ctx.dateRef)) {
+    const r = await rpc("ent_relancer_evaluateurs_selection", { p_campagne: k.id, p_jour: ctx.dateRef, p_evaluateurs: [evaluateur], p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+    if (!r.ok) { if (r.code === "ENT_RESERVE_RH") { await tracerRefus(ctx, "campagne_relancer", null); return refuse; } continue; }
+    tentees++; envoyees += Number(r.envoyees); deja += Number(r.deja);
+  }
+  return tentees === 0 ? { statut: "aucune" } : { statut: "ok", envoyees, deja };
+}

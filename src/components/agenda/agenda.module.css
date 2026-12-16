@@ -23,6 +23,7 @@
 .evenementLien { display: flex; gap: 6px; align-items: flex-start; padding: 4px 6px; border-radius: 6px; border-left: 3px solid var(--jules-action); background: var(--jules-action-doux); color: inherit; text-decoration: none; }
 a.evenementLien:hover { text-decoration: underline; }
 .evenement[data-module="entretiens"] .evenementLien { border-left-color: var(--jules-terracotta); background: var(--jules-surface-2); }
+.evenement[data-module="recrutement"] .evenementLien { border-left-color: var(--jules-succes-texte); background: var(--jules-succes-fond); }
 .evenement[data-module="feries"] .evenementLien { border-left-color: var(--jules-bordure-douce); background: var(--jules-surface-2); }
 .evenement[data-attention="1"] .evenementLien { border-left-style: dashed; }
 .icone { flex: none; margin-top: 1px; }
@@ -43,6 +44,7 @@ a.evenementLien:hover { text-decoration: underline; }
 .puceLien { display: block; padding: 2px var(--jules-esp-2); border-radius: var(--jules-radius-petit); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.puceLien:hover, a.puceLien:focus-visible { outline: 2px solid var(--jules-action); }
 .puce[data-module="entretiens"] .puceLien { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.puce[data-module="recrutement"] .puceLien { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
 .puce[data-module="feries"] .puceLien { background: var(--jules-information-fond); color: var(--jules-information-texte); }
 .plus { font-size: var(--jules-t-sm); color: var(--jules-action); }
 @media (min-width: 48em) {

@@ -7,6 +7,7 @@ import { Badge, Carte, CarteCompteur, EtatVide } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { dateFr } from "@/lib/entretiens/regles";
 import type { LigneCampagnePil, VuePilotage } from "@/lib/entretiens/pilotage";
+import RelancerUnEvaluateur from "./RelancerUnEvaluateur";
 import c from "./entretiens.module.css";
 
 const phraseDelai = (l: LigneCampagnePil) =>
@@ -86,13 +87,14 @@ export default function PilotageEntretiens({ vue }: { vue: VuePilotage }) {
                           <span className={c.rangRelance} aria-hidden="true">{i + 1}</span>
                           <span className={c.nomRelance}>{m.nom}</span>
                           <Badge statut="attention">{m.restants} restant{m.restants > 1 ? "s" : ""} sur {m.total}</Badge>
+                          <RelancerUnEvaluateur id={m.id} nom={m.nom} enRetard={m.enRetard} />
                           <div className={c.barrePilotage} role="img" aria-label={`${pc} % terminés`}><span className={`${c.remplissagePilotage} ${c.remplissageRetard}`} style={{ width: `${pc}%` }} /></div>
                         </li>
                       );
                     })}
                   </ol>
                 )}
-                <p className={c.metaPilotage}>Relance depuis le suivi de chaque campagne (RG-ENT-24).</p>
+                <p className={c.metaPilotage}>« Relancer » prévient la personne sur son accueil (une fois par jour, sans courriel) ; il n'est possible que pour les campagnes dont la clôture est dépassée (RG-ENT-24).</p>
               </Carte>
             </section>
           </div>
