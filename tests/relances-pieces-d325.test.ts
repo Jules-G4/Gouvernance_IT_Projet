@@ -10,7 +10,7 @@ describe("D-325 relances des pièces manquantes", () => {
     expect(jalonDuJour("2026-12-06", "2026-12-06")).toBeNull();
   });
   it("éléments manquants : confirmation des informations puis pièces obligatoires non déposées", () => {
-    expect(elementsManquants({ obligatoires: ["identite", "secu", "rib"], presents: ["identite"], infosConfirmees: false })).toEqual(["Confirmation de tes informations", "Justificatif de sécurité sociale", "RIB"]);
+    expect(elementsManquants({ obligatoires: ["identite", "secu", "rib"], presents: ["identite"], infosConfirmees: false })).toEqual(["Confirmation de vos informations", "Justificatif de sécurité sociale", "RIB"]);
     expect(elementsManquants({ obligatoires: ["identite", "secu", "rib"], presents: ["identite", "secu", "rib"], infosConfirmees: true })).toEqual([]);
   });
   it("courriel : tutoiement, liste des manquants, aucune donnée du dossier", () => {

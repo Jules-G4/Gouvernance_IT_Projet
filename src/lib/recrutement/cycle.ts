@@ -153,7 +153,7 @@ export async function envoyerDocumentsSortie(ctx: CtxRec, id: unknown): Promise<
     const r = await donneesDocumentSortie(ctx, id, doc.type);
     if (r.statut !== "ok") return refuse;
     const pdf = Buffer.from(genererDocumentSortie(doc.type, r.donnees, new Date())).toString("base64");
-    liste.push({ destinataire, objet: `${doc.libelle}`, corps: `Bonjour ${p.data.prenom},\n\nTu trouveras en pièce jointe ton document : ${doc.libelle}.\n\nLe service RH`, pieceJointe: { nom: r.nomFichier, type: "application/pdf", contenu: pdf, base64: true } });
+    liste.push({ destinataire, objet: `${doc.libelle}`, corps: `Bonjour ${p.data.prenom},\n\nVous trouverez en pièce jointe votre document : ${doc.libelle}.\n\nCordialement,\nLe service des ressources humaines`, pieceJointe: { nom: r.nomFichier, type: "application/pdf", contenu: pdf, base64: true } });
   }
   if (!(await envoyerCourriels({ departId: n }, liste))) return echec("REC_ERREUR");
   for (const doc of aEnvoyer) {
