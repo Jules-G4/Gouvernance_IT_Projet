@@ -145,7 +145,7 @@ export function construireFiche(
   if (niveau === "manager") return f; // ni naissance, ni âge, ni catégorie, ni formation, ni profil, ni coordonnées
 
   // « rh » et « soi » : fiche complète (sans le profil d'accès pour « soi »)
-  if (l.date_naissance !== undefined) f.age = ageA(l.date_naissance, dateRef);
+  if (l.date_naissance !== undefined && l.date_naissance !== null) f.age = ageA(l.date_naissance, dateRef);
   if (l.categorie !== undefined) f.categorie = l.categorie;
   if (l.niveau_formation !== undefined) f.niveauFormation = l.niveau_formation;
   if (l.competences_cles !== undefined) f.competencesCles = l.competences_cles;
@@ -153,7 +153,7 @@ export function construireFiche(
   if (l.code_postal !== undefined) f.codePostal = l.code_postal;
   if (l.ville !== undefined) f.ville = l.ville;
   if (l.telephone !== undefined) f.telephone = l.telephone;
-  f.revelables = ["date_naissance", "salaire_brut_mensuel"];
+  f.revelables = l.date_naissance === null ? ["salaire_brut_mensuel"] : ["date_naissance", "salaire_brut_mensuel"]; // D-569 : naissance absente = rien à révéler
   if (niveau === "rh") {
     if (l.profil_acces !== undefined) f.profilAcces = l.profil_acces;
     if (!actif && l.date_embauche > dateRef) f.aVenirLe = l.date_embauche;

@@ -90,7 +90,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
         </div>
       ) : <Champ id="f-ro-manager" libelle="Manager" value={f.managerNom ?? ""} disabled readOnly aria-label="Manager" />}
       <div className={s.grille2}>
-        {champ("dateNaissance", "Date de naissance", { type: "date", obligatoire: true })}
+        {champ("dateNaissance", "Date de naissance (facultative)", { type: "date", aide: "Facultative : la personne la renseigne dans son parcours d'arrivée." })}
         <Selecteur id="f-modeSalaire" libelle="Saisir le salaire" value={v.modeSalaire} onChange={(e) => setV((x) => ({ ...x, modeSalaire: e.target.value, salaire: saisieApresBascule(x.salaire, x.modeSalaire, e.target.value, x.taux) }))}>
           <option value="mois">Par mois</option><option value="heure">Par heure</option>
         </Selecteur>

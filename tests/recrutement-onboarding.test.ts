@@ -188,6 +188,12 @@ describe("Contrôles de saisie à la création (RG-REC-43, 45)", () => {
     expect(c({ soldeCp: "2,55" }).erreurs.soldeCp).toBeDefined();
     expect(c({ dateNaissance: "2027-01-04" }).erreurs.dateNaissance).toContain("04/01/2027");
   });
+  it("D-569 : date de naissance facultative (absente = null, aucune erreur) ; saisie invalide refusée", () => {
+    const r = c({ dateNaissance: "" });
+    expect(r.erreurs.dateNaissance).toBeUndefined();
+    expect(r.valeurs?.date_naissance).toBeNull();
+    expect(c({ dateNaissance: "31/02/2000" }).erreurs.dateNaissance).toBeDefined();
+  });
   it("âge de 14 ans : accepté avec avertissement ; CDD sans fin : avertissement ; fin avant l'arrivée : refusée", () => {
     expect(c({ dateNaissance: "2012-06-01" }).avertissements).toContain("Âge à l'embauche inférieur à 16 ans : vérifie les dates.");
     expect(c({}, { arrivee: "2027-01-04", typeContrat: "CDD", soldesForces: false }).avertissements.join()).toContain("CDD sans date de fin");

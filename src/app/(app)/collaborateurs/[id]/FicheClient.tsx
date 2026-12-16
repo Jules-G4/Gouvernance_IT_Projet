@@ -225,6 +225,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
               { cle: "id", terme: FICHE.id, valeur: f.id },
               { cle: "email", terme: FICHE.email, valeur: vide(f.email) },
               ...(peutVoirTout ? [
+                ...(!revelable("date_naissance") && f.age === undefined ? [{ cle: "naissance", terme: FICHE.naissance, valeur: "Non renseignée" }] : []), // D-569
                 ...(revelable("date_naissance") ? [{ cle: "naissance", terme: FICHE.naissance, valeur: <ValeurSensible id={f.id} champ="date_naissance" libelle={FICHE.naissance} formater={dateCourte} revelable /> }] : []),
                 { cle: "age", terme: FICHE.age, valeur: f.age !== undefined ? FICHE.ageValeur(f.age) : FICHE.vide },
                 { cle: "adresse", terme: FICHE.adresse, valeur: vide([f.adresse, [f.codePostal, f.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ")) },
