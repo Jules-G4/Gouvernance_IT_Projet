@@ -10,12 +10,12 @@ import { Badge, Banniere, Bouton, Carte, EnTetePage, LienBouton, Selecteur, Tabl
 import { FenetreConfirmation, Puces } from "@/components/ui/interactifs";
 import { estChoix } from "@/lib/recrutement/questions-offre";
 import { motifCdd } from "@/lib/recrutement/cdd-regles";
-import { LIBELLE_STATUT_DEMANDE } from "@/lib/recrutement/libelles-demandes";
+import { LIBELLE_STATUT_DEMANDE, statutAffiche, type StatutDemandeAffiche } from "@/lib/recrutement/libelles-demandes";
 import type { DemandeVue, OffreReliable } from "@/lib/recrutement/demandes";
 import { dateFr } from "@/lib/recrutement/regles";
 import s from "./recrutement.module.css";
 
-const TON: Record<DemandeVue["statut"], Statut> = { en_attente: "attention", acceptee: "succes", refusee: "erreur", annulee: "neutre" };
+const TON: Record<StatutDemandeAffiche, Statut> = { en_attente: "attention", acceptee: "succes", refusee: "erreur", annulee: "neutre", realisee: "succes" };
 const ERREUR_RESEAU = "Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie.";
 
 export default function DemandesClient({ rh, demandes, offresReliables = [], envoyee = false }: { rh: boolean; /** D-429 : arrivée après l'envoi d'une demande (message de confirmation). */ envoyee?: boolean; demandes: DemandeVue[]; /** D-252 : offres que le RH peut relier à une demande. */ offresReliables?: OffreReliable[] }) {
@@ -25,16 +25,15 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
   const [refus, setRefus] = useState<DemandeVue | null>(null);
   const [motif, setMotif] = useState("");
   // D-253 : filtre par statut ; le RH arrive sur « À traiter », le manager voit tout
-  const [filtre, setFiltre] = useState<"en_attente" | "acceptee" | "refusee" | "annulee" | "toutes">(rh && demandes.some((d) => d.statut === "en_attente") ? "en_attente" : "toutes");
+  const [filtre, setFiltre] = useState<"en_attente" | "acceptee" | "realisee" | "refusee" | "annulee" | "toutes">(rh && demandes.some((d) => d.statut === "en_attente") ? "en_attente" : "toutes");
   // Arrivée par « Voir la demande » (adresse avec #demande-…) : on montre toutes les demandes et on se place sur la bonne
   useEffect(() => {
     const m = window.location.hash.match(/^#(demande-[0-9a-f-]+)$/);
     if (!m) return;
     setFiltre("toutes");
-    setOuvert(m[1].slice("demande-".length));
-    setTimeout(() => document.getElementById(m[1])?.scrollIntoView({ block: "center" }), 0);
+    // D-472 : détail déplié directement dans le DOM (plus d'état contrôlé : « Voir le détail » ne se referme plus tout seul)
+    setTimeout(() => { const el = document.getElementById(m[1]); el?.querySelector("details")?.setAttribute("open", ""); el?.scrollIntoView({ block: "center" }); }, 50);
   }, []);
-  const [ouvert, setOuvert] = useState<string | null>(null); // détail déplié (arrivée par « Voir la demande »)
   const [relier, setRelier] = useState<DemandeVue | null>(null);
   const [offreChoisie, setOffreChoisie] = useState("");
 
@@ -55,10 +54,11 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
   const refMessage = useRef<HTMLDivElement>(null);
   useEffect(() => { if (message) refMessage.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [message]);
   const annulee = (d: { statut: string; offreStatut: string | null }) => d.statut === "acceptee" && d.offreStatut === "annulee";
-  const visibles = filtre === "toutes" ? demandes : filtre === "annulee" ? demandes.filter(annulee) : filtre === "acceptee" ? demandes.filter((d) => d.statut === "acceptee" && !annulee(d)) : demandes.filter((d) => d.statut === filtre);
+  const realisee = (d: DemandeVue) => statutAffiche(d) === "realisee";
+  const visibles = filtre === "toutes" ? demandes : filtre === "annulee" ? demandes.filter(annulee) : filtre === "realisee" ? demandes.filter(realisee) : filtre === "acceptee" ? demandes.filter((d) => d.statut === "acceptee" && !annulee(d) && !realisee(d)) : demandes.filter((d) => d.statut === filtre);
   return (
     <div className={s.pile}>
-      <EnTetePage titre="Demandes de recrutement" sousTitre={rh ? "Les besoins des managers à étudier : accepte pour créer l'offre, ou refuse avec un motif." : "Décris un besoin de recrutement ; le service RH l'étudie et crée l'offre."} />
+      <EnTetePage titre="Demandes de recrutement" actions={!rh ? <LienBouton variante="principal" href="/recrutement/demandes/nouvelle">Faire une demande</LienBouton> : undefined} sousTitre={rh ? "Les besoins des managers à étudier : accepte pour créer l'offre, ou refuse avec un motif." : "Décris un besoin de recrutement ; le service RH l'étudie et crée l'offre."} />
       {message && <div ref={refMessage} tabIndex={-1}><Banniere statut={message.type === "succes" ? "succes" : "erreur"} role={message.type === "succes" ? "status" : "alert"}><p>{message.texte}</p></Banniere></div>}
       <Carte as="section" aria-labelledby="h-demandes" className={s.pile}>
         <h2 id="h-demandes">{rh ? "Demandes des managers" : "Mes demandes"} ({demandes.length})</h2>
@@ -66,7 +66,8 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
           etiquette="Filtrer les demandes par statut" valeur={filtre} onChange={setFiltre}
           options={[
             { valeur: "en_attente", libelle: `À faire (${demandes.filter((d) => d.statut === "en_attente").length})` },
-            { valeur: "acceptee", libelle: `Acceptées (${demandes.filter((d) => d.statut === "acceptee" && !annulee(d)).length})` },
+            { valeur: "acceptee", libelle: `Acceptées (${demandes.filter((d) => d.statut === "acceptee" && !annulee(d) && !realisee(d)).length})` },
+            { valeur: "realisee", libelle: `Réalisées (${demandes.filter(realisee).length})` },
             { valeur: "annulee", libelle: `Offre annulée (${demandes.filter(annulee).length})` },
             { valeur: "refusee", libelle: `Refusées (${demandes.filter((d) => d.statut === "refusee").length})` },
             { valeur: "toutes", libelle: `Toutes (${demandes.length})` },
@@ -78,29 +79,29 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
             { cle: "statut", titre: "Statut" }, { cle: "poste", titre: "Poste" }, { cle: "service", titre: "Service" }, { cle: "contrat", titre: "Contrat" },
             ...(rh ? [{ cle: "manager", titre: "Manager" }] : []), { cle: "date", titre: "Déposée le" }, { cle: "actions", titre: "" },
           ]}
-          vide={{ titre: demandes.length > 0 ? "Aucune demande avec ce statut." : rh ? "Aucune demande pour le moment." : "Tu n'as encore déposé aucune demande.", action: !rh && demandes.length === 0 ? <LienBouton compact variante="principal" href="/recrutement/demandes/nouvelle">Faire une demande</LienBouton> : undefined }}
+          vide={{ titre: demandes.length > 0 ? "Aucune demande avec ce statut." : rh ? "Aucune demande pour le moment." : "Tu n'as encore déposé aucune demande."}}
           lignes={visibles.map((d) => ({
             cle: d.id,
             cellules: {
-              statut: <Badge statut={TON[d.statut]} icone={null}>{LIBELLE_STATUT_DEMANDE[d.statut]}</Badge>,
+              statut: <Badge statut={TON[statutAffiche(d)]} icone={null}>{LIBELLE_STATUT_DEMANDE[statutAffiche(d)]}</Badge>,
               poste: (
-                <span className={s.cellulePrincipale} id={`demande-${d.id}`}>
+                <div className={s.cellulePrincipale} id={`demande-${d.id}`}>
                   <strong>{d.intitule}{d.nbPostes > 1 ? ` (${d.nbPostes} postes)` : ""}</strong>
-                  <details open={ouvert === d.id} onToggle={(e) => setOuvert((x) => ((e.currentTarget as HTMLDetailsElement).open ? d.id : x === d.id ? null : x))}>
+                  <details>
                     <summary>Voir le détail</summary>
                   <dl className={s.detailDemande}>
                     <div><dt>Service</dt><dd>{d.codeService ?? "Non précisé"}</dd></div>
                     <div><dt>Contrat</dt><dd>{d.typeContrat ?? "Non précisé"}</dd></div>
                     <div><dt>Nombre de postes</dt><dd>{d.nbPostes}</dd></div>
-                    {d.cdd && <div className={s.largeur}><dt>Motif du CDD</dt><dd>{motifCdd(d.cdd.motif)?.libelle ?? d.cdd.motif} · du {dateFr(d.cdd.dateDebut)}{d.cdd.dateFin ? ` au ${dateFr(d.cdd.dateFin)}` : " (fin non précisée)"}{d.cdd.precision ? ` · ${d.cdd.precision}` : ""}</dd></div>}
+                    {d.cdd && <div className={s.largeur}><dt>Motif du CDD</dt><dd>{motifCdd(d.cdd.motif)?.libelle ?? d.cdd.motif}{d.cdd.dateDebut ? ` · du ${dateFr(d.cdd.dateDebut)}` : ""}{d.cdd.dateFin ? ` au ${dateFr(d.cdd.dateFin)}` : " (fin non précisée)"}{d.cdd.precision ? ` · ${d.cdd.precision}` : ""}</dd></div>}
                     {d.cdd?.salarieNom && <div><dt>Salarié remplacé</dt><dd>{d.cdd.salarieNom}</dd></div>}
                     {rh && d.managerNom && <div><dt>Manager</dt><dd>{d.managerNom}</dd></div>}
                     <div className={s.largeur}><dt>Besoin exprimé</dt><dd>{d.justification}</dd></div>
                     {d.proposition?.description && <div className={s.largeur}><dt>Description du poste proposée</dt><dd>{d.proposition.description}</dd></div>}
                     {d.proposition?.profil && <div className={s.largeur}><dt>Profil recherché proposé</dt><dd>{d.proposition.profil}</dd></div>}
-                    {d.proposition && d.proposition.competences.length > 0 && <div className={s.largeur}><dt>Compétences proposées</dt><dd>{d.proposition.competences.join(", ")}</dd></div>}
-                    {d.proposition && d.proposition.questions.length > 0 && (
-                      <div className={s.largeur}><dt>Questions proposées aux candidats</dt><dd><ol>{d.proposition.questions.map((q, i) => <li key={i}>{q.libelle}{estChoix(q.genre) ? ` (${q.options.join(" / ")})` : ""}{q.obligatoire ? " · obligatoire" : ""}</li>)}</ol>{rh && d.statut === "en_attente" && <span className={s.meta}>À l&apos;acceptation, elles sont reprises dans l&apos;offre : tu peux en retirer ou en modifier chacune.</span>}</dd></div>
+                    {(d.proposition?.competences?.length ?? 0) > 0 && <div className={s.largeur}><dt>Compétences proposées</dt><dd>{(d.proposition?.competences ?? []).join(", ")}</dd></div>}
+                    {(d.proposition?.questions?.length ?? 0) > 0 && (
+                      <div className={s.largeur}><dt>Questions proposées aux candidats</dt><dd><ol>{(d.proposition?.questions ?? []).map((q, i) => <li key={i}>{q.libelle}{estChoix(q.genre) ? ` (${(q.options ?? []).join(" / ")})` : ""}{q.obligatoire ? " · obligatoire" : ""}</li>)}</ol>{rh && d.statut === "en_attente" && <span className={s.meta}>À l&apos;acceptation, elles sont reprises dans l&apos;offre : tu peux en retirer ou en modifier chacune.</span>}</dd></div>
                     )}
                     {d.motifDecision && <div className={s.largeur}><dt>Motif de la décision</dt><dd>{d.motifDecision}</dd></div>}
                   </dl>
@@ -113,10 +114,10 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
                     {annulee(d) && <Badge statut="erreur" icone="croix">Offre : annulée par le service RH</Badge>}
                     {d.statut === "acceptee" && d.offreId && !rh && d.offreStatut === "brouillon" && <span className={s.meta}>Offre : en préparation par le service RH, tu la verras quand elle sera publiée.</span>}
                     {d.statut === "acceptee" && d.offreId && !annulee(d) && d.offreStatut === "publiee" && <span className={s.meta}>Offre : publiée.</span>}
-                    {d.statut === "acceptee" && d.offreId && !annulee(d) && d.offreStatut === "pourvue" && <span className={s.meta}>Offre : pourvue.</span>}
+                    {realisee(d) && <span className={s.meta}>Réalisée : la personne recrutée est intégrée, l&apos;offre est pourvue.</span>}
                   </div>
                   </details>
-                </span>
+                </div>
               ),
               service: d.codeService ?? "Non précisé", contrat: d.typeContrat ?? "Non précisé", manager: d.managerNom ?? "", date: dateFr(d.creeLe.slice(0, 10)),
               actions: (
@@ -131,7 +132,7 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
                 </span>
               ),
             },
-            textes: { poste: d.intitule, statut: LIBELLE_STATUT_DEMANDE[d.statut], manager: d.managerNom ?? "", date: d.creeLe.slice(0, 10) },
+            textes: { poste: d.intitule, statut: LIBELLE_STATUT_DEMANDE[statutAffiche(d)], manager: d.managerNom ?? "", date: d.creeLe.slice(0, 10) },
             tris: { date: d.creeLe },
           }))}
         />

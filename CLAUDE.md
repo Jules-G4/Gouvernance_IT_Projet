@@ -208,3 +208,16 @@ Règles :
 3. Si `develop` a avancé, merge `develop` dans la branch (pas de rebase ni de force-push sur une branch partagée).
 4. Numéros de décision `D-xxx` : prendre le premier numéro libre **en regardant aussi les PR ouvertes**, pour éviter deux décisions avec le même numéro.
 5. Release : PR `develop` → `main` quand `develop` passe la recette E2E ; c'est cette PR qui met en production.
+
+## 14. Suivi des tests et des fonctionnalités (D-474)
+
+Deux fichiers Excel, générés et versionnés dans `docs/suivi/` :
+- `tests-jules.xlsx` : scénarios de test (une feuille par module, rôle, étapes, résultat attendu, règle liée, test auto existant, statut) que l'IA rejoue ; source `scripts/suivi/donnees_tests.py`.
+- `fonctionnalites-jules.xlsx` : une feuille par module (en prod, en cours, à développer, à confirmer, abandonné, retiré), plus décisions récentes et référentiel RG extraits automatiquement ; source `scripts/suivi/donnees_fonctionnalites.py`.
+
+Règles de tenue à jour :
+1. Dans la même PR qu'une feature, un fix ou une décision qui change l'état d'une fonction : modifier la ligne correspondante dans `donnees_fonctionnalites.py` (statut, source RG/D) et ajouter ou ajuster le scénario dans `donnees_tests.py`.
+2. Régénérer : `python3 scripts/suivi/generer_suivi.py` (nécessite `openpyxl`) ; commiter les `.xlsx`. Le script avertit si une RG ou un D cité n'existe pas ; `--strict` fait échouer la commande.
+3. Les colonnes de résultat des tests (Statut, Date, Résultat constaté, Anomalie) sont conservées à la régénération ; ne pas les éditer dans le script. Une anomalie KO va aussi dans `docs/recette/anomalies.md`.
+4. Ne jamais écrire de mot de passe ni de donnée réelle dans ces fichiers.
+

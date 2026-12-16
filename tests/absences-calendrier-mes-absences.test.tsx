@@ -33,8 +33,11 @@ describe("Calendrier de « Mes absences »", () => {
     const h = page();
     const i = h.indexOf('id="calendrier"');
     // RG-GTA-196 : « Mes soldes » est rangé dans la colonne de droite du calendrier (même section), avant les brouillons
-    expect(h.indexOf("Mes soldes")).toBeGreaterThan(i);
-    expect(h.indexOf("Mes soldes")).toBeLessThan(h.indexOf('id="brouillons"'));
+    // RG-GTA-197 : « Mes soldes » et « Faire une demande d'absence » sont dans le panneau « Absences et congés », avant le calendrier
+    expect(h.indexOf("Mes soldes")).toBeLessThan(i);
+    expect(h.indexOf("Mes soldes")).toBeGreaterThan(h.indexOf("Absences et congés"));
+    expect(h.indexOf("Faire une demande d&#x27;absence")).toBeGreaterThan(h.indexOf("Mes soldes"));
+    expect(h.indexOf("Faire une demande d&#x27;absence")).toBeLessThan(i);
     expect(h.indexOf('id="historique"')).toBeGreaterThan(h.indexOf('id="brouillons"'));
     expect(h).toContain("Historique (12 derniers mois)");
   });
@@ -50,7 +53,7 @@ describe("Calendrier de « Mes absences »", () => {
     const cal = h.slice(h.indexOf('id="calendrier"'), h.indexOf('id="a-venir"'));
     expect(cal).toMatch(/lundi 21 décembre 2026[^"]*absence validée/i);
     expect(cal).toMatch(/lundi 28 décembre 2026[^"]*en attente/i);
-    for (const mot of ["Absence validée", "En attente", "Brouillon"]) expect(cal).toContain(mot);
+    expect(cal).not.toContain("Absences posées"); // RG-GTA-197 : plus de légende sous le calendrier
     // RG-GTA-196 : la légende « Aujourd'hui / Période choisie / Férié / Indisponible » et sa phrase sont supprimées
     for (const mot of ["Période choisie", "Légende :", "Indisponible"]) expect(cal).not.toContain(mot);
     expect(cal).toContain(">validée<");

@@ -10,6 +10,8 @@ import { Badge, Carte, LienRetour } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
 import KanbanClient from "@/components/recrutement/KanbanClient";
 import CoutOffre from "@/components/recrutement/CoutOffre";
+import { lireCanauxOffre } from "@/lib/recrutement/canaux-offre";
+import { libelleCanal } from "@/lib/recrutement/canaux-regles";
 import { lireCoutOffre } from "@/lib/recrutement/cout-offre";
 import { kanbanDe } from "@/lib/recrutement/candidats";
 import PostulerClient from "@/components/recrutement/PostulerClient";
@@ -35,14 +37,16 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
       if (k.statut === "ok") {
         // D-221 : propositions du vivier (offre publiée que la personne RH gère) ; une panne de cette aide ne bloque jamais le tableau
         // D-390 : les trois lectures annexes partent ensemble (elles étaient enchaînées)
-        const [p, demandeId, cout, questions] = await Promise.all([
+        const [p, demandeId, cout, questions, canaux] = await Promise.all([
           k.kanban.ouverte && k.kanban.estRh ? propositionsVivier(g.ctx, id).catch(() => null) : Promise.resolve(null),
           demandeDeOffre(g.ctx, id).catch(() => null), // D-251
           k.kanban.estRh ? lireCoutOffre(id).catch(() => null) : Promise.resolve(null), // D-303 (RG-REC-130)
           questionsDeOffre(id).catch(() => []), // D-403 : filtre sur les réponses
+          k.kanban.estRh ? lireCanauxOffre(id).catch(() => []) : Promise.resolve([] as string[]), // D-490 (RG-REC-160)
         ]);
         return (
           <>
+            {k.kanban.estRh && canaux.length > 0 && <p className="legende">Diffusion : {canaux.map(libelleCanal).join(", ")}</p>}
             {k.kanban.estRh && <CoutOffre offreId={id} cout={cout} candidatures={k.kanban.cartes.length} embauches={k.kanban.cartes.filter((x) => x.colonne === "Intégré").length} />}
             <KanbanClient questions={questions} demandeId={demandeId} kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />
           </>

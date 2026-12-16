@@ -6,6 +6,7 @@
  */
 import { useState } from "react";
 import { actionDecider } from "@/app/(app)/absences/actions";
+import { actionCocherTache, actionDeplacer, actionPlanifierEntretien } from "@/app/(app)/recrutement/actions";
 import { Bouton } from "@/components/ui/base";
 import type { ActionJules } from "@/lib/assistant/types";
 import { JULES_ACTIONS as T } from "@/lib/libelles-jules";
@@ -18,8 +19,24 @@ function UneAction({ a }: { a: ActionJules }) {
   const [message, setMessage] = useState<string | null>(null);
   const confirmer = async () => {
     setEtat("en_cours");
-    const r = await actionDecider(a.id, "valider").catch(() => ({ statut: "erreur" as const }));
-    if (r.statut === "ok") { setEtat("fait"); setMessage(T.fait); return; }
+    // Même action serveur que l'écran : identité, rôle, vue et droits sont relus par le serveur (Jules n'a aucun droit propre)
+    // D-473 : deux actions Recrutement ; le serveur de l'écran relit identité, rôle, vue, droit par offre et colonne réelle de la carte
+    const ecritureRec = async (appel: () => Promise<{ statut: string }>) => {
+      const x = await appel().catch(() => null);
+      return !x ? { statut: "erreur" as const } : x.statut === "ok" ? { statut: "ok" as const } : x.statut === "session" ? { statut: "session" as const } : { statut: "echec" as const, message: T.echec };
+    };
+    const r = a.type === "deplacer-candidat"
+      ? await ecritureRec(() => actionDeplacer(a.id, { depuis: "Nouveau", vers: "Présélectionné" }))
+      : a.type === "planifier-entretien"
+      ? await ecritureRec(() => { const [carte, date, heure, type, duree] = a.id.split("|"); return actionPlanifierEntretien(carte, { type, date, heure, duree: Number(duree), interlocuteurs: [] }); })
+      : a.type === "cocher-tache-onboarding"
+      ? await (async () => {
+        const [ob, numero] = a.id.split("|");
+        const x = await actionCocherTache(ob, Number(numero), true).catch(() => null);
+        return !x ? { statut: "erreur" as const } : x.statut === "ok" ? { statut: "ok" as const } : { statut: "echec" as const, message: T.echec };
+      })()
+      : await actionDecider(a.id, "valider").catch(() => ({ statut: "erreur" as const }));
+    if (r.statut === "ok") { setEtat("fait"); setMessage(a.reussite ?? T.fait); return; }
     setEtat("echec");
     setMessage(r.statut === "session" ? T.session : r.statut === "echec" ? r.message : T.echec);
   };
@@ -27,7 +44,7 @@ function UneAction({ a }: { a: ActionJules }) {
   if (etat === "repos") return <li><span>{a.recap}</span> <Bouton compact variante="secondaire" onClick={() => setEtat("confirmation")}>{a.libelle}</Bouton></li>;
   return (
     <li>
-      <p>{T.aConfirmer} {a.recap}</p>
+      <div className={s.recap}><p>{a.introduction ?? T.aConfirmer} {a.recap}</p></div>
       <div className={s.actions}>
         <Bouton compact enCours={etat === "en_cours"} onClick={() => void confirmer()}>{T.confirmer}</Bouton>
         <Bouton compact variante="secondaire" disabled={etat === "en_cours"} onClick={() => setEtat("repos")}>{T.annuler}</Bouton>

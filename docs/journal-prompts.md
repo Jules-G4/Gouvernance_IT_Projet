@@ -4964,3 +4964,66 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 116 : GTA, sixième vague de retours de Marie-Lou (panneau fusionné à refaire, légende, menu « Autre motif »)
+
+**Date, auteur et outil** : 15/12/2026 · Marie-Lou SIMON (retours GTA transmis par Elsa PAYAN) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Traiter les lignes encore ouvertes de l'onglet GTA du 15/12/2026 (« KO à refaire », « Incomplet, continue », « A faire »), en relisant le document exporté en PDF avec ses captures d'écran.
+
+**Prompt initial** : « pour la gta voici les nouveaux retour de Marie Lou : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.prf8rrgg6o1s elle n'est pas contente »
+
+**Résultat brut** : branch feature/merge_absence_panel_collaborateur : D-468, RG-GTA-197, panneau unique « Absences et congés » (titre, Mes soldes, bouton de demande), légende du calendrier supprimée, « Autre motif » en bouton de menu avec l'arrêt maladie en tête ; tests Vitest mis à jour (3854 verts), lint vert. Le navigateur intégré n'était pas connecté à Google : le document a été lu par l'export PDF du connecteur Drive.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 117 : mails automatiques et en masse aux candidats
+
+**Date, auteur et outil** : 15/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Remplacer la catégorie « Message » par un bouton « Envoyer le mail » (mail personnalisé, état « mail déjà envoyé ») avec envoi en masse.
+
+**Prompt initial** : « Mail : j’ai créér une boite mail Jules, il faudrait que les mails soient directement envoyés seul, personnalisé (prenom nom, motif/convocation etc) pour chaque etape. Comme ça on supprime la catégories “Message” et on met juste un bouton “Envoyer le mail” puis “mail déjà envoyé” et forcement action en masse pour envoyer les mails d’un coup sur plusieurs offres/ plusieurzs candidature dans une offre. »
+
+**Résultat brut** : branch feature/send_candidate_emails_in_bulk : D-475, RG-REC-153, migration 20261215000057 (table mails_candidat_envoyes, non appliquée), envoi en un clic avec verrou anti double envoi, onglet « Mails » pour l'envoi en masse, tests Vitest (mails-masse-d437). develop ne compile pas (merge de la PR 451 dans src/lib/assistant) : 59 tests Jules en échec, hors périmètre.
+## Entrée 118 : Refonte People analytics (valeurs sur les graphiques, Général / Talent / Gestion, rapports Excel)
+
+**Date, auteur et outil** : 15/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Refondre People analytics en trois tableaux de bord et une section Rapports, avec valeurs sur les points des graphiques et rapports exportables.
+
+**Prompt initial** : « People Analytics => sur le graphique je dois voir la valeur au niveau des points. On va refondre people analytics : On va mettre trois catégories avec des Tableaux de bord : Général / Talent / Gestion et ensuite une section Rapport. Dans rapport : on a des rapports par modules Talent / Gestion pré-etablis donc je peux filtrer et ensuite sortir mon fichier. Le fichier doit se télécharger (Excel/CVS) et avec cela récupérer même les graphiques etc… »
+
+**Résultat brut** : branch feature/refactor_people_analytics_dashboards_and_reports : D-485, RG-PA-RAP-08 et 09, étiquettes de valeur sur courbe et barres, onglets Général / Talent / Gestion / Rapports avec alias des anciennes adresses, 12 rapports prêts à l'emploi, filtre Service, export .xlsx maison avec graphique (relu avec openpyxl et converti par LibreOffice), spec des lots 4 et 5 dans docs/produit.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 119 : People analytics, rapports sur mesure, comparaison interne et benchmark
+
+**Date, auteur et outil** : 15/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Livrer les lots 4 et 5 de la refonte People analytics après les réponses d'Elsa (équipe = même responsable, Jules autorisé pour le benchmark).
+
+**Prompt initial** : « Mon équipe c’est les personnes de ta team. Vous êtes sous le même boss. Oui pour autoriser Jules. »
+
+**Résultat brut** : D-486 et D-487, RG-PA-RAP-10 à 15, migration 20261215000060 (non appliquée), rapport sur mesure (champs, champs calculés, diffusion), tableau « Nous dans le temps », pistes de sources publiques, export Excel multi-colonnes ; tests Vitest verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

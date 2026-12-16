@@ -20,7 +20,11 @@ export interface ReponseAssistant {
 }
 
 /** D-342 : action confirmable (liste fermée) ; `id` = identifiant opaque de la demande, `recap` = ce qui sera fait, relu avant « Confirmer ». */
-export interface ActionJules { type: "valider-absence"; id: string; libelle: string; recap: string }
+export interface ActionJules {
+  type: "valider-absence" | "cocher-tache-onboarding" | "deplacer-candidat" | "planifier-entretien"; id: string; libelle: string; recap: string;
+  /** D-473 : phrase avant le récap et phrase de réussite propres à l'action (sinon celles de la validation d'absence). */
+  introduction?: string; reussite?: string;
+}
 
 /**
  * Ce que le SERVEUR autorise le navigateur à garder (D-101) : le code de la question (liste fermée), la question écrite par le serveur, et si c'est une
@@ -34,6 +38,13 @@ export type CodeChemin =
   | "recrutement" | "calendrier-recrutement" | "vivier" | "statistiques-recrutement" | "entretiens" | "talents";
 /** Réponse du tiroir : la réponse de l'assistant, l'autorisation de mémoriser, et le chemin proposé SI la personne a le droit d'y aller (menu réel). */
 export type ReponseTiroir = ReponseAssistant & { memoire: MemoireReponse | null; chemin?: CodeChemin };
+
+/** L3 (D-467) : carte candidat telle que l'écran la montre (nombres et étape seulement ; jamais note, motif, coordonnées). */
+export interface CarteSuivi { id: string; prenom: string; nom: string; colonne: import("@/lib/recrutement/regles").Colonne; joursEtape: number | null; correspondance: number | null; nonConsultee: boolean; motifAPreciser: boolean }
+/** Offre et ses cartes, dans le périmètre de la personne (RH en vue RH ; manager de l'offre en vue Manager). */
+export interface OffreSuivi { id: string; intitule: string; statut: string; clotureDepassee: boolean; /** Offre publiée que la personne peut modifier (écritures possibles) ; faux = lecture seule. */ ouverte: boolean; cartes: CarteSuivi[] }
+/** Comptes tirés de la fiche candidat (mêmes droits que la fiche) : aucun texte libre, aucune note, aucune coordonnée. */
+export interface FicheResume { cv: boolean; entretiensAVenir: number; entretiensRealises: number; grillesTerminees: number; grillesEnCours: number; criteresNonRemplis: number }
 
 /** Ligne d'une liste fournie par le module Talent & Performance ; `personneId` sert seulement à écarter la personne elle-même. */
 export interface LigneListe { libelle: string; personneId?: number }
@@ -54,6 +65,14 @@ export interface Sources {
   problemes?(): Promise<{ texte: string; href: string; libelle: string }[] | null>;
   /** D-342 (J4) : demandes d'absence à valider (service demandesAValider, valideur ou délégataire) ; `confirmable` faux = à traiter à l'écran. */
   absencesAValider?(): Promise<{ id: string; texte: string; confirmable: boolean }[] | null>;
+  /** L3 (D-467) : offres et candidatures du périmètre (kanbanDe, droit relu par offre) et résumé de fiche (ficheCandidat en aperçu). Absent = « pas encore disponible ». */
+  recrutement?: { /** D-472 : postes de référence (RH en vue RH seulement) pour préparer une offre. */ postes?(): Promise<string[] | null>; offres(): Promise<OffreSuivi[] | null>; fiche(carteId: string): Promise<FicheResume | null> };
+  /** Plan Jules expert L4/L7 : onboardings en cours avec une tâche à faire ou en retard (RH en vue RH seulement). `tache` = la prochaine tâche cochable depuis Jules après « Confirmer » (null = à traiter à l'écran). */
+  onboardingsARelever?(): Promise<{ id: string; texte: string; href: string; tache: { numero: number; libelle: string } | null }[] | null>;
+  /** L4 : arrivées du mois en cours (dossiers d'onboarding, RH en vue RH seulement) ; absent = « pas encore disponible ». */
+  arriveesDuMois?(): Promise<{ id: string; texte: string; href: string }[] | null>;
+  /** L4 : délai moyen de recrutement (carte Recrutement du tableau de bord RH, même seuil et mêmes droits) ; null = refus ; `jours` null = pas assez d'offres pourvues. */
+  delaiEmbauche?(): Promise<{ jours: number | null; offres: number } | null>;
   /** Module C (branché quand ses services existent). Absent = « pas encore disponible ». */
   moduleC?: {
     entretiensARealiser(): Promise<LigneListe[] | null>;
@@ -72,6 +91,8 @@ export interface ContexteAssistant {
   /** Identité, rôle et vue RELUS côté serveur (jamais envoyés par le navigateur). */
   moi: { id: number; profil: ProfilAssistant };
   vue: VueAssistant;
+  /** D-472 : date du jour (AAAA-MM-JJ, Paris) relue côté serveur ; sert à lire les dates écrites dans la phrase. Absent : date du jour du serveur. */
+  dateRef?: string;
   limiteur: { consommer(cle: string, max: number): Promise<boolean> };
   journal: JournalAssistant;
   sources: Sources;

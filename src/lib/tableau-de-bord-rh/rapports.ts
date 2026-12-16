@@ -12,9 +12,10 @@ import { DIRECTIONS } from "./effectifs";
 // D-400 : service en clair (« Informatique »), jamais le code (« IT »)
 const nomService = (c: string | null | undefined) => DIRECTIONS.find((d) => d.code === c)?.libelle ?? (c ?? "");
 import { admin, echec, refuse, tracerRefus, type CtxRec, type Echec, type Refus } from "@/lib/recrutement/contexte";
+import { composerSurMesure, validerSurMesure, type DefinitionSurMesure, type RapportMesure } from "./rapports-mesure-regles";
 import {
   agreger, comparer, DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, SEUIL_RAPPORT, validerRapportEnregistre, validerReference,
-  type ComparaisonMarche, type LigneEffectif, type RapportEnregistre, type LigneRecrutement, type Rapport,
+  comparerDansLeTemps, type ComparaisonInterne, type ComparaisonMarche, type LigneEffectif, type RapportEnregistre, type LigneRecrutement, type Rapport,
 } from "./rapports-regles";
 
 const ans = (de: string, a: string) => Math.max(0, (Date.parse(`${a}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / (365.25 * 86400000));
@@ -47,12 +48,15 @@ async function lignesRecrutement(du?: string | null, au?: string | null): Promis
 
 export type ReponseRapport = { statut: "ok"; rapport: Rapport } | Refus | Echec;
 
-export async function executerRapport(ctx: CtxRec, brut: { jeu?: unknown; dimension?: unknown; mesure?: unknown; du?: unknown; au?: unknown }): Promise<ReponseRapport> {
+export async function executerRapport(ctx: CtxRec, brut: { jeu?: unknown; dimension?: unknown; mesure?: unknown; du?: unknown; au?: unknown; service?: unknown }): Promise<ReponseRapport> {
   if (!ctx.estRh) { await tracerRefus(ctx, "rapport_pa", null, null); return refuse; }
+  // D-485 : filtre Service (code de direction connu, sinon ignoré) ; le seuil de 5 s'applique ensuite au périmètre filtré
+  const svc = typeof brut.service === "string" ? DIRECTIONS.find((d) => d.code === brut.service) : undefined;
+  const portee = svc ? ` · service : ${svc.libelle}` : "";
   if (brut.jeu === "effectifs") {
     const dim = DIMENSIONS_EFFECTIFS.find((d) => d.code === brut.dimension), mes = MESURES_EFFECTIFS.find((m) => m.code === brut.mesure);
     if (!dim || !mes) return echec("REC_VALIDATION", { message: "Choisis une dimension et une mesure de la liste." });
-    return { statut: "ok", rapport: { ...agreger((await lignesEffectifs(ctx.dateRef)).actifs, dim, mes), jeu: "effectifs", perimetre: `Collaborateurs actifs (freelances compris) au ${dateFr(ctx.dateRef)}`, libelleEffectif: "Nombre de personnes" } };
+    return { statut: "ok", rapport: { ...agreger((await lignesEffectifs(ctx.dateRef)).actifs.filter((l) => !svc || l.service === svc.libelle), dim, mes), jeu: "effectifs", perimetre: `Collaborateurs actifs (freelances compris) au ${dateFr(ctx.dateRef)}${portee}`, libelleEffectif: "Nombre de personnes" } };
   }
   if (brut.jeu === "recrutement") {
     const dim = DIMENSIONS_RECRUTEMENT.find((d) => d.code === brut.dimension), mes = MESURES_RECRUTEMENT.find((m) => m.code === brut.mesure);
@@ -61,9 +65,47 @@ export async function executerRapport(ctx: CtxRec, brut: { jeu?: unknown; dimens
     const du = iso(brut.du), au = iso(brut.au);
     if (du && au && du > au) return echec("REC_VALIDATION", { message: "La date de début doit être avant la date de fin." });
     const perimetre = du || au ? `Candidatures reçues ${du ? `du ${dateFr(du)}` : "depuis l'origine"}${au ? ` au ${dateFr(au)}` : ` jusqu'au ${dateFr(ctx.dateRef)}`}` : `Toutes les candidatures enregistrées, sans limite de période, au ${dateFr(ctx.dateRef)}`;
-    return { statut: "ok", rapport: { ...agreger(await lignesRecrutement(du, au), dim, mes), jeu: "recrutement", perimetre, libelleEffectif: "Nombre de candidatures" } };
+    return { statut: "ok", rapport: { ...agreger((await lignesRecrutement(du, au)).filter((l) => !svc || l.service === svc.libelle), dim, mes), jeu: "recrutement", perimetre: perimetre + portee, libelleEffectif: "Nombre de candidatures" } };
   }
   return echec("REC_VALIDATION", { message: "Choisis un jeu de données de la liste." });
+}
+
+export type ReponseSurMesure = { statut: "ok"; rapport: RapportMesure } | Refus | Echec;
+
+/** D-486 (RG-PA-RAP-10 à 12) : rapport sur mesure (plusieurs champs, champs calculés). Même périmètre, mêmes filtres et mêmes seuils que le rapport simple ; définition relue dans les listes fermées. */
+export async function executerSurMesure(ctx: CtxRec, brut: { jeu?: unknown; dimension?: unknown; mesures?: unknown; calculs?: unknown; du?: unknown; au?: unknown; service?: unknown }): Promise<ReponseSurMesure> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "rapport_sur_mesure", null, null); return refuse; }
+  const v = validerSurMesure({ nom: "Rapport", diffusion: "moi", jeu: brut.jeu, dimension: brut.dimension, mesures: brut.mesures, calculs: brut.calculs });
+  if (!v.ok) return echec("REC_VALIDATION", { champs: v.champs, message: "Corrige les champs signalés." });
+  const svc = typeof brut.service === "string" ? DIRECTIONS.find((d) => d.code === brut.service) : undefined;
+  const portee = svc ? ` · service : ${svc.libelle}` : "";
+  if (v.v.jeu === "effectifs") {
+    const actifs = (await lignesEffectifs(ctx.dateRef)).actifs.filter((l) => !svc || l.service === svc.libelle);
+    return { statut: "ok", rapport: { ...composerSurMesure(actifs, "effectifs", v.v), jeu: "effectifs", libelleEffectif: "Nombre de personnes", perimetre: `Collaborateurs actifs (freelances compris) au ${dateFr(ctx.dateRef)}${portee}` } };
+  }
+  const iso = (x: unknown) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(`${x}T00:00:00Z`)) ? x : null);
+  const du = iso(brut.du), au = iso(brut.au);
+  if (du && au && du > au) return echec("REC_VALIDATION", { message: "La date de début doit être avant la date de fin." });
+  const perimetre = du || au ? `Candidatures reçues ${du ? `du ${dateFr(du)}` : "depuis l'origine"}${au ? ` au ${dateFr(au)}` : ` jusqu'au ${dateFr(ctx.dateRef)}`}` : `Toutes les candidatures enregistrées au ${dateFr(ctx.dateRef)}`;
+  const lignes = (await lignesRecrutement(du, au)).filter((l) => !svc || l.service === svc.libelle);
+  return { statut: "ok", rapport: { ...composerSurMesure(lignes, "recrutement", v.v), jeu: "recrutement", libelleEffectif: "Nombre de candidatures", perimetre: perimetre + portee } };
+}
+
+/** D-487 (RG-PA-RAP-14) : l'entreprise aujourd'hui contre il y a un an. RH seulement ; mêmes calculs et seuils que le reste de People analytics. */
+export async function comparaisonInterne(ctx: CtxRec): Promise<{ statut: "ok"; lignes: ComparaisonInterne[] } | Refus> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "rapport_interne", null, null); return refuse; }
+  const jour = ctx.dateRef;
+  const avant = `${Number(jour.slice(0, 4)) - 1}${jour.slice(4)}`;
+  const moisApres = (j: string) => { const d = new Date(`${j}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+  const [now, before] = await Promise.all([lignesEffectifs(jour), lignesEffectifs(avant)]);
+  const mesure = (code: string, l: LigneEffectif[]) => (l.length >= SEUIL_RAPPORT ? MESURES_EFFECTIFS.find((x) => x.code === code)!.calcul(l) : null);
+  const [recNow, recAvant] = await Promise.all([lignesRecrutement(moisApres(avant), jour), lignesRecrutement(moisApres(`${Number(avant.slice(0, 4)) - 1}${avant.slice(4)}`), avant)]);
+  const rec = (l: LigneRecrutement[]) => ({ candidatures: l.length >= SEUIL_RAPPORT ? l.length : null, taux_integration: l.length >= SEUIL_RAPPORT ? MESURES_RECRUTEMENT.find((x) => x.code === "taux_integration")!.calcul(l) : null });
+  const bloc = (e: Awaited<ReturnType<typeof lignesEffectifs>>, j: string, r: ReturnType<typeof rec>) => ({
+    effectif: e.actifs.length >= SEUIL_RAPPORT ? e.actifs.length : null, anciennete_moyenne: mesure("anciennete_moyenne", e.actifs), part_55_plus: mesure("part_55_plus", e.actifs),
+    turnover: evolutionEffectifs(e.personnes, j).turnoverPct, ...r,
+  });
+  return { statut: "ok", lignes: comparerDansLeTemps(bloc(now, jour, rec(recNow)), bloc(before, avant, rec(recAvant))) };
 }
 
 export interface RefExterne { indicateur: string; valeur: number; source: string; annee: number }
@@ -97,11 +139,35 @@ export async function enregistrerReference(ctx: CtxRec, brut: unknown): Promise<
   return { statut: "ok" };
 }
 
-/** D-359 : rapports enregistrés (lecture tolérante sans la migration 42 : liste vide). RH_ADMIN en vue RH seulement. */
+/** D-359, D-486 : rapports enregistrés visibles par la personne (lecture tolérante sans les migrations 42 et 60). RH_ADMIN en vue RH seulement.
+ *  Diffusion : « moi » = créateur seul ; « equipe » = créateur de même responsable que moi ; « tous » = tout le service RH. */
 export async function listerRapportsEnregistres(ctx: CtxRec): Promise<RapportEnregistre[]> {
   if (!ctx.estRh) return [];
-  const r = await admin().from("rapports_pa_enregistres").select("id, nom, jeu, dimension, mesure").order("cree_le", { ascending: false }).limit(50);
-  return r.error ? [] : (r.data ?? []).map((x) => ({ id: String(x.id), nom: String(x.nom), jeu: x.jeu === "recrutement" ? "recrutement" : "effectifs", dimension: String(x.dimension), mesure: String(x.mesure) }));
+  const a = admin();
+  let r = await a.from("rapports_pa_enregistres").select("id, nom, jeu, dimension, mesure, mesures, calculs, diffusion, cree_par").order("cree_le", { ascending: false }).limit(100);
+  const complet = !r.error;
+  if (r.error) r = await a.from("rapports_pa_enregistres").select("id, nom, jeu, dimension, mesure, cree_par").order("cree_le", { ascending: false }).limit(100) as typeof r;
+  if (r.error) return [];
+  const rows = (r.data ?? []) as unknown as Record<string, unknown>[];
+  const cree = [...new Set(rows.map((x) => x.cree_par).filter((x): x is number => typeof x === "number"))];
+  const mgr = new Map<number, number | null>();
+  if (complet && rows.some((x) => x.diffusion === "equipe")) {
+    const m = await a.from("collaborateurs").select("id_collaborateur, id_manager").in("id_collaborateur", [...new Set([...cree, ctx.moi.id])]);
+    for (const x of m.data ?? []) mgr.set(x.id_collaborateur as number, (x.id_manager as number | null) ?? null);
+  }
+  const monManager = mgr.get(ctx.moi.id) ?? null;
+  return rows
+    .filter((x) => {
+      const d = (x.diffusion as string | undefined) ?? "tous";
+      if (d === "tous") return true;
+      if (x.cree_par === ctx.moi.id) return true;
+      return d === "equipe" && monManager !== null && typeof x.cree_par === "number" && mgr.get(x.cree_par) === monManager;
+    })
+    .map((x) => ({
+      id: String(x.id), nom: String(x.nom), jeu: x.jeu === "recrutement" ? "recrutement" : "effectifs", dimension: String(x.dimension), mesure: String(x.mesure),
+      mesures: Array.isArray(x.mesures) ? (x.mesures as string[]) : undefined, calculs: Array.isArray(x.calculs) ? (x.calculs as RapportEnregistre["calculs"]) : undefined,
+      diffusion: x.diffusion === "moi" || x.diffusion === "equipe" ? x.diffusion : "tous", mien: x.cree_par === ctx.moi.id || x.cree_par == null,
+    }));
 }
 export async function enregistrerRapport(ctx: CtxRec, brut: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!ctx.estRh) { await tracerRefus(ctx, "rapport_enregistre", null, null); return refuse; }
@@ -111,10 +177,21 @@ export async function enregistrerRapport(ctx: CtxRec, brut: unknown): Promise<{ 
   if (error) return echec("REC_VALIDATION", { message: "L'enregistrement n'est pas encore disponible : la mise à jour de la base (migration 42) n'est pas appliquée." });
   return { statut: "ok" };
 }
+/** D-486 (RG-PA-RAP-13) : enregistre un rapport sur mesure et sa diffusion. */
+export async function enregistrerSurMesure(ctx: CtxRec, brut: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "rapport_enregistre", null, null); return refuse; }
+  const v = validerSurMesure(brut && typeof brut === "object" ? (brut as Record<string, unknown>) : {});
+  if (!v.ok) return echec("REC_VALIDATION", { champs: v.champs, message: "Corrige les champs signalés." });
+  const d: DefinitionSurMesure = v.v;
+  const { error } = await admin().from("rapports_pa_enregistres").insert({ nom: d.nom, jeu: d.jeu, dimension: d.dimension, mesure: d.mesures[0], mesures: d.mesures, calculs: d.calculs, diffusion: d.diffusion, cree_par: ctx.moi.id });
+  if (error) return echec("REC_VALIDATION", { message: "L'enregistrement sur mesure n'est pas encore disponible : la mise à jour de la base (migration 60) n'est pas appliquée." });
+  return { statut: "ok" };
+}
+/** Retrait : seule la personne qui a créé le rapport (ou un ancien rapport sans auteur) peut le retirer. */
 export async function supprimerRapport(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!ctx.estRh) { await tracerRefus(ctx, "rapport_enregistre", null, null); return refuse; }
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return echec("REC_VALIDATION", { message: "Rapport introuvable." });
-  const { error } = await admin().from("rapports_pa_enregistres").delete().eq("id", id);
+  const { error } = await admin().from("rapports_pa_enregistres").delete().eq("id", id).or(`cree_par.eq.${ctx.moi.id},cree_par.is.null`);
   if (error) throw new Error("rapport");
   return { statut: "ok" };
 }

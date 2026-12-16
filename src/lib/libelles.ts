@@ -36,6 +36,7 @@ export const CONNEXION = {
   // Encart sans mot de passe ni adresse e-mail (RJ-13)
   encartDemo: "Environnement de démonstration (données fictives). Les identifiants de connexion sont fournis par l'équipe projet.",
   // Messages validés (§10.2 de import-csv.md)
+  erreurTropDeTentatives: "Trop de tentatives de connexion. Patiente quelques minutes avant de réessayer.",
   erreurIdentifiants: "Identifiant ou mot de passe incorrect. Vérifie ton e-mail professionnel et ton mot de passe.",
   erreurInactif: "Ton compte est inactif. Contacte le service RH.",
   erreurEmailVide: "Saisis ton e-mail professionnel.",
@@ -734,6 +735,11 @@ export const LISTE = {
   retirerRecherche: "Retirer la recherche",
   filtreApplique: (texte: string) => `Filtre appliqué : ${texte}`,
   retirerFiltre: "Retirer le filtre",
+  perimetreRh: (n: number) => `Mon périmètre : toute l'entreprise · ${n} ${n > 1 ? "personnes actives" : "personne active"}`,
+  perimetreRhAide: "Tu vois toutes les personnes de l'entreprise. Clique sur un service pour filtrer la liste.",
+  perimetreManager: (n: number) => `Mon périmètre : ma ligne hiérarchique · ${n} ${n > 1 ? "personnes actives" : "personne active"}`,
+  perimetreManagerAide: "Tu vois ton équipe, directe et indirecte, et ta propre fiche.",
+  perimetreInactifs: (n: number) => `${n} ${n > 1 ? "personnes inactives" : "personne inactive"} en plus (statut à choisir dans le tableau).`,
   erreur: "La liste n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page.",
   colonnes: {
     id: "Identifiant", nom: "Nom", prenom: "Prénom", poste: "Poste", service: "Service", contrat: "Type de contrat",

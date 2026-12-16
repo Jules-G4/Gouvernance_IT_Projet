@@ -19,6 +19,16 @@ const ETAPES: Record<string, string[]> = {
   REC_CODE_EXPIRE: ["Clique sur « Renvoyer un code » : un nouveau code est envoyé.", "Le code reste valable 10 minutes."],
   REC_CODE_BLOQUE: ["Demande un nouveau code : le compteur d'essais repart de zéro."],
   REC_SIGNATURE_EXPIREE: ["Le lien n'est plus valable : demande-en un nouveau au service RH."],
+  // L8 (D-487) : blocages fréquents du Kanban et de l'intégration ; étapes d'usage seulement, aucune règle nouvelle
+  REC_SAUT_COLONNE: ["Avance la candidature d'une seule étape à la fois.", "Les boutons de la fiche proposent la bonne étape suivante."],
+  REC_RESERVE_RH: ["Cette étape est faite par le service RH.", "Utilise « Demander à la RH » pour lui signaler que le candidat est prêt."],
+  REC_ENTRETIEN_REQUIS: ["Planifie l'entretien depuis la fiche du candidat.", "Recommence ensuite le déplacement."],
+  REC_DEPLACEE: ["Recharge la page pour voir la nouvelle étape de la candidature.", "Recommence ensuite si l'action est toujours utile."],
+  REC_MOTIF_REQUIS: ["Choisis un motif dans la liste avant de valider le refus."],
+  REC_ARRIVEE_MANQUANTE: ["Renseigne la date d'arrivée du candidat, puis valide l'intégration."],
+  REC_OFFRE_FERMEE: ["Une offre pourvue ou annulée est en lecture seule.", "Le service RH peut la rouvrir depuis la liste des offres si besoin."],
+  REC_COMMENTAIRE_LONG: ["Raccourcis le commentaire à 255 caractères au plus."],
+  REC_CRENEAU_PRIS: ["Ce créneau vient d'être pris : choisis-en un autre dans la liste."],
   REC_TROP_DE_DEMANDES: ["Attends quelques minutes, puis réessaie : trop d'essais ont eu lieu."],
 };
 const COMMUNES = ["Recommence l'action depuis l'écran, en vérifiant les champs signalés.", "Si le message revient, utilise « Demander à la RH » : Jules transmet ta demande."];
