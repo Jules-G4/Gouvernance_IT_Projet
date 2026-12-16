@@ -64,8 +64,8 @@ export async function creerLienCreneaux(ctx: CtxRec, carteId: unknown, brut: { c
   const jeton = randomBytes(32).toString("base64url");
   const r = await rpc("rec_creer_lien_creneaux", { p_carte: d.carte.id, p_hash: hacher(jeton), p_creneaux: creneaux, p_type: brut.type, p_duree: duree, p_interlocuteurs: jury, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   if (!r.ok) return echec(r.code);
-  const corps = `Bonjour ${c.data.prenom},\n\nMerci pour ta candidature au poste « ${o.data.intitule} ». Choisis le créneau d'entretien qui te convient (${brut.type.toLowerCase()}, ${duree} minutes) :\n\n${baseSite()}/creneaux/${jeton}\n\nCe lien est valable ${VALIDITE_LIEN_JOURS} jours et ne sert qu'une fois.\n\n${ctx.libelle}\nService RH`;
-  const ok = await envoyerCourriels({ candidatureId: d.carte.id }, [{ destinataire: c.data.email, objet: `Choisis ton créneau d'entretien : ${o.data.intitule}`, corps }]);
+  const corps = `Bonjour ${c.data.prenom},\n\nNous vous remercions de votre candidature au poste « ${o.data.intitule} ». Merci de choisir le créneau d'entretien qui vous convient (${brut.type.toLowerCase()}, ${duree} minutes) :\n\n${baseSite()}/creneaux/${jeton}\n\nCe lien est valable ${VALIDITE_LIEN_JOURS} jours et ne sert qu'une fois.\n\nCordialement,\n${ctx.libelle}\nService des ressources humaines`;
+  const ok = await envoyerCourriels({ candidatureId: d.carte.id }, [{ destinataire: c.data.email, objet: `Choix de votre créneau d'entretien : ${o.data.intitule}`, corps }]);
   if (!ok) { await rpc("rec_revoquer_lien_creneaux", { p_carte: d.carte.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle }); return echec("ONB_ENVOI"); }
   return { statut: "ok" };
 }
@@ -131,8 +131,8 @@ async function confirmerAuCandidat(carteId: string, entretienId: string | null, 
   if (!o.data) return;
   const horodatage = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const ics = icsInvitation({ id: entretienId, debut, dureeMinutes: e.data.duree_minutes, type: e.data.type_entretien, poste: o.data.intitule, lienVisio: e.data.lien_visio ?? null }, horodatage);
-  const corps = `Bonjour ${c.data.prenom},\n\nTon entretien pour le poste « ${o.data.intitule} » est confirmé le ${libelleCreneau(debut)} (${String(e.data.type_entretien).toLowerCase()}, ${e.data.duree_minutes} minutes). L'invitation est jointe pour ton agenda.\n\n${libelle}\nService RH`;
-  const ok = await envoyerCourriels({ candidatureId: carteId }, [{ destinataire: c.data.email, objet: `Entretien confirmé : ${o.data.intitule}`, corps, pieceJointe: { nom: "entretien.ics", type: "text/calendar", contenu: ics } }]);
+  const corps = `Bonjour ${c.data.prenom},\n\nNous vous confirmons votre entretien pour le poste « ${o.data.intitule} » le ${libelleCreneau(debut)} (${String(e.data.type_entretien).toLowerCase()}, ${e.data.duree_minutes} minutes). L'invitation est jointe pour votre agenda.\n\nCordialement,\n${libelle}\nService des ressources humaines`;
+  const ok = await envoyerCourriels({ candidatureId: carteId }, [{ destinataire: c.data.email, objet: `Confirmation de votre entretien : ${o.data.intitule}`, corps, pieceJointe: { nom: "entretien.ics", type: "text/calendar", contenu: ics } }]);
   if (ok) await rpc("rec_ajouter_echange", { p_carte: carteId, p_canal: "email", p_sens: "sortant", p_texte: "Courriel envoyé : confirmation du créneau choisi (invitation .ics jointe)", p_auteur: auteur, p_libelle: libelle });
 }
 

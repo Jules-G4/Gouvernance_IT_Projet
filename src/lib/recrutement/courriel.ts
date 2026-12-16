@@ -1,10 +1,14 @@
 /**
  * Envoi de courriels du dossier d'arrivée (D-265, RG-REC-110, S-REC-27). SERVEUR UNIQUEMENT.
- * - Service configuré (COURRIEL_API_CLE + COURRIEL_EXPEDITEUR dans les variables d'environnement) : envoi réel par l'API HTTPS du service.
+ * - D-550 : SMTP (adresse Gmail « Jules » + mot de passe d'application) si COURRIEL_SMTP_UTILISATEUR et COURRIEL_SMTP_MOT_DE_PASSE sont définis :
+ *   Resend n'envoie pas depuis une adresse gmail.com sans domaine vérifié. Hôte smtp.gmail.com:465 par défaut (COURRIEL_SMTP_HOTE, COURRIEL_SMTP_PORT) ;
+ *   nom affiché COURRIEL_NOM_EXPEDITEUR. Gmail impose que l'expéditeur soit le compte authentifié.
+ * - Sinon, repli Resend (COURRIEL_API_CLE + COURRIEL_EXPEDITEUR) : envoi réel par l'API HTTPS du service.
  * - Sinon MODE DÉMONSTRATION : le courriel est conservé dans la boîte d'envoi de démonstration, lisible du RH_ADMIN seul. Aucun courriel réel ne part.
  * RG-REC-126 (D-293) : aussi les messages au candidat (cible = candidature), avec au plus une pièce jointe texte (invitation .ics).
  * Aucune clé dans le dépôt ; le contenu d'un courriel (lien, code) n'est jamais écrit dans la trace.
  */
+import nodemailer from "nodemailer";
 import { admin } from "./contexte";
 
 /** `contenu` : texte (.ics), ou fichier binaire déjà encodé en base64 si `base64` est vrai (PDF de l'offre, D-306). */
@@ -13,12 +17,43 @@ export interface Courriel { destinataire: string; objet: string; corps: string; 
 /** Rattachement du courriel en mode démonstration : dossier d'arrivée (D-265) ou candidature (RG-REC-126). */
 export type CibleCourriel = string | { candidatureId: string } | { departId: number };
 export type ModeEnvoi = "reel" | "demo";
-export const modeEnvoi = (): ModeEnvoi => (process.env.COURRIEL_API_CLE && process.env.COURRIEL_EXPEDITEUR ? "reel" : "demo");
+export type Transport = "smtp" | "resend" | "demo";
+export const transportEnvoi = (): Transport =>
+  process.env.COURRIEL_SMTP_UTILISATEUR && process.env.COURRIEL_SMTP_MOT_DE_PASSE ? "smtp"
+    : process.env.COURRIEL_API_CLE && process.env.COURRIEL_EXPEDITEUR ? "resend" : "demo";
+export const modeEnvoi = (): ModeEnvoi => (transportEnvoi() === "demo" ? "demo" : "reel");
+
+/** D-550 : un seul envoi SMTP ; la cause technique reste côté serveur (code seulement, jamais l'adresse ni le texte). */
+async function envoyerSmtp(c: Courriel): Promise<boolean> {
+  const port = Number(process.env.COURRIEL_SMTP_PORT) || 465;
+  const t = nodemailer.createTransport({
+    host: process.env.COURRIEL_SMTP_HOTE || "smtp.gmail.com", port, secure: port === 465,
+    auth: { user: process.env.COURRIEL_SMTP_UTILISATEUR, pass: process.env.COURRIEL_SMTP_MOT_DE_PASSE },
+  });
+  try {
+    await t.sendMail({
+      from: { name: process.env.COURRIEL_NOM_EXPEDITEUR || "Jules - Ressources humaines", address: process.env.COURRIEL_SMTP_UTILISATEUR as string },
+      to: c.destinataire, subject: c.objet, text: c.corps,
+      ...(c.pieceJointe ? { attachments: [{ filename: c.pieceJointe.nom, contentType: c.pieceJointe.type, content: c.pieceJointe.base64 ? Buffer.from(c.pieceJointe.contenu, "base64") : c.pieceJointe.contenu }] } : {}),
+    });
+    return true;
+  } catch (e) {
+    console.error("courriel smtp refusé", (e as { code?: string }).code ?? "inconnu");
+    return false;
+  } finally {
+    t.close();
+  }
+}
 
 /** Envoie les courriels DANS L'ORDRE ; `false` au premier échec (le serveur n'enregistre alors rien). */
 export async function envoyerCourriels(cible: CibleCourriel, liste: Courriel[]): Promise<boolean> {
   try {
-    if (modeEnvoi() === "reel") {
+    const transport = transportEnvoi();
+    if (transport === "smtp") {
+      for (const c of liste) if (!(await envoyerSmtp(c))) return false;
+      return true;
+    }
+    if (transport === "resend") {
       for (const c of liste) {
         const r = await fetch(process.env.COURRIEL_API_URL || "https://api.resend.com/emails", {
           method: "POST",
