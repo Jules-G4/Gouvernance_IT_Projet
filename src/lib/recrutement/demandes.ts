@@ -8,6 +8,7 @@ import { admin, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Ech
 import { CODES_SERVICE, TYPES_CONTRAT } from "./regles";
 import { lireSaisieCdd, motifCdd, validerCdd, type ValeursCdd } from "./cdd-regles";
 import { nomsSalaries, salarieAutorise } from "./salaries-remplacables";
+import { managersReservesAutres, rhPeutTraiter } from "./demandes-referent";
 import { validerProposition, type PropositionOffre } from "./demande-proposition-regles";
 
 import type { StatutDemande } from "./libelles-demandes";
@@ -73,7 +74,12 @@ export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: bo
   let q = a.from("demandes_recrutement").select("id, id_manager, intitule, code_service, nb_postes, type_contrat, justification, statut, motif_decision, cree_le, offre_id, proposition").order("cree_le", { ascending: false }).limit(300);
   if (!ctx.estRh) q = q.eq("id_manager", ctx.moi.id); // le périmètre du manager vient de la session, jamais du navigateur
   // D-269 : le RH voit les demandes à traiter et celles qu'il a lui-même décidées ; celles décidées par une autre personne RH n'apparaissent pas.
-  else q = q.or(`statut.eq.en_attente,decide_par.eq.${Number(ctx.moi.id)}`);
+  else {
+    q = q.or(`statut.eq.en_attente,decide_par.eq.${Number(ctx.moi.id)}`);
+    // D-580 : seules les demandes dont je suis le RH référent (ou sans référent actif) ; ce que j'ai décidé reste visible
+    const reserves = await managersReservesAutres(ctx);
+    if (reserves.length) q = q.or(`id_manager.not.in.(${reserves.join(",")}),decide_par.eq.${Number(ctx.moi.id)}`);
+  }
   const { data, error } = await q;
   if (error) throw new Error("demandes");
   const lignes = data ?? [];
@@ -112,7 +118,10 @@ export async function listeDemandes(ctx: CtxRec): Promise<{ statut: "ok"; rh: bo
 /** Nombre de demandes en attente (RH) : pour la carte « À faire ». Nombre seul. */
 export async function nbDemandesEnAttente(ctx: CtxRec): Promise<number> {
   if (!ctx.estRh) return 0;
-  const { count, error } = await admin().from("demandes_recrutement").select("id", { count: "exact", head: true }).eq("statut", "en_attente");
+  let q = admin().from("demandes_recrutement").select("id", { count: "exact", head: true }).eq("statut", "en_attente");
+  const reserves = await managersReservesAutres(ctx); // D-580 : compteur limité à mon périmètre de RH référent
+  if (reserves.length) q = q.not("id_manager", "in", `(${reserves.join(",")})`);
+  const { count, error } = await q;
   if (error) throw new Error("demandes");
   return count ?? 0;
 }
@@ -121,8 +130,16 @@ export async function deciderDemande(ctx: CtxRec, id: unknown, decision: unknown
   if (!ctx.estRh) { await tracerRefus(ctx, "demande_decider:reserve_rh", null, null); return refuse; }
   if (!idOpaque(id) || (decision !== "acceptee" && decision !== "refusee")) return refuse;
   const m = typeof motif === "string" ? motif.trim().slice(0, 500) : "";
+  if (!(await demandeDansMonPerimetre(ctx, id))) { await tracerRefus(ctx, "demande_decider:autre_rh_referent", null, null); return refuse; } // D-580
   const res = await rpc("rec_demande_decider", { p_id: id, p_decision: decision, p_motif: m, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   return res.ok ? { statut: "ok", offreId: res.offre_id ? String(res.offre_id) : null } : echec(String(res.code));
+}
+
+/** D-580 : la demande appartient-elle au périmètre de ce RH (référent, ou sans référent actif) ? Une demande inconnue ressemble à une demande hors périmètre. */
+async function demandeDansMonPerimetre(ctx: CtxRec, id: string): Promise<boolean> {
+  const d = await admin().from("demandes_recrutement").select("id_manager").eq("id", id).maybeSingle();
+  if (d.error) throw new Error("demandes");
+  return !!d.data && (await rhPeutTraiter(ctx, d.data.id_manager as number));
 }
 
 export async function annulerDemande(ctx: CtxRec, id: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
@@ -181,6 +198,7 @@ export async function offresReliables(ctx: CtxRec): Promise<OffreReliable[]> {
 export async function relierDemande(ctx: CtxRec, id: unknown, offreId: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
   if (!ctx.estRh) { await tracerRefus(ctx, "demande_relier:reserve_rh", null, null); return refuse; }
   if (!idOpaque(id) || !idOpaque(offreId)) return refuse;
+  if (!(await demandeDansMonPerimetre(ctx, id))) { await tracerRefus(ctx, "demande_relier:autre_rh_referent", null, null); return refuse; } // D-580
   const res = await rpc("rec_demande_relier", { p_id: id, p_offre: offreId, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   if (!res.ok && res.code === "REC_INTROUVABLE") return refuse;
   return res.ok ? { statut: "ok" } : echec(String(res.code));
