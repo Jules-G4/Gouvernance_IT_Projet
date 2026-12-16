@@ -2,6 +2,8 @@
  * Offres d'emploi (RG-REC-01 à 08). Lecture selon le rôle (liste blanche) ; écritures réservées au RH_ADMIN actif en vue RH.
  * Ordre : session, rôle relu en base, vue, droit (RH), validation de forme, puis seulement la base (fonctions rec_*).
  */
+import { after } from "next/server";
+import { publierPostOffre } from "./linkedin";
 import { clePoste, dedoublonnerPostes } from "./postes-regles";
 import { nettoyerQuestions } from "./questions-offre";
 import { estActifLe } from "@/lib/absences/valideur";
@@ -247,7 +249,10 @@ export async function publierOffre(ctx: CtxRec, id: unknown): Promise<{ statut: 
   });
   if (manquants.length) return echec("REC_CHAMPS_MANQUANTS", { manquants, message: `Pour publier, il manque : ${manquants.join(", ")}. L'offre reste en brouillon.` });
   const r = await rpc("rec_publier_offre", { p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
-  return r.ok ? { statut: "ok" } : echec(r.code);
+  if (!r.ok) return echec(r.code);
+  // D-570 (RG-REC-173) : post LinkedIn après la réponse ; un échec ne touche jamais la publication de l'offre (RG-REC-174)
+  try { after(() => publierPostOffre(id).then(() => undefined, () => undefined)); } catch { /* hors requête (tests) : pas de post */ }
+  return { statut: "ok" };
 }
 
 export async function annulerOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; cartesClose: number } | Refus | Echec> {

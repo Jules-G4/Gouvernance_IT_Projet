@@ -4,6 +4,7 @@
  * le statut ni une date calculée : tout est relu ou recalculé sur le serveur (contexteRec, droitSurOffre, droitSurCarte).
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
+import { apercuPost, deconnecterLinkedin, reessayerPost } from "@/lib/recrutement/linkedin";
 import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCreneaux } from "@/lib/recrutement/liens-creneaux";
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
 import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
@@ -394,4 +395,17 @@ export async function actionCloreDepart(id: number, statut: string) {
 // D-334 (RG-REC-141) : demande de signature électronique simple de l'offre de contrat (RH gestionnaire de l'offre)
 export async function actionDemanderSignature(carteId: string, conditions: Record<string, unknown>, avecCode = false) {
   return avecCtx((ctx) => demanderSignature(ctx, carteId, conditions, avecCode === true));
+}
+
+/** D-570 : aperçu du post LinkedIn (texte public) avant publication ; RH seulement. */
+export async function actionApercuLinkedin(offreId: string) {
+  return avecCtx((ctx) => apercuPost(ctx, offreId));
+}
+/** D-570 (RG-REC-174) : nouvel essai du post LinkedIn d'une offre publiée, après un échec. */
+export async function actionReessayerLinkedin(offreId: string) {
+  return avecCtx((ctx) => reessayerPost(ctx, offreId));
+}
+/** D-570 : déconnecte le compte LinkedIn de Jules (supprime le jeton). */
+export async function actionDeconnecterLinkedin() {
+  return avecCtx((ctx) => deconnecterLinkedin(ctx));
 }

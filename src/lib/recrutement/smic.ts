@@ -6,7 +6,7 @@ export interface LigneSmic { effet: string; horaire: number; source: string }
 
 export const TABLE_SMIC: readonly LigneSmic[] = [
   { effet: "2026-01-01", horaire: 12.02, source: "SMIC horaire brut au 01/01/2026" },
-  { effet: "2026-06-01", horaire: 12.31, source: "arrêté du 22/05/2026 (à reconfirmer par l'équipe, QB-25)" },
+  { effet: "2026-06-01", horaire: 12.31, source: "SMIC revalorisé au 01/06/2026 : 12,31 € brut/h, soit 1 867,02 € brut/mois pour 35 h (info.gouv.fr, « Le SMIC revalorisé le 1er juin 2026 », vérifié le 16/12/2026)" },
 ];
 /** 35 h x 52 semaines / 12 mois. */
 export const HEURES_MENSUELLES = 151.6667;

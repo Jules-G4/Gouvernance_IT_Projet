@@ -309,7 +309,12 @@
 .tri3 { grid-template-columns: 1fr; }
 @media (min-width: 1000px) { .tri3 { grid-template-columns: minmax(0, 1fr) 340px; } }
 .triBarre { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0 var(--jules-esp-4); margin-bottom: var(--jules-esp-3); background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-douce); }
-.triRefus { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.triRefus { display: grid; grid-template-columns: auto minmax(220px, 320px) auto; column-gap: var(--jules-esp-3); row-gap: var(--jules-esp-2); align-items: end; }
+/* Ligne 1 : Refuser, menu (libellé au-dessus), case, tous calés en bas. Ligne 2 : aide sous le menu. */
+.triRefus > .triCase { grid-column: 3; grid-row: 1; }
+.triRefus > :first-child { grid-column: 1; grid-row: 1; }
+.triRefus > .triAideMotif { grid-column: 2; grid-row: 2; margin: 0; }
+@media (max-width: 760px) { .triRefus { grid-template-columns: 1fr; } .triRefus > * , .triRefus > .triCase, .triRefus > .triAideMotif { grid-column: 1; grid-row: auto; } }
 .triBarre .triCase, .triRefus .triCase { align-self: flex-end; min-height: var(--jules-cible-tactile); }
 
 /* D-201 : la grille d'entretien s'ouvre à côté de la fiche (deux colonnes qui défilent séparément) */
@@ -619,4 +624,17 @@ form.barreFiltresOffres > ul button { min-height: var(--jules-cible-tactile); ma
 .etapeEditable { flex-direction: column; align-items: stretch !important; gap: var(--jules-esp-1); background: var(--jules-blanc); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-2) var(--jules-esp-3); min-width: 12rem; }
 .actionsEtape { display: flex; gap: var(--jules-esp-1); }
 .etapeAjout { align-items: center; }
+/* D-562 : aperçu du parcours = colonnes du Kanban réel (classe .colonne), côte à côte, défilement horizontal si besoin */
+.apercuKanban { display: flex; gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); margin: var(--jules-esp-3) 0; align-items: stretch; }
+.colonneApercu { flex: 0 0 11rem; min-height: 8rem; }
+.colonneApercu.colonneEditable { flex-basis: 14rem; box-shadow: inset 0 0 0 2px var(--jules-action); background: var(--jules-blanc); }
+.apercuKanban > .etapeAjout { display: flex; align-items: flex-start; justify-content: center; padding-top: var(--jules-esp-2); }
 .canauxListe { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2) var(--jules-esp-5); margin-top: var(--jules-esp-2); }
+
+/* D-561 : formulaire d'offre en 2 pages */
+.pageFormulaire { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.pageFormulaire[hidden] { display: none; }
+.etapesFormulaire { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); }
+.etapesFormulaire li { display: inline-flex; align-items: center; gap: var(--jules-esp-2); padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); color: var(--jules-texte-2); font-weight: var(--jules-poids-action); }
+.etapesFormulaire li[data-actif="oui"] { background: var(--jules-action-doux); color: var(--jules-texte); box-shadow: inset 0 0 0 2px var(--jules-action); }
+.etapesFormulaire li span { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--jules-blanc); }

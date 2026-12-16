@@ -15,11 +15,12 @@ import { useJules } from "./ContexteJules";
 import s from "./accompagnement.module.css";
 
 const visible = (el: Element) => (el as HTMLElement).getClientRects().length > 0;
-/** Cherche l'élément par son adresse EXACTE (comparaison de texte, jamais de sélecteur construit avec la valeur). */
+/** Cherche l'élément par son adresse EXACTE (comparaison de texte, jamais de sélecteur construit avec la valeur).
+ *  Zone « page » : un lien (href) OU un bouton portant l'attribut dédié data-jules-cible (bouton qui navigue par le routeur, ex. « Nouvelle offre »). */
 function trouver(cible: string, zone: "menu" | "page" | "champ"): HTMLElement | null {
   if (zone === "champ") { const el = document.getElementById(cible); return el && visible(el) ? el : null; } // identifiant exact, jamais de sélecteur construit
-  const racine = zone === "menu" ? document.querySelectorAll("nav a[href]") : document.querySelectorAll("#contenu a[href]");
-  return ([...racine] as HTMLAnchorElement[]).find((a) => a.getAttribute("href") === cible && visible(a)) ?? null;
+  const racine = zone === "menu" ? document.querySelectorAll("nav a[href]") : document.querySelectorAll("#contenu a[href], #contenu [data-jules-cible]");
+  return ([...racine] as HTMLElement[]).find((a) => (a.getAttribute("href") === cible || a.getAttribute("data-jules-cible") === cible) && visible(a)) ?? null;
 }
 /** Menu replié (barre latérale masquée) : on vise d'abord le bouton du menu. */
 function boutonMenuReplie(): HTMLElement | null {
@@ -69,6 +70,7 @@ export default function Accompagnement() {
     const debut = Date.now();
     let nettoyer: (() => void) | null = null;
     let signale = false;
+    let prealableFait = false;
     const lier = (el: HTMLElement, versSuivant: boolean) => {
       const clic = (ev: MouseEvent) => {
         if (versSuivant && ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
@@ -90,9 +92,11 @@ export default function Accompagnement() {
       const el = cible ?? menu;
       if (!el) {
         if (element.current) { element.current = null; nettoyer?.(); nettoyer = null; setRect(null); setViseMenu(false); }
+        // D-561 : formulaire en pages : le champ visé est sur une autre page, on actionne une fois le bouton « Suivant » prévu par l'étape
+        if (enChamp && e.prealable && !prealableFait) { const b = document.getElementById(e.prealable); if (b && visible(b)) { prealableFait = true; b.click(); return; } }
         // Guide de formulaire : un champ absent (ex. bloc non affiché pour ce cas) est sauté, jamais un blocage
         if (enChamp && Date.now() - debut > 1500) { if (etapeDe(suite.chemin, suite.etape + 1)) accompagner(suite.chemin, suite.etape + 1, false); else arreter(); return; }
-        if (!suite.silencieux && Date.now() - debut > 1500) setAbsente(true);
+        if (!suite.silencieux && Date.now() - debut > 4000) setAbsente(true);
         return;
       }
       setAbsente(false);

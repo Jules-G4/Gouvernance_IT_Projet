@@ -30,7 +30,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
   const conversion = v.modeSalaire === "heure" && val > 0 && tx > 0 && tx <= 1 ? { phrase: phraseConversion(val, tx), mensuel: mensuelDepuisHoraire(val, tx) } : null;
   const smic = val > 0 && tx > 0 && tx <= 1 ? messageSmic({ typeContrat: f.contrat, arrivee: f.arrivee, taux: tx, salaireMensuel: conversion ? conversion.mensuel : val }) : null;
   const champ = (k: keyof typeof v, libelle: string, o: { type?: string; aide?: string; lecture?: boolean; obligatoire?: boolean } = {}) => (
-    <Champ id={`f-${k}`} type={o.type ?? "text"} libelle={libelle} obligatoire={o.obligatoire} aide={o.aide} erreur={erreurs[k]} value={String(v[k])} readOnly={o.lecture} disabled={o.lecture} onChange={(e) => maj(k, e.target.value)} />
+    <Champ id={`f-${k}`} type={o.type ?? "text"} libelle={libelle} obligatoire={o.obligatoire} aide={o.aide} erreur={erreurs[k] ?? (k === "salaire" ? smic ?? undefined : undefined)} value={String(v[k])} readOnly={o.lecture} disabled={o.lecture} onChange={(e) => maj(k, e.target.value)} />
   );
 
   async function creer() {
@@ -64,18 +64,16 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
     );
   }
   return (
-    <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); setConfirmer(true); }} noValidate>
+    <form className={s.formulaire} onSubmit={(e) => { e.preventDefault(); if (smic) { document.getElementById("f-salaire")?.focus(); return; } /* D-567 : sous le SMIC, la validation est bloquée (le serveur refuse aussi) */ setConfirmer(true); }} noValidate>
       <h1>Créer le collaborateur</h1>
       <p className="legende">Rien n'est créé avant ta validation. Les champs grisés viennent de l'offre.</p>
       {global && <Banniere statut="erreur"><p>{global}</p></Banniere>}
-      {smic && !erreurs.salaire && <Banniere statut="attention"><p>{smic}</p></Banniere>}
       <div className={s.grille2}>
         {champ("nom", "Nom", { obligatoire: true })}
         {champ("prenom", "Prénom", { obligatoire: true })}
       </div>
-      {/* D-358 : aperçu de l'adresse créée automatiquement (la racine est connue, le numéro 1, 2, 3… dépend des adresses déjà prises) */}
-      {!v.email && v.prenom && v.nom && <p className="legende" role="status">Adresse prévue : <strong>{racineEmailAuto(v.prenom, v.nom)}@{DOMAINE_EMAIL_AUTO}</strong> (un numéro est ajouté si elle existe déjà ; elle est confirmée à la création).</p>}
-      {champ("email", "Adresse e-mail professionnelle (facultatif)", { type: "email", obligatoire: false, aide: "Laisse vide : l'adresse est créée automatiquement (première lettre du prénom + nom@entreprise.fr, avec 1, 2, 3… si elle existe déjà). Elle servira d'identifiant de connexion." })}
+      {/* D-358, D-566 : adresse professionnelle calculée automatiquement, grisée et jamais vide ; le serveur la recalcule et la confirme à la création (un numéro est ajouté si elle a été prise entre-temps) */}
+      <Champ id="f-ro-email" libelle="Adresse e-mail professionnelle" value={v.prenom === f.prenom && v.nom === f.nom ? f.emailPrevu : v.prenom && v.nom ? `${racineEmailAuto(v.prenom, v.nom)}@${DOMAINE_EMAIL_AUTO}` : f.emailPrevu} disabled readOnly aide="Créée automatiquement (première lettre du prénom + nom@entreprise.fr, avec 1, 2, 3… si elle existe déjà). Elle servira d'identifiant de connexion et est confirmée à la création." />
       <div className={s.grille2}>
         <Champ id="f-ro-embauche" libelle="Date d'embauche" value={dateFr(f.arrivee)} disabled readOnly aria-label="Date d'embauche (date d'arrivée)" />
         <Champ id="f-ro-contrat" libelle="Type de contrat" value={f.contrat} disabled readOnly aria-label="Type de contrat" />
@@ -92,7 +90,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
         </div>
       ) : <Champ id="f-ro-manager" libelle="Manager" value={f.managerNom ?? ""} disabled readOnly aria-label="Manager" />}
       <div className={s.grille2}>
-        {champ("dateNaissance", "Date de naissance", { type: "date", obligatoire: true })}
+        {champ("dateNaissance", "Date de naissance (facultative)", { type: "date", aide: "Facultative : la personne la renseigne dans son parcours d'arrivée." })}
         <Selecteur id="f-modeSalaire" libelle="Saisir le salaire" value={v.modeSalaire} onChange={(e) => setV((x) => ({ ...x, modeSalaire: e.target.value, salaire: saisieApresBascule(x.salaire, x.modeSalaire, e.target.value, x.taux) }))}>
           <option value="mois">Par mois</option><option value="heure">Par heure</option>
         </Selecteur>
@@ -102,7 +100,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
         {champ("soldeCp", f.soldesForces ? `Solde CP (non applicable, ${f.contrat === "Stage" ? "stagiaire" : "freelance"})` : "Solde CP de départ (jours)", { lecture: f.soldesForces })}
         {champ("soldeRtt", f.soldesForces ? "Solde RTT (non applicable)" : "Solde RTT de départ (jours)", { lecture: f.soldesForces })}
       </div>
-      {champ("competences", "Compétences clés (facultatif, séparées par des virgules)")}
+      {champ("competences", "Compétences clés (facultatif, séparées par des virgules)", { aide: f.competences ? "Reprises du profil du candidat (déclarées et détectées dans le CV) : modifie-les si besoin." : "Aucune compétence dans le profil du candidat : tu peux en saisir ici." })}
       {champ("niveauFormation", "Niveau de formation (facultatif)")}
       <div className={s.actions}>
         <Bouton type="submit" enCours={occupe}>Créer le collaborateur</Bouton>
@@ -111,7 +109,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       {confirmer && (
         <FenetreConfirmation titre={`Créer la fiche et le compte de ${v.prenom} ${v.nom} ?`} libelleConfirmer="Créer" libelleAnnuler="Retour au formulaire" enCours={occupe} onAnnuler={() => setConfirmer(false)} onConfirmer={creer}>
           <ul className={s.liste}>
-            <li>Une fiche collaborateur et un compte de connexion (identifiant : {v.email || (v.prenom && v.nom ? `${racineEmailAuto(v.prenom, v.nom)}@${DOMAINE_EMAIL_AUTO}, avec un numéro si elle existe déjà` : "créé automatiquement : initiale du prénom + nom@entreprise.fr")}) seront créés ensemble.</li>
+            <li>Une fiche collaborateur et un compte de connexion (identifiant : {f.emailPrevu || (v.prenom && v.nom ? `${racineEmailAuto(v.prenom, v.nom)}@${DOMAINE_EMAIL_AUTO}, avec un numéro si elle existe déjà` : "créé automatiquement : initiale du prénom + nom@entreprise.fr")}) seront créés ensemble.</li>
             <li>{f.arrivee > dateDuJourParis()
               ? `Le lien d'activation et le code partent tout de suite à son adresse personnelle. Compte actif, limité à « Mon arrivée » (dépôt des documents) jusqu'au ${dateFr(f.arrivee)} ; invisible des managers et accès complet le jour de son arrivée.`
               : "La date d'arrivée est atteinte : compte actif tout de suite, mot de passe de démonstration commun (voir le README)."}</li>

@@ -29,6 +29,10 @@ import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
 import PropositionsVivier from "./PropositionsVivier";
 import type { PropositionVivier } from "@/lib/recrutement/vivier-propositions";
 import PanneauParcours from "./PanneauParcours";
+import CoutOffre from "./CoutOffre";
+import MailsMasseClient from "./MailsMasseClient";
+import type { LigneMail } from "@/lib/recrutement/mails-masse";
+import { libelleCanal } from "@/lib/recrutement/canaux-regles";
 import { libelleEtapeEntretien } from "@/lib/recrutement/parcours-regles";
 import PanneauCandidat from "./PanneauCandidat";
 import { prechargerFiche } from "./prechargement-fiche";
@@ -53,7 +57,7 @@ function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
 const TRIS_KANBAN: OptionFiltre[] = [{ valeur: "nom", libelle: "Par date de candidature, puis par nom" }];
 
-export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [], demandeId = null, questions = [] }: { kanban: KanbanVue; demandeId?: string | null; /** D-403 : questions de l'offre (filtre sur les réponses). */ questions?: QuestionOffre[]; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
+export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}, propositions = [], demandeId = null, questions = [], cout = null, canaux = [], mails = [], modeMails = "demo" }: { kanban: KanbanVue; demandeId?: string | null; /** D-564 : coût de diffusion (RH), canaux de diffusion, mails proposés pour cette offre (RH) et mode d'envoi. */ cout?: number | null; canaux?: string[]; mails?: LigneMail[]; modeMails?: "reel" | "demo"; /** D-403 : questions de l'offre (filtre sur les réponses). */ questions?: QuestionOffre[]; propositions?: PropositionVivier[]; moi?: number; vue?: string; adresse?: Record<string, string | string[] | undefined> }) {
   const routeur = useRouter();
   // D-381 : le manager consulte seulement (le RH trie, présélectionne et planifie) ; le serveur refuse aussi ces actions
   const { offre, estRh } = kanban;
@@ -62,6 +66,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [favLocal, setFavLocal] = useState<Record<string, boolean>>({});
   const estFavori = (c: { id: string; favori?: boolean }) => favLocal[c.id] ?? !!c.favori;
   const [menu, setMenu] = useState<string | null>(null);
+  // D-564 : les aides secondaires de l'offre s'ouvrent à la demande (plus de bandeaux dans la page)
+  const [panneau, setPanneau] = useState<"vivier" | "mails" | "offre" | null>(null);
   const [toast, setToast] = useState<{ type: "succes" | "erreur" | "info"; actualiser?: boolean; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue; modeles?: CarteVue } | null>(null);
   const [annonce, setAnnonce] = useState("");
   const [survol, setSurvol] = useState<string | null>(null);
@@ -326,13 +332,12 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       <EnTetePage
         compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
-        ariane={[{ href: "/recrutement", libelle: "Recrutement" }, { href: "/recrutement", libelle: "Offres" }, { libelle: offre.intitule }]}
         titre={offre.intitule}
         compteur={offre.clotureDepassee || (ouverte && estRh && propositions.length > 0) ? (
           <>
             {offre.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
             {/* D-309 (lot C, point 22) : les propositions du vivier visibles dès l'en-tête, lien vers la section en bas du tableau */}
-            {ouverte && estRh && propositions.length > 0 && <a href="#h-propositions-vivier" className="lien-autonome"><Badge statut="information">{propositions.length > 1 ? `${propositions.length} profils du vivier` : "1 profil du vivier"}</Badge></a>}
+            {ouverte && estRh && propositions.length > 0 && <button type="button" className="lien-autonome" aria-haspopup="dialog" onClick={() => setPanneau("vivier")}><Badge statut="information">{propositions.length > 1 ? `${propositions.length} profils du vivier` : "1 profil du vivier"}</Badge></button>}
           </>
         ) : undefined}
         actions={(
@@ -345,12 +350,12 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               }}
               colonnes={["offre", "nom", "prenom", "etape", "candidature", "source"]} filtres={{}} tri={null} nbLignes={kanban.cartes.length}
             />
-            {estRh && !kanban.autrui && (offre.statut === "publiee" || offre.statut === "brouillon") && <LienBouton href={`/recrutement/offres/${offre.id}/modifier`} variante="secondaire">Modifier l'offre</LienBouton>}
+            {ouverte && estRh && <Bouton variante="secondaire" onClick={() => setPanneau("mails")}>Mails</Bouton>}
+            {(estRh || demandeId) && <Bouton variante="secondaire" aria-haspopup="dialog" onClick={() => setPanneau("offre")}>{estRh ? "Gérer l'offre" : "Demande d'origine"}</Bouton>}
             {ouverte && estRh && <Bouton icone="ajouter" onClick={() => setSaisie(true)}>Ajouter un candidat</Bouton>}
           </>
         )}
       />
-      {demandeId && <p className={s.meta}>Demande d&apos;origine : <Link href={`/recrutement/demandes#demande-${demandeId}`}>voir la demande du manager</Link></p>}
       {!ouverte && <Banniere statut="info"><p>{!estRh ? "Tu consultes les candidatures de ton offre : le service RH fait le tri et planifie les entretiens, tu peux ouvrir chaque fiche." : kanban.autrui ? "Cette offre est gérée par une autre personne du service RH : tu peux consulter le tableau et les fiches, pas les modifier." : offre.statut === "brouillon" ? "Cette offre est un brouillon : elle n'est pas encore publiée, donc aucune candidature ne peut arriver. Publie-la pour ouvrir le tableau." : `Cette offre est ${offre.statut === "pourvue" ? "pourvue" : "annulée"} : le tableau est en lecture seule.`}</p></Banniere>}
       {offre.clotureDepassee && <Banniere statut="attention"><p>La date de clôture est dépassée ({offre.dateCloture ? dateFr(offre.dateCloture) : ""}). Tu peux saisir une candidature, mais pense à prolonger l'offre ou à l'annuler.</p></Banniere>}
       {/* État vide plein : une seule fois, en haut ; les colonnes gardent une ligne discrète */}
@@ -399,7 +404,6 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           <Bouton variante="secondaire" compact onClick={() => setSelection(new Set())}>Tout désélectionner</Bouton>
         </div>
       )}
-      {estRh && !kanban.autrui && kanban.offre.statut !== "pourvue" && kanban.offre.statut !== "annulee" && <PanneauParcours key={(kanban.etapesEntretien ?? []).join("|")} offreId={offre.id} etapes={kanban.etapesEntretien ?? ["Entretien"]} typeContrat={offre.typeContrat ?? ""} />}
       <div className={s.etapeMobile}>
         <Selecteur ordreFixe id="etape-mobile" libelle="Étape affichée" value={etapeMobile} onChange={(e) => setEtapeMobile(e.target.value as Colonne)}>
           {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
@@ -486,7 +490,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                             </>
                           );
                         })()}
-                        {c.colonne === "Offre envoyée" && ouverte && estRh && (
+                        {/* D-565 : on intègre dès « Entretien planifié » (toutes les colonnes d'entretien) sans passer par « Offre envoyée » ; la base l'autorisait déjà (D-158) */}
+                        {(c.colonne === "Offre envoyée" || c.colonne === "Entretien planifié") && ouverte && estRh && (
                           <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Intégrer</Bouton>
                         )}
                         {mouvements.length > 0 && (
@@ -514,7 +519,23 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         })}
       </div>
       {/* D-277 : aides secondaires sous le tableau, pour que les colonnes soient visibles dès l'ouverture */}
-      {ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} />}
+      {panneau === "vivier" && ouverte && estRh && <PropositionsVivier offreId={offre.id} propositions={propositions} onFermer={() => setPanneau(null)} />}
+      {panneau === "mails" && ouverte && estRh && (
+        <PanneauLateral titre="Mails aux candidats de cette offre" sousTitre="Choisis le modèle et les destinataires : un mail personnalisé part à chacun." libelleFermer="Fermer les mails" onFermer={() => setPanneau(null)} large>
+          <MailsMasseClient lignes={mails} mode={modeMails} embarque />
+        </PanneauLateral>
+      )}
+      {panneau === "offre" && (
+        <PanneauLateral titre="Gérer l'offre" libelleFermer="Fermer" onFermer={() => setPanneau(null)}>
+          <div className={s.pile}>
+            {demandeId && <p className={s.meta}>Demande d&apos;origine : <Link href={`/recrutement/demandes#demande-${demandeId}`}>voir la demande du manager</Link></p>}
+            {estRh && !kanban.autrui && (offre.statut === "publiee" || offre.statut === "brouillon") && <div><LienBouton href={`/recrutement/offres/${offre.id}/modifier`} variante="secondaire">Modifier l&apos;offre</LienBouton></div>}
+            {estRh && canaux.length > 0 && <p className="legende">Diffusion : {canaux.map(libelleCanal).join(", ")}</p>}
+            {estRh && <CoutOffre offreId={offre.id} cout={cout} candidatures={kanban.cartes.length} embauches={kanban.cartes.filter((x) => x.colonne === "Intégré").length} />}
+            {estRh && !kanban.autrui && kanban.offre.statut !== "pourvue" && kanban.offre.statut !== "annulee" && <PanneauParcours key={(kanban.etapesEntretien ?? []).join("|")} offreId={offre.id} etapes={kanban.etapesEntretien ?? ["Entretien"]} typeContrat={offre.typeContrat ?? ""} />}
+          </div>
+        </PanneauLateral>
+      )}
       <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
 
       {comparaison && (
