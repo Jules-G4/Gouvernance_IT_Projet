@@ -25,7 +25,7 @@ const COMPLETES = `${COMMUNES}, email, date_naissance, categorie, niveau_formati
 export const COLONNES_FICHE: Record<NiveauLecture, string> = {
   manager: `${COMMUNES}, email`, // D-194 : l'e-mail professionnel (identifiant de connexion) est visible du manager de la ligne
   soi: COMPLETES,
-  rh: `${COMPLETES}, profil_acces`,
+  rh: `${COMPLETES}, profil_acces, id_rh_referent`,
 };
 
 /** Valeurs révélables sur demande (RG-GTA-48). */
@@ -62,6 +62,8 @@ export interface LigneFiche {
   niveau_formation?: string | null;
   competences_cles?: string | null;
   profil_acces?: string;
+  /** D-580 : RH référent (vue RH seulement). */
+  id_rh_referent?: number | null;
   /** D-171 : coordonnées facultatives (la personne et le RH seulement). */
   adresse?: string | null; code_postal?: string | null; ville?: string | null; telephone?: string | null;
 }
@@ -108,6 +110,8 @@ export interface Fiche {
   niveauFormation?: string | null;
   competencesCles?: string | null;
   profilAcces?: string;
+  /** D-580 : RH référent (vue RH seulement) ; ses demandes de recrutement arrivent chez lui. */
+  rhReferent?: number | null;
   /** D-171 : coordonnées facultatives, vues par la personne et le RH seulement (jamais par un manager). */
   adresse?: string | null; codePostal?: string | null; ville?: string | null; telephone?: string | null;
   /** D-164 : champs que la personne connectée peut modifier sur cette fiche (calculés par le serveur ; vide = lecture seule). */
@@ -156,6 +160,7 @@ export function construireFiche(
   f.revelables = ["date_naissance", "salaire_brut_mensuel"];
   if (niveau === "rh") {
     if (l.profil_acces !== undefined) f.profilAcces = l.profil_acces;
+    if (l.id_rh_referent !== undefined) f.rhReferent = l.id_rh_referent;
     if (!actif && l.date_embauche > dateRef) f.aVenirLe = l.date_embauche;
     else if (!actif && l.date_fin_contrat) f.echuLe = l.date_fin_contrat;
   }
