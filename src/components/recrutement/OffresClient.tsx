@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { depuisParametresOffres, versParametresOffres } from "@/lib/recrutement/filtres-offres-url";
+import { ApercuLinkedin } from "./LinkedinClient";
 import { actionAnnulerOffre, actionCandidaturesAClore, actionDupliquerOffre, actionPublierOffre, actionReprendreOffres, actionRouvrirOffre } from "@/app/(app)/recrutement/actions";
 import MenuActions from "@/components/ui/MenuActions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, EnTetePage, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
@@ -263,6 +264,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
               <>
                 <p>L'offre sera visible de tous les rôles. Elle ne pourra plus repasser en brouillon.</p>
                 <Banniere statut="info"><p>Ces textes seront publics sur le site carrière. N'y écris aucun nom de personne, aucun numéro, aucune information interne.</p></Banniere>
+                <ApercuLinkedin offreId={confirmer.offre.id} />
                 <Choix checked={relu} onChange={(e) => { setRelu(e.target.checked); setErreurRelu(false); }} aria-describedby={erreurRelu ? "relu-erreur" : undefined}>J'ai relu : aucun nom de personne, aucun numéro, aucune donnée interne.</Choix>
                 {erreurRelu && <MessageErreurChamp id="relu-erreur">Pour publier, coche d'abord cette case : les textes de l'offre seront lisibles par tout le monde.</MessageErreurChamp>}
               </>

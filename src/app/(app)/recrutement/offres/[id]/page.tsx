@@ -8,6 +8,7 @@ import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Badge, Carte, LienRetour } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
+import EtatLinkedinOffre from "@/components/recrutement/EtatLinkedinOffre";
 import KanbanClient from "@/components/recrutement/KanbanClient";
 import { mailsProposables } from "@/lib/recrutement/mails-masse";
 import { modeEnvoi } from "@/lib/recrutement/courriel";
@@ -48,6 +49,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
         ]);
         return (
           <>
+            {k.kanban.estRh && <EtatLinkedinOffre offreId={id} />}
             <KanbanClient cout={cout} canaux={canaux} mails={mails} modeMails={modeEnvoi()} questions={questions} demandeId={demandeId} kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />
           </>
         );
