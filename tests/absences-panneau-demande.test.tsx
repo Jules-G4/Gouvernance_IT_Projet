@@ -40,8 +40,8 @@ describe("RG-GTA-185 panneau de demande", () => {
 describe("RG-GTA-192 ordre du panneau d'absence", () => {
   it("le lien « Autre motif… » précède la rubrique « Solde insuffisant »", () => {
     const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-18" as never} donnees={{ contrat: "CDI", cp: 0, rtt: 0, enAttente: [] }} onFait={() => {}} />).replaceAll("<!-- -->", "");
-    expect(h.indexOf("Autre motif (arrêt maladie")).toBeGreaterThan(-1);
-    expect(h.indexOf("Autre motif (arrêt maladie")).toBeLessThan(h.indexOf("Solde insuffisant"));
+    expect(h.indexOf("Autre motif")).toBeGreaterThan(-1);
+    expect(h.indexOf("Autre motif")).toBeLessThan(h.indexOf("Solde insuffisant"));
   });
 });
 
@@ -51,7 +51,8 @@ import { readFileSync } from "node:fs";
 describe("RG-GTA-195 autre motif dans le panneau", () => {
   it("le bouton « Autre motif » ne navigue plus (plus de lien vers /absences/nouvelle avant clic) et le texte d'aide est retiré", () => {
     const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-18" as never} donnees={d} onFait={() => {}} />).replaceAll("<!-- -->", "");
-    expect(h).toContain("Autre motif (arrêt maladie");
+    expect(h).toContain("Autre motif");
+    expect(h).toContain("Arrêt maladie, famille, demi-journée…");
     expect(h).not.toContain("/absences/nouvelle");
     expect(JSON.stringify(ECRAN)).not.toContain("Choisis dans la liste ou écris le motif");
   });
@@ -61,19 +62,49 @@ describe("RG-GTA-195 autre motif dans le panneau", () => {
   });
 });
 
-// Non-régression (15/12/2026) : choisir un motif ne soumet jamais ; seul le bouton « OK » envoie
+// Non-régression (15/12/2026) : choisir un motif ne soumet jamais ; seul « Envoyer la demande » envoie
 describe("choix du motif ≠ envoi", () => {
   it("les puces n'appellent pas envoyer, et ChampMotif bloque Entrée", () => {
     const src = readFileSync("src/components/absences/PanneauDemande.tsx", "utf8");
     expect(src).not.toMatch(/onClick=\{\(\) => void envoyer\(t\)\}/);
-    expect(src).toMatch(/aria-pressed=\{rapide === t\} onClick=\{\(\) => \{ setRapide\(t\)/);
+    expect(src).toMatch(/aria-pressed=\{rapide === t\}[^>]*onClick=\{\(\) => choisirRapide\(t\)/);
     expect(src).toMatch(/onChoisir=\{setAutre\}/);
     const champ = readFileSync("src/components/absences/ChampMotif.tsx", "utf8");
     expect(champ).toMatch(/e\.key === "Enter"\) \{\s*e\.preventDefault\(\)/);
   });
-  it("sans clic sur OK, actionEnvoyer n'est pas appelé au rendu", async () => {
+  it("sans clic sur « Envoyer la demande », actionEnvoyer n'est pas appelé au rendu", async () => {
     const { actionEnvoyer } = await import("@/app/(app)/absences/actions");
     renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-16" as never} donnees={d} onFait={() => {}} />);
     expect(actionEnvoyer).not.toHaveBeenCalled();
+  });
+});
+
+// RG-GTA-199 : maquette « Demande d'absence – 3 états » (16/12/2026)
+describe("RG-GTA-199 panneau « Demande d'absence » en cartes", () => {
+  const rendu = (cp: number, rtt: number) => renderToString(<PanneauDemande debut={"2027-01-06" as never} fin={"2027-01-06" as never} donnees={{ contrat: "CDI", cp, rtt, enAttente: [] }} onFait={() => {}} onFermer={() => {}} />).replaceAll("<!-- -->", "");
+  it("titre « Demande d'absence », date en toutes lettres, pastilles TT et ANR, carte « Autre motif » avec son sous-titre", () => {
+    const h = rendu(0, 0);
+    expect(h).toContain("Demande d&#x27;absence");
+    expect(h).toContain("Mercredi 6 janvier 2027");
+    expect(h).toContain(">TT<");
+    expect(h).toContain(">ANR<");
+    expect(h).toContain("Absence non rémunérée");
+  });
+  it("CP et RTT sans solde : pastilles grisées sous « Solde insuffisant », pas de carte cliquable", () => {
+    const h = rendu(0, 0);
+    expect(h).toContain("Solde insuffisant");
+    expect(h).toContain("Congés payés");
+    expect(h.indexOf(">CP<")).toBeGreaterThan(h.indexOf("Solde insuffisant"));
+  });
+  it("avec du solde, CP et RTT sont des cartes au-dessus de « Autre motif » ; aucune carte n'est dépliée avant le clic (rien n'est envoyé)", () => {
+    const h = rendu(10, 5);
+    expect(h.indexOf(">CP<")).toBeLessThan(h.indexOf("Autre motif"));
+    expect(h).not.toContain("Envoyer la demande");
+    expect(h).not.toContain("Solde insuffisant");
+  });
+  it("le commentaire et l'envoi sont dans la carte dépliée (source)", () => {
+    const src = readFileSync("src/components/absences/PanneauDemande.tsx", "utf8");
+    expect(src).toMatch(/rapide === t && \(\s*<div className=\{s\.carteMotifCorps\}>\s*\{zoneCommentaire\}/);
+    expect(src).toMatch(/envoyer\(t, \{ debutApresMidi: false, finAMidi: false, commentaire \}\)/);
   });
 });
