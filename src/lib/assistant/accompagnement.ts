@@ -6,6 +6,7 @@
  */
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { URL_IMPORTS } from "@/lib/liens";
+import { GUIDE_CREER_OFFRE } from "./guides-formulaires";
 import type { CodeChemin } from "./types";
 
 export const PARAMETRE = "jules";
@@ -13,9 +14,16 @@ export interface Etape {
   repere: string;
   /** Adresse (href) exacte de l'élément visé : menu ou bouton/onglet de la page. Jamais une donnée de personne. */
   cible: string;
-  zone: "menu" | "page";
+  /** « champ » : élément d'un formulaire, cible = identifiant exact ; Jules explique et donne des idées (guides-formulaires.ts). */
+  zone: "menu" | "page" | "champ";
   nom: string;
   consigne: string;
+  /** Zone « champ » : à quoi sert le champ et comment le remplir. */
+  explication?: string;
+  /** Zone « champ » : idées proposées à la personne. */
+  idees?: readonly string[];
+  /** Zone « champ » : champ facultatif (dit à la personne). */
+  facultatif?: boolean;
   /** Sous 1024 px, quand la cible n'est pas dans la barre du bas : autre entrée, du menu réel, qui y mène (ANO-QA-02). */
   mobile?: { cible: string; consigne: string };
 }
@@ -24,6 +32,7 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   "creer-offre": [
     { repere: "creer-offre-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement »." },
     { repere: "creer-offre-2", cible: "/recrutement/offres/nouvelle", zone: "page", nom: "Nouvelle offre", consigne: "Clique sur « Nouvelle offre »." },
+    ...GUIDE_CREER_OFFRE,
   ],
   "poser-conge": [
     { repere: "poser-conge-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },

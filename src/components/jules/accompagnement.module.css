@@ -26,3 +26,16 @@
 .quitter:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 /* Réduire les animations : aucune pulsation, contour fixe maintenu jusqu'au clic ou Échap */
 @media (prefers-reduced-motion: reduce) { .halo { animation: none; } }
+
+/* Guide de formulaire : panneau fixe en bas (jamais sur le champ visé, qui est centré par défilement) */
+.guide {
+  position: fixed; z-index: 81; left: 50%; transform: translateX(-50%); bottom: calc(var(--jules-hauteur-barre-bas) + var(--jules-esp-3));
+  width: min(560px, calc(100vw - 16px)); max-height: 42vh; overflow-y: auto; display: flex; gap: var(--jules-esp-3); align-items: flex-start;
+  padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-poudre); color: var(--jules-brun); border: 1px solid var(--jules-bordure);
+  border-radius: var(--jules-radius-bulle); box-shadow: var(--jules-ombre-menu);
+}
+.guideCorps { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; }
+.guideCorps p, .guideCorps ul { margin: 0; }
+.guideCorps ul { padding-left: var(--jules-esp-4); }
+.guideEtape { font-size: var(--jules-t-sm); font-weight: 700; color: var(--jules-action-fonce); }
+.guideActions { display: flex; gap: var(--jules-esp-2); justify-content: flex-end; }
