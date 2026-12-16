@@ -5,9 +5,10 @@
  */
 import { admin, idOpaque, refuse, tracerRefus, echec, type CtxRec, type Echec, type Refus } from "./contexte";
 import { envoyerMessageCandidat } from "./messages-candidat";
+import { MAX_MAILS_MASSE } from "./mails-masse-limite";
 import { controleMessage, modelesEtape, prochainEntretien, signer } from "./modeles-messages";
 
-export const MAX_MAILS_MASSE = 200;
+export { MAX_MAILS_MASSE } from "./mails-masse-limite";
 export type Blocage = "a_completer" | "sans_adresse";
 export interface LigneMail {
   carteId: string; offreId: string; offre: string; nom: string; prenom: string; colonne: string;
