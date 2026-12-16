@@ -4,6 +4,7 @@
  * D-157 : bandeau « Ces textes seront publics… » retiré du formulaire (la case « J'ai relu » reste) ; compétences par référentiel (RG-REC-54).
  */
 import { dedoublonnerPostes } from "@/lib/recrutement/postes-regles";
+import ChoixPersonne from "@/components/ui/ChoixPersonne";
 import { DOMAINES } from "@/lib/recrutement/vivier-regles";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -234,9 +235,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         <Champ id="salaire-min" libelle="Fourchette de salaire : minimum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMin} onChange={(e) => setSalMin(e.target.value)} erreur={erreurs.salaireMin?.trim() || undefined} />
         <Champ id="salaire-max" libelle="Fourchette de salaire : maximum (brut mensuel, €)" aide="Facultatif. Interne : jamais publié." inputMode="decimal" value={salMax} onChange={(e) => setSalMax(e.target.value)} />
       </div>
-      <Selecteur id="manager" libelle="Manager qui suit les candidatures" value={manager} onChange={(e) => setManager(e.target.value)} erreur={erreurs.idManager}>
-        <option value="">À choisir</option>{managers.map((m) => <option key={m.id} value={m.id}>{libelleOffre(m)}</option>)}
-      </Selecteur>
+      <ChoixPersonne id="manager" libelle="Manager qui suit les candidatures" options={managers.map((m) => ({ id: m.id, libelle: libelleOffre(m) }))} value={manager} onChange={setManager} erreur={erreurs.idManager} aide="Écris les premières lettres du prénom ou du nom, puis choisis dans la liste." />
       <ZoneTexte id="description" libelle="Description du poste" value={v.description} onChange={(e) => maj("description", e.target.value)} aide={`${v.description.length} / 2 000 caractères`} erreur={erreurs.description} />
       <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
       {/* D-157, RG-REC-54 : liste déroulante issue du référentiel, avec ajout possible d'une compétence absente */}

@@ -4,6 +4,7 @@
  * Le navigateur n'envoie que ses choix ; rôle, vue et contrôles sont refaits sur le serveur. Aucun solde ni élément de paie n'est calculé.
  */
 import { useRouter } from "next/navigation";
+import ChoixPersonne from "@/components/ui/ChoixPersonne";
 import { useState } from "react";
 import { Banniere, Bouton, Carte, Champ, Selecteur, ZoneTexte } from "@/components/ui/base";
 import s from "@/components/absences/absences.module.css";
@@ -48,10 +49,7 @@ export default function RegularisationsClient({ d }: { d: DonneesRegularisations
       <Carte as="section" aria-labelledby="regul-form">
         <form className={s.pile} onSubmit={(e) => { e.preventDefault(); void envoyer(); }} noValidate>
           <h2 id="regul-form" className="sr-only">{ECRAN.regulEnregistrer}</h2>
-          <Selecteur id="regul-personne" libelle={ECRAN.regulPersonne} value={personne} onChange={(e) => setPersonne(e.target.value)}>
-            <option value="">{ECRAN.regulChoisirPersonne}</option>
-            {d.personnes.map((p) => <option key={p.id} value={p.id}>{p.nom.toUpperCase()} {p.prenom}</option>)}
-          </Selecteur>
+          <ChoixPersonne id="regul-personne" libelle={ECRAN.regulPersonne} options={d.personnes.map((p) => ({ id: p.id, libelle: `${p.nom.toUpperCase()} ${p.prenom}` }))} value={personne} onChange={setPersonne} />
           <Selecteur id="regul-type" libelle={ECRAN.regulType} value={code} onChange={(e) => setCode(e.target.value)} aide={type?.aide}>
             <option value="">{ECRAN.regulChoisirType}</option>
             {FAMILLES_REGULARISATION.map((f) => (

@@ -1,6 +1,7 @@
 "use client";
 /** RB-15 : formulaire « Créer le collaborateur » (D-071). Rien n'est créé tant que la confirmation n'est pas donnée. */
 import { useState } from "react";
+import ChoixPersonne from "@/components/ui/ChoixPersonne";
 import { actionCreerCollaborateur } from "@/app/(app)/recrutement/actions";
 import { Banniere, Bouton, Champ, Choix, LienBouton, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
@@ -86,9 +87,7 @@ export default function CreationCollaborateurClient({ f }: { f: FormulaireCreati
       {f.managerInactif ? (
         <div className={s.pile}>
           <Banniere statut="attention"><p>Le manager de l'offre n'est plus actif. Choisis un autre manager.</p></Banniere>
-          <Selecteur id="f-manager" libelle="Manager" value={v.idManager} onChange={(e) => maj("idManager", e.target.value)} erreur={erreurs.idManager}>
-            <option value="">À choisir</option>{f.managers.map((m) => <option key={m.id} value={m.id}>{m.prenom} {m.nom}</option>)}
-          </Selecteur>
+          <ChoixPersonne id="f-manager" libelle="Manager" options={f.managers.map((m) => ({ id: m.id, libelle: `${m.prenom} ${m.nom}` }))} value={String(v.idManager ?? "")} onChange={(id) => maj("idManager", id)} erreur={erreurs.idManager} />
           <Choix checked={v.sansManager} onChange={(e) => setV({ ...v, sansManager: e.target.checked })}>Créer sans manager (ses demandes d'absence iront au service RH)</Choix>
         </div>
       ) : <Champ id="f-ro-manager" libelle="Manager" value={f.managerNom ?? ""} disabled readOnly aria-label="Manager" />}
