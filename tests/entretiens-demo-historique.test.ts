@@ -76,3 +76,47 @@ describe("Historique fictif des entretiens (RG-ENT-69)", () => {
     expect(r.potentiels).toBe(0);
   });
 });
+
+describe("Mesure des objectifs par nature d'indicateur (RG-ENT-70, Q-ENT-16a et 16b, D-498)", () => {
+  it("RG-ENT-70 : « Disponibilité des applications » est mesuré en chiffre (cible 99 %) et « Projets livrés à la date prévue » en étapes (4 jalons)", async () => {
+    const d = await q("select distinct mode_mesure, cible::float8 c, unite, sens from entretien_objectifs where intitule = 'Disponibilité des applications'");
+    expect(d).toEqual([{ mode_mesure: "chiffre", c: 99, unite: "%", sens: "augmenter" }]);
+    expect((await q("select distinct mode_mesure from entretien_objectifs where intitule = 'Projets livrés à la date prévue'")).map((x) => x.mode_mesure)).toEqual(["etapes"]);
+    const j = await q(`select o.id, array_agg(s.intitule order by s.rang) jalons from entretien_objectifs o join objectif_etapes s on s.objectif_id = o.id
+                        where o.intitule = 'Projets livrés à la date prévue' group by o.id limit 1`);
+    expect(j[0].jalons).toEqual(["Cadrage", "Développement", "Recette", "Mise en production"]);
+  });
+  it("RG-ENT-45 / RG-ENT-70 : un objectif à réduire garde son point de départ ; atteint = 100 %, en cours = 70 %, non atteint = 60 %", async () => {
+    const r = await q(`select distinct sens, depart::float8 d, cible::float8 c, statut_suivi, pct_valide from entretien_objectifs where intitule = 'Délai de clôture mensuelle'
+                        and statut_suivi <> 'non_demarre' order by statut_suivi`);
+    expect(r.length).toBeGreaterThanOrEqual(2);
+    for (const x of r) {
+      expect(x).toMatchObject({ sens: "reduire", d: 8, c: 5 });
+      expect(x.pct_valide).toBe({ atteint: 100, en_cours: 70, non_atteint: 60 }[x.statut_suivi as string]);
+    }
+  });
+  it("RG-ENT-70 : aucun objectif des annuels 2025 et 2026 n'est mesuré dans un mode différent de celui de sa nature", async () => {
+    expect((await q(`select count(*)::int n from entretien_objectifs o join entretiens e on e.id = o.entretien_id join campagnes_entretien c on c.id = e.campagne_id,
+                      ent_demo_mesure_type(o.intitule) t where c.nom in ('Entretien annuel 2025', 'Entretien annuel 2026') and o.mode_mesure <> t.mode_mesure`))[0].n).toBe(0);
+  });
+  it("Q-ENT-16b (A) : 1048, 1052 et 1055 reprennent les objectifs du modèle Ventes ; notes, poids et statuts de suivi inchangés, idempotent", async () => {
+    const avant = await q(`select e.id_evalue, c.nom, e.evaluation_globale from entretiens e join campagnes_entretien c on c.id = e.campagne_id
+                            where e.id_evalue in (1048, 1052, 1055) order by 1, 2`);
+    const suivi = `select e.id_evalue, c.nom, o.rang, o.poids, o.statut_suivi from entretien_objectifs o join entretiens e on e.id = o.entretien_id
+                    join campagnes_entretien c on c.id = e.campagne_id where e.id_evalue in (1048, 1052, 1055) and c.nom in ('Entretien annuel 2025', 'Entretien annuel 2026') order by 1, 2, 3`;
+    const suiviAvant = await q(suivi);
+    expect(((await q("select ent_demo_aligner_mesures() as r"))[0].r as { ok: boolean }).ok).toBe(true);
+    const r2 = (await q("select ent_demo_aligner_mesures() as r"))[0].r as { ok: boolean };
+    expect(r2.ok).toBe(true);
+    const apres = await q(`select e.id_evalue, c.nom, e.evaluation_globale from entretiens e join campagnes_entretien c on c.id = e.campagne_id
+                            where e.id_evalue in (1048, 1052, 1055) order by 1, 2`);
+    expect(apres).toEqual(avant);
+    expect(await q(suivi)).toEqual(suiviAvant);
+    const o = await q(`select o.rang, o.intitule, o.mode_mesure, o.poids from entretien_objectifs o join entretiens e on e.id = o.entretien_id join campagnes_entretien c on c.id = e.campagne_id
+                        where e.id_evalue = 1048 and c.nom = 'Entretien annuel 2026' order by o.rang`);
+    expect(o.map((x) => x.intitule)).toEqual(["Chiffre d'affaires réalisé", "Nouveaux clients", "Taux de transformation"]);
+    expect(o.map((x) => x.poids)).toEqual([40, 30, 30]);
+    expect(o.every((x) => x.mode_mesure === "chiffre")).toBe(true);
+    expect((await q("select count(*)::int n from entretiens e join campagnes_entretien c on c.id = e.campagne_id where c.nom = 'Entretien annuel 2026' and e.statut = 'signe'"))[0].n).toBeGreaterThan(50);
+  });
+});

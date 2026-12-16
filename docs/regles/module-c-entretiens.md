@@ -1236,7 +1236,7 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 
 **Constat** : les 30 objectifs types des 10 modèles de formulaire (3 par famille) sont **presque tous des ratios, des délais ou des nombres** (« tickets résolus dans les délais / tickets reçus », « délai moyen en jours », « nombre de nouveaux clients »). Le jeu fictif RG-ENT-69 leur applique un mode **par rang** (1 chiffre, 2 étapes, 3 qualitatif) : « Disponibilité des applications » (un pourcentage) se retrouve en « étapes ». **Ce que dit le CDC §8** : un objectif porte « un indicateur, une échéance, un poids » ; le **mode de mesure** (chiffre, étapes, qualitatif) est un choix de l'équipe (E-02a, RG-ENT-40). Aucun calcul nouveau : RG-ENT-40 et RG-ENT-45 (sens « réduire » : (départ − réalisé) ÷ (départ − cible)) restent valables.
 
-### Q-ENT-16a — Comment choisir le mode de mesure des objectifs types du jeu fictif ?
+### Q-ENT-16a (réponse A, 16/12/2026) — Comment choisir le mode de mesure des objectifs types du jeu fictif ?
 - **A (recommandée)** : **par nature de l'indicateur** : un taux, un nombre, un délai ou un montant → **chiffre** (avec unité, cible et sens) ; un projet ou un livrable à phases → **étapes** (3 à 5 jalons) ; un comportement ou une contribution non mesurable → **qualitatif** (0, 25, 50, 75, 100 %). Les 3 modes restent visibles en démonstration (étapes : 3 objectifs ; qualitatif : 2 objectifs ; sens « réduire » : 8 objectifs).
 - **B** : garder l'attribution par rang : simple, mais incohérente avec l'indicateur affiché (jugée « illogique » par un jury).
 - **C** : tout en « chiffre » : cohérent mais n'illustre ni les étapes ni le qualitatif.
@@ -1279,15 +1279,15 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 
 Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du statut de suivi : atteint = cible (100 %), en cours ≈ 70 %, non atteint ≈ 60 %, non démarré = vide (formule RG-ENT-45 pour « réduire »).
 
-### Q-ENT-16b — Que faire des 3 anciens dossiers démo VENTES (1048, 1052, 1055) ?
+### Q-ENT-16b (réponse A, 16/12/2026) — Que faire des 3 anciens dossiers démo VENTES (1048, 1052, 1055) ?
 - **A (recommandée)** : les **aligner sur le modèle Ventes** (objectifs types copiés, trois objectifs « Chiffre d'affaires réalisé », « Nouveaux clients », « Taux de transformation », compétences du modèle) **en conservant leurs statuts de suivi et leurs évaluations** : 1048 Dépasse puis Atteint ; 1052 Atteint puis Dépasse ; 1055 À améliorer puis Atteint (exemples du CDC §8). Cohérent avec l'instruction « respecter les formulaires mis en place ».
 - **B** : les laisser tels quels (objectifs génériques de l'ancienne démo) : aucun risque, mais ils contredisent le modèle Ventes affiché dans l'écran Formulaires.
 - **C** : les supprimer : refusé (suppression de données et perte des exemples du CDC §8).
 **Argumentation** : A est une mise à jour de **données fictives** sans suppression ; les exemples du CDC §8 gardent leurs notes. **Critère (A)** : **étant donné** 1048, **quand** son manager ouvre l'annuel 2026 signé, **alors** il voit les trois objectifs du modèle Ventes, la note « Atteint » inchangée et les statuts de suivi d'origine.
 
-### RG-ENT-70 — Mode de mesure des objectifs types du jeu fictif (Proposée)
-**Statut** : Proposée
-**Validation** : non validée (questions Q-ENT-16a et 16b)
+### RG-ENT-70 — Mode de mesure des objectifs types du jeu fictif (Validée)
+**Statut** : Validée
+**Validation** : 16/12/2026, Éloïse SCHMIT : Q-ENT-16a A, Q-ENT-16b A « si ça ne touche pas le CDC » (vérifié : le CDC §8 impose seulement 3 à 5 objectifs, poids à 100 % et l'échelle en 5 niveaux ; D-498)
 **Source** : CDC §8.2 ; RG-ENT-35, RG-ENT-40, RG-ENT-45, RG-ENT-69
 **Règle** : dans le jeu fictif, le mode de mesure, la cible, l'unité et le sens de chaque objectif type suivent le **tableau de la question Q-ENT-16a** ; les poids restent 40 / 30 / 30 ; aucun mode n'est tiré du rang.
 **Rôles concernés** : RH_ADMIN, MANAGER (évaluateur), COLLABORATEUR (évalué, consultation de ses objectifs).
