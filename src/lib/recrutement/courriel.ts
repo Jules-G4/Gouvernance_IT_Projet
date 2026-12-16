@@ -23,6 +23,12 @@ export const transportEnvoi = (): Transport =>
     : process.env.COURRIEL_API_CLE && process.env.COURRIEL_EXPEDITEUR ? "resend" : "demo";
 export const modeEnvoi = (): ModeEnvoi => (transportEnvoi() === "demo" ? "demo" : "reel");
 
+/** D-553 : version HTML simple du texte (paragraphes, sans lien ajouté, sans image, sans style) pour un envoi multipart/alternative, plus fiable en délivrabilité qu'un texte seul. */
+export function corpsHtml(texte: string): string {
+  const e = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return `<!DOCTYPE html><html lang="fr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5">${texte.trim().split(/\n{2,}/).map((p) => `<p>${e(p).replace(/\n/g, "<br>")}</p>`).join("")}</body></html>`;
+}
+
 /** D-550 : un seul envoi SMTP ; la cause technique reste côté serveur (code seulement, jamais l'adresse ni le texte). */
 async function envoyerSmtp(c: Courriel): Promise<boolean> {
   const port = Number(process.env.COURRIEL_SMTP_PORT) || 465;
@@ -33,7 +39,8 @@ async function envoyerSmtp(c: Courriel): Promise<boolean> {
   try {
     await t.sendMail({
       from: { name: process.env.COURRIEL_NOM_EXPEDITEUR || "Jules - Ressources humaines", address: process.env.COURRIEL_SMTP_UTILISATEUR as string },
-      to: c.destinataire, subject: c.objet, text: c.corps,
+      to: c.destinataire, subject: c.objet, text: c.corps, html: corpsHtml(c.corps),
+      replyTo: process.env.COURRIEL_SMTP_UTILISATEUR, headers: { "Content-Language": "fr" },
       ...(c.pieceJointe ? { attachments: [{ filename: c.pieceJointe.nom, contentType: c.pieceJointe.type, content: c.pieceJointe.base64 ? Buffer.from(c.pieceJointe.contenu, "base64") : c.pieceJointe.contenu }] } : {}),
     });
     return true;

@@ -178,7 +178,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
               {(Object.keys(LIBELLE_STATUT) as StatutOffre[]).filter((k) => rh || k !== "brouillon").map((k) => <option key={k} value={k}>{`${LIBELLE_STATUT[k]} (${offres.filter((o) => o.statut === k).length})`}</option>)}
             </Selecteur>
           )}
-          {rh && <Bouton onClick={() => routeur.push("/recrutement/offres/nouvelle")}>Nouvelle offre</Bouton>}
+          {rh && <Bouton data-jules-cible="/recrutement/offres/nouvelle" onClick={() => routeur.push("/recrutement/offres/nouvelle")}>Nouvelle offre</Bouton>}
           {/* D-253 : une seule action principale ; D-160 : accès direct au site carrière public (nouvel onglet : c'est le site vu par les candidats) */}
           {rh && <MenuActions entrees={[{ libelle: "Modèles de grille", href: "/recrutement/modeles-grille" }, { libelle: "Voir le site carrière (public)", href: "/carrieres", externe: true }]} />}
           {vueCollaborateur && <LienBouton href="/recrutement/mes-candidatures" variante="secondaire">Mes candidatures</LienBouton>}

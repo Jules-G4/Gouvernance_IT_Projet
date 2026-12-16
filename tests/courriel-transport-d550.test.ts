@@ -21,3 +21,11 @@ describe("transport courriel (RG-REC-127)", () => {
     expect(t).toContain("Bonjour Léa Martin"); expect(t).toContain("votre candidature"); expect(t).toContain("Claire Durand"); expect(t).not.toMatch(/\[[^\]]+\]/);
   });
 });
+
+import { corpsHtml } from "@/lib/recrutement/courriel";
+describe("version HTML (D-553)", () => {
+  it("paragraphes échappés, aucun lien ni image ajoutés", () => {
+    const h = corpsHtml("Bonjour <A>,\n\nMerci.\nCordialement");
+    expect(h).toContain("<p>Bonjour &lt;A&gt;,</p>"); expect(h).toContain("Merci.<br>Cordialement"); expect(h).not.toMatch(/<a |<img/i);
+  });
+});
