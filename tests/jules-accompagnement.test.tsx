@@ -66,8 +66,8 @@ describe("« Y aller » : proposé seulement si la matrice des droits l'autorise
 describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
   it("les 5 chemins d'origine : étapes, 2 pages pour créer une offre, poser un congé, onboarding et importer ; 1 pour valider ; plus les 12 du chantier D-099", () => {
     expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider", ...Object.keys(ATTENDU_D099)].sort());
-    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([16, 2, 1, 1, 2]); // creer-offre : 2 étapes de navigation + 14 champs du guide de formulaire
-    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d+$/.test(r))).toHaveLength(22); // D-099 : « importer » passe de 1 à 2 étapes
+    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([16, 2, 4, 1, 2]); // creer-offre : 2 étapes de navigation + 14 champs du guide de formulaire
+    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d+$/.test(r))).toHaveLength(25); // D-099 : « importer » passe de 1 à 2 étapes
     expect(REPERES_AUTORISES).toHaveLength(new Set(REPERES_AUTORISES).size); // chaque repère est unique
   });
   it("un repère de la liste est reconnu ; toute autre valeur est ignorée de la même façon (null)", () => {
@@ -170,6 +170,15 @@ describe("Guide de formulaire « Créer une offre » (Jules mène jusqu'au bout)
       expect(e.explication?.length, e.cible).toBeGreaterThan(20);
       expect(e.idees?.length, e.cible).toBeGreaterThan(0);
       expect(`${e.consigne}${e.explication}${(e.idees ?? []).join("")}`, e.cible).not.toMatch(/\d{6,}|@/); // aucune donnée personnelle
+    }
+  });
+  it("onboarding et statistiques de recrutement : chaque étape de guide désigne un élément réel de la page", () => {
+    const pages: [string, string][] = [["onboarding", "src/app/(app)/onboarding/page.tsx"], ["statistiques-recrutement", "src/app/(app)/people-analytics/page.tsx"]];
+    for (const [chemin, f] of pages) {
+      const src = readFileSync(f, "utf8");
+      const gs = CHEMINS[chemin as keyof typeof CHEMINS].filter((e) => e.zone === "champ");
+      expect(gs.length, chemin).toBeGreaterThan(0);
+      for (const e of gs) { expect(src, e.cible).toContain(e.cible); expect(e.idees?.length, e.cible).toBeGreaterThan(0); }
     }
   });
   it("les étapes sont consécutives et le dernier champ est l'enregistrement", () => {

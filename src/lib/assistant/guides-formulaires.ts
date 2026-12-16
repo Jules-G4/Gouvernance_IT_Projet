@@ -42,3 +42,21 @@ export const GUIDE_CREER_OFFRE: readonly Etape[] = [
   champ("creer-offre-16", "offre-enregistrer", "Enregistrer", "Enregistre en brouillon, ou publie.",
     "L'enregistrement en brouillon ne publie rien : tu peux revenir compléter. « Enregistrer et publier » exige la case « J'ai relu » cochée.", ["Dans le doute : brouillon d'abord, relecture à froid, puis publication."]),
 ];
+
+/** Onboarding/Offboarding (page /onboarding) : liste des arrivées. Les éléments absents (aucune arrivée, pas de filtre) sont sautés. */
+export const GUIDE_ONBOARDING: readonly Etape[] = [
+  champ("onboarding-2", "titre-a-traiter", "À faire", "Commence par « À faire ».",
+    "Ce bloc réunit ce qui demande une action : arrivées proches, DPAE à faire, personnes à surveiller. C'est ta liste de priorités du jour.",
+    ["Traite d'abord les lignes rouges (DPAE bloquante), puis les arrivées proches.", "Une personne « à surveiller » : propose-lui un échange avant qu'un problème ne s'installe."]),
+  champ("onboarding-3", "onb-q", "Rechercher", "Retrouve une personne ou un poste.",
+    "La recherche porte sur le nom du candidat intégré ou sur le poste.", ["Tape quelques lettres du nom : pas besoin du nom complet.", "Ouvre ensuite la ligne : la checklist de la personne détaille chaque tâche, avec ses échéances."], true),
+  champ("onboarding-4", "onb-statut", "Statut", "Filtre par statut.",
+    "Arrivée à venir, collaborateur créé ou en cours : le statut dit où en est chaque dossier.", ["« Arrivée à venir » pour préparer l'accueil (matériel, accès, parcours du premier jour)."], true),
+];
+
+/** People analytics, onglet Talent (recrutement) : comment lire l'onglet. */
+export const GUIDE_STATS_RECRUTEMENT: readonly Etape[] = [
+  champ("statistiques-recrutement-3", "pa-question", "La question de l'onglet", "Lis la question de l'onglet.",
+    "Chaque onglet répond à une seule question : ici, comment l'entreprise attire et recrute (candidatures, parcours, sources, délais, coûts, qualité).",
+    ["Repère d'abord les délais : un délai qui s'allonge signale un goulot dans le parcours.", "Compare les sources de candidatures : garde celles qui mènent à des embauches.", "Besoin d'un fichier ? L'onglet « Rapports » prépare les exports."]),
+];
