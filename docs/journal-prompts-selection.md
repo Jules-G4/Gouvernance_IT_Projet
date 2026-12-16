@@ -93,3 +93,16 @@ Le rendu sera régénéré à partir du journal source avant l'envoi du 10/01/20
 | Erreurs suivies d'une correction gardées | entrées 09, 11 | + 30, 31, 53, 59 |
 
 Reste à faire par l'équipe : l'auteur des entrées 26 et 27, et **les quatre champs d'analyse à rédiger à la main** (« Problèmes identifiés », « Prompt affiné », « Résultat final », « Apprentissage ») : ils sont vides partout, et c'est eux que le jury note.
+
+## Ajout du 16/12/2026 : retours GTA de Marie-Lou (demandé par Éloïse SCHMIT)
+
+Entrées copiées **mot pour mot** du journal source, seule la numérotation change : source 112, 113, 115, 116 = rendu 35 à 38. La source 114 (navigation ajoutée par ChatGPT, Elsa PAYAN) n'est pas reprise.
+
+| Rendu | Source | Titre | Date | Auteur indiqué |
+|---|---|---|---|---|
+| 35 | 112 | GTA, deuxième vague de retours de Marie-Lou | 14/12 | Marie-Lou SIMON (retours transmis par Elsa PAYAN) |
+| 36 | 113 | GTA, quatrième vague et récapitulatif de la réglementation | 14/12 | Marie-Lou SIMON (auteur précisé par Elsa le 15/12) |
+| 37 | 115 | GTA, cinquième vague (Mes absences en un seul écran) | 15/12 | Marie-Lou SIMON (auteur confirmé par Elsa) |
+| 38 | 116 | GTA, sixième vague (panneau fusionné, légende, menu « Autre motif ») | 15/12 | Marie-Lou SIMON (retours transmis par Elsa PAYAN) |
+
+Effet : 38 entrées ; Marie-Lou SIMON 8 ; semaine du 14/12 couverte. **Restent à traiter** : aucune entrée du 07 au 13/12 ; les 2 entrées du 29/11 sans auteur ; qui a réellement envoyé les prompts de Marie-Lou (Éloïse le 02/12, Elsa les 14 et 15/12).

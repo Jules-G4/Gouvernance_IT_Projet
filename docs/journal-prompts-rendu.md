@@ -2408,3 +2408,79 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 35 : GTA, deuxième vague de retours de Marie-Lou
+
+**Date, auteur et outil** : 14/12/2026 · Marie-Lou SIMON (retours transmis par Elsa PAYAN) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Appliquer les nouveaux retours de Marie-Lou sur le GTA (champ de motif unique, bloc de solde, épuration de l'écran, un seul jour, congé N+1, retrait de l'historique collaborateur).
+
+**Prompt initial** : « nouvelle demande de Marie Lou sur la GTA : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.6ycwz3ywq7x8 » · « Fais tout, pousse tout, met en ligne. Dis moi quand je peux envoyer Instinct pour des tests »
+
+**Résultat brut** : branch feature/gta_marie_lou_wave2 : D-433 à D-435, RG-GTA-187 à 191, migration 54 (solde_cp_n1, decider_absence et annuler_absence), composant ChampMotif, BlocSolde, tests Vitest et SQL ajoutés.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 36 : GTA, quatrième vague de retours de Marie-Lou et récapitulatif de la réglementation
+
+**Date, auteur et outil** : 14/12/2026 · Marie-Lou SIMON (retours GTA transmis par Elsa PAYAN, auteur précisé par Elsa le 15/12/2026) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Retirer un texte d'aide du choix des motifs, éviter le changement de page pour « Autre motif » et tenir un récapitulatif unique de la réglementation GTA.
+
+**Prompt initial** : « nouveauté demandé par marie lou : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.v5myzi6jmfxx »
+
+**Résultat brut** : branch feature/fix_other_reason_panel_and_gta_regulation_summary (PR 425, release PR 426) : D-437, RG-GTA-195, panneau de demande avec « Autre motif » déplié, absences posées transmises au calendrier du formulaire complet, docs/reglementation-gta.md et PDF, règle ajoutée à CLAUDE.md §11 ; npm test (3782) et lint verts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 37 : GTA, cinquième vague de retours de Marie-Lou (Mes absences en un seul écran)
+
+**Date, auteur et outil** : 15/12/2026 · Marie-Lou SIMON (retours GTA transmis par Elsa PAYAN, auteur confirmé par Elsa) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Appliquer les nouvelles lignes de l'onglet GTA du 15/12/2026 : demande d'absence dans le panneau de droite, soldes fusionnés, légende supprimée.
+
+**Prompt initial** : « voici pour la suite de la GTA : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.q6kuy1o7havw »
+
+**Résultat brut** : branch feature/merge_absence_request_into_side_panel : D-462, RG-GTA-196, colonne de droite (soldes puis panneau), bouton d'en-tête qui ouvre le panneau, bouton Fermer, arrêt maladie déclaré dans le panneau (jour passé inclus), légende supprimée (marques des absences posées conservées), « jours ouvrés » retiré. 3783 tests Vitest verts, lint vert. Onglet identique à celui de « Suivi - 15/12/2026 GTA 2 ».
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 38 : GTA, sixième vague de retours de Marie-Lou (panneau fusionné à refaire, légende, menu « Autre motif »)
+
+**Date, auteur et outil** : 15/12/2026 · Marie-Lou SIMON (retours GTA transmis par Elsa PAYAN) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Traiter les lignes encore ouvertes de l'onglet GTA du 15/12/2026 (« KO à refaire », « Incomplet, continue », « A faire »), en relisant le document exporté en PDF avec ses captures d'écran.
+
+**Prompt initial** : « pour la gta voici les nouveaux retour de Marie Lou : https://docs.google.com/document/d/1xy4xHeDZhQSdLPoMwWsIvzVmoqAwStpemJne4WMQDXU/edit?tab=t.prf8rrgg6o1s elle n'est pas contente »
+
+**Résultat brut** : branch feature/merge_absence_panel_collaborateur : D-468, RG-GTA-197, panneau unique « Absences et congés » (titre, Mes soldes, bouton de demande), légende du calendrier supprimée, « Autre motif » en bouton de menu avec l'arrêt maladie en tête ; tests Vitest mis à jour (3854 verts), lint vert. Le navigateur intégré n'était pas connecté à Google : le document a été lu par l'export PDF du connecteur Drive.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
