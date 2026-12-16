@@ -279,6 +279,7 @@
 .parcoursRetard { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); font-weight: var(--jules-poids-action); font-size: var(--jules-t-sm); margin-left: var(--jules-esp-2); }
 .parcoursDus > p, .parcoursDus > table { margin: 0 var(--jules-esp-4) var(--jules-esp-3); width: calc(100% - 2 * var(--jules-esp-4)); }
 .tableParcours { background: var(--jules-blanc); border-radius: var(--jules-radius-champ); overflow: hidden; }
+.aideMoiParcours { display: block; margin-top: 2px; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .motifParcours { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); font-size: var(--jules-t-sm); white-space: nowrap; }
 
 .ajoutCompetence { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--jules-esp-3); }

@@ -1,6 +1,6 @@
 # Module C — Ligne « (toi) » du bloc « Entretiens de parcours à prévoir » (maquette, 16/12/2026)
 
-**Demande** : Éloïse SCHMIT, 16/12/2026 (« oui faut le refaire »). **Statut** : Proposée, **rien n'est codé** ; choix A, B ou C à valider par l'équipe (changement d'un parcours déjà validé, D-428). **Périmètre** : `ParcoursDus.tsx` et `entretiens.module.css` seulement, module C. Aucune règle nouvelle : RG-ENT-27 (qui est « due ») et RG-ENT-28 (mon propre entretien se remplit seulement en vue Collaborateur) sont inchangées.
+**Demande** : Éloïse SCHMIT, 16/12/2026 (« oui faut le refaire »). **Statut** : **option A validée et codée le 16/12/2026 (D-500, Éloïse SCHMIT : « option A, code-la »)** ; B et C écartées. **Périmètre** : `ParcoursDus.tsx` et `entretiens.module.css` seulement, module C. Aucune règle nouvelle : RG-ENT-27 (qui est « due ») et RG-ENT-28 (mon propre entretien se remplit seulement en vue Collaborateur) sont inchangées.
 
 ## Le problème (vue RH, onglet Campagnes)
 
