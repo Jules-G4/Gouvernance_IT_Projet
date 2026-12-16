@@ -309,7 +309,12 @@
 .tri3 { grid-template-columns: 1fr; }
 @media (min-width: 1000px) { .tri3 { grid-template-columns: minmax(0, 1fr) 340px; } }
 .triBarre { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0 var(--jules-esp-4); margin-bottom: var(--jules-esp-3); background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-douce); }
-.triRefus { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.triRefus { display: grid; grid-template-columns: auto minmax(220px, 320px) auto; column-gap: var(--jules-esp-3); row-gap: var(--jules-esp-2); align-items: end; }
+/* Ligne 1 : Refuser, menu (libellé au-dessus), case, tous calés en bas. Ligne 2 : aide sous le menu. */
+.triRefus > .triCase { grid-column: 3; grid-row: 1; }
+.triRefus > :first-child { grid-column: 1; grid-row: 1; }
+.triRefus > .triAideMotif { grid-column: 2; grid-row: 2; margin: 0; }
+@media (max-width: 760px) { .triRefus { grid-template-columns: 1fr; } .triRefus > * , .triRefus > .triCase, .triRefus > .triAideMotif { grid-column: 1; grid-row: auto; } }
 .triBarre .triCase, .triRefus .triCase { align-self: flex-end; min-height: var(--jules-cible-tactile); }
 
 /* D-201 : la grille d'entretien s'ouvre à côté de la fiche (deux colonnes qui défilent séparément) */
