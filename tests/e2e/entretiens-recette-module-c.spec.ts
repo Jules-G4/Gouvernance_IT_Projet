@@ -36,7 +36,7 @@ test.describe("Pilotage RH : « À relancer en premier » et bouton « Relancer 
     const relancer = await page.getByRole("button", { name: /^Relancer / }).count();
     const pas = await page.getByText("Pas encore en retard").count();
     expect(relancer + pas).toBeGreaterThan(0);
-    await expect(page.getByText(/prévient la personne sur son accueil/)).toBeVisible();
+    await expect(page.getByText(/prévient la personne sur son accueil/).first()).toBeVisible();
   });
 });
 

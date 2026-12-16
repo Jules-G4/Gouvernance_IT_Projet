@@ -68,7 +68,7 @@ test.describe("RH : suivi de campagne (RG-ENT-29, 30 ; C-02, C-03)", () => {
     await suivi.click();
     await expect(page.getByRole("group", { name: "Filtrer par statut" })).toBeVisible();
     for (const nom of ["Brouillon", "En cours", "Soumis", "Signé", "En retard"]) await expect(page.getByRole("button", { name: new RegExp(`${nom}$`) })).toBeVisible();
-    await expect(page.getByRole("columnheader", { name: /Prochaine étape/ }).or(page.getByText("Prochaine étape").first())).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: /Prochaine étape/ }).first()).toBeVisible();
     const carte = page.getByRole("button", { name: /Signé$/ });
     await carte.click();
     await expect(carte).toHaveAttribute("aria-pressed", "true");
