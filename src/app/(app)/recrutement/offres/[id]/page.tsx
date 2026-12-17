@@ -14,6 +14,7 @@ import { lireCanauxOffre } from "@/lib/recrutement/canaux-offre";
 import { lireCoutOffre } from "@/lib/recrutement/cout-offre";
 import { kanbanDe } from "@/lib/recrutement/candidats";
 import PostulerClient from "@/components/recrutement/PostulerClient";
+import CooptationClient from "@/components/recrutement/CooptationClient";
 import { etatPourOffre } from "@/lib/recrutement/interne";
 import { demandeDeOffre } from "@/lib/recrutement/demandes";
 import { ficheOffre } from "@/lib/recrutement/offres";
@@ -69,6 +70,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
             {o.managerNom && <p className={s.meta}>Manager de l&apos;offre : {o.managerNom}</p>}
           </div>
           {demandeId && <div className={s.offreHeroAction}><Link href={`/recrutement/demandes#demande-${demandeId}`}>Voir la demande</Link></div>}
+          {g.ctx.vue === "collaborateur" && o.statut === "publiee" && <div className={s.offreHeroAction}><CooptationClient offreId={o.id} intitule={o.intitule} /></div>}
           {etatPostuler && <div className={s.offreHeroAction}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatPostuler} /></div>}
         </Carte>
         {o.description && <Carte className={s.offreSection}><h2>Description du poste</h2><p className={s.texteOffreInterne}>{o.description}</p></Carte>}
