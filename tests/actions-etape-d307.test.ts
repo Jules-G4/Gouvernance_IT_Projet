@@ -1,17 +1,19 @@
-// D-307 (lot B, point 19) : action d'en-tête selon l'étape : ouvre le message prêt, D-554 : envoie directement, « Voir le mail » ouvre le texte
+// D-307 puis D-630 : plus aucun bouton d'envoi de mail dans la fiche ; les mails partent seuls, l'historique se lit en lecture seule
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-describe("D-307", () => {
+describe("D-307 / D-630 : mails automatiques", () => {
   const p = readFileSync("src/components/recrutement/PanneauCandidat.tsx", "utf8");
-  it("confirmation à « Entretien planifié », offre à « Offre envoyée » ; RH avec adresse seulement", () => {
-    expect(p).toContain('"Entretien planifié": { id: "confirmation", libelle: "Envoyer la confirmation" }');
-    expect(p).toContain('"Offre envoyée": { id: "offre", libelle: "Envoyer l\'offre" }');
-    expect(p).toContain("fiche && estRh && fiche.email && poste ? ENVOI_ETAPE[fiche.colonne]");
+  it("plus de bouton « Envoyer la confirmation » ni « Voir le mail » dans l'en-tête de la fiche", () => {
+    expect(p).not.toContain("Envoyer la confirmation");
+    expect(p).not.toContain("Voir le mail");
+    expect(p).not.toContain("actionEnvoyerMailAuto");
   });
-  it("le bouton envoie directement ; « Voir le mail » ouvre le message (D-554)", () => {
-    expect(p).toContain("actionEnvoyerMailAuto(fiche.id, id, false)"); expect(p).toContain("Voir le mail");
-    expect(p).toMatch(/function ouvrirMessage\(id: string\) \{[^}]*setOnglet\("candidature"\)/);
-    expect(readFileSync("src/components/recrutement/ModelesMessages.tsx", "utf8")).toContain("id={`message-candidat-${m.id}`}");
+  it("l'historique des mails est en lecture seule : liste objet, date, texte, sans bouton d'envoi", () => {
+    expect(p).toContain("<HistoriqueMails");
+    const h = readFileSync("src/components/recrutement/HistoriqueMails.tsx", "utf8");
+    expect(h).toContain("Historique des mails");
+    expect(h).not.toContain("<Bouton");
+    expect(h).not.toContain("actionEnvoyer");
   });
 });

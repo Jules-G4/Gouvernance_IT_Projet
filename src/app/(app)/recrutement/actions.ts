@@ -17,7 +17,6 @@ import { genererLienAgenda, revoquerLienAgenda } from "@/lib/recrutement/agenda"
 import { enregistrerCddOffre } from "@/lib/recrutement/cdd-offre";
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
 import { envoyerMessageCandidat, mailsEnvoyesDeLaCarte } from "@/lib/recrutement/messages-candidat";
-import { envoyerMailsEnMasse } from "@/lib/recrutement/mails-masse";
 import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
@@ -122,10 +121,6 @@ export async function actionEnvoyerMailAuto(carteId: string, modeleId: string, r
 }
 export async function actionMailsEnvoyes(carteId: string) {
   return avecCtx((ctx) => mailsEnvoyesDeLaCarte(ctx, carteId));
-}
-/** RG-REC-127 : mails automatiques en masse (RH, offres qu'il gère). */
-export async function actionEnvoyerMailsEnMasse(couples: { carteId: string; modeleId: string }[]) {
-  return avecCtx((ctx) => envoyerMailsEnMasse(ctx, couples));
 }
 export async function actionSuivreOffre(carteId: string, delai: string | null, reponse: string | null) {
   return avecCtx((ctx) => suivreOffre(ctx, carteId, delai, reponse));

@@ -40,7 +40,7 @@ describe("D-564 : page d'une offre désencombrée, rien de supprimé", () => {
   it("plus de fil d'Ariane ni de bloc vivier en bas ; vivier, mails et gestion s'ouvrent en panneau", () => {
     expect(k).not.toContain("ariane=");
     expect(k).toContain('setPanneau("vivier")');
-    expect(k).toContain('setPanneau("mails")');
+    expect(k).not.toContain('setPanneau("mails")'); // D-630 : plus de bouton « Mails » (envois automatiques)
     expect(k).toContain("Gérer l'offre");
   });
   it("demande d'origine, coût, parcours, Modifier l'offre restent accessibles", () => {

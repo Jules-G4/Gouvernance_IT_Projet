@@ -59,6 +59,7 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "carriere_consultations",
   "carriere_ecartes",
   "postes_reference",
+  "postes_reference_masques",
   "carriere_limites",
   "carriere_textes_information",
   "carriere_traces_anonymes",

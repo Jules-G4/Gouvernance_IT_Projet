@@ -31,7 +31,7 @@
 /* Kanban (refonte graphique D-099) : colonnes de 280 px qui défilent dans leur cadre ; carte à plat sur fond de colonne, élévation 1 */
 /* D-277 : 5 colonnes visibles en 13 pouces (1366 px avec la barre latérale) */
 /* D-300 : 5 colonnes de même largeur, plus de colonne « Refusé » écrasée */
-.kanban { display: grid; grid-template-columns: repeat(5, minmax(176px, 1fr)); gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
+.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(176px, 1fr); /* D-630 : toujours une seule ligne, défilement horizontal au-delà */ gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
 .colonneEtTri { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; scroll-snap-align: start; }
 .colonneEtTri > .colonne { flex: 1; }
 .colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-2); min-height: 180px; scroll-snap-align: start; }
@@ -309,12 +309,12 @@
 .tri3 { grid-template-columns: 1fr; }
 @media (min-width: 1000px) { .tri3 { grid-template-columns: minmax(0, 1fr) 340px; } }
 .triBarre { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); padding: var(--jules-esp-3) 0 var(--jules-esp-4); margin-bottom: var(--jules-esp-3); background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-douce); }
-.triRefus { display: grid; grid-template-columns: auto minmax(220px, 320px) auto; column-gap: var(--jules-esp-3); row-gap: var(--jules-esp-2); align-items: end; }
-/* Ligne 1 : Refuser, menu (libellé au-dessus), case, tous calés en bas. Ligne 2 : aide sous le menu. */
-.triRefus > .triCase { grid-column: 3; grid-row: 1; }
-.triRefus > :first-child { grid-column: 1; grid-row: 1; }
-.triRefus > .triAideMotif { grid-column: 2; grid-row: 2; margin: 0; }
-@media (max-width: 760px) { .triRefus { grid-template-columns: 1fr; } .triRefus > * , .triRefus > .triCase, .triRefus > .triAideMotif { grid-column: 1; grid-row: auto; } }
+.triRefus { display: flex; flex-wrap: wrap; column-gap: var(--jules-esp-3); row-gap: var(--jules-esp-2); align-items: flex-end; }
+/* D-630 : la barre de décision est calée sur sa ligne de base commune (boutons, menu, case) ; l'aide du motif se pose sous le menu sans pousser les autres éléments */
+.triBarre { padding-bottom: var(--jules-esp-6, 2.5rem); }
+.triMotifCol { position: relative; width: min(320px, 100%); min-width: 220px; }
+.triMotifCol .triAideMotif { position: absolute; top: calc(100% + var(--jules-esp-1, 4px)); left: 0; right: 0; margin: 0; }
+.triBarre button, .triBarre select { min-height: var(--jules-cible-tactile); }
 .triBarre .triCase, .triRefus .triCase { align-self: flex-end; min-height: var(--jules-cible-tactile); }
 
 /* D-201 : la grille d'entretien s'ouvre à côté de la fiche (deux colonnes qui défilent séparément) */

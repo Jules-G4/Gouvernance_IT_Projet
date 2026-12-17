@@ -56,7 +56,8 @@ describe("RG-STA-06 : export des agrégats", () => {
     } as StatistiquesVue;
     const l = lignesStatsTout(st);
     const sections = new Set(l.map((x) => x.section));
-    for (const s of ["Filtres", "Chiffres clés", "Candidatures reçues par offre", "Taux de conversion (%)", "Sources", "Recrutements par mois"]) expect(sections.has(s)).toBe(true);
+    expect(sections.has("Filtres")).toBe(false); // D-630 : les filtres sont dans la feuille « Informations », plus dans les données
+    for (const s of ["Chiffres clés", "Candidatures reçues par offre", "Taux de conversion (%)", "Sources", "Recrutements par mois"]) expect(sections.has(s)).toBe(true);
     const cles = Object.values(COLONNES_STATS).flat().map((c) => c.cle);
     expect(cles.some((c) => /nom|prenom|email|telephone|motif/.test(c))).toBe(false);
   });

@@ -68,12 +68,14 @@ export default function TriNouveaux(p: PropsTri) {
         <div className={s.triRefus}>
           <Bouton variante="danger" disabled={p.occupe} onClick={p.onRefuser}>Refuser</Bouton>
           {!p.motifPlusTard && (
-            <Selecteur id="tri-motif" libelle="Motif de refus" value={p.motif} onChange={(e) => p.onMotif(e.target.value)} erreur={p.erreurMotif ?? undefined}>
-              <option value="">À choisir</option>
-              {MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
-            </Selecteur>
+            <div className={s.triMotifCol}>
+              <Selecteur id="tri-motif" libelle="Motif de refus" value={p.motif} onChange={(e) => p.onMotif(e.target.value)} erreur={p.erreurMotif ?? undefined}>
+                <option value="">À choisir</option>
+                {MOTIFS_REFUS.map((m) => <option key={m} value={m}>{m}</option>)}
+              </Selecteur>
+              <div className={s.triAideMotif}><MotifParDefaut motif={p.motif} /></div>
+            </div>
           )}
-          {!p.motifPlusTard && <div className={s.triAideMotif}><MotifParDefaut motif={p.motif} /></div>}
           <label className={s.triCase}>
             <input type="checkbox" checked={p.motifPlusTard} onChange={(e) => p.onMotifPlusTard(e.target.checked)} />
             <span>Je préciserai le motif plus tard</span>

@@ -5,6 +5,7 @@
  * (date, mode, jamais le texte ni l'adresse). Au mieux : un échec n'annule jamais le dépôt ; le RH garde le bouton manuel (même modèle, donc même verrou).
  */
 import { admin } from "./contexte";
+import { inscrireMail } from "./messages-candidat";
 import { envoyerCourriels, modeEnvoi } from "./courriel";
 import { modelesEtape, signer } from "./modeles-messages";
 
@@ -17,9 +18,9 @@ export async function accuseAutomatique(candidatureId: string): Promise<"envoye"
     if (o.error || !o.data) return "ignore";
     const modele = modelesEtape("Nouveau", { prenom: c.data.prenom, nom: c.data.nom, poste: o.data.intitule, entretien: null, delaiReponse: null }).find((m) => m.id === "accuse");
     if (!modele) return "ignore";
-    const verrou = await a.from("mails_candidat_envoyes").insert({ candidature_id: candidatureId, modele_id: "accuse", etape: c.data.colonne, mode: modeEnvoi(), envoye_par: null });
-    if (verrou.error) return "ignore"; // déjà envoyé (clé unique) ou table absente
     const corps = signer(modele.texte, "L'équipe Recrutement");
+    const verrou = await inscrireMail(a, { candidature_id: candidatureId, modele_id: "accuse", etape: c.data.colonne, mode: modeEnvoi(), envoye_par: null }, modele.objet, corps);
+    if (verrou.error) return "ignore"; // déjà envoyé (clé unique) ou table absente
     const ok = await envoyerCourriels({ candidatureId }, [{ destinataire: c.data.email, objet: modele.objet, corps }]);
     if (!ok) { await a.from("mails_candidat_envoyes").delete().eq("candidature_id", candidatureId).eq("modele_id", "accuse"); return "echec"; }
     return "envoye";

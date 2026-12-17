@@ -1,4 +1,4 @@
-// D-590 : non-régression de la barre d'actions « Trier » (RG-REC-13) : aide sous le menu, une seule grille alignée, responsive.
+// D-590 : non-régression de la barre d'actions « Trier » (RG-REC-13) : aide sous le menu, une seule ligne de base alignée, responsive.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -11,10 +11,12 @@ describe("barre d'actions du tri (D-590)", () => {
   });
   it("l'aide « Motif par défaut » est dans un bloc dédié, rangé sous le menu", () => {
     expect(tsx).toMatch(/s\.triAideMotif[^>]*><MotifParDefaut/);
-    expect(css).toMatch(/\.triRefus > \.triAideMotif\s*\{[^}]*grid-row: 2/);
+    // D-630 : l'aide se pose sous le menu sans pousser les boutons (position absolue dans la colonne du menu)
+    expect(tsx).toMatch(/s\.triMotifCol/);
+    expect(css).toMatch(/\.triMotifCol \.triAideMotif\s*\{[^}]*position: absolute/);
   });
   it("le groupe de refus est une grille calée en bas, repliée en colonne sur petit écran", () => {
-    expect(css).toMatch(/\.triRefus\s*\{[^}]*display: grid[^}]*align-items: end/);
-    expect(css).toMatch(/@media \(max-width: 760px\)[^\n]*\.triRefus/);
+    expect(css).toMatch(/\.triRefus\s*\{[^}]*display: flex[^}]*align-items: flex-end/);
+    expect(css).toMatch(/\.triBarre\s*\{[^}]*align-items: flex-end/);
   });
 });

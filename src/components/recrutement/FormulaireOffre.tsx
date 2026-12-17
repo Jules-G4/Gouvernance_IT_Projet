@@ -44,6 +44,8 @@ interface Props {
   /** D-491 : parcours d'entretiens de l'offre (modification) et parcours mémorisés par type de contrat. */
   parcours?: string[] | null;
   parcoursContrats?: Record<string, string[]>;
+  /** Coût de diffusion déjà enregistré (D-630 : se modifie ici, « Gérer l'offre » ouvre ce formulaire). */
+  coutInitial?: number | null;
   /** D-327, D-422 : motif légal du CDD, saisi dans le formulaire (juste après le type de contrat) et visible pour un CDD seulement. */
   cdd?: CddVue | null;
   /** D-428 : salariés proposables comme « salarié remplacé » (RH : tous les actifs). */
@@ -54,7 +56,7 @@ interface Props {
 /** D-349 : date de clôture proposée (aujourd'hui + 30 jours, heure de Paris), modifiable. */
 const cloturePropose = () => ajouterJours(dateDuJourParis(), 30);
 
-export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null, fourchette, cdd = null, salaries = [], canaux = CANAUX_PAR_DEFAUT, parcours = null, parcoursContrats = {} }: Props) {
+export default function FormulaireOffre({ offre, managers, postes, questions = [], demandeId = null, posteLibere = null, fourchette, cdd = null, salaries = [], canaux = CANAUX_PAR_DEFAUT, parcours = null, parcoursContrats = {}, coutInitial = null }: Props) {
   const routeur = useRouter();
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [global, setGlobal] = useState<string | null>(null);
@@ -65,7 +67,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
   const [etapes, setEtapes] = useState<string[]>(parcours ?? parcoursContrats[offre?.typeContrat ?? ""] ?? [...PARCOURS_DEFAUT]); // D-491 (RG-REC-161)
   const [etapesModifiees, setEtapesModifiees] = useState(parcours !== null);
   const [memoParcours, setMemoParcours] = useState(false);
-  const [cout, setCout] = useState(""); // D-404 : coût de diffusion saisi à la publication
+  const [cout, setCout] = useState(coutInitial === null ? "" : String(coutInitial).replace(".", ",")); // D-404 : coût de diffusion saisi à la publication
   const [salMin, setSalMin] = useState(fourchette?.min != null ? String(fourchette.min).replace(".", ",") : ""); // D-420 (RG-REC-151)
   // D-560 : le stockage reste en brut mensuel ; l'annuel est converti à l'envoi
   const [periode, setPeriode] = useState<PeriodeSalaire>("mensuel");
@@ -190,12 +192,12 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       if (!c || !("statut" in c) || c.statut !== "ok") { setOccupe(false); setGlobal("L'offre est enregistrée, mais les canaux de diffusion ne le sont pas : réessaie."); if (offre === null) routeur.replace(`/recrutement/offres/${r.id}/modifier`); return; }
     }
     // D-404 : coût de diffusion saisi au moment de publier (facultatif) ; en cas d'échec, l'offre est publiée et le coût se renseigne depuis sa page
-    if (publier && cout.trim()) {
+    if ((publier && cout.trim()) || (offre !== null && cout.trim() !== (coutInitial === null ? "" : String(coutInitial).replace(".", ",")))) {
       const c = await actionEnregistrerCoutOffre(r.id, cout).catch(() => null);
       if (!c || !("statut" in c) || c.statut !== "ok") { routeur.push(`/recrutement/offres/${r.id}`); routeur.refresh(); return; }
     }
     // D-349 : un brouillon enregistré propose « Publier maintenant » sur la liste (bandeau)
-    routeur.push(publier ? "/recrutement" : `/recrutement?enregistree=${r.id}`);
+    routeur.push(publier ? "/recrutement" : offre ? `/recrutement/offres/${r.id}` : `/recrutement?enregistree=${r.id}`);
     routeur.refresh();
   }
 
@@ -218,7 +220,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       {avert.map((a) => <Banniere key={a} statut="attention"><p>{a}</p></Banniere>)}
       <ol className={s.etapesFormulaire} aria-label="Étapes de l'offre">
         <li aria-current={page === 1 ? "step" : undefined} data-actif={page === 1 ? "oui" : "non"}><span>1</span> L&apos;offre</li>
-        <li aria-current={page === 2 ? "step" : undefined} data-actif={page === 2 ? "oui" : "non"}><span>2</span> Coûts, parcours et diffusion</li>
+        <li aria-current={page === 2 ? "step" : undefined} data-actif={page === 2 ? "oui" : "non"}><span>2</span> Kanban, coûts et diffusion</li>
       </ol>
       {erreurPage && <Banniere statut="erreur" role="alert"><p>{erreurPage}</p></Banniere>}
       <div hidden={page !== 1} className={s.pageFormulaire}>
@@ -235,7 +237,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
               <Bouton type="button" variante="secondaire" compact onClick={() => setAjoutPoste("")}>Ajouter un poste de référence</Bouton>{" "}
               <Bouton type="button" variante="secondaire" compact disabled={!v.posteReference} aria-describedby="aide-suppr-poste" onClick={() => setConfirmerSuppr(true)}>Supprimer un poste de référence</Bouton>
             </p>
-            <p id="aide-suppr-poste" className="legende">{v.posteReference ? "Seuls les postes ajoutés à la main se suppriment ; les offres existantes ne changent pas." : "Pour supprimer un poste, choisis-le d'abord dans la liste ci-dessus."}</p>
+            <p id="aide-suppr-poste" className="legende">{v.posteReference ? "Le poste disparaît de la liste (même s'il vient d'une offre ou d'un collaborateur) ; les offres existantes ne changent pas." : "Pour supprimer un poste, choisis-le d'abord dans la liste ci-dessus."}</p>
           </>
         ) : (
           <div className={s.grille2}>
@@ -248,7 +250,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
         )}
         {confirmerSuppr && (
           <FenetreConfirmation titre={`Supprimer « ${v.posteReference} » de la liste ?`} libelleConfirmer="Supprimer ce poste" libelleAnnuler="Annuler" danger onAnnuler={() => setConfirmerSuppr(false)} onConfirmer={() => void supprimerPoste()}>
-            <p>Le poste disparaît de la liste des postes de référence. Les offres déjà créées gardent leur texte. Un poste issu des collaborateurs ou des offres existantes ne peut pas être supprimé ici.</p>
+            <p>Le poste disparaît de la liste des postes de référence. Les offres déjà créées gardent leur texte.</p>
           </FenetreConfirmation>
         )}
         {ajoutPoste === null && erreurAjout && <Banniere statut="attention"><p>{erreurAjout}</p></Banniere>}
@@ -275,19 +277,6 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           <ChampsCdd v={vCdd} onChange={(k, val) => setVCdd((x) => ({ ...x, [k]: val }))} erreurs={erreurs} prefixe="o-cdd" salaries={salaries} />
         </section>
       )}
-      <ChoixPersonne id="manager" libelle="Manager qui suit les candidatures" options={managers.map((m) => ({ id: m.id, libelle: libelleOffre(m) }))} value={manager} onChange={setManager} erreur={erreurs.idManager} aide="Écris les premières lettres du prénom ou du nom, puis choisis dans la liste." />
-      <ZoneTexte id="description" libelle="Description du poste" value={v.description} onChange={(e) => maj("description", e.target.value)} aide={`${v.description.length} / 2 000 caractères`} erreur={erreurs.description} />
-      <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
-      {/* D-157, RG-REC-54 : liste déroulante issue du référentiel, avec ajout possible d'une compétence absente */}
-      <ChoixCompetences id="competences" valeur={v.competences} onChange={(c) => maj("competences", c)} erreur={erreurs.competences} />
-      <EditeurQuestions questions={qs} onChange={setQs} erreur={erreurs.questions} />
-        <div className={s.actions}>
-          <Bouton id="offre-suivant" type="button" onClick={suivant}>Suivant : coûts, parcours et diffusion</Bouton>
-          <Bouton variante="secondaire" enCours={occupe} onClick={() => envoyer(false)}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
-          <Bouton variante="discret" enCours={occupe} onClick={() => routeur.push("/recrutement")}>Annuler</Bouton>
-        </div>
-      </div>
-      <div hidden={page !== 2} className={s.pageFormulaire}>
       {/* D-420 (RG-REC-151), D-560 : fourchette interne, jamais affichée aux candidats ; elle cadre l'entretien et la négociation de salaire. Mensuel ou annuel au choix : stockage en brut mensuel */}
       <section className={s.blocFiche} aria-labelledby="h-salaire">
         <h2 id="h-salaire">Fourchette de salaire (facultatif)</h2>
@@ -306,9 +295,22 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           return m ? <Banniere statut="attention" role="status"><p>{m.replace(" Augmente le salaire ou vérifie le taux de temps de travail.", "")} Tu peux garder ce minimum (c'est une fourchette de cadrage), mais le salaire d'embauche ne pourra pas être inférieur au SMIC.</p></Banniere> : null;
         })()}
       </section>
+      <ChoixPersonne id="manager" libelle="Manager qui suit les candidatures" options={managers.map((m) => ({ id: m.id, libelle: libelleOffre(m) }))} value={manager} onChange={setManager} erreur={erreurs.idManager} aide="Écris les premières lettres du prénom ou du nom, puis choisis dans la liste." />
+      <ZoneTexte id="description" libelle="Description du poste" value={v.description} onChange={(e) => maj("description", e.target.value)} aide={`${v.description.length} / 2 000 caractères`} erreur={erreurs.description} />
+      <ZoneTexte id="profil" libelle="Profil recherché" value={v.profil} onChange={(e) => maj("profil", e.target.value)} aide={`${v.profil.length} / 2 000 caractères`} erreur={erreurs.profil} />
+      {/* D-157, RG-REC-54 : liste déroulante issue du référentiel, avec ajout possible d'une compétence absente */}
+      <ChoixCompetences id="competences" valeur={v.competences} onChange={(c) => maj("competences", c)} erreur={erreurs.competences} />
+      <EditeurQuestions questions={qs} onChange={setQs} erreur={erreurs.questions} />
+        <div className={s.actions}>
+          <Bouton id="offre-suivant" type="button" onClick={suivant}>Suivant : Kanban, coûts et diffusion</Bouton>
+          <Bouton variante="secondaire" enCours={occupe} onClick={() => envoyer(false)}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
+          <Bouton variante="discret" enCours={occupe} onClick={() => routeur.push(offre ? `/recrutement/offres/${offre.id}` : "/recrutement")}>Annuler</Bouton>
+        </div>
+      </div>
+      <div hidden={page !== 2} className={s.pageFormulaire}>
       {/* D-491 (RG-REC-161) : parcours d'entretiens, selon le type de contrat */}
       <section className={s.blocFiche} aria-labelledby="h-parcours">
-        <h2 id="h-parcours">Entretiens</h2>
+        <h2 id="h-parcours">Kanban</h2>
         <EditeurParcours etapes={etapes} onChange={(e) => { setEtapes(e); setEtapesModifiees(true); }} memoriser={memoParcours} onMemoriser={setMemoParcours} typeContrat={v.typeContrat} erreur={erreurs.parcours} />
       </section>
       {/* D-490 (RG-REC-160) : canaux sous « Diffusion » ; le site carrière est toujours coché */}
@@ -325,8 +327,8 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           ))}
         </div>
       </section>
-      {(!offre || offre.statut === "brouillon") && (
-        <Champ id="cout-diffusion" libelle="Coût de diffusion, à renseigner si tu diffuses sur des canaux payants (facultatif)" aide="Montant HT total en euros (annonces, cabinet…). Pris en compte à la publication ; modifiable ensuite sur la page de l'offre." inputMode="decimal" value={cout} onChange={(e) => setCout(e.target.value)} />
+      {(
+        <Champ id="cout-diffusion" libelle="Coût de diffusion, à renseigner si tu diffuses sur des canaux payants (facultatif)" aide="Montant HT total en euros (annonces, cabinet…). Pris en compte à l'enregistrement ; laisse vide pour effacer." inputMode="decimal" value={cout} onChange={(e) => setCout(e.target.value)} />
       )}
       {(!offre || offre.statut === "brouillon") && (
         <div>
@@ -338,7 +340,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
           <Bouton type="button" variante="secondaire" onClick={() => { setPage(1); window.scrollTo(0, 0); }}>Précédent : l&apos;offre</Bouton>
         {(!offre || offre.statut === "brouillon") && <Bouton enCours={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}
         <Bouton id="offre-enregistrer" type="submit" variante={!offre || offre.statut === "brouillon" ? "secondaire" : undefined} enCours={occupe}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
-        <Bouton variante="secondaire" enCours={occupe} onClick={() => routeur.push("/recrutement")}>Annuler</Bouton>
+        <Bouton variante="secondaire" enCours={occupe} onClick={() => routeur.push(offre ? `/recrutement/offres/${offre.id}` : "/recrutement")}>Annuler</Bouton>
         </div>
       </div>
     </form>

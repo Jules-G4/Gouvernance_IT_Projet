@@ -50,7 +50,7 @@ describe("RG-REC-127 : verrou anti double envoi et mode non configuré", () => {
   const src = readFileSync("src/lib/recrutement/messages-candidat.ts", "utf8");
   const mig = readFileSync("supabase/migrations/20261215000057_mails_candidat_envoyes.sql", "utf8");
   it("insertion du verrou AVANT l'envoi, retrait si l'envoi échoue, renvoi explicite seulement", () => {
-    expect(src.indexOf('from("mails_candidat_envoyes").insert')).toBeLessThan(src.indexOf("await envoyerCourriels("));
+    expect(src.indexOf("await inscrireMail(")).toBeLessThan(src.indexOf("await envoyerCourriels("));
     expect(src).toContain('verrou.error.code !== "23505"');
     expect(src).toContain("if (!renvoyer) return echec(\"REC_MAIL_DEJA\")");
     expect(src).toContain('.delete().eq("candidature_id"');
