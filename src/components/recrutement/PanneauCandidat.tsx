@@ -5,7 +5,7 @@
  */
 import LienCreneaux from "./LienCreneaux";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { actionAjouterNote, actionAjouterVivier, actionAnalyserCv, actionEnvoyerMailAuto, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
+import { actionAjouterNote, actionAjouterVivier, actionAnalyserCv, actionFiche, actionFichierCv, actionLienCv, actionNotes } from "@/app/(app)/recrutement/actions";
 import { BoutonIcone, Badge, Banniere, Bouton, Champ, ChampFichier, Definitions, LienBouton, Repliable, ZoneTexte } from "@/components/ui/base";
 import RegistreDroits from "@/components/recrutement/RegistreDroits";
 import { actionEffacerCarriere, actionSupprimerCvCarriere } from "@/app/(app)/recrutement/actions-carriere";
@@ -23,14 +23,8 @@ import SuiviOffre from "./SuiviOffre";
 import { dateFr, utcVersParis } from "@/lib/recrutement/regles";
 import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
-import ModelesRefus from "./ModelesRefus";
-import ModelesMessages from "./ModelesMessages";
+import HistoriqueMails from "./HistoriqueMails";
 
-/** D-307 : message attendu par étape (modèles RG-REC-120). */
-const ENVOI_ETAPE: Partial<Record<string, { id: string; libelle: string }>> = {
-  "Entretien planifié": { id: "confirmation", libelle: "Envoyer la confirmation" },
-  "Offre envoyée": { id: "offre", libelle: "Envoyer l'offre" },
-};
 import ApercuCv from "./ApercuCv";
 import { prechargerFiche, prendreFichePrechargee } from "./prechargement-fiche";
 import PreciserMotif from "./PreciserMotif";
@@ -53,9 +47,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
   // D-124 : la rectification des coordonnées REMPLACE le contenu du panneau (pas de second panneau) ; la bannière de succès reste en haut de la fiche
   const [mode, setMode] = useState<"fiche" | "rectifier">("fiche");
   const [succes, setSucces] = useState<string | null>(null);
-  const [retourMail, setRetourMail] = useState<string | null>(null);
   const [versionMails, setVersionMails] = useState(0);
-  const [envoiDirect, setEnvoiDirect] = useState(false);
   const banniereSucces = useRef<HTMLDivElement>(null);
   // D-199 : « Planifier un entretien » à côté de la croix, toujours visible
   const [planifier, setPlanifier] = useState<false | "avenir" | "passe">(false);
@@ -108,31 +100,6 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
     </span>
   ) : null;
 
-  const envoiEtape = fiche && estRh && fiche.email && poste ? ENVOI_ETAPE[fiche.colonne] ?? null : null;
-  /** D-554 : le bouton d'en-tête ENVOIE directement le mail du modèle (texte personnalisé, signé du RH connecté) ; « Voir le mail » ouvre le texte avant envoi. */
-  async function envoyerDirect(id: string) {
-    if (!fiche) return;
-    setEnvoiDirect(true); setRetourMail(null); setSucces(null);
-    try {
-      const r = await actionEnvoyerMailAuto(fiche.id, id, false);
-      if ("statut" in r && r.statut === "ok" && "mode" in r) {
-        const pj = r.invitation ? " avec l'invitation au calendrier (.ics)" : "pdf" in r && r.pdf ? " avec l'offre de contrat (PDF)" : "";
-        setSucces(r.mode === "demo" ? `Mode démonstration : le mail${pj} est enregistré, aucun envoi réel (service d'envoi non configuré).` : `Mail envoyé à ${fiche.email}${pj}.`);
-        setVersionMails((v) => v + 1);
-        await charger();
-      } else setRetourMail("code" in r && r.code === "REC_MAIL_DEJA" ? "Ce mail a déjà été envoyé. Ouvrez « Voir le mail » pour le renvoyer." : "message" in r && typeof r.message === "string" ? r.message : "Envoi impossible. Le mail n'est pas parti.");
-    } catch { setRetourMail("Envoi impossible. Le mail n'est pas parti."); } finally { setEnvoiDirect(false); }
-  }
-  function ouvrirMessage(id: string) {
-    setOnglet("candidature");
-    requestAnimationFrame(() => {
-      const d = document.getElementById(`message-candidat-${id}`) as HTMLDetailsElement | null;
-      if (!d) return;
-      for (let el: HTMLElement | null = d; el; el = el.parentElement?.closest("details") ?? null) (el as HTMLDetailsElement).open = true; // D-420 : le message est rangé dans le menu « Plus »
-      d.scrollIntoView({ behavior: "smooth", block: "start" });
-      d.querySelector("textarea")?.focus({ preventScroll: true });
-    });
-  }
   return (
     <PanneauLateral
       titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
@@ -143,9 +110,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
           {boutonsNavigation}
           {/* D-253 : une action principale (planifier) ; « Remplir une grille » (entretien déjà passé, D-246) et « Refuser » (D-230, avec confirmation et motif) sont dans « ⋯ » */}
           {/* Action principale selon l'étape : planifier n'a plus de sens une fois l'offre envoyée (reste dans « ⋯ ») */}
-          {/* D-307 (lot B, point 19) : l'envoi attendu à cette étape en action d'en-tête ; il ouvre le message prêt dans la fiche (relu avant envoi) */}
-          {envoiEtape && <><Bouton compact disabled={envoiDirect} onClick={() => envoyerDirect(envoiEtape.id)}>{envoiDirect ? "Envoi…" : envoiEtape.libelle}</Bouton>
-            <Bouton variante="discret" compact disabled={envoiDirect} onClick={() => ouvrirMessage(envoiEtape.id)}>Voir le mail</Bouton></>}
+          {/* D-630 : plus aucun bouton d'envoi dans l'en-tête, les mails partent seuls à chaque étape (historique dans la fiche) */}
           {fiche.colonne !== "Offre envoyée" && <Bouton variante="secondaire" compact onClick={() => setPlanifier("avenir")}>Planifier un entretien</Bouton>}
           <MenuActions entrees={[
             ...(fiche.colonne === "Offre envoyée" ? [{ libelle: "Planifier un entretien", onSelect: () => setPlanifier("avenir") }] : []),
@@ -169,7 +134,6 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
           </Banniere>
         )}
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
-        {retourMail && <Banniere statut="erreur" role="alert"><p>{retourMail}</p></Banniere>}
         {/* D-279 : squelette de chargement au lieu d'une phrase seule (la fiche garde sa forme pendant la lecture) */}
         {!fiche && !erreur && (
           <div className={s.squeletteFiche} aria-busy="true" aria-label="Chargement de la fiche">
@@ -377,11 +341,11 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       {/* D-420 : un seul petit bouton discret rassemble coordonnées, messagerie, offre et données personnelles */}
       <Repliable bouton resume="Plus : coordonnées, messagerie, données personnelles">
       <div className={s.pile}>
-      {rh && modifiable && poste && (
-        <Repliable bouton resume="Messagerie : messages types au candidat">
+      {rh && (
+        <Repliable bouton resume="Historique des mails">
           <div className={s.pile}>
             {ouverte && fiche.colonne === "Présélectionné" && <LienCreneaux key={`lc-${fiche.id}`} carteId={fiche.id} onFait={recharger} />}
-            <ModelesMessages key={versionMails} fiche={fiche} poste={poste} onEnvoye={recharger} />
+            <HistoriqueMails key={versionMails} carteId={fiche.id} />
           </div>
         </Repliable>
       )}
@@ -505,7 +469,6 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       </Repliable>
       </div>
       </Repliable>
-      {fiche.colonne === "Refusé" && poste && <ModelesRefus prenom={fiche.prenom} nom={fiche.nom} poste={poste} carteId={rh && fiche.email ? fiche.id : undefined} />}
     </div>
   );
 }

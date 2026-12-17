@@ -21,7 +21,7 @@ export default async function PageDepart({ params }: { params: Promise<{ id: str
     const enRetard = r.depart.statut === "en_cours" ? r.depart.taches.filter((x) => x.enRetard).length : 0;
     return (
       <div className={s.pile}>
-        <EnTetePage retour={{ href: "/onboarding/departs", libelle: "Retour aux départs" }} ariane={[{ href: "/", libelle: "Accueil" }, { href: "/onboarding", libelle: "Onboarding/Offboarding" }, { href: "/onboarding/departs", libelle: "Départs" }, { libelle: r.depart.nom }]} titre={<>Offboarding : {r.depart.nom}</>} actions={r.depart.statut === "en_cours" ? <LienBouton href={`/recrutement/offres/nouvelle?poste_libere=${r.depart.id}`} variante="secondaire">Ouvrir une offre pour le poste qui se libère</LienBouton> : undefined} />
+        <EnTetePage retour={{ href: "/onboarding/departs", libelle: "Retour aux départs" }} titre={<>Offboarding : {r.depart.nom}</>} actions={r.depart.statut === "en_cours" ? <LienBouton href={`/recrutement/offres/nouvelle?poste_libere=${r.depart.id}`} variante="secondaire">Ouvrir une offre pour le poste qui se libère</LienBouton> : undefined} />
         <p className={s.meta}><strong>{r.depart.poste ?? "Poste non renseigné"}</strong> · départ le {dateFr(r.depart.dateDepart)} · {faites} étape{faites > 1 ? "s" : ""} sur {r.depart.taches.length}{enRetard > 0 ? ` · ${enRetard} en retard` : ""}</p>
         <DepartDossier depart={r.depart} />
       </div>

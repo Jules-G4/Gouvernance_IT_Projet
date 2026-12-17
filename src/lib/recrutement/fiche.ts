@@ -17,6 +17,7 @@ import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type C
 import { marquerConsultee } from "@/lib/carriere/signaux";
 import { etatVivierCarte } from "./vivier";
 import { offreContratPossible } from "./pdf";
+import { envoyerRefusAuto } from "./candidats";
 import { MOTIF_A_PRECISER, MOTIFS_REFUS, comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
 
 const BUCKET = "cv-candidats";
@@ -259,6 +260,7 @@ export async function preciserMotif(ctx: CtxRec, carteId: unknown, motif: unknow
   const com = typeof commentaire === "string" ? commentaire.trim() : "";
   if (com.length > 255) return echec("REC_COMMENTAIRE_LONG");
   const r = await rpc("rec_preciser_motif", { p_carte: d.carte.id, p_motif: motif, p_commentaire: com, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (r.ok) await envoyerRefusAuto(ctx, d.carte.id, d.offre.id, motif).catch(() => undefined); // D-630 : le mail de refus part quand le motif est précisé
   return r.ok ? { statut: "ok" } : echec(r.code);
 }
 

@@ -9,6 +9,7 @@ import { estDateIso } from "@/lib/absences/calendrier";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { cartesNonConsultees } from "@/lib/carriere/signaux";
 import { texteCode } from "./messages";
+import { envoyerMailAutomatique } from "./messages-candidat";
 import { parcoursDeOffre } from "./parcours-offre";
 import { etapeBornee } from "./parcours-regles";
 import { positionCompetenceSensible } from "./mots";
@@ -147,6 +148,10 @@ export async function deplacerCarte(ctx: CtxRec, carteId: unknown, demande: Dema
     if (!estDateIso(demande.dateArrivee)) return echec("REC_ARRIVEE_MANQUANTE");
     arrivee = demande.dateArrivee;
   }
+  // D-630 : candidatures encore en cours de l'offre, relevées AVANT l'intégration (elles recevront le mail de refus « poste pourvu »)
+  const aCloreAvant = demande.vers === "Intégré"
+    ? (await admin().from("candidatures").select("id").eq("offre_id", d.offre.id).neq("id", d.carte.id).not("colonne", "in", "(\"Refusé\",\"Intégré\")").limit(300)).data?.map((x) => x.id as string) ?? []
+    : [];
   // D-420 : plus d'approbation de salaire avant « Offre envoyée » (retirée à la demande d'Elsa PAYAN ; le salaire se discute à l'entretien)
   const r = await rpc("rec_deplacer", {
     p_carte: d.carte.id, p_depuis: demande.depuis, p_vers: demande.vers, p_auteur: ctx.moi.id, p_libelle: ctx.libelle,
@@ -157,12 +162,34 @@ export async function deplacerCarte(ctx: CtxRec, carteId: unknown, demande: Dema
     if (r.code === "REC_OFFRE_FERMEE" && d.offre.statut === "pourvue" && demande.vers === "Intégré") return echec("REC_OFFRE_POURVUE");
     return echec(r.code);
   }
+  await mailsAutomatiques(ctx, d.carte.id, d.offre.id, demande.vers, motif, aCloreAvant);
   let conservation: string | null = null;
   if (demande.vers === "Refusé") conservation = r.refuse_le ? dateDuJourParis(new Date(String(r.refuse_le))) : ctx.dateRef;
   return {
     statut: "ok", vers: demande.vers, onboarding: typeof r.onboarding === "string" ? r.onboarding : null, conservationJusqua: conservation,
     cartesClose: Number(r.cartes_closes ?? 0), avertissement: arrivee ? avertissementJour(arrivee) : null,
   };
+}
+
+/**
+ * D-630 (RG-REC-127) : mails automatiques liés au mouvement de la carte, sans bouton : présélection, envoi de l'offre, refus avec motif
+ * (le motif provisoire « Motif à préciser » n'envoie rien : le mail part quand le motif est précisé), refus des autres candidats à l'intégration.
+ * La confirmation d'entretien part à la planification (entretiens.ts). Au mieux : un échec d'envoi ne défait jamais le mouvement.
+ */
+async function mailsAutomatiques(ctx: CtxRec, carteId: string, offreId: string, vers: Colonne, motif: string | null, aClore: string[]) {
+  const signature = ctx.estRh ? undefined : "L'équipe Recrutement";
+  if (vers === "Présélectionné") await envoyerMailAutomatique(ctx, carteId, offreId, "preselection", { signature });
+  else if (vers === "Offre envoyée") await envoyerMailAutomatique(ctx, carteId, offreId, "offre", { signature });
+  else if (vers === "Refusé" && motif && motif !== MOTIF_A_PRECISER) await envoyerRefusAuto(ctx, carteId, offreId, motif);
+  else if (vers === "Intégré") for (const id of aClore) await envoyerMailAutomatique(ctx, id, offreId, "refus_direct", { colonne: "Refusé", motif: MOTIF_POURVU, signature: "L'équipe Recrutement", renvoyer: true });
+}
+/** Motif repris dans le mail de refus envoyé aux autres candidats quand le poste est pourvu. */
+const MOTIF_POURVU = "le poste a été pourvu : une autre personne a déjà été recrutée";
+
+/** D-630 : mail de refus avec le motif ; « après entretien » si la personne a eu un entretien planifié ou réalisé. */
+export async function envoyerRefusAuto(ctx: CtxRec, carteId: string, offreId: string, motif: string) {
+  const e = await admin().from("entretiens_recrutement").select("id", { count: "exact", head: true }).eq("candidature_id", carteId);
+  await envoyerMailAutomatique(ctx, carteId, offreId, (e.count ?? 0) > 0 ? "refus_apres_entretien" : "refus_direct", { colonne: "Refusé", motif, signature: ctx.estRh ? undefined : "L'équipe Recrutement", renvoyer: true });
 }
 
 export { COLONNES };
