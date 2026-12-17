@@ -45,12 +45,8 @@ export function lignesStats(t: Exclude<TableauStats, "stats-tout">, st: Statisti
 
 /** « stats-tout » : chiffres clés puis chaque tableau, en format long (une ligne par valeur) : lisible en Excel comme en CSV. */
 export function lignesStatsTout(st: StatistiquesVue): Valeurs[] {
-  const f = st.filtre;
+  // D-630 : aucun filtre dans les données (ils sont dans la feuille « Informations »)
   const l: Valeurs[] = [
-    { section: "Filtres", libelle: "Période", valeur: `du ${f.du.split("-").reverse().join("/")} au ${f.au.split("-").reverse().join("/")}`, detail: "" },
-    { section: "Filtres", libelle: "Services", valeur: f.services.join(", ") || "Tous", detail: "" },
-    { section: "Filtres", libelle: "Statuts", valeur: f.statuts.map((s) => LIBELLE_STATUT[s]).join(", ") || "Tous (hors brouillon)", detail: "" },
-    { section: "Filtres", libelle: "Offres", valeur: f.offres.length ? `${f.offres.length} offre(s) choisie(s)` : "Toutes", detail: "" },
     { section: "Chiffres clés", libelle: "Offres actives", valeur: st.offresActives, detail: "" },
     { section: "Chiffres clés", libelle: "Candidatures reçues", valeur: st.cles.candidatures, detail: "" },
     { section: "Chiffres clés", libelle: "Recrutements", valeur: st.cles.recrutements, detail: "" },
@@ -75,6 +71,7 @@ export async function preparerExportStats(ctx: CtxRec, t: TableauStats, filtres:
   // Trace : codes seulement (période, services, statuts, nombre d'offres), jamais un intitulé
   return {
     ok: true, ...id, vue: "rh", colonnes: COLONNES_STATS[t], lignes,
+    ...(t === "stats-tout" ? { rubriques: { colonne: "section", categorie: "libelle", valeur: "valeur", formes: { Sources: "secteurs" as const } } } : {}),
     trace: { du: f.du, au: f.au, services: f.services.join(","), statuts: f.statuts.join(","), offres: String(f.offres.length) },
     // D-212 : filtres exacts en clair, dans la feuille « Informations » seulement
     perimetre: "Offres du recrutement (hors brouillons) selon les filtres ci-dessous",

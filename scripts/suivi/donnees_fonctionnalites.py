@@ -133,6 +133,6 @@ DEMANDES_15_12 = [
 ("Rapports pré-établis, export Excel/CSV avec graphiques", "People Analytics", "À développer", "PA : Rapports pré-établis"),
 ("Rapports sur mesure, champs calculés, diffusion", "People Analytics", "À développer", "PA : Rapports sur mesure"),
 ("Rapports internes et externes (benchmark web par Jules)", "People Analytics", "À développer", "PA : Rapports internes et externes"),
-("Mails envoyés seuls, personnalisés, bouton « Envoyer le mail », action en masse", "Recrutement", "À développer", "Recrutement : Bouton « Envoyer le mail »"),
+("Mails 100 % automatiques (présélection, confirmation + .ics avec adresse, offre, refus avec motif, refus des autres à l'intégration) et Historique des mails en lecture seule", "Recrutement", "En cours", "D-630, RG-REC-153 (amendement) : PR retours du 16/12, migration 65 à appliquer"),
 ("Fichier Excel : une feuille par module, tenu à jour", "Général", "Fait (ce fichier)", "docs/suivi/fonctionnalites-jules.xlsx"),
 ]

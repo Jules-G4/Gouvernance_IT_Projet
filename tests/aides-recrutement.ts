@@ -44,6 +44,7 @@ export function faussaire(m: Monde) {
     b.in = (c: string, v: unknown[]) => { filtres.push((r) => v.includes(r[c])); return b; };
     b.maybeSingle = async () => ({ data: lignes()[0] ?? null, error: null });
     b.single = async () => ({ data: lignes()[0] ?? null, error: null });
+    b.upsert = (row: Record<string, unknown>) => { m.tables[table] = [...(m.tables[table] ?? []).filter((r) => r.cle !== row.cle), row]; return b; };
     let suppression = false;
     b.delete = () => { suppression = true; return b; };
     b.then = (ok: (v: unknown) => unknown) => {

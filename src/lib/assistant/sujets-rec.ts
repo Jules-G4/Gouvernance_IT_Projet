@@ -12,6 +12,20 @@ const LIEN_REC = (p: ProfilAssistant, v: VueAssistant) => lienMenu("/recrutement
 
 export const SUJETS_REC: Sujet[] = [
   definir({
+    id: "J-REC-70", exemple: "Je veux créer une grille d'entretien", droits: RH_SEUL, sources: ["RG-REC-89", "RG-REC-118"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["créer un modèle de grille", "nouvelle grille d'entretien", "comment faire une grille d'évaluation", "ajouter des questions à la grille", "grille par type de contrat", "modifier le modèle de grille"],
+    texte: "Une grille d'entretien se crée comme un modèle, réutilisable pour plusieurs offres. Suis ces étapes :",
+    lignes: [
+      "Ouvre Recrutement, onglet Offres, puis le menu ⋯ et « Modèles de grille ».",
+      "Clique sur « Nouveau modèle » en haut de la page.",
+      "Donne un nom au modèle, par exemple « Entretien commercial » .",
+      "Choisis, si tu veux, un type de contrat : le modèle sera alors proposé d'office aux offres de ce contrat.",
+      "Écris les questions (une par ligne) avec « Ajouter une question ».",
+      "Enregistre : le modèle apparaît dans la liste, où tu peux le modifier, le dupliquer ou le supprimer.",
+      "Pendant un entretien, ouvre la grille depuis la fiche du candidat : tu peux changer de modèle à ce moment-là.",
+    ],
+  }),
+  definir({
     id: "J-REC-02", exemple: "Comment mettre une offre en ligne ?", droits: RH_SEUL, sources: ["RG-REC-02", "RG-REC-03", "RG-REC-07"], chemin: "recrutement", lien: LIEN_REC,
     plus: ["passer une offre de brouillon à publiée", "rendre l'offre visible", "mettre en ligne mon offre", "offre en brouillon"],
     texte: "Ouvre l'offre dans Recrutement puis clique sur Publier : tous les champs doivent être remplis et un manager actif doit lui être rattaché. La date de publication est inscrite par l'application et ne change plus, et une offre publiée ne revient jamais en brouillon. Tant qu'elle est en brouillon, seul le service RH la voit, pour qu'une offre incomplète ne circule pas.",
@@ -199,9 +213,9 @@ export const SUJETS_REC: Sujet[] = [
     texte: "Sur la carte d'un candidat de ton offre, utilise l'étoile pour le marquer en favori : c'est un repère personnel du manager. Le service RH est prévenu dans sa cloche des profils récemment marqués et les voit signalés sur le tableau. Un favori n'avance pas la candidature d'une étape et ne refuse personne.",
   }),
   definir({
-    id: "J-REC-41", exemple: "Comment envoyer un message à un candidat ?", droits: RH_SEUL, sources: ["RG-REC-120", "RG-REC-126"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
-    plus: ["modèle de message au candidat", "accusé de réception de candidature", "confirmer un rendez-vous par mail à la personne", "relancer un candidat après l'offre"],
-    texte: "Dans la fiche du candidat, choisis le modèle correspondant à l'étape : accusé de réception, proposition ou confirmation d'entretien, envoi ou relance de l'offre. Le texte est prérempli avec le prénom, le nom, le poste et les dates utiles, et tu le relis avant de l'envoyer : l'application n'insère jamais de note ni d'appréciation. Seul le service RH qui gère l'offre peut envoyer, et l'échange est tracé sans son texte. Le refus a ses propres modèles.",
+    id: "J-REC-41", exemple: "Comment envoyer un message à un candidat ?", droits: RH_SEUL, sources: ["RG-REC-120", "RG-REC-126", "RG-REC-127"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    plus: ["modèle de message au candidat", "accusé de réception de candidature", "confirmer un rendez-vous par mail à la personne", "où voir les mails envoyés à un candidat", "historique des mails"],
+    texte: "Tu n'as rien à envoyer à la main : les mails partent seuls. L'accusé de réception part au dépôt de la candidature, le mail de présélection quand tu présélectionnes, la confirmation d'entretien (avec l'invitation au calendrier et l'adresse ou le lien de visio saisis) à la planification, le mail de refus quand tu valides le refus, et les refus aux autres candidats quand quelqu'un est intégré. Pour relire un mail, ouvre la fiche du candidat : l'Historique des mails liste chaque envoi avec son objet, sa date et son texte, sans note ni appréciation.",
   }),
   definir({
     id: "J-REC-42", exemple: "Comment remplir la grille d'évaluation d'un profil ?", droits: RH_MANAGER, sources: ["RG-REC-27", "RG-REC-89", "RG-REC-90", "RG-REC-118"], sensible: true, chemin: "recrutement", lien: LIEN_REC,

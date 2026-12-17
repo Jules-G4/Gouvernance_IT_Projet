@@ -10,6 +10,7 @@ import { estActifLe } from "@/lib/absences/valideur";
 import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { avertissementJour, dansLes7Jours, dureeValide, lienCvValide, parisVersUtc, TYPES_ENTRETIEN, utcVersParis } from "./regles";
 import { deplacerCarte } from "./candidats";
+import { envoyerMailAutomatique } from "./messages-candidat";
 import type { PersonneChoix } from "./offres";
 import { chargerModeles } from "./modeles-grille";
 import { estAvis, type AvisEvaluateur } from "./kit-entretien";
@@ -41,7 +42,7 @@ async function absentsLe(jour: string, ids: number[]): Promise<number[]> {
   return [...new Set((data ?? []).map((x) => x.id_collaborateur as number))];
 }
 
-export interface SaisieEntretien { type: unknown; date: unknown; heure: unknown; duree: unknown; interlocuteurs: unknown }
+export interface SaisieEntretien { type: unknown; date: unknown; heure: unknown; duree: unknown; interlocuteurs: unknown; /** D-630 : adresse (présentiel) et lien de visio, repris dans le mail de confirmation et le .ics. */ lieu?: unknown; visio?: unknown }
 
 export type ReponsePlanification = { statut: "ok"; id: string; avertissements: string[] } | Refus | Echec;
 
@@ -60,11 +61,20 @@ export async function planifierEntretien(ctx: CtxRec, carteId: unknown, brut: Sa
   const ids = Array.isArray(brut.interlocuteurs) ? brut.interlocuteurs.map(Number) : [];
   if (ctx.estRh && !ids.includes(ctx.moi.id)) ids.unshift(ctx.moi.id); // D-210 : la personne RH qui planifie est toujours interlocutrice (le serveur l'ajoute si besoin)
   if (ids.length < 1 || ids.length > 5 || ids.some((i) => !Number.isInteger(i) || i <= 0) || new Set(ids).size !== ids.length) champs.interlocuteurs = "Choisis de 1 à 5 interlocuteurs.";
+  const lieu = typeof brut.lieu === "string" ? brut.lieu.trim() : "";
+  if (brut.type === "Présentiel" && lieu.length > 200) champs.lieu = "L'adresse ne peut pas dépasser 200 caractères.";
+  const visio = typeof brut.visio === "string" ? brut.visio.trim() : "";
+  if (brut.type === "Visio" && visio !== "" && !lienCvValide(visio)) champs.visio = "Le lien de visio doit commencer par https:// et ne contenir ni identifiant ni mot de passe.";
   if (Object.keys(champs).length) return echec("REC_VALIDATION", { champs });
   const r = await rpc("rec_planifier_entretien", { p_carte: d.carte.id, p_type: brut.type, p_debut: instant, p_duree: duree, p_interlocuteurs: ids, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   if (!r.ok) return echec(r.code, r.code === "REC_INTERLOCUTEURS" ? { champs: { interlocuteurs: "Choisis de 1 à 5 interlocuteurs actifs." } } : {});
   // D-233 : planifier un entretien fait avancer la carte à « Entretien planifié » (depuis Nouveau ou Présélectionné) ; un échec ici ne remet pas en cause l'entretien, déjà enregistré
   if (d.carte.colonne === "Nouveau" || d.carte.colonne === "Présélectionné") await deplacerCarte(ctx, d.carte.id, { depuis: d.carte.colonne, vers: "Entretien planifié" }).catch(() => null);
+  // D-630 : lien de visio et adresse enregistrés AVANT le mail de confirmation ; « lieu » = colonne de la migration 65 (sans effet tant qu'elle n'est pas appliquée)
+  if (brut.type === "Visio" && visio) await definirLienVisio(ctx, String(r.id), visio).catch(() => null);
+  if (brut.type === "Présentiel" && lieu) await admin().from("entretiens_recrutement").update({ lieu }).eq("id", String(r.id));
+  // D-630 (RG-REC-127) : le mail de confirmation (avec invitation .ics) part seul, sauf pour un entretien déjà passé (saisi pour sa grille)
+  if (instant && new Date(instant).getTime() > Date.now()) await envoyerMailAutomatique(ctx, d.carte.id, d.offre.id, "confirmation", { colonne: "Entretien planifié", renvoyer: true, signature: ctx.estRh ? undefined : "L'équipe Recrutement" });
   const avertissements: string[] = [];
   const j = avertissementJour(date);
   if (j) avertissements.push(j);

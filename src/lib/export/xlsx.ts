@@ -12,7 +12,9 @@ import { crc32 } from "node:zlib";
 
 export type Cellule = string | number | { date: string } | null | undefined;
 export interface ColonneFeuille { titre: string; /** Format des nombres : « 0.0 » (soldes), « 0% » (taux) ; absent = nombre entier ou texte. */ format?: "decimal" | "pourcentage" }
-export interface Feuille { nom: string; colonnes: ColonneFeuille[]; lignes: Cellule[][] }
+/** D-630 : graphique natif Excel d'une feuille (colonnes ou secteurs), construit sur deux colonnes de la feuille (index à partir de 0). */
+export interface GraphiqueFeuille { type: "colonnes" | "secteurs"; titre: string; categories: number; valeurs: number }
+export interface Feuille { nom: string; colonnes: ColonneFeuille[]; lignes: Cellule[][]; graphique?: GraphiqueFeuille }
 
 const STYLE = { texte: 0, apostrophe: 1, date: 2, decimal: 3, entete: 4, pourcentage: 5 } as const;
 
@@ -60,7 +62,7 @@ function xmlFeuille(f: Feuille): string {
     return Math.min(60, Math.max(12, Math.ceil(m * 1.1) + 2));
   };
   const cols = f.colonnes.map((_, i) => `<col min="${i + 1}" max="${i + 1}" width="${largeur(i)}" customWidth="1"/>`).join("");
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${rows.join("")}</sheetData>${f.colonnes.length > 0 ? `<autoFilter ref="A1:${lettre(f.colonnes.length - 1)}${Math.max(1, f.lignes.length + 1)}"/>` : ""}</worksheet>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${rows.join("")}</sheetData>${f.colonnes.length > 0 ? `<autoFilter ref="A1:${lettre(f.colonnes.length - 1)}${Math.max(1, f.lignes.length + 1)}"/>` : ""}${f.graphique ? '<drawing r:id="rId1"/>' : ""}</worksheet>`;
 }
 
 /** D-201 : couleurs du site reprises dans les classeurs (indigo d'action pour l'en-tête, filets crème des cartes) ; le CSV, texte brut, ne porte aucune mise en forme. */
@@ -90,20 +92,53 @@ function zip(fichiers: { nom: string; contenu: Uint8Array }[]): Uint8Array {
   return concat(...morceaux, dir, u32(0x06054b50), u16(0), u16(0), u16(fichiers.length), u16(fichiers.length), u32(dir.length), u32(decalage), u16(0));
 }
 
+const NS_C = 'xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const relsXml = (items: [string, string, string][]) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${items.map(([id, type, cible]) => `<Relationship Id="${id}" Type="${type}" Target="${cible}"/>`).join("")}</Relationships>`;
+
+/** D-630 : XML du graphique natif (colonnes ou secteurs) d'une feuille ; les cellules non numériques n'ont pas de point. */
+function xmlGraphique(f: Feuille): string {
+  const g = f.graphique!;
+  const nom = `'${f.nom.slice(0, 31).replace(/'/g, "''")}'`;
+  const n = f.lignes.length;
+  const lc = lettre(g.categories), lv = lettre(g.valeurs);
+  const cats = f.lignes.map((l, i) => `<c:pt idx="${i}"><c:v>${echapper(String(l[g.categories] ?? ""))}</c:v></c:pt>`).join("");
+  const vals = f.lignes.map((l, i) => (typeof l[g.valeurs] === "number" ? `<c:pt idx="${i}"><c:v>${l[g.valeurs]}</c:v></c:pt>` : "")).join("");
+  const secteurs = g.type === "secteurs";
+  const etiq = `<c:dLbls><c:showLegendKey val="0"/><c:showVal val="${secteurs ? 0 : 1}"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="${secteurs ? 1 : 0}"/><c:showBubbleSize val="0"/></c:dLbls>`;
+  const serie = `<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>${nom}!$${lv}$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>${echapper(f.colonnes[g.valeurs].titre)}</c:v></c:pt></c:strCache></c:strRef></c:tx>${etiq}<c:cat><c:strRef><c:f>${nom}!$${lc}$2:$${lc}$${n + 1}</c:f><c:strCache><c:ptCount val="${n}"/>${cats}</c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>${nom}!$${lv}$2:$${lv}$${n + 1}</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="${n}"/>${vals}</c:numCache></c:numRef></c:val></c:ser>`;
+  const corps = secteurs
+    ? `<c:pieChart><c:varyColors val="1"/>${serie}<c:firstSliceAng val="0"/></c:pieChart>`
+    : `<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>${serie}<c:gapWidth val="80"/><c:axId val="111"/><c:axId val="112"/></c:barChart><c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="112"/></c:catAx><c:valAx><c:axId val="112"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines/><c:crossAx val="111"/></c:valAx>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace ${NS_C}><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>${echapper(g.titre)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${corps}</c:plotArea>${secteurs ? '<c:legend><c:legendPos val="r"/></c:legend>' : ""}<c:plotVisOnly val="1"/></c:chart></c:chartSpace>`;
+}
+function xmlDessin(f: Feuille): string {
+  const c0 = f.colonnes.length + 1; // le graphique se pose à droite du tableau, une colonne d'écart
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><xdr:twoCellAnchor><xdr:from><xdr:col>${c0}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${c0 + 8}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>19</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Graphique"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`;
+}
+
 /** Construit le classeur. Propriétés du document génériques : aucun nom de personne (rgpd §5.3 point 5). */
 export function construireXlsx(feuilles: Feuille[]): Uint8Array {
   const t = (s: string) => new TextEncoder().encode(s);
   const noms = feuilles.map((f, i) => `<sheet name="${echapper(f.nom.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("");
   const rels = feuilles.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("");
+  const avecGraph = feuilles.map((f, i) => ({ f, i })).filter((x) => x.f.graphique);
+  const typesGraph = avecGraph.map((_, k) => `<Override PartName="/xl/drawings/drawing${k + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart${k + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`).join("");
   const types = feuilles.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("");
   return zip([
-    { nom: "[Content_Types].xml", contenu: t(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>${types}</Types>`) },
+    { nom: "[Content_Types].xml", contenu: t(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>${types}${typesGraph}</Types>`) },
     { nom: "_rels/.rels", contenu: t(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`) },
     { nom: "docProps/core.xml", contenu: t(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Export jules.</dc:title><dc:creator>jules.</dc:creator></cp:coreProperties>`) },
     { nom: "xl/workbook.xml", contenu: t(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${noms}</sheets></workbook>`) },
     { nom: "xl/_rels/workbook.xml.rels", contenu: t(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}<Relationship Id="rId${feuilles.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
     { nom: "xl/styles.xml", contenu: t(STYLES) },
     ...feuilles.map((f, i) => ({ nom: `xl/worksheets/sheet${i + 1}.xml`, contenu: t(xmlFeuille(f)) })),
+    ...avecGraph.flatMap(({ f, i }, k) => [
+      { nom: `xl/worksheets/_rels/sheet${i + 1}.xml.rels`, contenu: t(relsXml([["rId1", `${REL}/drawing`, `../drawings/drawing${k + 1}.xml`]])) },
+      { nom: `xl/drawings/drawing${k + 1}.xml`, contenu: t(xmlDessin(f)) },
+      { nom: `xl/drawings/_rels/drawing${k + 1}.xml.rels`, contenu: t(relsXml([["rId1", `${REL}/chart`, `../charts/chart${k + 1}.xml`]])) },
+      { nom: `xl/charts/chart${k + 1}.xml`, contenu: t(xmlGraphique(f)) },
+    ]),
   ]);
 }
 

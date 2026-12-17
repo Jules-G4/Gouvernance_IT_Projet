@@ -1,7 +1,7 @@
 "use client";
 /** RB-11 : entretiens d'une candidature : planifier (avertissements non bloquants), marquer réalisé, annuler (RG-REC-23 à 25). */
 import { useEffect, useId, useRef, useState } from "react";
-import { actionAgendaJour, actionAvertissementsEntretien, actionInterlocuteurs, actionLienVisio, actionPlanifierEntretien, actionStatutEntretien } from "@/app/(app)/recrutement/actions";
+import { actionAgendaJour, actionAvertissementsEntretien, actionInterlocuteurs, actionPlanifierEntretien, actionStatutEntretien } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Champ, EtatVide, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { lienVisioAffichage } from "@/lib/recrutement/visio";
@@ -77,7 +77,7 @@ export default function PlanificationEntretien({ fiche, modifiable, recharger, g
 
 export function FormulaireEntretien({ carteId, onFermer, onFait, initial, dejaPasse = false }: { carteId: string; onFermer: () => void; onFait: (idEntretien?: string) => Promise<void>; /** D-246 : enregistre un entretien DÉJÀ passé pour en remplir la grille (date du jour proposée, grille ouverte ensuite). */ dejaPasse?: boolean; /** D-226 : date et heure choisies dans le calendrier. */ initial?: { date: string; heure: string } }) {
   const [personnes, setPersonnes] = useState<PersonneChoix[]>([]);
-  const [v, setV] = useState({ type: "", date: initial?.date ?? (dejaPasse ? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }) : ""), heure: initial?.heure ?? "", duree: "45", visio: "" });
+  const [v, setV] = useState({ type: "", date: initial?.date ?? (dejaPasse ? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }) : ""), heure: initial?.heure ?? "", duree: "45", visio: "", lieu: "" });
   const [choisis, setChoisis] = useState<number[]>([]);
   // D-210 : la personne RH qui planifie est ajoutée d'office (et ne se retire pas) ; sans saisie, seul le manager de l'offre est suggéré ; on trouve les autres en tapant
   const [dOffice, setDOffice] = useState<number[]>([]);
@@ -115,10 +115,9 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial, dejaPa
       onConfirmer={async () => {
         setOccupe(true); setErreurs({}); setGlobal(null);
         try {
-          const r = await actionPlanifierEntretien(carteId, { type: v.type, date: v.date, heure: v.heure, duree: Number(v.duree), interlocuteurs: choisis });
+          const r = await actionPlanifierEntretien(carteId, { type: v.type, date: v.date, heure: v.heure, duree: Number(v.duree), interlocuteurs: choisis, lieu: v.type === "Présentiel" ? v.lieu : undefined, visio: v.type === "Visio" ? v.visio : undefined });
           if ("statut" in r && r.statut === "ok") {
-            // D-178 : le lien de visio s'enregistre juste après la planification (il est facultatif ; en cas d'erreur, l'entretien est planifié et le lien se corrige ensuite)
-            if (v.type === "Visio" && v.visio.trim()) await actionLienVisio(r.id, v.visio.trim()).catch(() => null);
+            // D-630 : le lien de visio et l'adresse partent avec la planification (repris dans le mail de confirmation et l'invitation)
             await onFait(r.id); return;
           }
           if ("statut" in r && r.statut === "echec") { setErreurs(r.champs ?? {}); setGlobal(r.message); }
@@ -136,6 +135,7 @@ export function FormulaireEntretien({ carteId, onFermer, onFait, initial, dejaPa
           <Champ id="e-date" type="date" libelle="Date" value={v.date} onChange={(e) => setV({ ...v, date: e.target.value })} erreur={erreurs.date} />
           <Champ id="e-heure" type="time" libelle="Heure de début" value={v.heure} onChange={(e) => setV({ ...v, heure: e.target.value })} />
         </div>
+        {v.type === "Présentiel" && <Champ id="e-lieu" libelle="Adresse / lieu (facultatif)" value={v.lieu} maxLength={200} onChange={(e) => setV({ ...v, lieu: e.target.value })} aide="Reprise dans le mail de confirmation envoyé au candidat et dans l'invitation au calendrier." erreur={erreurs.lieu} />}
         {v.type === "Visio" && <Champ id="e-visio" libelle="Lien de visio (facultatif)" value={v.visio} onChange={(e) => setV({ ...v, visio: e.target.value })} placeholder="https://" aide="Commence par https://. Le lien est visible du service RH et du manager de l'offre." />}
         <Selecteur id="e-duree" libelle="Durée" value={v.duree} onChange={(e) => setV({ ...v, duree: e.target.value })} erreur={erreurs.duree}>
           {DUREES.map((d) => <option key={d} value={d}>{d} minutes</option>)}
