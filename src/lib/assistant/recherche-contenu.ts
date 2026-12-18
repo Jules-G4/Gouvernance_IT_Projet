@@ -5,6 +5,7 @@
  */
 import { jetons, memeMot } from "./comprehension";
 import { TOUTES_FICHES, formulationsMoteur } from "./catalogue";
+import { MOTS_CLES } from "./mots-cles-expert";
 import type { Fiche } from "./fiches";
 
 interface Doc { fiche: Fiche; tf: Map<string, number>; longueur: number }
@@ -23,6 +24,7 @@ function construire() {
     const ajouter = (mots: string[], poids: number) => { for (const m of mots) tf.set(m, (tf.get(m) ?? 0) + poids); };
     for (const f of formulationsMoteur(fiche)) ajouter(jetons(f), 2);
     ajouter(jetons(texte), 1);
+    ajouter(jetons(MOTS_CLES[fiche.code] ?? ""), 2);
     let longueur = 0;
     for (const v of tf.values()) longueur += v;
     return { fiche, tf, longueur };
