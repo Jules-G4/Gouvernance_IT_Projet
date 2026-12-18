@@ -125,6 +125,13 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
   useEffect(() => { if (nbLot > 0 && saisieRef.current) saisieRef.current.open = true; }, [nbLot]);
   const [caseOuverte, setCaseOuverte] = useState<[number, number] | null>(null);  // RG-ENT-31 : clic sur une case = ses personnes sous la grille
   const basculer = (id: number) => setLot((l) => { if (id in l) { const { [id]: _retire, ...reste } = l; void _retire; return reste; } return Object.keys(l).length >= LOT_MAX ? l : { ...l, [id]: "" }; });
+  /** RG-ENT-86 : les filtres vivent dans l'adresse ; le serveur relit et valide chaque valeur. */
+  const aller = (chg: Record<string, string>) => {
+    const q = new URLSearchParams({ onglet: "talents" });
+    const actuel: Record<string, string> = { service: grille.filtre ?? "", manager: grille.filtreManager == null ? "" : String(grille.filtreManager), campagne: grille.filtreCampagne ?? "", ...chg };
+    for (const [k, v] of Object.entries(actuel)) if (v) q.set(k, v);
+    routeur.push(`/entretiens?${q.toString()}`);
+  };
   const positionnes = grille.cases.reduce((n, col) => n + col.reduce((m, cell) => m + cell.length, 0), 0);
   const total = positionnes + grille.nonPositionnes.length;
   const noms: Record<number, string> = {};
@@ -138,11 +145,24 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
           <p className={c.sousTitreTalents}>Performance et potentiel, en un coup d&apos;œil</p>
         </div>
         <p className={c.totalTalents} aria-hidden="true"><strong>{positionnes}</strong><span>{`sur ${total}`}</span><small>positionnés</small></p>
-        <form onSubmit={(e) => e.preventDefault()}>
-          <Selecteur id="filtre-service" libelle="Service" largeur="auto" defaultValue={grille.filtre ?? ""} onChange={(x) => routeur.push(x.target.value ? `/entretiens?onglet=talents&service=${x.target.value}` : "/entretiens?onglet=talents")}>
+        <form onSubmit={(e) => e.preventDefault()} className={c.filtresTalents} aria-label="Filtres">
+          <Selecteur id="filtre-service" libelle="Service" largeur="auto" defaultValue={grille.filtre ?? ""} onChange={(x) => aller({ service: x.target.value })}>
             <option value="">Tous les services</option>
             {grille.services.map((v) => <option key={v}>{v}</option>)}
           </Selecteur>
+          {(grille.managers?.length ?? 0) > 0 && (
+            <Selecteur id="filtre-manager" libelle="Manager" largeur="auto" defaultValue={grille.filtreManager == null ? "" : String(grille.filtreManager)} onChange={(x) => aller({ manager: x.target.value })}>
+              <option value="">Tous les managers</option>
+              {grille.managers!.map((m) => <option key={m.id} value={m.id}>{`Équipe de ${m.nom}`}</option>)}
+            </Selecteur>
+          )}
+          {(grille.campagnes?.length ?? 0) > 0 && (
+            <Selecteur id="filtre-campagne" libelle="Campagne" largeur="auto" defaultValue={grille.filtreCampagne ?? ""} onChange={(x) => aller({ campagne: x.target.value })}>
+              <option value="">Dernier entretien signé</option>
+              {grille.campagnes!.map((k) => <option key={k.id} value={k.id}>{k.nom}</option>)}
+            </Selecteur>
+          )}
+          {(grille.filtre || grille.filtreManager != null || grille.filtreCampagne) && <button type="button" className={c.fermerCase} onClick={() => routeur.push("/entretiens?onglet=talents")}>Réinitialiser</button>}
         </form>
       </div>
       <section className={c.introTalent} aria-label="Avancement de la grille">

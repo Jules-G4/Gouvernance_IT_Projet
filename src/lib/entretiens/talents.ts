@@ -31,7 +31,12 @@ export interface Grille {
   talents: PersonneBox[]; saisie: LignePotentiel[] | null; peutSaisir: boolean;
   /** RH seulement : sa propre ligne du tableau (RG-ENT-25), présente seulement si son entretien annuel signé manque ; jamais son potentiel. */
   maLigne?: NonPositionne | null;
+  /** RG-ENT-86 : filtres communs. Listes proposées (déjà limitées au périmètre de la personne connectée) et valeurs retenues par le serveur. */
+  managers?: { id: number; nom: string }[]; campagnes?: { id: string; nom: string }[];
+  filtreManager?: number | null; filtreCampagne?: string | null;
 }
+/** Filtres demandés par le navigateur : de simples CHOIX, relus et validés ici (valeur inconnue = « Tous », RG-ENT-86). */
+export interface FiltresTalents { manager?: unknown; campagne?: unknown }
 
 const peutVoir = (ctx: CtxRec) => ctx.estRh || (ctx.vue === "manager" && vueDeGestion(ctx));
 
@@ -44,7 +49,7 @@ const vise = (v: unknown): boolean => {
   return false;
 };
 
-export async function grille9box(ctx: CtxRec, service: unknown, options?: OptionsTableau): Promise<{ statut: "ok"; grille: Grille } | Refus> {
+export async function grille9box(ctx: CtxRec, service: unknown, options?: OptionsTableau, filtres?: FiltresTalents): Promise<{ statut: "ok"; grille: Grille } | Refus> {
   if (!peutVoir(ctx)) { await tracerRefus(ctx, "grille_9box", null); return refuse; }
   if (!ctx.estRh && options && vise([options.tri, options.filtres, options.colonnes])) { await tracerRefus(ctx, "grille_9box_potentiel", null); return refuse; }
   const filtre = typeof service === "string" && (SERVICES as readonly string[]).includes(service) ? service : null;
@@ -55,7 +60,24 @@ export async function grille9box(ctx: CtxRec, service: unknown, options?: Option
     .filter((p) => p.dateEmbauche <= ctx.dateRef && (p.dateFin === null || p.dateFin >= ctx.dateRef) && p.typeContrat !== "Freelance" && p.typeContrat !== "Stage")
     .filter((p) => p.id !== ctx.moi.id && (perimetre === null || perimetre.has(p.id)) && (filtre === null || p.codeService === filtre))
     .map((p) => p.id);
+  // RG-ENT-86 : filtre « manager » = toute la ligne de cette personne (D-006) ∩ le périmètre de la personne connectée, TOUJOURS recalculée ici (R-TAL-01).
+  // Une valeur hors périmètre ne donne jamais la ligne d'un autre : retour à « Tous » et refus tracé.
+  const actifs = [...o.personnes.values()].filter((p) => p.dateEmbauche <= ctx.dateRef && (p.dateFin === null || p.dateFin >= ctx.dateRef));
+  const chefs = new Set(actifs.map((p) => p.idManager).filter((m): m is number => typeof m === "number"));
+  const managers = [...chefs].filter((m) => o.personnes.has(m) && (ctx.estRh ? true : m !== ctx.moi.id && perimetre!.has(m)))
+    .map((m) => ({ id: m, nom: nomDe(o, m) })).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  let filtreManager: number | null = null;
+  const demande = typeof filtres?.manager === "string" && /^\d{1,9}$/.test(filtres.manager) ? Number(filtres.manager) : typeof filtres?.manager === "number" && Number.isInteger(filtres.manager) ? filtres.manager : null;
+  if (demande !== null) {
+    if (managers.some((m) => m.id === demande)) filtreManager = demande;
+    else await tracerRefus(ctx, "grille_9box_manager", null);
+  }
+  const ligneFiltre = filtreManager === null ? null : ligneDe(o, filtreManager, ctx.dateRef);
   const signes = await annuelsSignes();
+  const campagnes = [...new Map([...signes.values()].flat().map((x) => [x.campagneId, x.campagne])).entries()].map(([id, nom]) => ({ id, nom })).sort((a, b) => b.nom.localeCompare(a.nom, "fr"));
+  const filtreCampagne = typeof filtres?.campagne === "string" && campagnes.some((x) => x.id === filtres.campagne) ? filtres.campagne : null;
+  /** Entretien annuel signé retenu : le plus récent, ou celui de la campagne choisie (comparer 2025 et 2026). */
+  const retenu = (id: number) => filtreCampagne === null ? signes.get(id)?.[0] : signes.get(id)?.find((x) => x.campagneId === filtreCampagne);
   const pot = await admin().from("potentiels").select("id_collaborateur, valeur").in("id_collaborateur", ids.length ? ids : [-1]).limit(5000);
   if (pot.error) throw new Error("potentiels");
   const potentiel = new Map((pot.data ?? []).map((x) => [x.id_collaborateur as number, x.valeur as number]));
@@ -64,13 +86,13 @@ export async function grille9box(ctx: CtxRec, service: unknown, options?: Option
   const saisie: LignePotentiel[] = [];
   const evaluateurDe = (id: number) => { const p = o.personnes.get(id); const e = p ? evaluateurPour(p, o.personnes, ctx.dateRef) : null; return e === null ? "" : nomDe(o, e); };
   const detail = (id: number) => {
-    const dernier = signes.get(id)?.[0];
+    const dernier = retenu(id);
     return { evaluateur: evaluateurDe(id), contrat: o.identites.get(id)?.contrat ?? "", dernierSigne: dernier ? dernier.signeLe.slice(0, 10) : null, evaluation: libelleNiveau(dernier?.evaluation ?? null) };
   };
-  for (const id of ids.sort((a, b) => a - b)) {
+  for (const id of ids.filter((x) => ligneFiltre === null || ligneFiltre.has(x)).sort((a, b) => a - b)) {
     const i = o.identites.get(id)!;
     const p: PersonneBox = { id, prenom: i.prenom, nom: i.nom, initiales: `${i.prenom[0] ?? ""}${i.nom[0] ?? ""}`.toUpperCase(), service: i.service };
-    const evaluation = signes.get(id)?.[0]?.evaluation ?? null;      // dernier annuel signé SEULEMENT (RG-ENT-16, 11)
+    const evaluation = retenu(id)?.evaluation ?? null;      // dernier annuel signé SEULEMENT (RG-ENT-16, 11)
     const v = potentiel.get(id) ?? null;
     saisie.push({ ...p, evaluation: libelleNiveau(evaluation), potentiel: v });
     if (evaluation !== null && v !== null) cases[colonne9box(evaluation) - 1][v - 1].push(p);
@@ -84,7 +106,7 @@ export async function grille9box(ctx: CtxRec, service: unknown, options?: Option
   let maLigne: NonPositionne | null = null;
   const moi = o.identites.get(ctx.moi.id);
   const moiP = o.personnes.get(ctx.moi.id);
-  if (ctx.estRh && (filtre === null || filtre === moi?.service) && moi && moiP && moiP.typeContrat !== "Freelance" && moiP.typeContrat !== "Stage" && (signes.get(ctx.moi.id)?.[0]?.evaluation ?? null) === null) {
+  if (ctx.estRh && ligneFiltre === null && (filtre === null || filtre === moi?.service) && moi && moiP && moiP.typeContrat !== "Freelance" && moiP.typeContrat !== "Stage" && (retenu(ctx.moi.id)?.evaluation ?? null) === null) {
     maLigne = {
       id: ctx.moi.id, prenom: moi.prenom, nom: moi.nom, initiales: `${moi.prenom[0] ?? ""}${moi.nom[0] ?? ""}`.toUpperCase(), service: moi.service,
       manque: "non communiqué", ...detail(ctx.moi.id), propreLigne: true,
@@ -94,7 +116,7 @@ export async function grille9box(ctx: CtxRec, service: unknown, options?: Option
     statut: "ok",
     grille: {
       cases, nonPositionnes: non, services: SERVICES, filtre, talents: cases[2][2], peutSaisir: ctx.estRh,
-      saisie: ctx.estRh ? saisie : null, maLigne,
+      saisie: ctx.estRh ? saisie : null, maLigne, managers, campagnes, filtreManager, filtreCampagne,
     },
   };
 }

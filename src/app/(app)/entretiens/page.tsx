@@ -81,7 +81,8 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       }
     } else if (onglet === "talents") {
       const service = Array.isArray(params.service) ? params.service[0] : params.service;
-      const r = await grille9box(ctx, service);
+      const un = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+      const r = await grille9box(ctx, service, undefined, { manager: un(params.manager), campagne: un(params.campagne) });
       if (r.statut !== "ok") return <AccesRefuse />;
       const eq = await vueEquite(ctx);
       contenu = <><TalentsClient grille={r.grille} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
