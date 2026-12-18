@@ -14,6 +14,26 @@ const phraseDelai = (l: LigneCampagnePil) =>
   l.joursRestants < 0 ? `Clôture dépassée de ${-l.joursRestants} jour${l.joursRestants < -1 ? "s" : ""}` : l.joursRestants === 0 ? "Clôture aujourd'hui"
   : `Clôture dans ${l.joursRestants} jour${l.joursRestants > 1 ? "s" : ""} (${dateFr(l.dateCloture)})`;
 
+/** RG-ENT-88 : barre empilée Non commencé · En cours · Soumis · Signé ; chaque segment a sa valeur écrite dans la légende (jamais la couleur seule). */
+const SEGMENTS = [
+  { cle: "nonCommence", libelle: "Non commencé", classe: "segNonCommence" }, { cle: "enCours", libelle: "En cours", classe: "segEnCours" },
+  { cle: "soumis", libelle: "Soumis", classe: "segSoumis" }, { cle: "signe", libelle: "Signé", classe: "segSigne" },
+] as const;
+function BarreEmpilee({ l }: { l: LigneCampagnePil }) {
+  const r = l.repartition;
+  const texte = SEGMENTS.map((x) => `${x.libelle} ${r[x.cle]}`).join(", ");
+  return (
+    <div data-testid="graphique-campagne">
+      <div className={c.barreEmpilee} role="img" aria-label={`${l.pourcent} % signés. ${texte}`}>
+        {SEGMENTS.map((x) => r[x.cle] > 0 && <span key={x.cle} className={`${c.segment} ${c[x.classe]}`} style={{ flexGrow: r[x.cle] }} />)}
+      </div>
+      <ul className={c.legendeEmpilee}>
+        {SEGMENTS.map((x) => <li key={x.cle}><span className={`${c.pastilleSeg} ${c[x.classe]}`} aria-hidden="true" />{x.libelle} <strong>{r[x.cle]}</strong></li>)}
+      </ul>
+    </div>
+  );
+}
+
 function Barre({ pourcent, urgence }: { pourcent: number; urgence?: LigneCampagnePil["urgence"] }) {
   return (
     <div className={c.barrePilotage} role="img" aria-label={`${pourcent} % signés`}>
@@ -51,7 +71,7 @@ export default function PilotageEntretiens({ vue }: { vue: VuePilotage }) {
                   </div>
                   {l.urgence === "retard" ? <Badge statut="erreur">En retard</Badge> : l.urgence === "proche" ? <Badge statut="attention">Clôture proche</Badge> : <Badge statut="succes">Dans les temps</Badge>}
                 </div>
-                <Barre pourcent={l.pourcent} urgence={l.urgence} />
+                <BarreEmpilee l={l} />
                 <p className={c.metaPilotage}>
                   <strong>{l.pourcent} %</strong> signés ({l.signes} sur {l.total})
                   {l.retardataires > 0 && <> · <strong>{l.retardataires}</strong> en retard</>}

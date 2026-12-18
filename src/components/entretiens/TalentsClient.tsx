@@ -13,6 +13,8 @@ import { dateFr, LIBELLE_PERF, LIBELLE_POTENTIEL } from "@/lib/entretiens/regles
 import type { Grille, NonPositionne, PersonneBox } from "@/lib/entretiens/talents";
 import LotPotentiel from "./LotPotentiel";
 import { LOT_MAX } from "@/lib/entretiens/lot";
+import { LEGENDE_FAMILLES, zoneDe, type FamilleZone } from "@/lib/entretiens/zones-9box";
+import { Icone, type NomIcone } from "@/components/ui/Icone";
 import c from "./entretiens.module.css";
 
 /** Libellés de la colonne « Il manque » (la règle de calcul reste côté serveur : on ne fait qu'afficher). */
@@ -111,6 +113,9 @@ function TableauNonPositionnes({ grille, lot, basculer, panneauInitial }: { gril
   );
 }
 
+const ICONE_FAMILLE: Record<FamilleZone, NomIcone> = { talent: "coche", solide: "cercle", accompagner: "attention", traiter: "croix" };
+const CLASSE_FAMILLE: Record<FamilleZone, string> = { talent: c.zoneTalent, solide: c.zoneSolide, accompagner: c.zoneAccompagner, traiter: c.zoneTraiter };
+
 export default function TalentsClient({ grille, panneauInitial }: { grille: Grille; panneauInitial?: "colonnes" | "filtres" }) {
   const routeur = useRouter();
   const [lot, setLot] = useState<Record<number, string>>({});
@@ -160,7 +165,8 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
               const gens = grille.cases[perf][pot];
               const active = caseOuverte !== null && caseOuverte[0] === perf && caseOuverte[1] === pot;
               return (
-                <div key={perf} role="cell" className={`${c.case} ${perf === 2 && pot === 2 ? c.caseTalent : ""} ${active ? c.caseActive : ""}`} aria-label={`${LIBELLE_PERF[perf]}, ${LIBELLE_POTENTIEL[pot]} : ${gens.length} ${gens.length > 1 ? "personnes" : "personne"}`}>
+                <div key={perf} role="cell" className={`${c.case} ${CLASSE_FAMILLE[zoneDe(perf, pot).famille]} ${perf === 2 && pot === 2 ? c.caseTalent : ""} ${active ? c.caseActive : ""}`} aria-label={`${LIBELLE_PERF[perf]}, ${LIBELLE_POTENTIEL[pot]} (${zoneDe(perf, pot).nom}) : ${gens.length} ${gens.length > 1 ? "personnes" : "personne"}`}>
+                  <span className={c.zoneNom} aria-hidden="true"><Icone nom={ICONE_FAMILLE[zoneDe(perf, pot).famille]} taille={14} />{zoneDe(perf, pot).nom}</span>
                   <button type="button" className={c.voirCase} aria-pressed={active} aria-label={active ? "Fermer la case" : `Voir la case (${gens.length})`} onClick={() => setCaseOuverte(active ? null : [perf, pot])}>
                     <span className={c.nombreCase} aria-hidden="true">{gens.length}</span>
                     <span className={c.libelleCase} aria-hidden="true">{gens.length > 1 ? "personnes" : "personne"}</span>
@@ -175,6 +181,9 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
         <div className={c.axe} />
         {LIBELLE_PERF.map((l) => <div key={l} className={c.axe} role="columnheader">{l}</div>)}
       </div>
+      <ul className={c.legendeZones} aria-label="Légende des zones">
+        {LEGENDE_FAMILLES.map((f) => <li key={f.famille} className={CLASSE_FAMILLE[f.famille]}><Icone nom={ICONE_FAMILLE[f.famille]} taille={14} />{f.libelle}</li>)}
+      </ul>
       {caseOuverte !== null && (
         <section className={c.personnesCase} aria-labelledby="titre-case" aria-live="polite">
           <div className={c.entetePersonnesCase}>

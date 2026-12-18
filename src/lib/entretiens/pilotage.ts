@@ -10,6 +10,8 @@ export interface LigneCampagnePil {
   id: string; nom: string; typeLibelle: string; dateCloture: string; total: number; signes: number; pourcent: number; retardataires: number;
   /** Jours avant la clôture (négatif : clôture dépassée). */
   joursRestants: number; nonPlanifies: number; urgence: "retard" | "proche" | "ok";
+  /** RG-ENT-88 : nombres par statut, pour la barre empilée (Non commencé = brouillon). */
+  repartition: { nonCommence: number; enCours: number; soumis: number; signe: number };
 }
 /** D-499 (PT-07) : sous SEUIL_SERVICE_PILOTAGE personnes évaluées, le service est masqué ; les nombres sont remis à 0 AVANT la réponse (rien à lire dans les outils du navigateur). */
 export const SEUIL_SERVICE_PILOTAGE = 5;
@@ -41,6 +43,7 @@ export function calculerPilotage(campagnes: CampagnePil[], entretiens: Entretien
     return {
       id: c.id, nom: c.nom, typeLibelle: c.typeLibelle, dateCloture: c.dateCloture, total: es.length, signes: es.filter((e) => e.statut === "signe").length,
       pourcent: pourcentComplete(es.map((e) => e.statut)), retardataires, joursRestants, nonPlanifies: es.filter((e) => OUVERT(e.statut) && !e.aCreneau).length,
+      repartition: { nonCommence: es.filter((e) => e.statut === "brouillon").length, enCours: es.filter((e) => e.statut === "en_cours").length, soumis: es.filter((e) => e.statut === "soumis").length, signe: es.filter((e) => e.statut === "signe").length },
       urgence: retardataires > 0 || joursRestants < 0 ? "retard" : joursRestants <= JOURS_PROCHE ? "proche" : "ok",
     };
   }).sort((a, b) => a.joursRestants - b.joursRestants || a.nom.localeCompare(b.nom, "fr"));

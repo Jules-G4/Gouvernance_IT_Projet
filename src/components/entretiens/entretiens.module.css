@@ -617,3 +617,30 @@
 .pucePropose { display: inline-flex; align-items: center; gap: var(--jules-esp-2); padding: 2px var(--jules-esp-2) 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); }
 .pucePropose button { border: 0; background: transparent; color: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; min-width: 1.6rem; min-height: 1.6rem; }
 @media (max-width: 640px) { .joursOnglets { grid-template-columns: repeat(5, minmax(3.2rem, 1fr)); overflow-x: auto; } }
+
+/* Talents : zones de lecture de la 9-box (D-671) : fond + mot + icône, jamais la couleur seule */
+.zoneNom { display: inline-flex; align-items: center; gap: 0.25rem; font-size: var(--jules-t-xs); font-weight: 700; }
+.zoneTalent { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-color: var(--jules-succes-texte); }
+.zoneSolide { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.zoneAccompagner { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.zoneTraiter { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
+.case.zoneTalent .libelleCase, .case.zoneSolide .libelleCase, .case.zoneAccompagner .libelleCase, .case.zoneTraiter .libelleCase { color: inherit; }
+.caseTalent.zoneTalent { border-width: 2px; }
+.legendeZones { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); list-style: none; padding: 0; margin: var(--jules-esp-2) 0; }
+.legendeZones li { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.625rem; border-radius: 999px; font-size: var(--jules-t-sm); font-weight: 600; }
+
+/* Aide du mot « Soumis » (RG-ENT-87) */
+.pastilleAide { display: inline-flex; align-items: center; gap: 0.25rem; }
+.aideStatut { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: 999px; border: 1px solid var(--jules-bordure-champ); font-size: var(--jules-t-xs); font-weight: 700; cursor: help; color: var(--jules-texte-2); }
+.aideStatut:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+
+/* Suivi de campagne : barre empilée (RG-ENT-88), segments séparés de 2 px, valeurs écrites en légende */
+.barreEmpilee { display: flex; gap: 2px; height: 0.75rem; border-radius: 999px; overflow: hidden; background: var(--jules-surface-2); }
+.segment { display: block; min-width: 4px; }
+.segNonCommence { background: var(--jules-bordure-champ); }
+.segEnCours { background: var(--jules-attention-texte); }
+.segSoumis { background: var(--jules-action-doux-texte); opacity: 0.65; }
+.segSigne { background: var(--jules-action); }
+.legendeEmpilee { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); list-style: none; padding: 0; margin: var(--jules-esp-2) 0 0; font-size: var(--jules-t-sm); }
+.legendeEmpilee li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.pastilleSeg { width: 0.75rem; height: 0.75rem; border-radius: 3px; display: inline-block; }
