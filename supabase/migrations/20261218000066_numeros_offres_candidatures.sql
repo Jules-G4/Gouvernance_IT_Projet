@@ -57,6 +57,22 @@ create trigger rec_numero_offre_immuable before update on public.offres_emploi f
 drop trigger if exists rec_numero_candidature_immuable on public.candidatures;
 create trigger rec_numero_candidature_immuable before update on public.candidatures for each row execute function public.numero_immuable();
 
+-- 4 bis. Protection des offres : l'attribution d'un numéro VIDE (rétro-remplissage) est le seul changement admis sur une offre figée ; le reste est inchangé.
+create or replace function public.rec_proteger_offre()
+returns trigger language plpgsql as $$
+begin
+  if old.numero is null and new.numero is not null and (to_jsonb(new) - 'numero') = (to_jsonb(old) - 'numero') then return new; end if;
+  if old.statut in ('pourvue','annulee') then
+    if new.statut = 'publiee' and current_setting('jules.rouverture', true) = '1' then return new; end if;
+    raise exception 'Offre figée.';
+  end if;
+  if old.statut = 'publiee' and new.statut = 'brouillon' then raise exception 'Dépublication interdite.'; end if;
+  if old.date_publication is not null and new.date_publication is distinct from old.date_publication then
+    raise exception 'Date de publication non modifiable.';
+  end if;
+  return new;
+end $$;
+
 -- 5. Rétro-remplissage dans l'ordre de création (seulement les lignes sans numéro : rejouable sans effet).
 do $$
 declare r record;
