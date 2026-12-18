@@ -41,7 +41,7 @@ test.describe("Manager : 9-box et compteurs, jamais « Potentiel » ni de noms d
     await seConnecter(page, "manager");
     await page.goto("/entretiens?onglet=talents&sous=departs");
     await expect(page.getByText("Signaux issus des entretiens et des contrats, pas une prédiction.")).toBeVisible();
-    await expect(page.getByTestId("graphique-departs")).toBeVisible();
+    await expect(page.getByTestId("graphique-departs").first()).toBeVisible();
     await expect(page.getByRole("list", { name: "Départs critiques" })).toHaveCount(0);
     await expect(page.getByText(/Les noms sont réservés à la RH|effectif trop petit/i).first()).toBeVisible();
   });
@@ -86,8 +86,8 @@ test.describe("RH : trois sous-onglets, filtres, zones lisibles, correction du p
   test("rh : départs et compétences critiques, deux graphiques et leurs tableaux équivalents", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/entretiens?onglet=talents&sous=departs");
-    await expect(page.getByTestId("graphique-departs")).toBeVisible();
-    await expect(page.getByTestId("graphique-competences")).toBeVisible();
+    await expect(page.getByTestId("graphique-departs").first()).toBeVisible();
+    await expect(page.getByTestId("graphique-competences").first()).toBeVisible();
     await expect(page.getByText("Tableau équivalent").first()).toBeVisible();
   });
   test("rh : valeurs inconnues dans l'URL → retour à « Tous », aucune erreur", async ({ page }) => {
