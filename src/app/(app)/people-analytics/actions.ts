@@ -25,7 +25,7 @@ export async function actionEnregistrerSurMesure(def: Record<string, unknown>) {
   return avecCtx((ctx) => enregistrerSurMesure(ctx, def));
 }
 
-/** D-645 : PDF d'un rapport de la bibliothèque, et PDF ou Excel d'un pack (RH, vue RH ; le navigateur n'envoie que des codes). */
+/** D-650 : PDF d'un rapport de la bibliothèque, et PDF ou Excel d'un pack (RH, vue RH ; le navigateur n'envoie que des codes). */
 export async function actionPdfRapport(jeu: string, dimension: string, mesure: string, du?: string, au?: string, service?: string) {
   return avecCtx((ctx) => pdfUnRapport(ctx, { jeu, dimension, mesure, du, au, service }));
 }
