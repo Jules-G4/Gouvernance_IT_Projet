@@ -1595,8 +1595,8 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 ### 3. Règles proposées
 
 ### RG-ENT-81 — Performance de la 9-box : atteinte pondérée des objectifs
-**Statut** : Proposée
-**Validation** : non validée (questions Q-ENT-18 et Q-ENT-19)
+**Statut** : Abandonnée
+**Validation** : 18/12/2026, écartée par Éloïse SCHMIT (« il faut respecter le cahier des charges » : la performance reste l'évaluation globale du dernier entretien annuel signé, CDC §8.5, RG-ENT-19 inchangée). Seule survit l'idée d'un repère d'information, sans effet sur la case (Q-ENT-18b).
 **Source** : demande de la collègue (18/12/2026) ; CDC §8.4 et §8.5 ; RG-ENT-08, 15, 18, 31, 70. **Écart au CDC §8.5** (performance = note globale) : déclencheur de validation humaine.
 **Règle** : pour une personne évaluable (RG-ENT-31), la **performance** est l'**atteinte pondérée** de ses objectifs : `performance % = Σ (poids_i × avancement_i) ÷ 100`, sur les objectifs du **dernier entretien annuel signé**, avec l'avancement de chacun (RG-ENT-70 : Atteint = 100 %, « en cours » = son % saisi, Non démarré = 0 %). Elle se range en 3 colonnes par deux **seuils** (paramètres uniques, proposés : **moins de 60 %** = faible, **60 % à moins de 90 %** = moyenne, **90 % et plus** = forte). **Repli** : sans objectifs mesurés, la colonne vient de l'évaluation globale signée (`colonne9box`, comme aujourd'hui) et la case porte la mention « Repère : évaluation globale ». Le **potentiel** reste un axe séparé (1 à 3) : on **ne calcule pas** de moyenne entre performance et potentiel.
 **Rôles concernés** : RH_ADMIN (toute l'entreprise), MANAGER (sa ligne) ; jamais le COLLABORATEUR, jamais sa propre case (RG-ENT-26 inchangée).
@@ -1611,8 +1611,8 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 **Simplification assumée** : seuils fixes à 60 % et 90 % (aucun référentiel officiel) ; pas de moyenne de plusieurs années.
 
 ### RG-ENT-82 — Potentiel proposé en entretien, confirmé par la RH
-**Statut** : Proposée
-**Validation** : non validée (question Q-ENT-19). **Écart au CDC §8.5** (potentiel « défini par le RH_ADMIN »).
+**Statut** : Abandonnée
+**Validation** : 18/12/2026, écartée par Éloïse SCHMIT (CDC §8.5 : le potentiel est défini par le RH_ADMIN seul ; RG-ENT-18 et 23 inchangées).
 **Règle** (si l'option B de Q-ENT-19 est retenue) : à la **soumission** d'un entretien annuel, l'évaluateur peut indiquer un **potentiel proposé** de 1 à 3, avec un court motif (200 caractères). Il est **invisible de la personne évaluée** (jamais dans le PDF signé ni dans « Mes entretiens »). La RH le **confirme ou le modifie** (RG-ENT-23, en lot) : seule la valeur **confirmée** entre dans la 9-box. Tant qu'elle n'est pas confirmée, la personne reste « non positionnée : potentiel à confirmer ».
 **Rôles concernés** : MANAGER évaluateur (propose), RH_ADMIN (confirme), COLLABORATEUR (jamais).
 **Cas limites** : l'évaluateur est une RH qui s'évalue elle-même : impossible (D-031) ; proposition modifiée après soumission : refusée.
@@ -1621,7 +1621,7 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 
 ### RG-ENT-83 — Ajustement motivé du positionnement en cours d'année
 **Statut** : Proposée
-**Validation** : non validée (question Q-ENT-20)
+**Validation** : non validée (question Q-ENT-20, **reformulée le 18/12/2026 : l'ajustement porte sur le potentiel, jamais sur la case ni sur la performance, pour respecter le CDC §8.5**)
 **Source** : demande de la collègue (18/12/2026) ; RG-ENT-81 ; D-031 (personne ne s'évalue soi-même).
 **Règle** : la RH peut **déplacer** une personne d'une case à l'autre **sans attendre le prochain entretien**, en choisissant un **motif dans une liste fermée** (« Objectif fixé trop élevé », « Changement de poste ou de périmètre », « Événement exceptionnel de l'année », « Erreur de saisie corrigée ») et un **commentaire de 200 caractères** obligatoire. La case ajustée est marquée **« Ajusté »** (mot + icône) avec la date et l'auteur, et reste valable **jusqu'au prochain entretien annuel signé**, qui **recalcule** la case. Chaque ajustement est **tracé** (qui, quand, ancienne case, nouvelle case, motif) et le **calcul d'origine reste lisible** à côté (« Calculé : Performance moyenne × Potentiel fort »). Le collaborateur n'en est **jamais informé**.
 **Rôles concernés** : RH_ADMIN en vue RH seulement (le manager peut le **demander** par un message à la RH, hors périmètre de codage).
@@ -1737,3 +1737,8 @@ Les entretiens donnent trois **signaux d'anticipation** : (1) souhaits d'évolut
 - **Points pour product-owner** : à passer **avant** ux-ui : combien d'écrans en plus (cible : zéro onglet ajouté), clics pour « montrer à un manager sa situation » (filtre manager + 9-box en 2 clics).
 - **Points pour qa-e2e** : refus par URL et appel direct pour 1004, 1002 et 1091 en vue collaborateur sur les 3 vues et l'ajustement ; manager sans nom dans « départs critiques » ; `manager=` forgé ; effectif < 5 masqué ; calcul 65 % de l'exemple 1048 (test Vitest) ; ajustement tracé puis clos par un nouvel entretien signé.
 - **Ordre de travail proposé** (après vos réponses) : (1) RG-ENT-87 et 88 et la couleur de la 9-box (présentation, peu de risque), (2) RG-ENT-86 filtres, (3) RG-ENT-81 à 83 (calcul, potentiel, ajustement), (4) RG-ENT-84 et 85 (départs et compétences critiques).
+
+
+### 7. Mise à jour du 18/12/2026 — le cahier des charges prime (réponse d'Éloïse SCHMIT)
+
+**Décision d'Éloïse** : on **respecte le CDC** (on est noté dessus) et on **l'améliore sans le contredire**. Donc : **performance = évaluation globale signée, potentiel saisi par la RH** (inchangés). RG-ENT-81 et 82 sont **Abandonnées**. Les ajouts (graphiques, filtres, départs et compétences critiques) restent **en plus** du CDC, sans en modifier un point. **Nouvelle organisation voulue** : la page Talents reçoit des **sous-onglets** : un onglet **9-box** (visuel final, couleurs plus marquées, filtres), un onglet **Potentiel** des collaborateurs (saisie et non positionnés), et des parties **départs critiques** et **compétences critiques**. Questions révisées : **Q-ENT-18b, Q-ENT-20 (reformulée), Q-ENT-21 à 26** ; Q-ENT-18 et 19 sont **réglées** (CDC).
