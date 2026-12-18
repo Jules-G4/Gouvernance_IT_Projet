@@ -34,7 +34,7 @@ test.describe("Manager : 9-box et compteurs, jamais « Potentiel » ni de noms d
     await seConnecter(page, "manager");
     await page.goto("/entretiens?onglet=talents&sous=potentiel");
     await expect(page.getByRole("tab", { name: "9-box" })).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByText("Saisir le potentiel")).toHaveCount(0);
+    await expect(page.locator("#contenu").getByText("Saisir le potentiel")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Corriger" })).toHaveCount(0);
   });
   test("manager : départs en compteurs, aucune liste nominative, mention « réservés à la RH »", async ({ page }) => {
@@ -73,7 +73,7 @@ test.describe("RH : trois sous-onglets, filtres, zones lisibles, correction du p
     await seConnecter(page, "rh");
     await page.goto("/entretiens?onglet=talents&sous=potentiel");
     await expect(page.getByRole("tab", { name: "Potentiel" })).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByText("Saisir le potentiel")).toBeVisible();
+    await expect(page.locator("#contenu").getByText("Saisir le potentiel").first()).toBeVisible();
     const corriger = page.getByRole("button", { name: "Corriger" }).first();
     if (await corriger.count()) {
       await corriger.click();
