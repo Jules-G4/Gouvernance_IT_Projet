@@ -1582,7 +1582,7 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 | Objectifs pondérés et avancement | **Livré** : poids = 100 % (RG-ENT-08), avancement par mode chiffré / étapes / qualitatif (RG-ENT-70, D-498, RG-ENT-15) | Aucune donnée nouvelle à saisir |
 | Suivi de campagne | **Livré** en chiffres et pourcentages (RG-ENT-12, 73 Pilotage) | Version **graphique** : nouveauté de présentation |
 | Statuts Brouillon → En cours → Soumis → Vu → Signé | **Livrés** ; la colonne « Prochaine étape » dit déjà « Le collaborateur doit prendre connaissance » (RG-ENT-29) | Explication du mot « Soumis » |
-| Départs, compétences critiques | **Rien** de nominal. Existent seulement : souhaits structurés (RG-ENT-39 : type, horizon, poste visé, compétences à développer), postes clés et successeurs (RG-ENT-65, plan de succession, D-455), fin de contrat du CSV, compétences de la fiche (`competences_cles`) | Tout est à définir |
+| Départs, compétences critiques | **Rien** de nominal. Existent seulement : souhaits structurés (RG-ENT-39 : type, horizon, poste visé, compétences à développer), postes clés et successeurs (RG-ENT-65, plan de succession, D-456), fin de contrat du CSV, compétences de la fiche (`competences_cles`) | Tout est à définir |
 | Stratégie à 5 ans | Succession (postes clés, horizons « prêt maintenant / 1 à 2 ans / plus de 2 ans ») | **Limite** : les souhaits de la section 4 vont jusqu'à « 3 ans et plus » ; aucune donnée ne couvre 5 ans |
 
 ### 2. Pratiques RH de référence (connaissance générale, non vérifiée en ligne dans cette instruction)
