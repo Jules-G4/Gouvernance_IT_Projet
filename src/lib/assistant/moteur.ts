@@ -13,6 +13,7 @@ import { contientRadical, mots } from "./normalisation";
 import { CONVERSATION, type PhraseConv } from "./conversation";
 import { TOUTES_FICHES, formulationsMoteur } from "./catalogue";
 import { choisir, type Fiche } from "./fiches";
+import { rechercherContenu } from "./recherche-contenu";
 import { SUJETS_IDENTITE, type SujetIdentite } from "./identite";
 import { estAutorisee, scoreIntention, type Intention } from "./intentions";
 import type { ProfilAssistant, VueAssistant } from "./types";
@@ -23,6 +24,7 @@ export const SEUIL_CONVERSATION = 0.85;
 const QUESTION_EXPLICATION = /^\s*(comment|pourquoi|c ?est quoi|qu ?est[- ]ce|que (?:se passe|signifie|veut)|a quoi serv|quelle est la (?:duree|difference)|ou (?:je |est |sont |mettre|trouver|voir|puis|peut|faire)|je (?:veux|voudrais|souhaite|dois|cherche a)|j ai (?:recrute|embauche)|en tant que|peut[- ]on|combien de temps)/;
 const SEUIL_EXPLICATION = 0.6;
 const SEUIL_EXPLICATION_FAIBLE = 0.4;
+const SEUIL_EXPLICATION_FORT = 0.85;
 const sansAccent = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/['’]/g, " ");
 
 export type Compris =
@@ -57,7 +59,21 @@ function motsEnTrop(texte: string, sujet: SujetIdentite): string[] {
 const NIVEAU_DEUX = /\bn\s*\+?\s*2\b|\bmanager de mon manager\b|\bresponsable de mon responsable\b/i;
 const AVEC_NUMERO = /\d{3,}/;
 
-export function comprendre(texte: string, profil: ProfilAssistant, vue: VueAssistant): Compris | null {
+/** D-660 : recherche par contenu (mots rares de la question) ; une fiche nette, ou une précision à deux choix, sinon rien. */
+const SEUIL_CONTENU = 0.3;
+const ECART_CONTENU = 0.07;
+export function parContenu(texte: string, profil: ProfilAssistant, vue: VueAssistant, seuil = SEUIL_CONTENU): Compris | null {
+  // un prénom et un nom (« Jean Inconnu ») désignent une personne, pas un sujet : jamais de réponse par mots rares
+  if (/\p{Lu}\p{Ll}+\s+\p{Lu}[\p{Ll}-]+/u.test(texte.slice(1))) return null;
+  const bons = rechercherContenu(texte).filter((x) => x.score >= seuil);
+  const [un, deux] = bons;
+  if (!un) return null;
+  // hors rôle : la fiche reste la première trouvée (réponse neutre du serveur), jamais une autre fiche à la place
+  if (!deux || un.score - deux.score >= ECART_CONTENU || !estAutorisee(un.fiche, profil, vue) || !estAutorisee(deux.fiche, profil, vue)) return { type: "fiche", fiche: un.fiche };
+  return { type: "precision", choix: [un.fiche, deux.fiche] };
+}
+
+function comprendreBase(texte: string, profil: ProfilAssistant, vue: VueAssistant): Compris | null {
   // 1. petites phrases
   const conv = classer(texte, CANDIDATS_CONV)[0];
   if (conv && conv.score >= SEUIL_CONVERSATION) return { type: "conversation", phrase: conv.valeur };
@@ -76,16 +92,25 @@ export function comprendre(texte: string, profil: ProfilAssistant, vue: VueAssis
   // D-660 : une question « comment faire / c'est quoi / où mettre… » est une explication : une fiche proche l'emporte sur une intention de DONNÉES
   // (« Comment annuler une offre ? » ne doit pas lister les recrutements en cours). Une intention reconnue sur UN seul mot (« candidat », « offre »)
   // est une donnée faible : une fiche à demi proche suffit, et sans fiche on ne répond pas par une liste de données.
-  if (k?.type === "intention" && intention && intention.score < 2 && QUESTION_EXPLICATION.test(sansAccent(texte))) {
-    const faible = true;
-    const seuil = SEUIL_EXPLICATION_FAIBLE;
+  if (k?.type === "intention" && intention && QUESTION_EXPLICATION.test(sansAccent(texte))) {
+    const faible = intention.score < 2;
+    // intention forte (deux mots de données) : seule une fiche presque identique à la question l'emporte (« Comment faire mon entretien ? » reste une donnée)
+    const seuil = faible ? SEUIL_EXPLICATION_FAIBLE : SEUIL_EXPLICATION_FORT;
     const cl = classerSujets(texte, CANDIDATS.filter((x) => x.valeur.k === "fiche"));
     const [un, deux] = cl;
     if (un && un.valeur.k === "fiche" && un.score >= seuil) {
-      if (deux && deux.valeur.k === "fiche" && deux.score >= seuil && un.score - deux.score <= 0.04 && estAutorisee(un.valeur.fiche, profil, vue) && estAutorisee(deux.valeur.fiche, profil, vue)) return { type: "precision", choix: [un.valeur.fiche, deux.valeur.fiche] };
-      return { type: "fiche", fiche: un.valeur.fiche };
+      const egal = !!deux && deux.valeur.k === "fiche" && deux.score >= seuil && un.score - deux.score <= 0.04;
+      if (egal && faible && deux.valeur.k === "fiche" && estAutorisee(un.valeur.fiche, profil, vue) && estAutorisee(deux.valeur.fiche, profil, vue)) return { type: "precision", choix: [un.valeur.fiche, deux.valeur.fiche] };
+      // égalité sur une intention forte : comportement d'origine (la suite du moteur décide)
+      if (!egal || faible) return { type: "fiche", fiche: un.valeur.fiche };
     }
-    if (faible && (intention.i.code === "CANDIDATS_ATTENTE_ENTRETIEN" || intention.i.code === "RECRUTEMENTS_EN_COURS")) return null;
+    if (faible && (intention.i.code === "CANDIDATS_ATTENTE_ENTRETIEN" || intention.i.code === "RECRUTEMENTS_EN_COURS")) return parContenu(texte, profil, vue);
+  }
+  // D-660 : une intention sur un seul mot de données (« candidat », « offre ») ne capte pas une question dont une fiche partage nettement plus de contenu
+  if (k?.type === "intention" && intention && intention.score < 2 && !QUESTION_EXPLICATION.test(sansAccent(texte)) && (intention.i.code === "CANDIDATS_ATTENTE_ENTRETIEN" || intention.i.code === "RECRUTEMENTS_EN_COURS")) {
+    const proche = classerSujets(texte, CANDIDATS.filter((x) => x.valeur.k === "fiche"))[0];
+    const c = !proche || proche.score < SEUIL_EXPLICATION ? parContenu(texte, profil, vue, 0.7) : null;
+    if (c?.type === "fiche") return c;
   }
   if (k?.type === "intention" && intention && intention.score >= 2) return k;
 
@@ -111,4 +136,38 @@ export function comprendre(texte: string, profil: ProfilAssistant, vue: VueAssis
     if (a.k === "fiche" && b.k === "fiche") return { type: "precision", choix: [a.fiche, b.fiche] };
   }
   return null;
+}
+
+/**
+ * D-660 : arbitrage Recrutement / Onboarding / Offboarding. Les deux mesures (proximité de la phrase entière, mots rares de la question dans le contenu des fiches)
+ * sont additionnées ; quand la meilleure fiche est de ces modules, elle remplace un résultat peu sûr (rien, précision, fiche voisine moins proche).
+ * Une fiche presque identique à la question (proximité ≥ 0,9), une donnée forte, une petite phrase ou une identité ne bougent jamais.
+ */
+const POIDS_CONTENU = 0.4;
+const DOMAINE = /^(J-REC|J-ONB|J-OFF|FICHE_01$|FICHE_13$|FICHE_21$)/;
+const ECART_ARBITRAGE = 0.08;
+export function comprendre(texte: string, profil: ProfilAssistant, vue: VueAssistant): Compris | null {
+  const base = comprendreBase(texte, profil, vue);
+  if (base && base.type !== "fiche" && base.type !== "precision" && !(base.type === "intention")) return base;
+  if (base?.type === "intention" && ((scoreIntention(texte)?.score ?? 0) >= 2 || (base.intention.code !== "CANDIDATS_ATTENTE_ENTRETIEN" && base.intention.code !== "RECRUTEMENTS_EN_COURS"))) return base;
+  if (/\p{Lu}\p{Ll}+\s+\p{Lu}[\p{Ll}-]+/u.test(texte.slice(1))) return base;
+  const ouvertes = CANDIDATS.filter((x) => x.valeur.k === "fiche");
+  const prox = new Map(classer(texte, ouvertes).map((x) => [(x.valeur as { fiche: Fiche }).fiche.code, x.score] as const));
+  if (base?.type === "fiche" && (prox.get(base.fiche.code) ?? 0) >= 0.9) return base;
+  const contenu = new Map(rechercherContenu(texte).map((x) => [x.fiche.code, x.score] as const));
+  const fusion = [...new Set([...prox.keys(), ...contenu.keys()])]
+    .map((code) => [code, (1 - POIDS_CONTENU) * (prox.get(code) ?? 0) + POIDS_CONTENU * (contenu.get(code) ?? 0)] as const)
+    .sort((a, b) => b[1] - a[1]);
+  const [premier, second] = fusion;
+  if (!premier || !DOMAINE.test(premier[0]) || premier[1] < 0.3) return base;
+  const fiche = (code: string) => TOUTES_FICHES.find((f) => f.code === code)!;
+  if (base?.type === "fiche") {
+    if (base.fiche.code === premier[0]) return base;
+    const sien = fusion.find((x) => x[0] === base.fiche.code)?.[1] ?? 0;
+    return premier[1] - sien >= ECART_ARBITRAGE ? { type: "fiche", fiche: fiche(premier[0]) } : base;
+  }
+  if (!second || premier[1] - second[1] >= ECART_ARBITRAGE || !DOMAINE.test(second[0]) || !estAutorisee(fiche(premier[0]), profil, vue) || !estAutorisee(fiche(second[0]), profil, vue)) {
+    return { type: "fiche", fiche: fiche(premier[0]) };
+  }
+  return { type: "precision", choix: [fiche(premier[0]), fiche(second[0])] };
 }

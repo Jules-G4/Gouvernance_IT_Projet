@@ -127,14 +127,15 @@ export function proximite(question: readonly string[], formulation: readonly str
   const pris = new Set<number>();
   let trouves = 0;
   let nb = 0;
+  let trouvesQ = 0;
   for (const t of formulation) {
     const i = question.findIndex((q, k) => !pris.has(k) && memeMot(q, t));
-    if (i >= 0) { pris.add(i); trouves += poids(t); nb++; }
+    if (i >= 0) { pris.add(i); trouves += poids(t); trouvesQ += poids(question[i]); nb++; }
   }
   if (trouves === 0) return 0;
   const totalQ = question.reduce((s, q) => s + poids(q), 0);
   const totalF = formulation.reduce((s, f) => s + poids(f), 0);
-  const precision = trouves / totalQ;
+  const precision = trouvesQ / totalQ;
   const rappel = trouves / totalF;
   const f1 = (2 * precision * rappel) / (precision + rappel);
   // un seul mot en commun ne désigne jamais un sujet à lui seul (sauf question et formulation d'un seul mot) : le plafond reste sous SEUIL

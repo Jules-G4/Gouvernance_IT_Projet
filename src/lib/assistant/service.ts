@@ -12,7 +12,7 @@ import { exemplesAide, lienAutorise, suggestionsPour, type Fiche } from "./fiche
 import { TOUTES_FICHES } from "./catalogue";
 import { varianteDe } from "./conversation";
 import { SUJETS_IDENTITE, type SujetIdentite } from "./identite";
-import { comprendre } from "./moteur";
+import { comprendre, parContenu } from "./moteur";
 import { RH_MANAGER } from "./intentions";
 import { adresseAbsence, adresseOffre, datesDansLaPhrase, posteDemande, veutPoserUneAbsence } from "./prefill-regles";
 import { choisirCible, declencheRecrutement, diagnosticOffres, actionPlanification, actionPreselection, entretienDansLaPhrase, hrefCandidat, hrefOffre, choixOffres, parleSansNommer, veutIntegrer, recommandations, reponseCandidat, reponseOffre, veutUneRecommandation } from "./recrutement-regles";
@@ -343,13 +343,17 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
     /* une panne de lecture ne bloque jamais Jules : la question suit le chemin habituel */
   }
   // 4. compréhension : petites phrases, fiches, intentions, identité (aucune lecture à ce stade)
-  const choix = comprendre(texte, c.moi.profil, c.vue);
+  let choix = comprendre(texte, c.moi.profil, c.vue);
   if (!choix) {
     // D-660 : rien compris : peut-être la réponse libre à une précision (nom, intitulé, numéro) ; sinon l'aide habituelle
     try {
       const derniere = await repondreRecrutementCible(c, texte, true);
       if (derniere) { await noter(c, derniere.code, derniere.r.statut); return sansMemoire(derniere.r); }
     } catch { /* sans effet */ }
+    // D-660 : dernier recours, la recherche par contenu (mots rares) ; une fiche nette ou une précision
+    choix = parContenu(texte, c.moi.profil, c.vue);
+  }
+  if (!choix) {
     const r = reponseAide("inconnue", MESSAGES.inconnue, c);
     await noter(c, "INCONNUE", r.statut);
     return sansMemoire(r);
