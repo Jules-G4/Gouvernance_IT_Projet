@@ -58,6 +58,9 @@ const SYNONYMES: Record<string, string> = {
   recruter: "recrutement", recrute: "recrutement", recrutez: "recrutement", embaucher: "integrer", embauche: "integrer", integration: "integrer", integre: "integrer",
   programmer: "fixer", organiser: "fixer", caler: "fixer", evaluer: "noter", evaluation: "noter",
   publier: "publier", poster: "publier", diffuser: "publier", diffusion: "publier",
+  epingler: "favori", epingle: "favori", accompagnateur: "parrain", tuteur: "parrain", tutrice: "parrain", referent: "parrain",
+  batir: "creer", construire: "creer", concevoir: "creer", fabriquer: "creer", bouger: "avancer", glisser: "avancer",
+  amie: "recommander", ami: "recommander", copain: "recommander", copine: "recommander", connaissance: "recommander", informatique: "materiel",
   weekend: "week-end", samedi: "week-end", dimanche: "week-end",
   ferie: "ferie", ferier: "ferie", feriee: "ferie",
 };

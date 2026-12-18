@@ -60,7 +60,7 @@ export function rechercherContenu(question: string): Trouve[] {
         if (f > 0) communs++;
         if (f > 0) s += (index.idf.get(m) ?? 0) * ((f * (K1 + 1)) / (f + K1 * (1 - B + (B * d.longueur) / index.moy)));
       }
-      return { fiche: d.fiche, score: maxi > 0 && (communs >= 2 || mots.length === 1) ? s / maxi : 0, communs };
+      return { fiche: d.fiche, score: maxi > 0 && communs >= 2 ? s / maxi : 0, communs };
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);

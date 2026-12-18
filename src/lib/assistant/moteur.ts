@@ -109,8 +109,8 @@ function comprendreBase(texte: string, profil: ProfilAssistant, vue: VueAssistan
   // D-660 : une intention sur un seul mot de données (« candidat », « offre ») ne capte pas une question dont une fiche partage nettement plus de contenu
   if (k?.type === "intention" && intention && intention.score < 2 && !QUESTION_EXPLICATION.test(sansAccent(texte)) && (intention.i.code === "CANDIDATS_ATTENTE_ENTRETIEN" || intention.i.code === "RECRUTEMENTS_EN_COURS")) {
     const proche = classerSujets(texte, CANDIDATS.filter((x) => x.valeur.k === "fiche"))[0];
-    const c = !proche || proche.score < SEUIL_EXPLICATION ? parContenu(texte, profil, vue, 0.7) : null;
-    if (c?.type === "fiche") return c;
+    const c = !proche || proche.score < SEUIL_EXPLICATION ? parContenu(texte, profil, vue, 0.5) : null;
+    if (c?.type === "fiche" && DOMAINE.test(c.fiche.code)) return c;
   }
   if (k?.type === "intention" && intention && intention.score >= 2) return k;
 
@@ -159,7 +159,8 @@ export function comprendre(texte: string, profil: ProfilAssistant, vue: VueAssis
     .map((code) => [code, (1 - POIDS_CONTENU) * (prox.get(code) ?? 0) + POIDS_CONTENU * (contenu.get(code) ?? 0)] as const)
     .sort((a, b) => b[1] - a[1]);
   const [premier, second] = fusion;
-  if (!premier || !DOMAINE.test(premier[0]) || premier[1] < 0.3) return base;
+  // sans appui dans le contenu (au moins deux mots rares en commun), la proximité seule a déjà décidé : on ne change rien
+  if (!premier || !DOMAINE.test(premier[0]) || premier[1] < 0.3 || (contenu.get(premier[0]) ?? 0) < 0.2) return base;
   const fiche = (code: string) => TOUTES_FICHES.find((f) => f.code === code)!;
   if (base?.type === "fiche") {
     if (base.fiche.code === premier[0]) return base;
