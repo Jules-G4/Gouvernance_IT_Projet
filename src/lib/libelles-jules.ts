@@ -36,6 +36,7 @@ export const JULES_TIROIR = {
   jules: "Jules",
   accueilBouton: "Pose ta question à Jules", // M-JUL-19
   accueilLien: "Voir toutes mes questions possibles", // M-JUL-20
+  choisir: "Choisis une réponse",
   yAller: "Y aller avec moi", // M-JUL-21 (LD : un seul bouton principal)
   pasMaintenant: "Pas maintenant", // M-JUL-22
   ici: "Ici", // M-JUL-23

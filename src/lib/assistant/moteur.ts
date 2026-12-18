@@ -8,10 +8,10 @@
  * explique, « Combien de jours me reste-t-il ? » lit le solde.
  * Une question d'identité qui nomme quelqu'un d'autre (mot en trop, numéro) donne la réponse neutre commune.
  */
-import { classer, departager, jetons, memeMot, SEUIL, SEUIL_PRECISION, type Candidat } from "./comprehension";
+import { calibrer, classer, departager, jetons, memeMot, SEUIL, SEUIL_PRECISION, type Candidat } from "./comprehension";
 import { contientRadical, mots } from "./normalisation";
 import { CONVERSATION, type PhraseConv } from "./conversation";
-import { TOUTES_FICHES, formulationsDe } from "./catalogue";
+import { TOUTES_FICHES, formulationsMoteur } from "./catalogue";
 import { choisir, type Fiche } from "./fiches";
 import { SUJETS_IDENTITE, type SujetIdentite } from "./identite";
 import { estAutorisee, scoreIntention, type Intention } from "./intentions";
@@ -19,6 +19,11 @@ import type { ProfilAssistant, VueAssistant } from "./types";
 
 /** Seuil des petites phrases : plus strict que celui des sujets (« merci » ne doit pas capter « merci, comment faire une demande d'absence ? »). */
 export const SEUIL_CONVERSATION = 0.85;
+/** D-640 : tournures d'une question d'explication (comment, pourquoi, c'est quoi, où mettre/trouver, je veux/dois + verbe) et seuil de proximité d'une fiche pour l'emporter sur une intention de données. */
+const QUESTION_EXPLICATION = /^\s*(comment|pourquoi|c ?est quoi|qu ?est[- ]ce|que (?:se passe|signifie|veut)|a quoi serv|quelle est la (?:duree|difference)|ou (?:je |est |sont |mettre|trouver|voir|puis|peut|faire)|je (?:veux|voudrais|souhaite|dois|cherche a)|j ai (?:recrute|embauche)|en tant que|peut[- ]on|combien de temps)/;
+const SEUIL_EXPLICATION = 0.6;
+const SEUIL_EXPLICATION_FAIBLE = 0.4;
+const sansAccent = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/['’]/g, " ");
 
 export type Compris =
   | { type: "fiche"; fiche: Fiche }
@@ -30,9 +35,17 @@ export type Compris =
 type Sujet = { k: "fiche"; fiche: Fiche } | { k: "identite"; sujet: SujetIdentite };
 
 const CANDIDATS: Candidat<Sujet>[] = [
-  ...TOUTES_FICHES.map((fiche): Candidat<Sujet> => ({ valeur: { k: "fiche", fiche }, formulations: formulationsDe(fiche) })),
+  ...TOUTES_FICHES.map((fiche): Candidat<Sujet> => ({ valeur: { k: "fiche", fiche }, formulations: formulationsMoteur(fiche) })),
   ...SUJETS_IDENTITE.map((sujet): Candidat<Sujet> => ({ valeur: { k: "identite", sujet }, formulations: [sujet.exemple, ...sujet.formulations] })),
 ];
+/** D-640 : poids des mots calculés sur toutes les formulations des sujets (pas sur les petites phrases). */
+calibrer(CANDIDATS.flatMap((c) => c.formulations.map((f) => jetons(f))));
+/** D-640 : à proximité égale, un sujet précis (J-REC-07…) l'emporte sur une fiche générale du lot D-091 (FICHE_xx) : elle perd 5 % de score. */
+function classerSujets(texte: string, candidats: readonly Candidat<Sujet>[]) {
+  return classer(texte, candidats)
+    .map((c) => (c.valeur.k === "fiche" && c.valeur.fiche.code.startsWith("FICHE_") ? { ...c, score: c.score * 0.95 } : c))
+    .sort((a, b) => b.score - a.score);
+}
 const CANDIDATS_CONV: Candidat<PhraseConv>[] = CONVERSATION.map((p) => ({ valeur: p, formulations: p.formulations }));
 
 /** Mots de la question qu'aucune formulation du sujet ne contient : un nom, un numéro, une précision que le sujet ne prévoit pas. */
@@ -51,8 +64,29 @@ export function comprendre(texte: string, profil: ProfilAssistant, vue: VueAssis
 
   // 2. radicaux (lot D-091)
   const k = choisir(texte);
-  if (k?.type === "fiche") return k;
+  if (k?.type === "fiche") {
+    // D-640 : une fiche des radicaux (lot D-091) ne masque pas un sujet nettement plus proche (« refuser un candidat » n'est pas « avancer un candidat »)
+    const cl = classerSujets(texte, CANDIDATS.filter((x) => x.valeur.k === "fiche"));
+    const mien = cl.find((x) => x.valeur.k === "fiche" && x.valeur.fiche === k.fiche)?.score ?? 0;
+    const top = cl[0];
+    if (top && top.valeur.k === "fiche" && top.valeur.fiche !== k.fiche && top.score >= 0.8 && top.score - mien >= 0.15 && estAutorisee(top.valeur.fiche, profil, vue)) return { type: "fiche", fiche: top.valeur.fiche };
+    return k;
+  }
   const intention = scoreIntention(texte);
+  // D-640 : une question « comment faire / c'est quoi / où mettre… » est une explication : une fiche proche l'emporte sur une intention de DONNÉES
+  // (« Comment annuler une offre ? » ne doit pas lister les recrutements en cours). Une intention reconnue sur UN seul mot (« candidat », « offre »)
+  // est une donnée faible : une fiche à demi proche suffit, et sans fiche on ne répond pas par une liste de données.
+  if (k?.type === "intention" && intention && intention.score < 2 && QUESTION_EXPLICATION.test(sansAccent(texte))) {
+    const faible = true;
+    const seuil = SEUIL_EXPLICATION_FAIBLE;
+    const cl = classerSujets(texte, CANDIDATS.filter((x) => x.valeur.k === "fiche"));
+    const [un, deux] = cl;
+    if (un && un.valeur.k === "fiche" && un.score >= seuil) {
+      if (deux && deux.valeur.k === "fiche" && deux.score >= seuil && un.score - deux.score <= 0.04 && estAutorisee(un.valeur.fiche, profil, vue) && estAutorisee(deux.valeur.fiche, profil, vue)) return { type: "precision", choix: [un.valeur.fiche, deux.valeur.fiche] };
+      return { type: "fiche", fiche: un.valeur.fiche };
+    }
+    if (faible) return null;
+  }
   if (k?.type === "intention" && intention && intention.score >= 2) return k;
 
   // 3. proximité
@@ -60,8 +94,8 @@ export function comprendre(texte: string, profil: ProfilAssistant, vue: VueAssis
   // une fiche qui déclare des radicaux « sauf » (« Combien de RTT puis-je poser ? » reste une question de solde) n'est jamais proposée quand ils apparaissent
   const m = mots(texte);
   const ouverts = CANDIDATS.filter((x) => x.valeur.k !== "fiche" || !x.valeur.fiche.sauf?.some((r) => contientRadical(m, r)));
-  const d = departager(classer(texte, ouverts), retenir);
-  if (d.type === "sujet" && !(k?.type === "intention" && d.score < SEUIL)) {
+  const d = departager(classerSujets(texte, ouverts), retenir);
+  if (d.type === "sujet" && !(k?.type === "intention" && d.score < (intention && intention.score < 2 ? SEUIL_EXPLICATION : SEUIL))) {
     const s = d.valeur;
     if (s.k === "fiche") return { type: "fiche", fiche: s.fiche };
     const tiers = motsEnTrop(texte, s.sujet).length > 0 || NIVEAU_DEUX.test(texte) || AVEC_NUMERO.test(texte);

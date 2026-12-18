@@ -15,7 +15,7 @@ import { SUJETS_IDENTITE, type SujetIdentite } from "./identite";
 import { comprendre } from "./moteur";
 import { RH_MANAGER } from "./intentions";
 import { adresseAbsence, adresseOffre, datesDansLaPhrase, posteDemande, veutPoserUneAbsence } from "./prefill-regles";
-import { choisirCible, declencheRecrutement, diagnosticOffres, actionPlanification, actionPreselection, entretienDansLaPhrase, hrefCandidat, hrefOffre, recommandations, reponseCandidat, reponseOffre, veutUneRecommandation } from "./recrutement-regles";
+import { choisirCible, declencheRecrutement, diagnosticOffres, actionPlanification, actionPreselection, entretienDansLaPhrase, hrefCandidat, hrefOffre, choixOffres, parleSansNommer, veutIntegrer, recommandations, reponseCandidat, reponseOffre, veutUneRecommandation } from "./recrutement-regles";
 import { LONGUEUR_MAX, designeUneAutrePersonne, estQuestionSurSoi, typeDeSolde } from "./normalisation";
 import type { CodeChemin, ContexteAssistant, LienReponse, LigneListe, MemoireReponse, ProfilAssistant, ReponseAssistant, ReponseTiroir, VueAssistant } from "./types";
 
@@ -51,6 +51,7 @@ function repondreFiche(c: ContexteAssistant, f: Fiche): ReponseAssistant {
 const neutre = () => reponse("refuse", MESSAGES.neutre);
 /** L3 : « Y aller avec moi » vers la fiche ou l'offre ; l'adresse est construite par le serveur à partir d'identifiants du périmètre de la personne. */
 const ALLER = "Y aller avec moi";
+const complet = (x: { prenom: string; nom: string }) => `${x.prenom} ${x.nom}`;
 
 /**
  * L6 (D-472) : formulaires préremplis (N1). Jules prépare l'adresse de l'écran avec des valeurs de départ ; rien n'est enregistré, l'écran et le serveur revalident tout.
@@ -58,6 +59,8 @@ const ALLER = "Y aller avec moi";
  * Rien de reconnu : null, la question suit le chemin habituel (explication).
  */
 async function repondrePrefill(c: ContexteAssistant, texte: string): Promise<{ code: string; r: ReponseAssistant } | null> {
+  // D-640 : « J'ai recruté X, je veux l'intégrer (sur l'offre Y) » parle d'une intégration, pas de l'ouverture d'une offre
+  if (veutIntegrer(texte)) return null;
   if (c.vue === "collaborateur" && veutPoserUneAbsence(texte)) {
     const d = datesDansLaPhrase(texte, c.dateRef ?? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }));
     if (!d) return null;
@@ -78,14 +81,30 @@ async function repondrePrefill(c: ContexteAssistant, texte: string): Promise<{ c
  * Rôle et vue sont contrôlés AVANT toute lecture ; les offres viennent des services (droit par offre) ; le texte tapé ne fait que choisir parmi elles.
  * Retourne null quand rien n'est désigné : la question suit alors le chemin habituel (fiches, intentions). Jamais de décision, de refus ni de note.
  */
-async function repondreRecrutementCible(c: ContexteAssistant, texte: string): Promise<{ code: string; r: ReponseAssistant } | null> {
+async function repondreRecrutementCible(c: ContexteAssistant, texte: string, derniereChance = false): Promise<{ code: string; r: ReponseAssistant } | null> {
   const S = c.sources.recrutement;
-  if (!S || !estAutorisee({ droits: RH_MANAGER }, c.moi.profil, c.vue) || !declencheRecrutement(texte)) return null;
+  // derniereChance (D-640) : la question n'a été comprise par aucun sujet (ex. réponse libre « elsa payan juriste contrat » à une précision) : on cherche une cible
+  if (!S || !estAutorisee({ droits: RH_MANAGER }, c.moi.profil, c.vue) || !(derniereChance || declencheRecrutement(texte))) return null;
   const offres = await S.offres().catch(() => null);
   if (!offres) return null;
   const cible = choisirCible(texte, offres);
-  if (!cible) return null;
-  if (cible.genre === "ambigu") return { code: "REC_AMBIGU", r: reponse("ok", "Je veux être sûr de te répondre sur la bonne cible. Précise :", cible.lignes) };
+  if (!cible) {
+    // D-640 : informations manquantes : Jules demande de quelle offre ou de quel candidat il s'agit, avec des boutons
+    const sans = derniereChance ? null : parleSansNommer(texte);
+    if (sans && offres.length > 0) {
+      const texteDemande = sans === "offre" ? "De quelle offre parles-tu ? Choisis-la ci-dessous ou écris son intitulé ou son numéro (OFF-2026-0001)." : "De quel candidat parles-tu ? Écris son prénom et son nom, ou son numéro (CAN-2026-0001), ou choisis d'abord l'offre ci-dessous.";
+      return { code: "REC_MANQUE", r: { ...reponse("ok", texteDemande), choix: choixOffres(offres) } };
+    }
+    return null;
+  }
+  if (cible.genre === "ambigu") return { code: "REC_AMBIGU", r: { ...reponse("ok", "Je veux être sûr de te répondre sur la bonne cible. Choisis :", cible.lignes), choix: cible.choix } };
+  if (cible.genre === "candidat" && veutIntegrer(texte)) {
+    // D-640 : intégration d'un candidat recruté : la marche à suivre (fiches J-REC-11, 14 et 33), avec la fiche du candidat comme point d'entrée
+    const f = TOUTES_FICHES.find((x) => x.code === "J-REC-14");
+    const base = f ? f.contenu(c.moi.profil, c.vue).texte : "";
+    const etape = cible.carte.colonne === "Offre envoyée" ? "Elle est à l'étape « Offre envoyée » : tu peux la passer en « Intégré » (service RH, avec la date d'arrivée)." : cible.carte.colonne === "Intégré" ? "Elle est déjà « Intégrée » : il reste à créer le collaborateur depuis la fiche d'onboarding." : `Elle est à l'étape « ${cible.carte.colonne} » : « Intégré » ne se fait que depuis « Offre envoyée », avec la date d'arrivée.`;
+    return { code: "REC_INTEGRER", r: reponse("ok", `Pour intégrer ${complet(cible.carte)} (offre « ${cible.offre.intitule} ») : ${etape}`, [base], { href: hrefCandidat(cible.offre, cible.carte), libelle: ALLER }) };
+  }
   if (cible.genre === "candidat") {
     const f = await S.fiche(cible.carte.id).catch(() => null);
     const x = reponseCandidat(cible.carte, cible.offre, f, c.vue === "rh");
@@ -326,6 +345,11 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
   // 4. compréhension : petites phrases, fiches, intentions, identité (aucune lecture à ce stade)
   const choix = comprendre(texte, c.moi.profil, c.vue);
   if (!choix) {
+    // D-640 : rien compris : peut-être la réponse libre à une précision (nom, intitulé, numéro) ; sinon l'aide habituelle
+    try {
+      const derniere = await repondreRecrutementCible(c, texte, true);
+      if (derniere) { await noter(c, derniere.code, derniere.r.statut); return sansMemoire(derniere.r); }
+    } catch { /* sans effet */ }
     const r = reponseAide("inconnue", MESSAGES.inconnue, c);
     await noter(c, "INCONNUE", r.statut);
     return sansMemoire(r);
@@ -339,7 +363,7 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
   // deux sujets proches : une question de précision à deux choix, écrite en une phrase (seuls les sujets ouverts à cette personne sont proposés)
   if (choix.type === "precision") {
     const [a, b] = choix.choix;
-    const r = reponse("ok", `Je veux être sûr de bien te répondre : tu parles de « ${a.exemple} » ou de « ${b.exemple} » ?`);
+    const r: ReponseAssistant = { ...reponse("ok", `Je veux être sûr de bien te répondre : tu parles de « ${a.exemple} » ou de « ${b.exemple} » ?`), choix: [a, b].map((x) => ({ libelle: x.exemple, question: x.exemple })) };
     await noter(c, "PRECISION", r.statut);
     return sansMemoire(r);
   }
