@@ -75,6 +75,16 @@ describe("Calendrier et rappel (RG-REC-26)", () => {
     const autre = await e.calendrierEntretiens(ctx(1094, "MANAGER", "manager"), "semaine", "2027-01-05");
     expect(autre.statut === "ok" && autre.creneaux).toEqual([]);
   });
+  it("D-495 / RG-CAL-05 : l'agenda commun ne montre que MES entretiens (interlocuteur), poste et heure sans nom de candidat, rien en vue collaborateur", async () => {
+    const mien = await e.entretiensPourAgendaCommun(manager, "2027-01-04", "2027-01-10");
+    expect(mien).toEqual([{ id: ENTRETIEN.id, date: "2027-01-07", heure: "14:00", dureeMinutes: 45, type: "Visio", poste: "Chargé(e) de paie", lien: true }]);
+    expect(JSON.stringify(mien)).not.toMatch(/MARCHAND|Léa|lea\.marchand/);
+    expect(await e.entretiensPourAgendaCommun(manager, "2027-02-01", "2027-02-07")).toEqual([]);               // hors période
+    expect(await e.entretiensPourAgendaCommun(rh, "2027-01-04", "2027-01-10")).toEqual([]);                    // 1091 n'est pas interlocutrice
+    expect(await e.entretiensPourAgendaCommun(ctx(1004, "MANAGER", "collaborateur"), "2027-01-04", "2027-01-10")).toEqual([]); // vue collaborateur : rien
+    const autreManager = await e.entretiensPourAgendaCommun(ctx(1004, "MANAGER", "manager"), "2027-01-04", "2027-01-10");
+    expect(autreManager.map((x) => x.lien)).toEqual([false]);                                                   // interlocuteur d'une offre qui n'est pas la sienne : pas de lien
+  });
   it("un RH en vue manager ne reçoit aucun entretien de candidat", async () => {
     expect(await e.calendrierEntretiens(ctx(1091, "RH_ADMIN", "collaborateur"), "mois", "2027-01-05")).toEqual({ statut: "refuse" });
   });

@@ -109,7 +109,7 @@ export default function LotPotentiel({ lot, noms, onChange, onFini }: {
             }))}
           />
           <div className={s.actions}>
-            <Bouton onClick={confirmer} disabled={occupe || recap.aEnregistrer + recap.inchanges === 0}>Confirmer le lot</Bouton>
+            <Bouton onClick={confirmer} disabled={occupe || recap.aEnregistrer + recap.inchanges === 0}>Valider tout</Bouton>
             <Bouton variante="secondaire" enCours={occupe} onClick={() => { setRecap(null); onFini(); }}>Modifier la saisie</Bouton>
           </div>
         </>

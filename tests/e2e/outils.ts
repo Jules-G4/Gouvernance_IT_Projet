@@ -3,6 +3,7 @@
  * Un test E2E lit l'interface comme une utilisatrice : libellés visibles, rôles ARIA, titres. Jamais de classe CSS.
  */
 import { expect, type Page } from "@playwright/test";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { URL_PRODUCTION } from "../../playwright.config";
 
 /** Comptes de démonstration (README §2). Données fictives. */
@@ -24,8 +25,32 @@ function motDePasse(): string {
   return mdp;
 }
 
+/**
+ * Réutilisation de session (facultative) : avec E2E_SESSIONS_DIR, la première connexion d'un rôle est enregistrée puis réutilisée par les tests suivants.
+ * Évite la rafale de connexions qui déclenche la protection « Trop de tentatives de connexion » (comportement voulu de l'application).
+ */
+async function reprendreSession(page: Page, compte: Compte): Promise<boolean> {
+  const dossier = process.env.E2E_SESSIONS_DIR;
+  const fichier = dossier ? `${dossier}/${compte}.json` : "";
+  if (!fichier || !existsSync(fichier)) return false;
+  try {
+    await page.context().addCookies(JSON.parse(readFileSync(fichier, "utf8")).cookies);
+    await page.goto("/");
+    return !/\/connexion/.test(new URL(page.url()).pathname);
+  } catch {
+    return false;
+  }
+}
+async function garderSession(page: Page, compte: Compte): Promise<void> {
+  const dossier = process.env.E2E_SESSIONS_DIR;
+  if (!dossier) return;
+  mkdirSync(dossier, { recursive: true });
+  writeFileSync(`${dossier}/${compte}.json`, JSON.stringify(await page.context().storageState()));
+}
+
 /** Connexion par le vrai formulaire ; attend d'avoir quitté /connexion. */
 export async function seConnecter(page: Page, compte: Compte): Promise<void> {
+  if (await reprendreSession(page, compte)) return;
   // Une connexion qui reste sur /connexion (rafale de connexions du même compte) est retentée une fois après une courte attente
   for (let essai = 0; essai < 2; essai++) {
     await page.goto("/connexion");
@@ -33,7 +58,10 @@ export async function seConnecter(page: Page, compte: Compte): Promise<void> {
     await page.locator("#motDePasse").fill(motDePasse());
     await page.getByRole("button", { name: "Se connecter" }).click();
     const parti = await page.waitForURL((u) => !/\/connexion/.test(u.pathname), { timeout: 12_000 }).then(() => true, () => false);
-    if (parti) return;
+    if (parti) {
+      await garderSession(page, compte);
+      return;
+    }
     await page.waitForTimeout(3000);
   }
   await expect(page).not.toHaveURL(/\/connexion/);

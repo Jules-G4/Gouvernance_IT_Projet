@@ -49,3 +49,22 @@ describe("D-143 : « Mes offres » du manager", () => {
     expect(h).toContain("Tes offres pourvues ou annulées restent accessibles");
   });
 });
+
+describe("RG-SUG-06 : souhaits structurés (poste visé, compétences à développer)", () => {
+  const base = { competences: [], codeService: "LOG", souhaits: [] };
+  it("poste visé : même intitulé ou mot commun, seulement pour un souhait de poste", () => {
+    const st = { type: "changer_metier", poste: "Gestionnaire de paie", competences: "" };
+    expect(raisonsPour(OFFRES[0], { ...base, structure: st })).toEqual([{ genre: "poste_vise", valeur: "Gestionnaire de paie" }]);
+    expect(raisonsPour(OFFRES[1], { ...base, structure: st })).toEqual([]);
+    expect(raisonsPour(OFFRES[0], { ...base, structure: { ...st, type: "me_former" } })).toEqual([]);
+  });
+  it("compétences à développer : égalité ou début de mot, jamais pour la mobilité géographique", () => {
+    const st = { type: "monter_competences", poste: "", competences: "excel, droit social" };
+    expect(raisonsPour(OFFRES[3], { ...base, structure: st })).toEqual([{ genre: "competence_souhaitee", valeur: "excel" }]);
+    expect(raisonsPour(OFFRES[3], { ...base, structure: { ...st, type: "mobilite_geographique" } })).toEqual([]);
+    expect(texteRaison({ genre: "competence_souhaitee", valeur: "excel" })).toBe("la compétence que tu veux développer (« excel »)");
+  });
+  it("sans souhait structuré : comportement inchangé", () => {
+    expect(raisonsPour(OFFRES[2], { competences: ["sirh"], codeService: "RH", souhaits: [], structure: null })).toHaveLength(2);
+  });
+});

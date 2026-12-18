@@ -13,9 +13,9 @@ describe("D-309 idée 10 : actions par vue", () => {
     expect(libelles("manager")).toEqual(expect.arrayContaining(["Calendrier des entretiens de recrutement", "Demander un recrutement"]));
     expect(libelles("manager")).not.toContain("Créer une offre");
   });
-  it("collaborateur : ni calendrier, ni demande, ni action RH", () => {
+  it("collaborateur : ni calendrier de recrutement, ni demande, ni action RH", () => {
     expect(libelles("collaborateur")).not.toEqual(expect.arrayContaining(["Créer une offre"]));
-    expect(libelles("collaborateur").some((l) => l.includes("Calendrier") || l.includes("recrutement"))).toBe(false);
+    expect(libelles("collaborateur").some((l) => l.includes("Calendrier des entretiens") || l.includes("recrutement"))).toBe(false);
   });
 });
 

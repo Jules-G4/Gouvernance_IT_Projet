@@ -108,7 +108,7 @@ export const M = {
   alerteSolde: (type: string, solde: number, duree: number) =>
     `Attention : ton solde ${type} prévisionnel (${soldeTexte(solde)}) est insuffisant pour cette demande (${nombreJours(duree).replace(",0", "")} j). La validation dépend du solde disponible. Tu peux réduire la période, choisir un autre type, ou l'envoyer quand même.`,
   soldeInsuffisantSaisie: (type: string, solde: number, duree: number) =>
-    `Ton solde ${type} prévisionnel (${soldeTexte(solde)}) ne couvre pas cette demande (${nombreJours(duree).replace(",0", "")} j). Réduis la période, ou pose une demande « Congé annuel N+1 (anticipé) » dans « Situations particulières ».`,
+    `Ton solde ${type} prévisionnel (${soldeTexte(solde)}) ne couvre pas cette demande (${nombreJours(duree).replace(",0", "")} j). Réduis la période, ou pose une demande « Congé annuel N+1 (anticipé) » dans « Autre motif » (cherche « anticipé »).`,
   rappelMaladie: "Pense à déposer ton arrêt de travail dans le détail de ta demande sous 48 heures. N'écris aucune information médicale dans le commentaire.",
   dejaEnvoyee: "Ta demande est déjà envoyée : elle ne se modifie plus. Pour changer les dates, annule-la puis pose une nouvelle demande.",
   aucunValideur: "Je ne trouve personne pour traiter ta demande pour le moment. Elle n'a pas été envoyée. Enregistre-la en brouillon et préviens ton service RH.",

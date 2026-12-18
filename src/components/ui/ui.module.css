@@ -516,3 +516,10 @@ button.onglet { font-family: inherit; cursor: pointer; }
 .fichierIcone { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--jules-radius-champ); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); flex: none; }
 .fichierTexte { display: flex; flex-direction: column; min-width: 0; flex: 1 1 160px; overflow-wrap: anywhere; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
 .fichierTexte strong { color: var(--jules-brun); }
+
+/* En-tête centré et collé en haut (fiche d'entretien) : un bloc commun séparé du formulaire */
+.fenetreEnteteCentree { position: sticky; justify-content: center; border-bottom: 1px solid var(--jules-bordure-douce); padding-bottom: var(--jules-esp-3); }
+.fenetreEnteteCentree .fenetreTitres { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; box-sizing: border-box; padding: 0 9rem; min-width: 0; }
+.fenetreEnteteCentree .fenetreTitres h2 { margin: 0; }
+.fenetreEnteteCentree .fenetreActionsEntete { position: absolute; top: var(--jules-esp-6); right: 0; }
+@media (max-width: 700px) { .fenetreEnteteCentree .fenetreTitres { padding: 0 6rem 0 0; align-items: flex-start; text-align: left; } }

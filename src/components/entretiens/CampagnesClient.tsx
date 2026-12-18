@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { actionCreerCampagne, actionLancerCampagne } from "@/app/(app)/entretiens/actions";
 import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
 import type { CampagneVue } from "@/lib/entretiens/campagnes";
-import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE } from "@/lib/entretiens/regles";
-import { MENTION_DATES_SUGGEREES, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
+import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE, AIDE_TYPE } from "@/lib/entretiens/regles";
+import { MENTION_DATES_SUGGEREES, reconduire, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
 import ModifierCampagne from "./ModifierCampagne";
 import s from "./entretiens.module.css";
 
@@ -39,6 +39,10 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
     setF({ nom: m.nom, type: m.type, debut: m.debut, cloture: m.cloture, population: m.population, valeur: "" });
     setChamps({}); setErreur(null); setModele(m.id);
   }
+  function reconduireCampagne(k: CampagneVue) {
+    setF(reconduire(k)); setChamps({}); setErreur(null); setInfo(null); setModele(null); setCreation(true);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   async function lancer(id: string) {
     setOccupe(true); setErreur(null); setInfo(null);
     try {
@@ -49,7 +53,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
   }
   return (
     <div className={s.pile}>
-      <div className={s.entete}>
+      <div className={s.enteteCampagnes}>
         <h2>Campagnes d&apos;entretiens</h2>
         <Bouton onClick={() => setCreation((x) => !x)} aria-expanded={creation}>Nouvelle campagne</Bouton>
       </div>
@@ -69,7 +73,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
             </fieldset>
           )}
           <Champ id="camp-nom" libelle="Nom" value={f.nom} maxLength={100} placeholder="Entretien annuel 2027" onChange={(x) => setF({ ...f, nom: x.target.value })} erreur={champs.nom} />
-          <Selecteur id="camp-type" libelle="Type" value={f.type} onChange={(x) => setF({ ...f, type: x.target.value })}>
+          <Selecteur id="camp-type" libelle="Type" aide={AIDE_TYPE[f.type as keyof typeof AIDE_TYPE]} value={f.type} onChange={(x) => setF({ ...f, type: x.target.value })}>
             {TYPES_CAMPAGNE.map((t) => <option key={t} value={t}>{LIBELLE_TYPE[t]}</option>)}
           </Selecteur>
           <Champ id="camp-debut" type="date" libelle="Date de début" value={f.debut} onChange={(x) => setF({ ...f, debut: x.target.value })} erreur={champs.debut} />
@@ -90,12 +94,16 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
       {campagnes.length === 0 ? <EtatVide titre="Aucune campagne pour l'instant." /> : (
         <ul className={s.cartes}>
           {campagnes.map((k) => (
-            <li key={k.id} className={s.carte}>
+            <li key={k.id} className={`${s.carte} ${s.carteCampagne} ${s[`campagne_${k.etat}`] ?? ""}`}>
               <div className={s.entete}>
-                <strong>{k.nom}</strong>
+                <strong className={s.nomCampagne}>{k.nom}</strong>
                 <Badge statut={BADGE_ETAT[k.etat]}>{k.etatLibelle}</Badge>
               </div>
-              <p className={s.meta}>{k.typeLibelle} · du {dateFr(k.dateDebut)} au {dateFr(k.dateCloture)} · {k.population}</p>
+              <p className={s.puces}>
+                <span className={s.puceType}>{k.typeLibelle}</span>
+                <span className={s.puce}>{`Du ${dateFr(k.dateDebut)} au ${dateFr(k.dateCloture)}`}</span>
+                <span className={s.puce}>{k.population}</span>
+              </p>
               {enModification === k.id ? (
                 <ModifierCampagne campagne={k} onFini={(m) => { setEnModification(null); if (m) { setInfo(m); setErreur(null); routeur.refresh(); } }} />
               ) : (
@@ -103,14 +111,23 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
                   {k.etat === "annulee" ? (
                     <p>Campagne annulée : {k.signes} entretien{k.signes > 1 ? "s" : ""} signé{k.signes > 1 ? "s" : ""} conservé{k.signes > 1 ? "s" : ""}, {k.annules} annulé{k.annules > 1 ? "s" : ""}.</p>
                   ) : k.lancee ? (
-                    <p>
-                      <strong>{k.pourcent} %</strong> complétés ({k.signes} signés sur {k.total}) · {k.retardataires > 0 ? <span className={s.retard}>{k.retardataires} en retard</span> : "aucun retard"}
-                    </p>
+                    <div className={s.avancementCampagne}>
+                      <div className={s.barreCampagne} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, k.pourcent)} aria-label={`${k.pourcent} % complétés`}>
+                        <span style={{ width: `${Math.min(100, k.pourcent)}%` }} />
+                      </div>
+                      <p className={s.chiffresCampagne}>
+                        <strong>{`${k.pourcent} %`}</strong>
+                        <span>{`complétés (${k.signes} signés sur ${k.total})`}</span>
+                        {k.retardataires > 0 ? <span className={s.pastilleRetard}>{`${k.retardataires} en retard`}</span> : <span className={s.pastilleOk}>Aucun retard</span>}
+                      </p>
+                    </div>
                   ) : null}
+                  {!k.lancee && k.attribution && <p className={s.meta}>{`Formulaires : ${k.attribution}`}</p>}
                   <div className={s.actions}>
                     {!k.lancee && <Bouton enCours={occupe} onClick={() => lancer(k.id)}>Lancer la campagne</Bouton>}
-                    {k.etat !== "annulee" && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => { setEnModification(k.id); setInfo(null); setErreur(null); }}>Modifier</Bouton>}
-                    <LienBouton variante="secondaire" compact href={`/entretiens/campagnes/${k.id}`}>{k.lancee ? "Voir le suivi" : "Ouvrir la campagne"}</LienBouton>
+                    {k.etat !== "annulee" && <Bouton variante="secondaire" compact className={s.btnModifier} enCours={occupe} onClick={() => { setEnModification(k.id); setInfo(null); setErreur(null); }}>Modifier</Bouton>}
+                    <Bouton variante="secondaire" compact className={s.btnReconduire} onClick={() => reconduireCampagne(k)}>Reconduire</Bouton>
+                    <LienBouton variante="secondaire" compact className={s.btnSuivi} href={`/entretiens/campagnes/${k.id}`}>{k.lancee ? "Voir le suivi" : "Ouvrir la campagne"}</LienBouton>
                   </div>
                 </>
               )}

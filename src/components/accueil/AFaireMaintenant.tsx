@@ -24,6 +24,7 @@ import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { rappelsCollaborateur, resumeAccueil } from "@/lib/absences/services";
 import { listeEntretiens } from "@/lib/entretiens/entretien";
 import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
+import { lignesRappels } from "@/lib/entretiens/rappels";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { nbNouvellesCandidatures, offresAvecNouveaux } from "@/lib/recrutement/entretiens";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
@@ -60,10 +61,15 @@ const sourceEntretiensCollaborateur = () => proteger(async () => {
   // L'étape de l'entretien est une information : si elle ne peut pas être lue, elle n'est simplement pas affichée (comme l'ancienne progression)
   const [e, mes] = await Promise.all([resumeAccueilEntretiens(ctx), listeEntretiens(ctx, "mes").catch(() => null)]);
   const l = mes?.statut === "ok" ? mes.lignes[0] : undefined; // non signés d'abord : l'entretien en cours
-  return sourceOk([...lignesEntretiensCollaborateur(e), ligneEtapeEntretien(l ? phraseEtape(l.statut, l.statutLibelle) : null)]);
+  return sourceOk([...lignesEntretiensCollaborateur(e), ligneEtapeEntretien(l ? phraseEtape(l.statut, l.statutLibelle) : null, l?.id), ...(mes?.statut === "ok" ? lignesRappels(mes.lignes, ctx.dateRef, false) : [])]);
 });
 /** Manager : les entretiens annuels qu'il conduit (D-141 : plus les siens). */
-const sourceEntretiensGestion = (ordre: number) => proteger(async () => sourceOk(lignesEntretiensGestion(await resumeAccueilEntretiens(await ctxRec()), ordre)));
+const sourceEntretiensGestion = (ordre: number) => proteger(async () => {
+  const ctx = await ctxRec();
+  // RG-ENT-74 : rappels J-7 à J (entretien planifié, clôture de campagne) ; s'ils ne peuvent pas être lus, les lignes habituelles s'affichent seules
+  const [e, aConduire] = await Promise.all([resumeAccueilEntretiens(ctx), listeEntretiens(ctx, "a_realiser").catch(() => null)]);
+  return sourceOk([...lignesEntretiensGestion(e, ordre), ...(aConduire?.statut === "ok" ? lignesRappels(aConduire.lignes, ctx.dateRef, true) : [])]);
+});
 /** Candidatures « Nouveau » : le service ne répond que pour le RH et le manager rattaché à l'offre. */
 const sourceCandidatures = (ordre: number) => proteger(async () => {
   const ctx = await ctxRec();

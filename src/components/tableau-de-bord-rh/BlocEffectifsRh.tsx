@@ -35,7 +35,7 @@ async function activite(): Promise<IndicateurActivite[]> {
   }
 }
 
-export default async function BlocEffectifsRh({ filtres, titre }: { filtres: Record<string, string | string[] | undefined>; titre?: string }) {
+export default async function BlocEffectifsRh({ filtres, titre, base }: { filtres: Record<string, string | string[] | undefined>; titre?: string; base?: string }) {
   const c = await contexteEffectifs();
   if (c.etat !== "actif" || c.ctx.moi.profil !== "RH_ADMIN" || c.ctx.vue !== "rh") return null;
   let r;
@@ -46,5 +46,5 @@ export default async function BlocEffectifsRh({ filtres, titre }: { filtres: Rec
   }
   if (r.statut === "limite") return <BlocErreur message="Trop de lectures en peu de temps : réessaie dans une minute." />;
   if (r.statut !== "ok") return null;
-  return <VueEffectifs t={r.tableau} activite={await activite()} {...(titre ? { titre } : {})} />;
+  return <VueEffectifs t={r.tableau} activite={await activite()} {...(titre ? { titre } : {})} {...(base ? { base } : {})} />;
 }

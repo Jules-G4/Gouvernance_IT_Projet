@@ -28,7 +28,7 @@
 .neuf { display: grid; grid-template-columns: 56px repeat(3, minmax(0, 1fr)); gap: var(--jules-esp-1); align-items: stretch; min-width: 0; max-width: 100%; }
 @media (min-width: 640px) { .neuf { grid-template-columns: 90px repeat(3, minmax(120px, 1fr)); gap: var(--jules-esp-2); } }
 .rangeeNeuf { display: contents; }
-.case { min-width: 0; background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); min-height: 84px; padding: var(--jules-esp-2); display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); align-content: flex-start; }
+.case { min-width: 0; background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); min-height: 84px; padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .caseTalent { background: var(--jules-poudre); }
 .axe { font-size: var(--jules-t-xs); overflow-wrap: anywhere; min-width: 0; color: var(--jules-texte-2); display: flex; align-items: center; justify-content: center; text-align: center; }
 @media (min-width: 640px) { .axe { font-size: var(--jules-t-sm); } }
@@ -78,16 +78,595 @@
 .ligneRetard .remplissage { background: var(--jules-attention-texte); }
 .ligneRetard .meta { grid-column: 1 / -1; }
 .menuActions { position: relative; border: 1px solid var(--jules-action); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-action); }
-.menuActions[open] { flex-basis: 100%; }
-.menuActionsCorps { display: flex; flex-direction: column; gap: var(--jules-esp-4); padding: var(--jules-esp-3); color: var(--jules-brun); border-top: 1px solid var(--jules-bordure-douce); }
+.menuActions[open] { flex-basis: auto; }
+.menuActionsCorps { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; width: max-content; max-width: min(22rem, 90vw); display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); background: var(--jules-blanc); color: var(--jules-brun); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-carte, none); }
+.menuActionsCorps h2 { font-size: var(--jules-t-md); margin: 0; }
+.menuActionsCorps .legende { margin: 0; }
 
 /* Page Talents (D-099) : introduction courte, trois étapes, avancement, aide dépliable */
-.introTalent { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); }
+.introTalent { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
 .introTalent h3, .introTalent p { margin: 0; }
-.etapesTalent { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 768px) { .etapesTalent { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.etapesTalent li { padding: var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
 .avancementTalent { font-size: var(--jules-t-action); }
 .aideTalent > summary { display: flex; align-items: center; min-height: var(--jules-cible-tactile); cursor: pointer; font-weight: var(--jules-poids-action); color: var(--jules-action); }
 .aideTalent > summary:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .aideTalent > p { margin: var(--jules-esp-2) 0 0; font-size: var(--jules-t-md); }
+
+/* Lot 0 (RG-ENT-29) : cartes de compteurs cliquables du suivi, frise des étapes. Couleurs = statuts du thème, toujours avec mot et icône. */
+.cartesSuivi { display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.carteSuivi { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-carte); border: 2px solid transparent; font: inherit; cursor: pointer; text-align: left; background: var(--jules-inactif-fond); color: var(--jules-inactif-texte); }
+.carteSuivi:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.carteSuivi[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; font-weight: 600; }
+.carteSuiviNombre { font-size: var(--jules-t-lg, 1.25rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.carte_attention { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.carte_information { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.carte_succes { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
+.carte_erreur { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
+.friseEtapes { list-style: none; margin: var(--jules-esp-2) 0 0; padding: 0 0 0 var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-2); font-size: var(--jules-t-sm, 0.875rem); border-left: 2px solid var(--jules-bordure-douce); }
+.friseEtapes li { position: relative; display: flex; justify-content: space-between; gap: var(--jules-esp-3); }
+.friseEtapes li::before { content: ""; position: absolute; left: calc(-1 * var(--jules-esp-3) - 6px); top: 0.35em; width: 10px; height: 10px; border-radius: 50%; background: var(--jules-action); border: 2px solid var(--jules-blanc); }
+.friseEtapes li[data-fait="false"] { color: var(--jules-texte-2); }
+.friseEtapes li[data-fait="false"]::before { background: var(--jules-blanc); border-color: var(--jules-bordure-douce); box-shadow: inset 0 0 0 2px var(--jules-bordure-douce); }
+.dateEtape { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.celluleEtape { display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-2); min-width: 0; }
+.prochaineEtape { font-weight: var(--jules-poids-action); }
+.pointsEtapes { display: inline-flex; align-items: center; gap: 4px; }
+.pointEtape { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--jules-bordure-douce); background: var(--jules-blanc); }
+.pointEtape[data-fait="true"] { background: var(--jules-action); border-color: var(--jules-action); }
+.compteEtapes { margin-left: var(--jules-esp-1); font-size: var(--jules-t-xs); color: var(--jules-texte-2); font-variant-numeric: tabular-nums; }
+.resumeEtapes { cursor: pointer; display: inline-flex; align-items: center; min-height: 28px; padding: 0 var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
+.resumeEtapes:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.detailEtapes { min-width: 12rem; }
+
+/* RG-ENT-31 : clic sur une case de la 9-box */
+/* RG-ENT-31 : bouton de case = pastille « N personnes » */
+.voirCase { display: flex; align-items: baseline; gap: var(--jules-esp-2); width: 100%; min-height: var(--jules-cible-tactile); padding: var(--jules-esp-1) var(--jules-esp-2); border: 0; border-bottom: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ) var(--jules-radius-champ) 0 0; background: transparent; color: var(--jules-action-doux-texte); font: inherit; cursor: pointer; text-align: left; }
+.libelleCase { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.actionCase { margin-left: auto; font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); color: var(--jules-action); }
+.voirCase[aria-pressed="true"] .actionCase, .voirCase[aria-pressed="true"] .libelleCase { color: inherit; }
+.jetonsCase { display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); align-content: flex-start; }
+.voirCase:hover { background: var(--jules-action-doux); }
+.voirCase[aria-pressed="true"] { background: var(--jules-action); color: var(--jules-blanc); }
+.nombreCase { font-size: var(--jules-t-xl, 1.5rem); font-weight: 800; line-height: 1; }
+.voirCase:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.caseActive { border: 2px solid var(--jules-action); background: var(--jules-action-doux); }
+.personnesCase { border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); background: var(--jules-blanc); display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+
+.parcoursDus { margin: 0 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: 8px 12px; }
+.parcoursDus summary { cursor: pointer; font-weight: 600; }
+.parcoursDus table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.parcoursDus th, .parcoursDus td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--jules-bordure-douce); }
+
+.sommaire { margin: 0; padding-left: var(--jules-esp-3); display: flex; flex-direction: column; gap: 4px; }
+
+.socle { margin: 0; padding-left: 0; list-style: none; counter-reset: socle; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--jules-esp-2, 8px); }
+.socle li { counter-increment: socle; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: var(--jules-t-sm); white-space: nowrap; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+.socle li::before { content: counter(socle); font-weight: 600; font-size: 0.85em; min-width: 1.6em; height: 1.6em; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--jules-bordure-douce); }
+
+/* Page d'un modèle : une ligne = champ(s) à gauche, outils à droite, centrés verticalement */
+.ligneModele { display: grid; gap: var(--jules-esp-3); grid-template-columns: 1fr; align-items: center; padding: var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+@media (min-width: 640px) {
+  .ligneModele { grid-template-columns: 1fr auto; }
+  .ligneModeleDouble { grid-template-columns: 1fr 1fr auto; }
+}
+.outilsLigne { display: inline-flex; gap: var(--jules-esp-2); align-items: center; }
+.outilsLigne button { min-height: var(--jules-hauteur-bouton-dense); min-width: var(--jules-hauteur-bouton-dense); padding: 0 var(--jules-esp-3); border-radius: var(--jules-radius-champ); font: inherit; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+.outilDeplacer { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); }
+.outilDeplacer:hover { background: var(--jules-info-fond); }
+.outilRetirer { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
+.outilRetirer:hover { border-color: var(--jules-erreur-texte); }
+.outilsLigne button:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+
+/* Tableau des modèles : trois boutons courts sur une ligne */
+.actionsTableau { display: inline-flex; flex-wrap: nowrap; gap: var(--jules-esp-2); align-items: center; }
+
+/* Page d'un modèle : titre centré sur un bandeau coloré, famille et type en pastilles */
+.enteteModele { display: flex; flex-direction: column; align-items: center; gap: var(--jules-esp-2); padding: var(--jules-esp-6) var(--jules-esp-4); text-align: center; background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-carte); }
+.enteteModele h2, .enteteModele p { margin: 0; }
+.enteteModele p { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--jules-esp-2); }
+.pastilleModele { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); font-size: var(--jules-t-sm); }
+.pastilleModeleDouce { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); }
+
+/* E-02a : mesure d'un objectif sur toute la largeur de la carte */
+.mesureObjectif { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-3); }
+.etapesObjectif { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-2); }
+
+/* E-02a : barre d'avancement (le pourcentage est écrit : l'information ne dépend pas de la couleur) */
+.avancementLigne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.avancementBarre { flex: 1 1 8rem; min-width: 8rem; max-width: 20rem; height: 10px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); overflow: hidden; }
+.avancementBarre > div { height: 100%; border-radius: var(--jules-radius-pilule); background: var(--jules-action); }
+.propositionAttente { padding: var(--jules-esp-3); background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-radius: var(--jules-radius-champ); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.propositionAttente p { margin: 0; }
+.caseEtape { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: var(--jules-cible-tactile); }
+
+/* Section « Compétences » du panneau : une carte par compétence, nom et note sur la même ligne que le commentaire */
+.carteCompetence { display: grid; gap: var(--jules-esp-2); grid-template-columns: 1fr; padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+@media (min-width: 640px) { .carteCompetence { grid-template-columns: minmax(12rem, 1fr) 2fr; align-items: end; } }
+
+/* En-tête du panneau d'entretien : ruban (type et campagne) puis trois tuiles Statut, Évaluateur, Clôture */
+.enteteEntretien { display: flex; flex-direction: column; gap: var(--jules-esp-3); margin-top: var(--jules-esp-2); }
+.ruban { margin: 0; align-self: flex-start; padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
+.tuiles { margin: 0; display: grid; gap: var(--jules-esp-2); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.tuile { padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); display: flex; flex-direction: column; gap: 2px; }
+.tuile dt { font-size: var(--jules-t-xs); color: var(--jules-texte-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.tuile dd { margin: 0; font-weight: var(--jules-poids-action); display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+.sousTitreCompetences { margin: 0; font-size: var(--jules-t-md); color: var(--jules-action-doux-texte); }
+
+.filtreEquipe { display: flex; gap: var(--jules-esp-2); }
+.filtreEquipe a { padding: var(--jules-esp-2) var(--jules-esp-4); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-sm); }
+.filtreEquipe a[aria-current="page"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); }
+
+/* En-tête centré (ruban + tuiles) */
+.enteteEntretien { align-items: center; text-align: center; }
+.enteteEntretien .ruban { align-self: center; }
+.tuiles { justify-content: center; width: 100%; }
+.tuile { align-items: center; text-align: center; }
+.tuile dd { justify-content: center; }
+.enteteGrand .tuiles { grid-template-columns: repeat(3, minmax(10rem, 14rem)); justify-content: center; }
+.enteteGrand .ruban { font-size: var(--jules-t-md); padding: var(--jules-esp-1) var(--jules-esp-4); }
+
+/* Mode agrandi : chaque section devient une carte pleine largeur, avec plus d'air */
+.pileGrand { display: flex; flex-direction: column; gap: var(--jules-esp-5); max-width: 72rem; margin: 0 auto; width: 100%; }
+.pileGrand section { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-5); gap: var(--jules-esp-4); }
+.pileGrand section h3 { font-size: var(--jules-t-md); }
+
+
+/* Objectif en cours de saisie : une carte, des étiquettes visibles, le mode de suivi en boutons */
+.carteObjectif { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); background: var(--jules-blanc); }
+.enteteObjectif { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
+.numeroObjectif { font-size: var(--jules-t-md); color: var(--jules-action-doux-texte); background: var(--jules-action-doux); padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); }
+.grilleObjectif { display: grid; gap: var(--jules-esp-3); grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grilleObjectif { grid-template-columns: 3fr 2fr 1fr; align-items: start; } }
+.questionMesure { margin: 0; font-weight: var(--jules-poids-action); }
+.choixMesure { display: inline-flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.choixMesureBouton { min-height: var(--jules-hauteur-bouton-dense); padding: 0 var(--jules-esp-4); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); cursor: pointer; font: inherit; }
+.choixMesureBouton[aria-pressed="true"] { background: var(--jules-action); color: var(--jules-blanc); border-color: var(--jules-action); font-weight: var(--jules-poids-action); }
+.choixMesureBouton:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.mesureChiffre { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.grilleChiffre { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: flex-start; }
+
+/* En-tête de l'entretien : ruban + une seule rangée de trois tuiles compactes, centrés */
+.enteteEntretien { gap: var(--jules-esp-2); margin-top: var(--jules-esp-1); width: 100%; max-width: 44rem; }
+.enteteEntretien .tuiles, .enteteGrand .tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--jules-esp-2); }
+.enteteEntretien .tuile { padding: var(--jules-esp-1) var(--jules-esp-2); }
+.enteteEntretien .tuile dd { font-size: var(--jules-t-sm); }
+.enteteGrand .tuile { padding: var(--jules-esp-2) var(--jules-esp-3); }
+.enteteGrand .tuile dd { font-size: var(--jules-t-md); }
+@media (max-width: 520px) { .enteteEntretien .tuiles { grid-template-columns: 1fr; } }
+
+/* Menu ⋯ en portail : au-dessus de tout, jamais coupé par le tableau */
+.menuPortailRacine { display: inline-flex; }
+.menuPortailListe { position: fixed; z-index: 1000; min-width: 200px; margin: 0; padding: var(--jules-esp-2); list-style: none; display: flex; flex-direction: column; gap: var(--jules-esp-1); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); }
+.menuPortailEntree { display: flex; align-items: center; width: 100%; min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: none; border: 0; border-radius: var(--jules-radius-champ); color: var(--jules-brun); font: inherit; font-weight: var(--jules-poids-action); text-align: left; cursor: pointer; }
+.menuPortailEntree:hover:not(:disabled) { background: var(--jules-surface-2); }
+.menuPortailEntree:disabled { color: var(--jules-texte-2); cursor: not-allowed; }
+.menuPortailDanger { color: var(--jules-erreur-texte); }
+
+.entetePersonnesCase { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-action-doux); border-radius: var(--jules-radius-champ); }
+.entetePersonnesCase h3 { margin: 0; font-size: var(--jules-t-md); color: var(--jules-action-doux-texte); }
+.fermerCase { min-height: var(--jules-hauteur-bouton-dense); padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action); font: inherit; cursor: pointer; }
+.cartesPersonnes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.cartePersonne { display: flex; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.avatarPersonne { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); text-transform: uppercase; }
+.textesPersonne { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lienPersonne { flex: none; padding: var(--jules-esp-1) var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action); text-decoration: none; font-size: var(--jules-t-sm); }
+.lienPersonne:hover { background: var(--jules-action-doux); }
+
+/* Onglet Campagnes (RH) : carte de campagne à bande de couleur, barre d'avancement, pastilles */
+.carteCampagne { position: relative; padding-left: var(--jules-esp-5); gap: var(--jules-esp-3); border-radius: var(--jules-radius-carte); overflow: hidden; }
+.carteCampagne::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--jules-bordure-douce); }
+.campagne_ouverte::before { background: var(--jules-action); }
+.campagne_brouillon::before { background: var(--jules-attention-texte); }
+.campagne_cloturee::before { background: var(--jules-info-fond); }
+.campagne_annulee::before { background: var(--jules-erreur-texte); }
+.nomCampagne { font-size: var(--jules-t-md); }
+.puces { margin: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.puce, .puceType { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.puceType { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); }
+.avancementCampagne { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.barreCampagne { height: 10px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); overflow: hidden; }
+.barreCampagne span { display: block; height: 100%; background: var(--jules-action); border-radius: var(--jules-radius-pilule); }
+.chiffresCampagne { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.chiffresCampagne strong { font-size: var(--jules-t-md); }
+.pastilleRetard { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); font-weight: var(--jules-poids-action); font-size: var(--jules-t-sm); }
+.pastilleOk { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); }
+
+/* Entretiens de parcours à prévoir : bandeau coloré avec compteurs */
+.parcoursDus { padding: 0; overflow: hidden; background: var(--jules-action-doux); border-color: transparent; border-radius: var(--jules-radius-carte); }
+.parcoursDusRetard { background: var(--jules-attention-fond); }
+.parcoursDus summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); }
+.parcoursTitre { font-size: var(--jules-t-md); }
+.parcoursCompteur { min-width: 2rem; padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); text-align: center; font-weight: var(--jules-poids-action); }
+.parcoursRetard { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); font-weight: var(--jules-poids-action); font-size: var(--jules-t-sm); margin-left: var(--jules-esp-2); }
+.parcoursDus > p, .parcoursDus > table { margin: 0 var(--jules-esp-4) var(--jules-esp-3); width: calc(100% - 2 * var(--jules-esp-4)); }
+.tableParcours { background: var(--jules-blanc); border-radius: var(--jules-radius-champ); overflow: hidden; }
+.aideMoiParcours { display: block; margin-top: 2px; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.motifParcours { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); font-size: var(--jules-t-sm); white-space: nowrap; }
+
+.ajoutCompetence { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--jules-esp-3); }
+
+/* Vue agrandie : tout est centré, chaque section est une carte au contenu aligné au milieu */
+.pileGrand section > h3, .pileGrand section > h4, .pileGrand section > p.legende { text-align: center; }
+.pileGrand .sousTitreCompetences { text-align: center; }
+.pileGrand .actions, .pileGrand .ajoutCompetence { justify-content: center; }
+.pileGrand .carteObjectif { align-items: stretch; }
+.pileGrand .enteteObjectif { justify-content: center; position: relative; }
+.pileGrand .enteteObjectif > :last-child { position: absolute; right: 0; }
+.pileGrand .mesureObjectif { align-items: center; width: 100%; }
+.pileGrand .choixMesure { justify-content: center; }
+.pileGrand .mesureChiffre { align-items: center; }
+.pileGrand .grilleChiffre, .pileGrand .etapesObjectif { justify-content: center; }
+.pileGrand .carteCompetence { margin-inline: auto; width: 100%; max-width: 56rem; }
+
+/* Page Talents : bandeau de titre coloré et avancement en barre */
+.enteteTalents { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3) var(--jules-esp-4); padding: var(--jules-esp-4) var(--jules-esp-5); background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); border-left: 6px solid var(--jules-action); }
+.titreTalents { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.titreTalents h2 { margin: 0; color: var(--jules-action-doux-texte); }
+.sousTitreTalents { margin: 0; color: var(--jules-texte-2); font-size: var(--jules-t-md); }
+.avancementBloc { display: flex; flex-direction: column; gap: var(--jules-esp-2); flex: 0 0 auto; min-width: 0; }
+/* Dans une pile verticale, la jauge garde sa hauteur de 10 px (le flex-basis en rem la faisait grandir en hauteur) */
+.avancementBloc .avancementBarre { flex: 0 0 auto; width: 100%; max-width: 24rem; min-width: 0; height: 10px; }
+.barreTalent { height: 8px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); overflow: hidden; max-width: 28rem; }
+.barreTalent span { display: block; height: 100%; background: var(--jules-action); border-radius: var(--jules-radius-pilule); }
+
+/* Bandeau Talents en couleur franche, avec le total en grand */
+.enteteTalents { background: var(--jules-action); border-left: 0; color: var(--jules-blanc); box-shadow: none; }
+.titreTalents h2 { color: var(--jules-blanc); font-size: var(--jules-t-xl, 1.75rem); font-weight: 800; letter-spacing: -0.01em; }
+.sousTitreTalents { color: var(--jules-blanc); opacity: 0.9; }
+.totalTalents { margin: 0 auto 0 0; display: flex; align-items: baseline; gap: var(--jules-esp-2); padding: var(--jules-esp-2) var(--jules-esp-4); background: var(--jules-blanc); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-carte); }
+.totalTalents strong { font-size: 2rem; line-height: 1; font-weight: 800; color: var(--jules-action); }
+.totalTalents span { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
+.totalTalents small { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.enteteTalents label { color: var(--jules-blanc); }
+
+/* Plan de succession (RH seule) : cartes de poste clé à bande d'état */
+.pileSuccession { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
+.statsSuccession { display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.marquerPoste { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.cartePosteCle { min-width: 0; max-width: 100%; position: relative; padding-left: var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-3); overflow: hidden; }
+.cartePosteCle::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--jules-bordure-douce); }
+.posteRisque::before { background: var(--jules-erreur-texte); }
+.posteCouvert::before { background: var(--jules-action); }
+.entetePosteCle { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--jules-esp-3); align-items: flex-start; }
+.entetePosteCle h3 { margin: 0; }
+.entetePosteCle > div { min-width: 0; }
+.actionsPosteCle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+.actionsProposition { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); margin-top: var(--jules-esp-2); }
+
+/* Boîte à outils : pistes proposées et retenues (E-03) */
+.pistes { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); }
+.pistes h4 { margin: 0; }
+.cartesPistes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.cartePiste { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.pisteRetenue { border-color: var(--jules-action); background: var(--jules-action-doux); }
+.pourquoiPiste summary { cursor: pointer; color: var(--jules-action); font-size: var(--jules-t-sm); }
+.pourquoiPiste p { margin: var(--jules-esp-1) 0 0; font-size: var(--jules-t-sm); }
+
+/* Objectifs de l'équipe (E-02b) */
+.objectifsEquipe { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.chiffresObjectifs { display: grid; gap: var(--jules-esp-3); grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.chiffreObjectif { display: flex; flex-direction: column; gap: var(--jules-esp-1); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); }
+.chiffreObjectif strong { font-size: 1.75rem; line-height: 1.1; color: var(--jules-action-doux-texte); }
+.chiffreObjectif span { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.barresStatut { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.barresStatut li { display: grid; grid-template-columns: minmax(9rem, 12rem) 1fr; align-items: center; gap: var(--jules-esp-3); }
+.pisteBarre { display: block; height: 0.75rem; background: var(--jules-surface-2); border-radius: var(--jules-radius-pilule); overflow: hidden; }
+.remplissageBarre { display: block; height: 100%; background: var(--jules-bordure-douce); }
+.barre_en_cours { background: var(--jules-action); }
+.barre_atteint { background: var(--jules-succes-texte); }
+.barre_non_atteint { background: var(--jules-erreur-texte); }
+.barre_non_demarre { background: var(--jules-bordure-douce); }
+.listeAlertes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+
+/* Point d'étape de mi-année (E-01c) : avancement des objectifs de l'annuel signé, en lecture */
+.listeAvancement { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.listeAvancement li { display: grid; grid-template-columns: 1fr auto; gap: var(--jules-esp-1) var(--jules-esp-3); align-items: center; padding: var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.listeAvancement li > strong, .listeAvancement li > .legende { grid-column: 1 / -1; }
+.barreAvancement { display: block; height: 0.6rem; background: var(--jules-bordure-douce); border-radius: var(--jules-radius-pilule); overflow: hidden; }
+.barreAvancement > span { display: block; height: 100%; background: var(--jules-action); }
+
+/* Évaluateurs en retard (C-04) : cartes sélectionnables */
+.cartesEvaluateurs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.carteEvaluateur { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); border-left: 4px solid var(--jules-attention-texte); font-size: var(--jules-t-sm); }
+.carteEvaluateur .piste { grid-column: 1 / 2; height: 6px; }
+.carteEvaluateur .meta { grid-column: 2 / 3; font-size: var(--jules-t-xs); white-space: nowrap; }
+
+/* Kit de préparation (E-08) */
+.kitPrepa { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-left: 4px solid var(--jules-action); border-radius: var(--jules-radius-carte); padding: 0; overflow: hidden; }
+.kitPrepa > summary { display: flex; align-items: center; gap: var(--jules-esp-3); min-height: var(--jules-cible-tactile); padding: var(--jules-esp-2) var(--jules-esp-4); cursor: pointer; list-style: none; font-weight: var(--jules-poids-action); font-size: var(--jules-t-lg); color: var(--jules-action-doux-texte); background: var(--jules-action-doux); }
+.kitPrepa > summary::-webkit-details-marker { display: none; }
+.kitPrepa > summary::after { content: ""; margin-left: auto; width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--jules-action); border-bottom: 2px solid var(--jules-action); transform: rotate(45deg); transition: transform 0.15s; flex: none; }
+.kitPrepa[open] > summary::after { transform: rotate(-135deg); }
+.kitOuvrir { font-weight: 500; font-size: var(--jules-t-sm); color: var(--jules-action); }
+.kitPrepa[open] .kitOuvrir { display: none; }
+.kitCorps { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-4) var(--jules-esp-4); }
+.kitCorps p, .kitCorps h4 { margin: 0; }
+.kitTitreQuestions { font-size: var(--jules-t-base); color: var(--jules-action-doux-texte); margin-top: var(--jules-esp-2) !important; }
+.kitQuestions { list-style: none; counter-reset: q; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.kitQuestions li { counter-increment: q; display: flex; gap: var(--jules-esp-3); align-items: flex-start; padding: var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); font-size: var(--jules-t-md); line-height: 1.45; }
+.kitQuestions li::before { content: counter(q); flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); font-size: var(--jules-t-sm); }
+
+/* E-09 : équité des évaluations (RH seule) */
+.equite { display: flex; flex-direction: column; gap: var(--jules-esp-2); margin-top: var(--jules-esp-4); }
+
+/* E-05 : créneaux d'entretien */
+.creneaux { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.ligneCreneau { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: flex-end; }
+
+/* Carte de campagne : trois actions de couleurs distinctes (retour d'Éloïse 15/12/2026), contrastes AA via les jetons de la charte */
+.actions .btnModifier { background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-color: var(--jules-attention-texte); }
+.actions .btnModifier:hover { background: var(--jules-attention-texte); color: var(--jules-blanc); }
+.actions .btnReconduire { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-color: var(--jules-succes-texte); }
+.actions .btnReconduire:hover { background: var(--jules-succes-texte); color: var(--jules-blanc); }
+.actions .btnSuivi { background: var(--jules-action); color: var(--jules-blanc); border-color: var(--jules-action); }
+.actions .btnSuivi:hover { background: var(--jules-action-survol); color: var(--jules-blanc); }
+
+/* Titre de la page Campagnes : plus marquant, centré, en tête (retour d'Éloïse 15/12/2026) */
+.enteteCampagnes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-carte); }
+.enteteCampagnes h2 { margin: 0; font-size: var(--jules-t-xl); line-height: 1.25; color: var(--jules-action-doux-texte); }
+
+/* Groupes repliables du suivi (Non positionnés, Saisir le potentiel) : on voit tout de suite qu'on peut les ouvrir (retour d'Éloïse 15/12/2026) */
+.groupeSuivi > summary { list-style: none; }
+.groupeSuivi > summary::-webkit-details-marker { display: none; }
+.groupeSuivi > summary::after { content: ""; margin-left: var(--jules-esp-2); width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--jules-action); border-bottom: 2px solid var(--jules-action); transform: rotate(45deg); transition: transform 0.15s; flex: none; }
+.groupeSuivi[open] > summary::after { transform: rotate(-135deg); }
+.groupeSuivi > summary:hover { background: var(--jules-action-doux); }
+.voirListe { margin-left: auto; font-weight: 500; color: var(--jules-action); font-size: var(--jules-t-sm); }
+.groupeSuivi[open] .voirListe { visibility: hidden; }
+
+/* E-07 : préparation du collaborateur par compétence (RG-ENT-67) */
+.prepaCompetences { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); }
+.prepaCompetences h3, .prepaCompetences p { margin: 0; }
+.listePrepa { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-2); }
+.listePrepa li { display: grid; grid-template-columns: minmax(8rem, 1fr) auto minmax(10rem, 2fr); gap: var(--jules-esp-3); align-items: center; padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-blanc); border-radius: var(--jules-radius-champ); }
+.ressentiPrepa { grid-column: span 2; font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
+.ressentiPrepa[data-ressenti="a_laise"] { color: var(--jules-succes-texte); }
+.ressentiPrepa[data-ressenti="a_developper"] { color: var(--jules-attention-texte); }
+@media (max-width: 700px) { .listePrepa li { grid-template-columns: 1fr; } .ressentiPrepa { grid-column: auto; } }
+
+/* Refonte « Mes objectifs » (15/12/2026) : une carte par objectif, hiérarchie claire (titre et pastilles, avancement, suivi, pied) ; jamais la couleur seule */
+.cartesObjectifs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-4); grid-template-columns: 1fr; }
+@media (min-width: 1100px) { .cartesObjectifs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.carteObjectif { display: flex; flex-direction: column; gap: var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); background: var(--jules-blanc); box-shadow: var(--jules-ombre-carte); }
+.enteteObjectif { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.carteObjectif .titreObjectif { margin: 0; font-size: var(--jules-t-lg); line-height: 1.3; flex: 1 1 12rem; }
+.pastilles { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.avancementBloc { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); }
+.avancementTete { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.avancementPct { font-size: var(--jules-t-xl); line-height: 1; }
+.carteObjectif .avancementBarre { max-width: none; width: 100%; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); box-sizing: border-box; }
+.suiviPanneau { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding-top: var(--jules-esp-3); border-top: 1px solid var(--jules-bordure-douce); }
+.suiviTitre { margin: 0; font-weight: 600; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
+.pieObjectif { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); padding-top: var(--jules-esp-3); border-top: 1px solid var(--jules-bordure-douce); }
+.cartesObjectifs { align-items: start; }
+.statutLecture { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.statutLigne { display: inline-flex; align-items: center; gap: var(--jules-esp-2); }
+.commentaireStatut { margin: 0; padding-left: var(--jules-esp-3); border-left: 3px solid var(--jules-bordure-douce); color: var(--jules-texte-2); }
+.dateInsecable { white-space: nowrap; }
+.historiqueObjectif[open] { flex-basis: 100%; }
+.sousTitreSection { margin: var(--jules-esp-4) 0 0; }
+.entretiensSignes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.entretienSigne { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
+.entretienSigneNom { display: flex; flex-direction: column; gap: 2px; }
+.lienPdf { color: var(--jules-action); font-weight: 600; white-space: nowrap; }
+@media (max-width: 639px) { .entretienSigne { grid-template-columns: 1fr auto; } .entretienSigne .lienPdf { grid-column: 1 / -1; } }
+
+/* Agenda « Programmer l'entretien » (RG-ENT-72) : plages libres cliquables ; occupé et indisponible ne reposent pas sur la seule couleur (mot affiché) */
+.agendaBarre { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.agendaSemaine { min-width: 12rem; text-align: center; }
+.agendaLegende { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-4); font-size: var(--jules-t-md); }
+.agendaLegende li { display: inline-flex; align-items: center; gap: var(--jules-esp-2); }
+.agendaPastille { width: 1rem; height: 1rem; border-radius: 4px; border: 1px solid var(--jules-bordure-douce); display: inline-block; }
+.agendaDefilant { overflow-x: auto; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.agenda { width: 100%; min-width: 38rem; border-collapse: collapse; table-layout: fixed; font-size: var(--jules-t-md); }
+.agenda th { padding: var(--jules-esp-2); background: var(--jules-surface-2); font-weight: 600; text-align: center; position: sticky; top: 0; }
+.agendaHeure { width: 4.5rem; text-align: right !important; color: var(--jules-texte-2); font-weight: 400 !important; background: var(--jules-blanc) !important; vertical-align: top; }
+.agendaCase { border: 1px solid var(--jules-bordure-douce); height: 1.9rem; padding: 0; text-align: center; font-size: 0.8rem; }
+.agendaCase button { width: 100%; height: 100%; min-height: 1.9rem; border: 0; background: transparent; cursor: pointer; font: inherit; color: inherit; }
+.agendaCase button:focus-visible { outline: 3px solid var(--jules-action); outline-offset: -3px; }
+.agendaLibre { background: var(--jules-blanc); }
+.agendaLibre button:hover { background: var(--jules-action-doux); }
+.agendaMoi { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.agendaAutre { background: repeating-linear-gradient(135deg, var(--jules-surface-2), var(--jules-surface-2) 6px, var(--jules-blanc) 6px, var(--jules-blanc) 12px); color: var(--jules-texte-2); }
+.agendaChoisi { background: var(--jules-action); color: var(--jules-blanc); font-weight: 600; }
+.agendaPasse { background: var(--jules-surface-2); opacity: 0.5; }
+.actionsLigne { display: flex; flex-direction: column; align-items: stretch; gap: var(--jules-esp-2); width: 8.5rem; margin-left: auto; }
+.actionsLigne > button, .actionsLigne > a { width: 100%; justify-content: center; }
+
+/* Historique d'un objectif : bouton discret + frise (date, auteur, changement), à la place des deux listes à puces */
+.historiqueObjectif { flex: 0 1 auto; }
+.boutonHistorique { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: var(--jules-esp-2); padding: var(--jules-esp-1) var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: 600; font-size: var(--jules-t-md); }
+.boutonHistorique::-webkit-details-marker { display: none; }
+.boutonHistorique::before { content: "▸"; transition: transform 0.15s; }
+.historiqueObjectif[open] > .boutonHistorique::before { transform: rotate(90deg); }
+.boutonHistorique:focus-visible { outline: 3px solid var(--jules-action); outline-offset: 2px; }
+.chrono { list-style: none; margin: var(--jules-esp-3) 0 0; padding: 0 0 0 var(--jules-esp-3); display: flex; flex-direction: column; gap: var(--jules-esp-3); border-left: 2px solid var(--jules-bordure-douce); }
+.chronoLigne { position: relative; padding-left: var(--jules-esp-3); }
+.chronoPoint { position: absolute; left: calc(-1 * var(--jules-esp-3) - 7px); top: 0.35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--jules-action); border: 2px solid var(--jules-blanc); }
+.chronoContenu { display: flex; flex-direction: column; gap: 2px; }
+.chronoTete { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+
+/* Cockpit RH « Pilotage des entretiens » (RG-ENT-73) */
+.pilePilotage { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.aidePilotage { color: var(--jules-texte-2); margin: 0; }
+.lignePilotage { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--jules-esp-3); flex-wrap: wrap; }
+.metaPilotage { color: var(--jules-texte-2); font-size: 0.875rem; margin: 0; }
+.barrePilotage { height: 0.625rem; border-radius: 999px; background: var(--jules-action-doux); overflow: hidden; flex: 1; min-width: 6rem; }
+.remplissagePilotage { display: block; height: 100%; background: var(--jules-action); border-radius: 999px; }
+.remplissageRetard { background: var(--jules-terracotta); }
+.deuxColonnesPilotage { display: grid; gap: var(--jules-esp-4); grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); align-items: start; }
+.listePilotage { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.listePilotage li { display: flex; align-items: center; gap: var(--jules-esp-3); }
+.etiquettePilotage { min-width: 5.5rem; font-weight: 600; }
+.valeurPilotage { min-width: 6rem; text-align: right; font-weight: 600; }
+
+/* « Objectifs fixés lors de l'entretien… » : encart avec icône, nom de l'entretien et date de signature en pastille */
+.encartFixes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); border-radius: var(--jules-radius-carte); background: var(--jules-action-doux); border-left: 4px solid var(--jules-action); }
+.encartFixes p { margin: 0; display: flex; flex-direction: column; flex: 1 1 14rem; min-width: 0; }
+.encartFixes strong { font-size: var(--jules-t-lg); color: var(--jules-action-doux-texte); }
+.encartFixesLibelle { font-size: var(--jules-t-sm); text-transform: uppercase; letter-spacing: 0.04em; color: var(--jules-action-doux-texte); opacity: 0.85; }
+.encartFixesIcone { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--jules-blanc); color: var(--jules-action); flex: none; }
+
+/* Plan de succession : cartes de proposition en colonne (tête, motifs, actions), de même largeur, rien ne déborde */
+.cartesPersonnes { grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); align-items: stretch; }
+.cartePersonne { min-width: 0; }
+.carteProposition { flex-direction: column; align-items: stretch; gap: var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); background: var(--jules-blanc); }
+.teteProposition { display: flex; align-items: center; gap: var(--jules-esp-3); min-width: 0; }
+.motifsProposition { margin: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); font-size: var(--jules-t-sm); flex: 1; }
+.motifsProposition dt { font-size: var(--jules-t-xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--jules-texte-2); }
+.motifsProposition dd { margin: 0; overflow-wrap: anywhere; }
+.carteProposition .actionsProposition { flex-direction: column; align-items: stretch; margin-top: 0; padding-top: var(--jules-esp-3); border-top: 1px solid var(--jules-bordure-douce); }
+.carteProposition .actionsProposition select { width: 100%; max-width: 100%; }
+.boutonsProposition { display: flex; gap: var(--jules-esp-2); }
+.horizonRetenu { margin-top: var(--jules-esp-1); }
+.titrePropositions { margin: var(--jules-esp-2) 0 0; }
+
+.choixPoste { max-width: 32rem; }
+
+/* Bandeau « modèle verrouillé » : une seule ligne, bouton à droite (retour d'Éloïse 15/12/2026) */
+.bandeauVerrou > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); }
+.bandeauVerrou > div > div { flex: 1 1 16rem; }
+.bandeauVerrou p { margin: 0; font-size: var(--jules-t-md); }
+
+/* Pilotage : listes plus denses (retour d'Éloïse 15/12/2026) */
+.listePilotage { gap: 4px; font-size: var(--jules-t-sm); }
+.listePilotage li { gap: var(--jules-esp-2); }
+.etiquettePilotage { min-width: 4.5rem; }
+
+/* Aperçu « vue du manager » en fenêtre (retour d'Éloïse 15/12/2026) */
+.apercuModale { width: min(44rem, 94vw); max-height: 88vh; padding: 0; border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); background: var(--jules-surface-2); color: var(--jules-brun); overflow: hidden; }
+.apercuModale[open] { display: flex; flex-direction: column; }
+.apercuModale::backdrop { background: color-mix(in srgb, var(--jules-brun) 45%, transparent); }
+.apercuTete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-blanc); border-bottom: 1px solid var(--jules-bordure-douce); }
+.apercuTete h3, .apercuTete p { margin: 0; }
+.apercuCorps { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); overflow-y: auto; }
+.apercuSection { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.apercuSection h4, .apercuSection p { margin: 0; }
+.apercuSection h4 { display: flex; align-items: center; gap: var(--jules-esp-2); font-size: var(--jules-t-md); }
+.apercuNumero { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--jules-action); color: var(--jules-blanc); font-size: var(--jules-t-sm); flex: none; }
+.apercuChamp { padding: var(--jules-esp-2) var(--jules-esp-3); min-height: 2.5rem; border: 1px dashed var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.apercuListe { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.apercuListe li { display: flex; justify-content: space-between; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-surface-2); border-radius: var(--jules-radius-champ); font-size: var(--jules-t-md); }
+.apercuListe .apercuLigneDouce { color: var(--jules-texte-2); font-style: italic; }
+.apercuNotes { display: inline-flex; gap: 4px; }
+.apercuPastille { display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; border: 1px solid var(--jules-bordure-douce); border-radius: 50%; background: var(--jules-blanc); font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
+.apercuPoids { font-size: var(--jules-t-sm); color: var(--jules-texte-2); white-space: nowrap; }
+
+/* Équité des évaluations : une ligne par évaluateur avec barre de répartition (retour d'Éloïse 15/12/2026) */
+.legendeEquite { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2) var(--jules-esp-4); font-size: var(--jules-t-sm); }
+.legendeEquite li { display: inline-flex; align-items: center; gap: var(--jules-esp-1); }
+.pastilleNiveau { width: 0.8rem; height: 0.8rem; border-radius: 3px; border: 1px solid var(--jules-bordure-douce); }
+.listeEquite { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.ligneEquite { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 2fr) minmax(9rem, auto); align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.identiteEquite, .moyenneEquite { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.moyenneEquite { align-items: flex-start; }
+.repartitionEquite { display: flex; height: 1.5rem; border-radius: var(--jules-radius-pilule); overflow: hidden; border: 1px solid var(--jules-bordure-douce); }
+.segmentEquite { display: flex; align-items: center; justify-content: center; min-width: 1.5rem; font-size: var(--jules-t-xs); font-weight: var(--jules-poids-action); }
+.segmentEquite[data-niveau="1"], .pastilleNiveau[data-niveau="1"] { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
+.segmentEquite[data-niveau="2"], .pastilleNiveau[data-niveau="2"] { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.segmentEquite[data-niveau="3"], .pastilleNiveau[data-niveau="3"] { background: var(--jules-surface-2); color: var(--jules-brun); }
+.segmentEquite[data-niveau="4"], .pastilleNiveau[data-niveau="4"] { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.segmentEquite[data-niveau="5"], .pastilleNiveau[data-niveau="5"] { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
+@media (max-width: 700px) { .ligneEquite { grid-template-columns: 1fr; } }
+
+/* Marquer un poste clé : recherche avec résultats sous le champ (retour d'Éloïse 15/12/2026) */
+.rechercheBloc { position: relative; flex: 1 1 18rem; max-width: 28rem; }
+.resultatsPoste { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; box-shadow: var(--jules-ombre-carte, none); list-style: none; margin: var(--jules-esp-1) 0 0; padding: var(--jules-esp-1); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); display: flex; flex-direction: column; }
+.resultatsPoste li { padding: var(--jules-esp-1) var(--jules-esp-2); }
+.resultatPoste { width: 100%; text-align: left; padding: var(--jules-esp-2); border: 0; border-radius: var(--jules-radius-petit); background: transparent; color: inherit; font: inherit; cursor: pointer; min-height: var(--jules-cible-tactile); }
+.resultatPoste:hover, .resultatPoste:focus-visible { background: var(--jules-action-doux); outline: none; }
+
+/* « À relancer en premier » : bloc d'alerte (retour d'Éloïse 15/12/2026) */
+.titreRelance { display: flex; align-items: center; gap: var(--jules-esp-2); margin: 0; color: var(--jules-attention-texte); }
+.carteRelance { border-left: 6px solid var(--jules-attention-texte); background: var(--jules-attention-fond); }
+.listeRelance { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.ligneRelance { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--jules-esp-1) var(--jules-esp-3); }
+.ligneRelance .barrePilotage { grid-column: 2 / 5; order: 1; }
+.messageRelance { grid-column: 2 / 5; order: 2; margin: 0; font-size: var(--jules-t-md); }
+.messageRelance:empty { display: none; }
+.messageRelance[data-ok="0"] { color: var(--jules-erreur-texte, var(--jules-brun)); }
+.pasEnRetard { white-space: nowrap; }
+.rangRelance { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--jules-attention-texte); color: var(--jules-blanc); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
+.nomRelance { font-weight: var(--jules-poids-action); }
+
+/* Titre d'un bloc avec son action à droite (fiche : lien vers « Mes objectifs ») */
+.enteteBloc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.enteteBloc h2 { margin: 0; }
+
+/* Programmer l'entretien : un jour, des heures, un bouton (retour d'Éloïse 15/12/2026 : « fluide, pas trop d'info ») */
+.dureesBarre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+.dureeChoix { min-height: 36px; padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-brun); font: inherit; cursor: pointer; }
+.dureeChoix[aria-pressed="true"] { background: var(--jules-action); border-color: var(--jules-action); color: var(--jules-blanc); font-weight: var(--jules-poids-action); }
+.joursOnglets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--jules-esp-2); }
+.jourOnglet { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--jules-esp-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-brun); font: inherit; cursor: pointer; }
+.jourOnglet strong { font-size: var(--jules-t-lg); }
+.jourOnglet small { font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
+.jourOnglet[aria-pressed="true"] { border-color: var(--jules-action); background: var(--jules-action-doux); }
+.jourOnglet:disabled { opacity: 0.5; cursor: not-allowed; }
+.momentJour { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.momentTitre { margin: 0; font-size: var(--jules-t-md); color: var(--jules-texte-2); }
+.pastilles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--jules-esp-2); }
+.pastille { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: var(--jules-cible-tactile); padding: var(--jules-esp-1) var(--jules-esp-2); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); color: var(--jules-action); font: inherit; font-weight: var(--jules-poids-action); cursor: pointer; }
+.pastille:hover, .pastille:focus-visible { background: var(--jules-action-doux); }
+.pastilleChoisie { background: var(--jules-action); color: var(--jules-blanc); }
+.pastilleChoisie:hover, .pastilleChoisie:focus-visible { background: var(--jules-action-survol); }
+.pastilleBloquee { border-color: var(--jules-bordure-douce); background: var(--jules-surface-2); color: var(--jules-texte-2); font-weight: normal; cursor: not-allowed; }
+.pastilleBloquee small { font-size: var(--jules-t-xs); }
+.barrePropose { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); }
+.barrePropose h3 { margin: 0; font-size: var(--jules-t-md); }
+.puces { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.pucePropose { display: inline-flex; align-items: center; gap: var(--jules-esp-2); padding: 2px var(--jules-esp-2) 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); }
+.pucePropose button { border: 0; background: transparent; color: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; min-width: 1.6rem; min-height: 1.6rem; }
+@media (max-width: 640px) { .joursOnglets { grid-template-columns: repeat(5, minmax(3.2rem, 1fr)); overflow-x: auto; } }
+
+/* Talents : zones de lecture de la 9-box (D-671) : fond + mot + icône, jamais la couleur seule */
+.zoneNom { display: inline-flex; align-items: center; gap: 0.25rem; font-size: var(--jules-t-xs); font-weight: 700; }
+.zoneTalent { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-color: var(--jules-succes-texte); }
+.zoneSolide { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.zoneAccompagner { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.zoneTraiter { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
+.case.zoneTalent .libelleCase, .case.zoneSolide .libelleCase, .case.zoneAccompagner .libelleCase, .case.zoneTraiter .libelleCase { color: inherit; }
+.caseTalent.zoneTalent { border-width: 2px; }
+.legendeZones { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); list-style: none; padding: 0; margin: var(--jules-esp-2) 0; }
+.legendeZones li { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.625rem; border-radius: 999px; font-size: var(--jules-t-sm); font-weight: 600; }
+
+/* Aide du mot « Soumis » (RG-ENT-87) */
+.pastilleAide { display: inline-flex; align-items: center; gap: 0.25rem; }
+.aideStatut { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: 999px; border: 1px solid var(--jules-bordure-champ); font-size: var(--jules-t-xs); font-weight: 700; cursor: help; color: var(--jules-texte-2); }
+.aideStatut:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+
+/* Suivi de campagne : barre empilée (RG-ENT-88), segments séparés de 2 px, valeurs écrites en légende */
+.barreEmpilee { display: flex; gap: 2px; height: 0.75rem; border-radius: 999px; overflow: hidden; background: var(--jules-surface-2); }
+.segment { display: block; min-width: 4px; }
+.segNonCommence { background: var(--jules-bordure-champ); }
+.segEnCours { background: var(--jules-attention-texte); }
+.segSoumis { background: var(--jules-action-doux-texte); opacity: 0.65; }
+.segSigne { background: var(--jules-action); }
+.legendeEmpilee { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); list-style: none; padding: 0; margin: var(--jules-esp-2) 0 0; font-size: var(--jules-t-sm); }
+.legendeEmpilee li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.pastilleSeg { width: 0.75rem; height: 0.75rem; border-radius: 3px; display: inline-block; }
+
+/* Talents : barre de filtres commune (RG-ENT-86), trois filtres au plus */
+.filtresTalents { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: end; }
+
+/* Talents : sous-onglets (D-671) et panneau de correction du potentiel (RG-ENT-83) */
+.sousOnglets { display: flex; gap: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure-douce); }
+.sousOnglet { background: none; border: none; padding: var(--jules-esp-2) var(--jules-esp-3); font: inherit; font-weight: 600; color: var(--jules-texte-2); cursor: pointer; border-bottom: 3px solid transparent; min-height: 44px; }
+.sousOnglet[aria-selected="true"] { color: var(--jules-action-doux-texte); border-bottom-color: var(--jules-action); background: var(--jules-action-doux); }
+.sousOnglet:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.panneauCorrection { display: flex; flex-direction: column; gap: var(--jules-esp-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); background: var(--jules-blanc); max-width: 36rem; }
+.panneauCorrection textarea { font: inherit; border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-2); }
+.actionsCorrection { display: flex; gap: var(--jules-esp-2); flex-wrap: wrap; }
+
+/* Talents : départs et compétences critiques (RG-ENT-84, 85) */
+.bandeauSignal { display: inline-flex; align-items: center; gap: 0.375rem; margin: 0; padding: 0.375rem 0.75rem; border-radius: var(--jules-radius-champ); background: var(--jules-information-fond); color: var(--jules-information-texte); font-size: var(--jules-t-sm); font-weight: 600; }
+.deuxBlocs { display: grid; gap: var(--jules-esp-4, 1.5rem); grid-template-columns: 1fr; }
+@media (min-width: 1100px) { .deuxBlocs { grid-template-columns: 1fr 1fr; } }
+.matriceDeparts { display: grid; grid-template-columns: 90px repeat(3, minmax(0, 1fr)); gap: var(--jules-esp-2); }
+.tableauEquivalent { width: 100%; border-collapse: collapse; font-size: var(--jules-t-sm); }
+.tableauEquivalent th, .tableauEquivalent td { text-align: left; padding: 0.375rem 0.5rem; border-bottom: 1px solid var(--jules-bordure-douce); }
+.barresCompetences { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.barresCompetences li { display: grid; grid-template-columns: 1fr; gap: 0.25rem; }
+.nomCompetence { font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem; color: var(--jules-attention-texte); }
+.barreCompetence { display: block; height: 0.5rem; border-radius: 999px; background: var(--jules-surface-2); overflow: hidden; }
+.barreCompetence > span { display: block; height: 100%; background: var(--jules-action); border-radius: 0 4px 4px 0; }
+.valeurCompetence { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }

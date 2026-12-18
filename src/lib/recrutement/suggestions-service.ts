@@ -7,7 +7,7 @@
 import { admin, type CtxRec } from "./contexte";
 import { ligneHierarchique } from "@/lib/collaborateurs/acces";
 import { noeuds } from "./interne";
-import { suggerer, type OffreSuggerable, type Suggestion } from "./suggestions-offres";
+import { suggerer, type OffreSuggerable, type SouhaitStructure, type Suggestion } from "./suggestions-offres";
 
 export interface SuggestionsVue { accord: boolean; aDesSouhaits: boolean; suggestions: Suggestion[] }
 
@@ -28,13 +28,19 @@ export async function suggestionsCollaborateur(ctx: CtxRec): Promise<Suggestions
   const accord = true;
   if (fiche.error || offres.error || deja.error) throw new Error("suggestions");
   let souhaits: string[] = [];
+  let structure: SouhaitStructure | null = null;
   // D-153 (Elsa PAYAN, 01/12/2026) : plus de case d'accord, les souhaits de SON entretien sont utilisés par défaut.
   // La table accords_suggestions est conservée (aucune migration destructive) mais n'est plus lue pour décider.
   {
     // RG-SUG-03 : souhaits de SON dernier entretien commencé (jamais ceux d'une autre personne)
-    const e = await a.from("entretiens").select("souhait_mobilite, souhait_evolution, modifie_le").eq("id_evalue", ctx.moi.id).neq("statut", "brouillon").order("modifie_le", { ascending: false }).limit(1);
+    const e = await a.from("entretiens").select("id, souhait_mobilite, souhait_evolution, modifie_le").eq("id_evalue", ctx.moi.id).neq("statut", "brouillon").order("modifie_le", { ascending: false }).limit(1);
     if (e.error) throw new Error("entretien");
     const x = e.data?.[0];
+    if (x?.id) {
+      // RG-SUG-06 : souhaits structurés de SON dernier entretien (table à part ; absente ou vide = pas de raison de ce type)
+      const st = await a.from("entretien_souhaits").select("type_souhait, poste_vise, competences").eq("entretien_id", x.id).maybeSingle();
+      if (!st.error && st.data) structure = { type: st.data.type_souhait ?? null, poste: st.data.poste_vise ?? "", competences: st.data.competences ?? "" };
+    }
     souhaits = [x?.souhait_mobilite, x?.souhait_evolution].filter((s): s is string => typeof s === "string" && s.trim() !== "");
   }
   const competences = String(fiche.data?.competences_cles ?? "").split("|").map((c) => c.trim()).filter(Boolean);
@@ -43,8 +49,8 @@ export async function suggestionsCollaborateur(ctx: CtxRec): Promise<Suggestions
   const postulables = (offres.data ?? []).filter((o) => o.cree_par !== ctx.moi.id && o.id_manager !== ctx.moi.id && !(o.id_manager !== null && ligne.has(o.id_manager)) && !(o.date_cloture && ctx.dateRef > o.date_cloture));
   const liste: OffreSuggerable[] = postulables.map((o) => ({ id: o.id, intitule: o.intitule, codeService: o.code_service, competences: o.competences ?? [] }));
   return {
-    accord, aDesSouhaits: souhaits.length > 0,
-    suggestions: suggerer(liste, { competences, codeService: fiche.data?.code_service ?? null, souhaits }, new Set((deja.data ?? []).map((d) => d.offre_id))),
+    accord, aDesSouhaits: souhaits.length > 0 || structure?.type != null,
+    suggestions: suggerer(liste, { competences, codeService: fiche.data?.code_service ?? null, souhaits, structure }, new Set((deja.data ?? []).map((d) => d.offre_id))),
   };
 }
 

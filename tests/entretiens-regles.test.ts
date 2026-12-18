@@ -81,3 +81,55 @@ describe("RG-ENT-02 et 04 sur le fichier fictif", () => {
     await db.close();
   });
 });
+
+describe("Souhaits : champs proposés selon le choix (RG-ENT-48)", () => {
+  it("aucun souhait : ni horizon, ni poste, ni compétences ; évoluer ou changer de métier : poste visé ; mobilité géographique : horizon seul", async () => {
+    const { champsSouhaitVisibles } = await import("@/lib/entretiens/regles");
+    expect(champsSouhaitVisibles("")).toEqual({ horizon: false, poste: false, competences: false });
+    expect(champsSouhaitVisibles("changer_metier")).toEqual({ horizon: true, poste: true, competences: true });
+    expect(champsSouhaitVisibles("responsabilites_manageriales").poste).toBe(true);
+    expect(champsSouhaitVisibles("me_former")).toEqual({ horizon: true, poste: false, competences: true });
+    expect(champsSouhaitVisibles("mobilite_geographique")).toEqual({ horizon: true, poste: false, competences: false });
+  });
+});
+
+describe("Leviers de développement selon le souhait (RG-ENT-49)", () => {
+  it("chaque souhait propose des pistes, la formation n'étant qu'un levier parmi d'autres", async () => {
+    const { leviersPourSouhait, TYPES_SOUHAIT } = await import("@/lib/entretiens/regles");
+    for (const t of Object.keys(TYPES_SOUHAIT)) expect(leviersPourSouhait(t).length).toBeGreaterThanOrEqual(3);
+    expect(leviersPourSouhait("changer_metier").some((l) => /Immersion/.test(l))).toBe(true);
+    expect(leviersPourSouhait("")).toEqual([]);
+  });
+});
+
+describe("Alerte de retard des objectifs (RG-ENT-42)", () => {
+  it("échéance dans les 30 jours ou dépassée et avancement sous 50 %", async () => {
+    const { objectifAlerte } = await import("@/lib/entretiens/regles");
+    // RG-ENT-42 : 30 % avec échéance le 15/01/2027, le 20/12/2026 → à surveiller
+    expect(objectifAlerte({ echeance: "2027-01-15", pct: 30, statut: "en_cours" }, "2026-12-20")).toBe(true);
+    expect(objectifAlerte({ echeance: "2027-03-15", pct: 30, statut: "en_cours" }, "2026-12-20")).toBe(false);
+    expect(objectifAlerte({ echeance: "2026-12-01", pct: 100, statut: "atteint" }, "2026-12-20")).toBe(false);
+    expect(objectifAlerte({ echeance: "2026-12-01", pct: 49, statut: "en_cours" }, "2026-12-20")).toBe(true);
+    expect(objectifAlerte({ echeance: "2027-01-15", pct: 50, statut: "en_cours" }, "2026-12-20")).toBe(false);
+    expect(objectifAlerte({ echeance: null, pct: 0, statut: "non_demarre" }, "2026-12-20")).toBe(false);
+  });
+});
+
+describe("Point d'étape de mi-année (RG-ENT-58)", () => {
+  it("aucun contrôle de poids, de notes ni d'évaluation à la soumission (comme le parcours)", async () => {
+    const { controlerSoumission } = await import("@/lib/entretiens/regles");
+    expect(controlerSoumission("mi_annee", [], [], null)).toEqual({ ok: true });
+    expect(controlerSoumission("annuel", [], [], null)).toMatchObject({ ok: false });
+  });
+});
+
+describe("RG-ENT-11 / RG-ENT-16 : phrase d'aide du type de campagne (parcours ≠ annuel d'évaluation)", () => {
+  it("chaque type a une aide ; le parcours dit qu'il n'évalue pas, l'annuel qu'il évalue et alimente la 9-box", async () => {
+    const { AIDE_TYPE, TYPES_CAMPAGNE } = await import("@/lib/entretiens/regles");
+    for (const t of TYPES_CAMPAGNE) expect(AIDE_TYPE[t].length).toBeGreaterThan(20);
+    expect(AIDE_TYPE.parcours).toContain("sans évaluer");
+    expect(AIDE_TYPE.parcours).toContain("Aucune note");
+    expect(AIDE_TYPE.annuel).toContain("Évalue");
+    expect(AIDE_TYPE.annuel).toContain("9-box");
+  });
+});

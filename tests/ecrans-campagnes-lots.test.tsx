@@ -51,11 +51,17 @@ describe("RG-ENT-21 : modifier une campagne", () => {
   });
 });
 
+// Ligne de suivi complète (RG-ENT-29) : les champs calculés par le serveur ont une valeur neutre par défaut
+type LS = import("@/lib/entretiens/campagnes").LigneSuivi;
+const ligneSuivi = (o: Pick<LS, "id" | "evalue" | "evaluateur" | "evaluateurId" | "statut" | "statutLibelle" | "enRetard"> & Partial<LS>): LS => ({
+  evalueId: 1042, service: "VENTES", inactif: false, estMoi: false, prochaineEtape: null, joursSansAction: null, derniereAction: null, frise: [], ...o,
+});
+
 const suivi = (o: Partial<SuiviVue> = {}, c: Partial<CampagneVue> = {}): SuiviVue => ({
   campagne: { ...base, ...c }, managersIncomplets: [], comptage: { total: 13, commences: 2, signes: 1 }, peutSupprimer: false, peutAnnuler: true, annulation: null,
   lignes: [
-    { id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "annule", statutLibelle: "Annulé", enRetard: false },
-    { id: "b", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false },
+    ligneSuivi({ id: "a", evalue: "Alice A", evaluateur: "Marc M", evaluateurId: 1, statut: "annule", statutLibelle: "Annulé", enRetard: false }),
+    ligneSuivi({ id: "b", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false }),
   ], ...o,
 });
 
@@ -74,9 +80,9 @@ describe("RG-ENT-22 : boutons sur la page de suivi", () => {
     expect(aucun).not.toContain("Supprimer la campagne");
     expect(aucun).not.toContain("Annuler la campagne");
   });
-  it("campagne annulée : bandeau avec le motif (RH seul), bloc « Annulés » et statut « Annulé » dans le tableau", () => {
+  it("campagne annulée : bandeau avec le motif (RH seul) et statut « Annulé » dans le tableau", () => {
     const h = renderToString(<SuiviCampagne suivi={suivi({ peutAnnuler: false, annulation: { le: "2027-02-10T10:00:00Z", motif: "reorganisation", motifLibelle: "Réorganisation", complement: "Fusion de deux équipes" } }, { etat: "annulee", etatLibelle: "Annulée", signes: 1, total: 1 })} />);
-    for (const t of ["Campagne annulée le 10/02/2027", "Motif : Réorganisation. Fusion de deux équipes", "Annulés", "Annulé"]) expect(h).toContain(t);
+    for (const t of ["Campagne annulée le 10/02/2027", "Motif : Réorganisation. Fusion de deux équipes", "Annulé"]) expect(h).toContain(t);
   });
   it("le formulaire d'annulation est fermé au départ ; le bouton « Annuler » est rouge (danger)", () => {
     const h = renderToString(<ActionsCampagne id="c1" nom="Annuel" comptage={{ total: 13, commences: 2, signes: 1 }} peutSupprimer={false} peutAnnuler />);
@@ -92,7 +98,7 @@ describe("RG-ENT-23 : potentiel en lot (page Talent, RH seul)", () => {
   });
   const ligne = (id: number, prenom: string) => ({ id, prenom, nom: "Durand", initiales: "XD", service: "VENTES", evaluation: null, potentiel: null });
   it("le RH voit le panneau « Saisie du potentiel en lot » et une case « Lot » par personne", () => {
-    const h = renderToString(<TalentsClient grille={grille([ligne(1048, "Alice"), ligne(1052, "Bob")])} />);
+    const h = renderToString(<TalentsClient sous="potentiel" grille={grille([ligne(1048, "Alice"), ligne(1052, "Bob")])} />);
     for (const t of ["Saisie du potentiel en lot", "Coche des personnes", "50 au plus", "Ajouter Alice Durand au lot", "Lot"]) expect(h).toContain(t);
     expect(h.match(/type="checkbox"/g)).toHaveLength(2);
   });
@@ -124,7 +130,7 @@ describe("RG-ENT-25 : tableau des non positionnés (écran)", () => {
   const personne = (id: number, prenom: string, o: Record<string, unknown> = {}) => ({ id, prenom, nom: "Durand", initiales: "XD", service: "VENTES", manque: "entretien manquant", evaluateur: "Marc M", contrat: "CDI", dernierSigne: null, evaluation: null, ...o });
   const g = (o: Partial<Grille>): Grille => ({ cases: [0, 1, 2].map(() => [0, 1, 2].map(() => [])), nonPositionnes: [], services: ["VENTES"], filtre: null, talents: [], saisie: null, peutSaisir: false, ...o });
   it("RH : colonnes Lot, Nom, Donnée manquante, Service, Évaluateur ; le choix des colonnes propose Potentiel, Type de contrat et la date du dernier entretien signé", () => {
-    const h = renderToString(<TalentsClient panneauInitial="colonnes" grille={g({ saisie: [], peutSaisir: true, nonPositionnes: [personne(1047, "Pierre", { potentiel: 2 })] })} />);
+    const h = renderToString(<TalentsClient sous="potentiel" panneauInitial="colonnes" grille={g({ saisie: [], peutSaisir: true, nonPositionnes: [personne(1047, "Pierre", { potentiel: 2 })] })} />);
     for (const t of ["Lot", "Nom", "Donnée manquante", "Service", "Évaluateur", "Évaluation globale", "Potentiel", "Type de contrat", "Dernier entretien annuel signé", "Ajouter Pierre Durand au lot"]) expect(h).toContain(t);
   });
   it("manager : jamais de colonne Potentiel ni de case de lot ; le choix des colonnes ne propose pas le potentiel", () => {
@@ -136,7 +142,7 @@ describe("RG-ENT-25 : tableau des non positionnés (écran)", () => {
     expect(h).not.toContain("Lot<");
   });
   it("RH : sa propre ligne indique « Non communiqué » et sa case est désactivée", () => {
-    const h = renderToString(<TalentsClient grille={g({ saisie: [], peutSaisir: true, maLigne: personne(1095, "Anne", { manque: "non communiqué", propreLigne: true }) })} />);
+    const h = renderToString(<TalentsClient sous="potentiel" grille={g({ saisie: [], peutSaisir: true, maLigne: personne(1095, "Anne", { manque: "non communiqué", propreLigne: true }) })} />);
     expect(h).toContain("Non communiqué");
     expect(h).toContain("Ta propre ligne ne peut pas être ajoutée à un lot");
     expect(h).toMatch(/<input[^>]*disabled[^>]*>/);
@@ -147,10 +153,11 @@ describe("RG-ENT-25 : tableau des non positionnés (écran)", () => {
 });
 
 describe("Suivi de campagne simplifié (retour d'Elsa, D-099)", () => {
-  it("un bloc de synthèse avec l'avancement, des groupes repliés avec compteur (aucun « open »), tableau, aucune grosse tuile", () => {
+  it("RG-ENT-29 : un bloc de synthèse avec l'avancement, des cartes de compteurs cliquables (filtres), tableau, aucun « open »", () => {
     const h = renderToString(<SuiviCampagne suivi={suivi()} />);
     expect(h).toContain("Synthèse de la campagne");
-    expect(h).toMatch(/<details[^>]*>(?:(?!<\/details>).)*À faire/s);
+    for (const t of ["Filtrer par statut", "Brouillon", "En cours", "Soumis", "Signé", "En retard"]) expect(h).toContain(t);
+    expect(h.match(/aria-pressed="false"/g)).toHaveLength(5);
     expect(h).not.toMatch(/<details[^>]*\bopen/);
     expect(h).not.toContain("blocChiffre");
   });

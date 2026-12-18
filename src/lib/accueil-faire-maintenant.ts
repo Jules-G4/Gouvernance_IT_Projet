@@ -99,7 +99,7 @@ const ongletEntretiens = (onglet: "mes" | "a_realiser") => `${ENTRETIENS}?onglet
 export function lignesEntretiensCollaborateur(e: ChiffresEntretiens): LigneFaire[] {
   return [
     e.aLire > 0 ? { id: "entretien-a-lire", ordre: 1, texte: FAIRE.lireEntretien, lien: { href: ENTRETIENS, libelle: FAIRE.lienLireEntretien } } : null,
-    e.objectifsEnRetard > 0 ? { id: "objectifs-en-retard", ordre: 3, attention: true, texte: FAIRE.objectifsEnRetard(e.objectifsEnRetard), lien: { href: ENTRETIENS, libelle: FAIRE.lienObjectifs } } : null,
+    e.objectifsEnRetard > 0 ? { id: "objectifs-en-retard", ordre: 3, attention: true, texte: FAIRE.objectifsEnRetard(e.objectifsEnRetard), lien: { href: `${ongletEntretiens("mes")}#titre-objectifs`, libelle: FAIRE.lienObjectifs } } : null,
   ].filter((l): l is LigneFaire => l !== null);
 }
 
@@ -195,8 +195,9 @@ export function lignesArrivees(a: { offreId: string; texte: string }[], ordre: n
 }
 
 /** D-141 : l'ancienne ligne « Où tu en es » du collaborateur (étape de son entretien) passe dans « En cours ». */
-export function ligneEtapeEntretien(texte: string | null): LigneFaire | null {
-  return texte ? { id: "etape-entretien", ordre: 6, information: true, texte, lien: { href: ENTRETIENS, libelle: FAIRE.lienEntretiens } } : null;
+export function ligneEtapeEntretien(texte: string | null, entretienId?: string): LigneFaire | null {
+  // La notification ramène à l'entretien lui-même (panneau ouvert) ; le droit est relu côté serveur à l'ouverture.
+  return texte ? { id: "etape-entretien", ordre: 6, information: true, texte, lien: { href: entretienId ? `${ongletEntretiens("mes")}&ouvrir=${encodeURIComponent(entretienId)}` : ongletEntretiens("mes"), libelle: FAIRE.lienEntretiens } } : null;
 }
 
 // ---------------------------------------------------------------------------

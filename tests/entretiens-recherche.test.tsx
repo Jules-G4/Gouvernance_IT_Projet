@@ -11,7 +11,7 @@ vi.mock("@/app/(app)/entretiens/actions", () => Object.fromEntries("actionEntret
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/entretiens" }));
 import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
 
-const ligne = (id: string, evalue: string, service: string): LigneListe => ({ id, evalue, evalueId: 1, service, evaluateur: "Olivier BERTRAND", campagne: "Annuel 2027", type: "Annuel d'évaluation", statut: "brouillon", statutLibelle: "Brouillon", enRetard: false, notification: null });
+const ligne = (id: string, evalue: string, service: string): LigneListe => ({ id, evalue, evalueId: 1, service, evaluateur: "Olivier BERTRAND", campagne: "Annuel 2027", type: "Annuel d'évaluation", statut: "brouillon", statutLibelle: "Brouillon", enRetard: false, notification: null, prochaineEtape: null, joursSansAction: null });
 const L = [ligne("a", "Julie MORIN", "VENTES"), ligne("b", "Éléonore DUPONT", "RH"), ligne("c", "Marc Antoine MONDUPUIS", "VENTES")];
 
 describe("Filtre des listes d'entretiens", () => {
@@ -26,10 +26,14 @@ describe("Filtre des listes d'entretiens", () => {
     expect(filtrerEntretiens(L, "  ")).toHaveLength(3);
     expect(filtrerEntretiens(L, "zzz")).toEqual([]);
   });
-  it("ne cherche ni dans la campagne, ni dans le statut, ni dans l'évaluateur", () => {
+  it("ne cherche ni dans la campagne, ni dans le statut (RG-ENT-30)", () => {
     expect(filtrerEntretiens(L, "annuel")).toEqual([]);
     expect(filtrerEntretiens(L, "brouillon")).toEqual([]);
-    expect(filtrerEntretiens(L, "bertrand")).toEqual([]);
+  });
+  it("RG-ENT-30 : cherche aussi le début du nom de l'évaluateur et le matricule", () => {
+    expect(filtrerEntretiens(L, "bertrand").length).toBeGreaterThan(0);
+    expect(filtrerEntretiens(L, "bertrand").every((l) => l.evaluateur.toLowerCase().includes("bertrand"))).toBe(true);
+    expect(filtrerEntretiens(L, "1").map((l) => l.evalueId)).toEqual(L.filter((l) => String(l.evalueId).startsWith("1")).map((l) => l.evalueId));
   });
   it("ne retourne jamais une ligne qui n'a pas été fournie (aucun élargissement de périmètre)", () => {
     expect(filtrerEntretiens(L.slice(0, 1), "dupont")).toEqual([]);

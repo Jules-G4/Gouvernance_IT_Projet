@@ -2,10 +2,12 @@
  * Campagnes (RG-ENT-01 à 04, 12) : RH_ADMIN en vue RH SEULEMENT, contrôlé avant toute lecture ou écriture.
  * Les évaluateurs sont calculés ici (règle du valideur d'absence, freelance remplacé) puis re-contrôlés par la base.
  */
+import { modelesAttribues, resumeAttribution } from "./formulaires";
 import { estDateIso } from "@/lib/absences/calendrier";
+import { estActifLe } from "@/lib/absences/valideur";
 import { admin, echec, limiter, nomDe, organisation, refuse, rpc, synchroniser, tracerRefus, idOpaque, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
-  calculerEvaluateurs, COMPLEMENT_MAX, estRetardataire, etatCampagne, LIBELLE_ETAT_CAMPAGNE, LIBELLE_MOTIF, LIBELLE_STATUT, LIBELLE_TYPE, MOTIFS_ANNULATION, pourcentComplete, TYPES_CAMPAGNE,
+  calculerEvaluateurs, COMPLEMENT_MAX, estRetardataire, etatCampagne, frise, joursSansAction, prochaineEtape, type PassageEtape, LIBELLE_ETAT_CAMPAGNE, LIBELLE_MOTIF, LIBELLE_STATUT, LIBELLE_TYPE, MOTIFS_ANNULATION, pourcentComplete, TYPES_CAMPAGNE,
   type EtatCampagne, type MotifAnnulation, type StatutEntretien, type TypeCampagne,
 } from "./regles";
 
@@ -19,9 +21,19 @@ export interface CampagneVue {
   etat: EtatCampagne; etatLibelle: string;
   /** Valeurs d'origine du formulaire de modification (RG-ENT-21). */
   populationType: "tous" | "service" | "contrat"; populationValeur: string | null;
+  /** E-01a (RG-ENT-35) : phrase de résumé « N entretiens : N avec le modèle X », seulement pour une campagne annuelle pas encore lancée. */
+  attribution?: string;
   total: number; signes: number; annules: number; pourcent: number; retardataires: number; repartition: Record<string, number>;
 }
-export interface LigneSuivi { id: string; evalue: string; evaluateur: string; evaluateurId: number; statut: StatutEntretien; statutLibelle: string; enRetard: boolean }
+/**
+ * Ligne du suivi (RG-ENT-28 à 30) : jamais de contenu d'entretien. `estMoi` : la ligne de la personne connectée reste affichée, sans lien (RG-ENT-28).
+ * `prochaineEtape`, `joursSansAction` et `frise` : calculés par le serveur (RG-ENT-29).
+ */
+export interface LigneSuivi {
+  id: string; evalue: string; evalueId: number; service: string; inactif: boolean; estMoi: boolean; evaluateur: string; evaluateurId: number;
+  statut: StatutEntretien; statutLibelle: string; enRetard: boolean; prochaineEtape: string | null; joursSansAction: number | null;
+  derniereAction: string | null; frise: PassageEtape[];
+}
 export interface ManagerIncomplet { id: number; nom: string; restants: number; total: number }
 /** Nombres rappelés par la confirmation (RG-ENT-22) : calculés par la base, jamais crus sur la requête. */
 export interface Comptage { total: number; commences: number; signes: number }
@@ -68,7 +80,17 @@ export async function listeCampagnes(ctx: CtxRec): Promise<{ statut: "ok"; campa
   if (e.error) throw new Error("entretiens");
   const parCampagne = new Map<string, { statut: StatutEntretien }[]>();
   for (const x of e.data ?? []) parCampagne.set(x.campagne_id, [...(parCampagne.get(x.campagne_id) ?? []), { statut: x.statut }]);
-  return { statut: "ok", campagnes: (c.data ?? []).map((x) => resume(x as LigneCampagne, parCampagne.get(x.id) ?? [], ctx.dateRef)) };
+  const campagnes = (c.data ?? []).map((x) => resume(x as LigneCampagne, parCampagne.get(x.id) ?? [], ctx.dateRef));
+  for (const k of campagnes) {
+    if (k.type !== "annuel" || k.lancee) continue;
+    try {
+      const r = await resumeAttribution(ctx, { type: k.populationType, valeur: k.populationValeur }, ctx.dateRef);
+      k.attribution = r.manquantes.length
+        ? `Aucun modèle actif pour : ${r.manquantes.join(", ")}. Active un modèle dans « Formulaires » avant de lancer.`
+        : `${r.total} entretien${r.total > 1 ? "s" : ""} : ${r.parModele.map((m) => `${m.nombre} avec le modèle « ${m.modele} »`).join(", ")}.`;
+    } catch { /* migration des modèles pas encore appliquée : pas de résumé */ }
+  }
+  return { statut: "ok", campagnes };
 }
 
 export type SaisieCampagne = { nom?: unknown; type?: unknown; debut?: unknown; cloture?: unknown; population?: unknown; valeur?: unknown };
@@ -129,12 +151,22 @@ export async function modifierCampagne(ctx: CtxRec, id: unknown, brut: SaisieCam
   return { statut: "ok", modifications: Number(r.modifications), rouverte: r.rouverte === true };
 }
 
+async function modelesAttribuesOuVide(): Promise<Record<string, string>> {
+  try { return await modelesAttribues(); } catch { return {}; }
+}
+
 export async function lancerCampagne(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; entretiens: number } | Refus | Echec> {
   if (!(await autoriseRh(ctx, "campagne_lancer"))) return refuse;
   if (!idOpaque(id)) { await tracerRefus(ctx, "campagne_lancer", null); return refuse; }
   const o = await organisation();
-  const r = await rpc("ent_lancer_campagne", { p_id: id, p_evaluateurs: calculerEvaluateurs(o.personnes, ctx.dateRef), p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
-  if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_lancer", null), refuse) : echec(r.code);
+  const evaluateurs = calculerEvaluateurs(o.personnes, ctx.dateRef);
+  // E-01a (RG-ENT-35) : attribution des modèles de formulaire. Si la migration des modèles n'est pas encore appliquée, on lance comme avant.
+  const avecModeles = await admin().rpc("ent_lancer_avec_modeles", { p_id: id, p_evaluateurs: evaluateurs, p_modeles: await modelesAttribuesOuVide(), p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  const absente = !!avecModeles.error && ["PGRST202", "42883", "PGRST205", "42P01"].includes(avecModeles.error.code ?? "");
+  if (avecModeles.error && !absente) throw new Error("rpc ent_lancer_avec_modeles");
+  const r = absente ? await rpc("ent_lancer_campagne", { p_id: id, p_evaluateurs: evaluateurs, p_auteur: ctx.moi.id, p_libelle: ctx.libelle })
+    : (avecModeles.data as { ok: true; entretiens?: unknown } | { ok: false; code: string; valeur?: unknown });
+  if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_lancer", null), refuse) : echec(r.code, { valeur: "valeur" in r ? r.valeur : undefined });
   return { statut: "ok", entretiens: Number(r.entretiens) };
 }
 
@@ -151,12 +183,25 @@ export async function suiviCampagne(ctx: CtxRec, id: unknown): Promise<{ statut:
   if (c.error) throw new Error("campagne");
   const camp = c.data as LigneCampagne | null;
   if (!camp) { await tracerRefus(ctx, "campagne_suivi", null); return refuse; }
-  const e = await a.from("entretiens").select("id, id_evalue, id_evaluateur, statut").eq("campagne_id", id).limit(5000);
+  const e = await a.from("entretiens").select("id, id_evalue, id_evaluateur, statut, cree_le, modifie_le, soumis_le, vu_le, finalise_le").eq("campagne_id", id).limit(5000);
   if (e.error) throw new Error("entretiens");
-  const lignes: LigneSuivi[] = (e.data ?? []).map((x) => ({
-    id: x.id, evalue: nomDe(o, x.id_evalue), evaluateur: nomDe(o, x.id_evaluateur), evaluateurId: x.id_evaluateur, statut: x.statut,
-    statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, camp.date_cloture, ctx.dateRef),
-  })).sort((p, q) => p.evalue.localeCompare(q.evalue, "fr"));
+  // Passage « En cours » : premier enregistrement du journal (aucune migration)
+  const jn = await a.from("journal_entretiens").select("entretien_id, cree_le").eq("campagne_id", id).eq("evenement", "entretien_enregistre").order("cree_le", { ascending: true }).limit(20000);
+  const premier = new Map<string, string>();
+  for (const x of jn.data ?? []) if (x.entretien_id && !premier.has(x.entretien_id)) premier.set(x.entretien_id, x.cree_le);
+  const lignes: LigneSuivi[] = (e.data ?? []).map((x): LigneSuivi => {
+    const p = o.personnes.get(x.id_evalue);
+    return {
+      id: x.id, evalue: nomDe(o, x.id_evalue), evalueId: x.id_evalue, service: o.identites.get(x.id_evalue)?.service ?? "",
+      inactif: p ? !estActifLe(p, ctx.dateRef) : false, estMoi: x.id_evalue === ctx.moi.id,
+      evaluateur: nomDe(o, x.id_evaluateur), evaluateurId: x.id_evaluateur, statut: x.statut,
+      statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, camp.date_cloture, ctx.dateRef),
+      prochaineEtape: camp.statut === "annulee" ? null : prochaineEtape(x.statut, !!x.vu_le, o.personnes.get(x.id_evaluateur)?.profil === "MANAGER"),
+      joursSansAction: camp.statut === "annulee" ? null : joursSansAction(x.statut, x.modifie_le, ctx.dateRef),
+      derniereAction: x.modifie_le ? String(x.modifie_le).slice(0, 10) : null,
+      frise: frise({ creeLe: x.cree_le, premierEnregistrement: premier.get(x.id) ?? null, soumisLe: x.soumis_le, vuLe: x.vu_le, finaliseLe: x.finalise_le }),
+    };
+  }).sort((p, q) => p.evalue.localeCompare(q.evalue, "fr"));
   const parManager = new Map<number, { restants: number; total: number }>();
   for (const l of lignes) {
     if (l.statut === "non_realise_depart" || l.statut === "annule") continue;
@@ -225,11 +270,40 @@ export async function annulerCampagne(
  * RG-ENT-24 : relancer les évaluateurs en retard (RH_ADMIN, vue RH). Une relance par évaluateur (pas par entretien), avec le nombre d'entretiens
  * non signés ; au plus une par évaluateur, par campagne et par jour. Aucun courriel. Les évaluateurs et les nombres sont calculés par la base.
  */
-export async function relancerEvaluateurs(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; envoyees: number; deja: number } | Refus | Echec> {
+export async function relancerEvaluateurs(ctx: CtxRec, id: unknown, evaluateurs?: unknown): Promise<{ statut: "ok"; envoyees: number; deja: number } | Refus | Echec> {
   if (!(await autoriseRh(ctx, "campagne_relancer"))) return refuse;
   if (!idOpaque(id)) { await tracerRefus(ctx, "campagne_relancer", null); return refuse; }
   if (!(await limiter(ctx, "campagne_relancer", 10))) return echec("ENT_TROP_DE_DEMANDES");
-  const r = await rpc("ent_relancer_evaluateurs", { p_campagne: id, p_jour: ctx.dateRef, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  // C-04 (RG-ENT-60) : sélection facultative ; le serveur ne relance que des évaluateurs de CETTE campagne, en retard
+  const choix = Array.isArray(evaluateurs) && evaluateurs.every((x) => Number.isInteger(x)) ? (evaluateurs as number[]) : null;
+  if (evaluateurs !== undefined && (choix === null || choix.length === 0)) { await tracerRefus(ctx, "campagne_relancer", null); return refuse; }
+  const r = choix
+    ? await rpc("ent_relancer_evaluateurs_selection", { p_campagne: id, p_jour: ctx.dateRef, p_evaluateurs: choix, p_auteur: ctx.moi.id, p_libelle: ctx.libelle })
+    : await rpc("ent_relancer_evaluateurs", { p_campagne: id, p_jour: ctx.dateRef, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   if (!r.ok) return r.code === "ENT_INTROUVABLE" || r.code === "ENT_RESERVE_RH" ? (await tracerRefus(ctx, "campagne_relancer", null), refuse) : echec(r.code);
   return { statut: "ok", envoyees: Number(r.envoyees), deja: Number(r.deja) };
+}
+
+/**
+ * D-496, RG-ENT-24 (précision, Pilotage des entretiens) : relancer UN évaluateur depuis « À relancer en premier ». Le serveur retrouve lui-même les campagnes lancées dont la clôture
+ * est dépassée et où cet évaluateur a des entretiens non signés (le navigateur n'envoie que son identifiant), puis réutilise la relance par évaluateur : une par campagne et par jour.
+ */
+export async function relancerUnEvaluateur(ctx: CtxRec, evaluateur: unknown): Promise<{ statut: "ok"; envoyees: number; deja: number } | { statut: "aucune" } | Refus | Echec> {
+  if (!(await autoriseRh(ctx, "campagne_relancer"))) return refuse;
+  if (typeof evaluateur !== "number" || !Number.isInteger(evaluateur) || evaluateur <= 0) { await tracerRefus(ctx, "campagne_relancer", null); return refuse; }
+  if (!(await limiter(ctx, "campagne_relancer", 10))) return echec("ENT_TROP_DE_DEMANDES");
+  const a = admin();
+  const e = await a.from("entretiens").select("campagne_id").eq("id_evaluateur", evaluateur).in("statut", ["brouillon", "en_cours", "soumis"]).limit(5000);
+  if (e.error) return echec("ENT_ERREUR");
+  const ids = [...new Set((e.data ?? []).map((x) => x.campagne_id as string))];
+  if (ids.length === 0) return { statut: "aucune" };
+  const c = await a.from("campagnes_entretien").select("id, statut, date_cloture").in("id", ids).limit(200);
+  if (c.error) return echec("ENT_ERREUR");
+  let envoyees = 0, deja = 0, tentees = 0;
+  for (const k of (c.data ?? []).filter((x) => x.statut === "lancee" && String(x.date_cloture).slice(0, 10) < ctx.dateRef)) {
+    const r = await rpc("ent_relancer_evaluateurs_selection", { p_campagne: k.id, p_jour: ctx.dateRef, p_evaluateurs: [evaluateur], p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+    if (!r.ok) { if (r.code === "ENT_RESERVE_RH") { await tracerRefus(ctx, "campagne_relancer", null); return refuse; } continue; }
+    tentees++; envoyees += Number(r.envoyees); deja += Number(r.deja);
+  }
+  return tentees === 0 ? { statut: "aucune" } : { statut: "ok", envoyees, deja };
 }
