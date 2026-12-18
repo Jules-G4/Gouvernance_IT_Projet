@@ -1,6 +1,7 @@
 # Inspirations : process de performance d'un grand groupe (lecture du 18/12/2026)
 
 > **Source** : 5 documents internes de l'entreprise d'Éloïse SCHMIT (fiches pratiques EPDP, acheminement de formulaire, guide de l'application RH, support managers). **Rien n'est recopié** : une des fiches porte la mention « restreint ». Ce fichier ne garde que des **idées génériques reformulées**, sans nom de société, de logiciel, de personne ni de capture. Les documents d'origine ne doivent **pas** être ajoutés au dépôt (CLAUDE.md §11.5). **Le CDC prime** : chaque idée est classée « déjà là », « compatible avec le CDC » ou « hors CDC / à écarter ».
+> **Usage voulu par Éloïse SCHMIT (18/12/2026)** : ces documents servent à voir comment un SIRH est composé physiquement (rangement, visuel, mise en place) ; en cas de doute sur la disposition d'un écran, on s'en inspire, mais **notre visuel et notre organisation priment**. Les idées du §2 sont une **liste d'options à faire dans tous les cas**, après le cœur du module C.
 > Statut : **idées à trier par l'équipe**, aucune n'est une règle. Réponses provisoires d'Éloïse du 18/12/2026 : « à peu près tout A » sur Q-ENT-18b à 26 (à confirmer après tri).
 
 ## 1. Déjà présent dans notre module C (confirmé par leur process)
