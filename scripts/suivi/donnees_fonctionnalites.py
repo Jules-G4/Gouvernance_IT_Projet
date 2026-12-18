@@ -39,7 +39,7 @@ F["GTA"] = [
 ]
 
 F["Recrutement"] = [
-("Numéro automatique des offres (OFF-AAAA-NNNN) et des candidatures (CAN-AAAA-NNNN), recherche par numéro", "En cours", "P1", "RH, Manager", "D-640", "Migration 20261218000066 à appliquer avant la release ; recherche Jules par numéro (autre thread)"),
+("Numéro automatique des offres (OFF-AAAA-NNNN) et des candidatures (CAN-AAAA-NNNN), recherche par numéro", "En cours", "P1", "RH, Manager", "D-645", "Migration 20261218000066 à appliquer avant la release ; recherche Jules par numéro (autre thread)"),
 ("Offres : création, statuts, publication, clôture, manager rattaché", "En prod", "-", "RH, Manager", "RG-REC-01 à 08", ""),
 ("Demandes de recrutement (onglet tableau + bouton « Faire une demande »)", "En cours", "P1", "Manager, RH", "D-244, D-429", "Bug signalé par Elsa 15/12 (détail d'une demande, bouton « Faire une demande ») : correctif en PR 458 (D-472, numéro pris)"),
 ("Demande liée à une personne recrutée : statut « Fermée » ou « Réalisée »", "En cours", "P1", "RH, Manager", "Demande Elsa 15/12", "PR 458 (statut Réalisée, D-472) à vérifier contre la demande ; statut à poser automatiquement au passage en « Intégré » (RG-REC-28)"),

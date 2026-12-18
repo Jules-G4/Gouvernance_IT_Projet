@@ -82,7 +82,7 @@ async function envoyerInterne(ctx: CtxRec, d: { carteId: string; offreId: string
   // D-321 : lien de suivi signé ajouté à la fin du message (si le site a son secret)
   const lien = lienSuivi(d.carteId);
   const corpsLien = lien ? `${corps}\n\nPour suivre l'avancement de votre candidature : ${lien}` : corps;
-  // D-640 : numéro de la candidature rappelé en pied de mail (sans donnée personnelle), à citer dans tout échange
+  // D-645 : numéro de la candidature rappelé en pied de mail (sans donnée personnelle), à citer dans tout échange
   const numeroCand = (c.data as { numero?: string | null }).numero;
   const corpsFinal = numeroCand ? `${corpsLien}\n\nRéférence de votre candidature : ${numeroCand}` : corpsLien;
   const mode = modeEnvoi();

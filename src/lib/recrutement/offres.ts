@@ -17,7 +17,7 @@ export interface PersonneChoix { id: number; nom: string; prenom: string; servic
 /** Offre telle qu'envoyée au navigateur (liste blanche, RG-REC-07). Les champs « RH » ne sont jamais renseignés pour les autres rôles. */
 export interface OffreVue {
   id: string;
-  /** D-640 : numéro lisible OFF-AAAA-NNNN (généré par la base). */ numero?: string | null;
+  /** D-645 : numéro lisible OFF-AAAA-NNNN (généré par la base). */ numero?: string | null;
   intitule: string;
   codeService: string | null;
   typeContrat: string | null;

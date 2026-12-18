@@ -29,7 +29,7 @@ const dateHeure = (date: string, heure: string, plusMinutes = 0) => {
   return `${d.getUTCFullYear()}${z(d.getUTCMonth() + 1)}${z(d.getUTCDate())}T${z(d.getUTCHours())}${z(d.getUTCMinutes())}00`;
 };
 
-export interface InvitationEntretien { id: string; debut: string; dureeMinutes: number; type: string; poste: string; lienVisio: string | null; /** D-630 : adresse de l'entretien en présentiel. */ lieu?: string | null; /** D-640 : numéro de la candidature (CAN-…), repris dans la description. */ reference?: string | null }
+export interface InvitationEntretien { id: string; debut: string; dureeMinutes: number; type: string; poste: string; lienVisio: string | null; /** D-630 : adresse de l'entretien en présentiel. */ lieu?: string | null; /** D-645 : numéro de la candidature (CAN-…), repris dans la description. */ reference?: string | null }
 
 /** RG-REC-126 : fichier .ics d'un seul entretien, pour le candidat (titre = poste, lieu = lien de visio s'il y en a un). */
 export function icsInvitation(e: InvitationEntretien, horodatage: string): string {

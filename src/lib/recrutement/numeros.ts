@@ -1,5 +1,5 @@
 /**
- * D-640 : numéros lisibles des offres (OFF-AAAA-NNNN) et des candidatures (CAN-AAAA-NNNN). Fonctions PURES.
+ * D-645 : numéros lisibles des offres (OFF-AAAA-NNNN) et des candidatures (CAN-AAAA-NNNN). Fonctions PURES.
  * Le numéro est généré et rendu immuable par la base (migration 66) ; ici : lecture d'une saisie, reconnaissance dans un texte, recherche.
  * Le numéro ne contient aucune donnée personnelle (RGPD) : il peut figurer dans les listes, mails, exports et fichiers .ics.
  */

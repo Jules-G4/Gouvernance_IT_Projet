@@ -105,3 +105,20 @@ export const JULES_RECAP = {
   ligne: (n: number, libelle: string) => `${n} fois : « ${libelle} ».`,
   note: "Comptes anonymes : un sujet n'apparaît qu'à partir de 5 questions. Jules ne garde ni le texte tapé ni le nom des personnes.",
 } as const;
+
+/** D-640 : création d'offre, panneau « Remplis les champs » (remplace le guide champ par champ). */
+export const JULES_AIDE_OFFRE = {
+  accueil: "Remplis les champs. Tu as une question sur un des champs ?",
+  choisir: "Choisis un champ :",
+  saisie: "Ou écris ta question",
+  exemple: "Ex. : que mettre dans la fourchette de salaire ?",
+  demander: "Demander",
+  introuvable: "Je n'ai pas trouvé de champ qui correspond. Choisis-en un dans la liste ci-dessus.",
+  idees: "Idées",
+  facultatif: "Facultatif",
+  autre: "Une autre question",
+  suivant: "Page 1 remplie. Passe à la page 2 : clique sur « Suivant ».",
+  publier: "Publie ton offre !",
+  question: "J'ai une question",
+  fermer: "Fermer",
+} as const;

@@ -39,3 +39,13 @@
 .guideCorps ul { padding-left: var(--jules-esp-4); }
 .guideEtape { font-size: var(--jules-t-sm); font-weight: 700; color: var(--jules-action-fonce); }
 .guideActions { display: flex; gap: var(--jules-esp-2); justify-content: flex-end; }
+
+/* D-640 : panneau « Remplis les champs » (création d'offre). Les choix sont de vrais boutons (même style que « Quitter »). */
+.choix { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.saisieLigne { display: flex; gap: var(--jules-esp-2); align-items: center; flex-wrap: wrap; }
+.saisie {
+  flex: 1 1 200px; min-width: 0; min-height: var(--jules-cible-tactile); padding: 0 var(--jules-esp-3); background: var(--jules-blanc);
+  border: 1px solid var(--jules-bordure); border-radius: var(--jules-radius-champ); color: var(--jules-brun); font: inherit;
+}
+.saisie:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.fort { font-weight: 700; }

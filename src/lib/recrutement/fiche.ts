@@ -30,7 +30,7 @@ export interface EntretienVue {
   lienVisio: string | null;
 }
 export interface FicheVue {
-  id: string; /** D-640 : CAN-AAAA-NNNN */ numero?: string | null; nom: string; prenom: string; email: string; telephone: string | null; source: string; dateCandidature: string; competences: string[];
+  id: string; /** D-645 : CAN-AAAA-NNNN */ numero?: string | null; nom: string; prenom: string; email: string; telephone: string | null; source: string; dateCandidature: string; competences: string[];
   colonne: Colonne; lectureSeule: boolean;
   /** D-554 : prénom et nom du RH connecté, qui signe les mails au candidat (relu côté serveur). */ signataire?: string;
   cv: { type: "pdf" | "lien"; nom: string | null; lien: string | null } | null;

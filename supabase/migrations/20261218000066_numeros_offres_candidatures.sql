@@ -1,4 +1,4 @@
--- D-640 : numéro lisible et immuable des offres (OFF-AAAA-NNNN) et des candidatures (CAN-AAAA-NNNN).
+-- D-645 : numéro lisible et immuable des offres (OFF-AAAA-NNNN) et des candidatures (CAN-AAAA-NNNN).
 -- Migration ADDITIVE et idempotente : aucune donnée supprimée. Le numéro est généré par la base (compteur par type et par année,
 -- incrément atomique donc sûr en concurrence), rétro-rempli dans l'ordre de création, unique et non modifiable.
 -- Le numéro ne contient aucune donnée personnelle.

@@ -1,11 +1,11 @@
 /**
- * D-640 : numéros OFF-AAAA-NNNN / CAN-AAAA-NNNN — lecture, reconnaissance, recherche avec ou sans préfixe, zones de recherche des candidatures.
+ * D-645 : numéros OFF-AAAA-NNNN / CAN-AAAA-NNNN — lecture, reconnaissance, recherche avec ou sans préfixe, zones de recherche des candidatures.
  */
 import { describe, expect, it } from "vitest";
 import { lireNumero, numeroCorrespond, numerosDuTexte, ressembleANumero } from "@/lib/recrutement/numeros";
 import { correspond, lireMots, zonesCandidature } from "@/lib/recrutement/mots";
 
-describe("numéros (D-640)", () => {
+describe("numéros (D-645)", () => {
   it("lit un numéro complet sans tenir compte de la casse", () => {
     expect(lireNumero("où en est can-2026-0044 ?")).toEqual({ type: "CAN", numero: "CAN-2026-0044" });
     expect(lireNumero("OFF-2026-00012")).toEqual({ type: "OFF", numero: "OFF-2026-00012" });

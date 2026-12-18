@@ -106,7 +106,7 @@ async function candidaturesDe(ids: string[]): Promise<LigneBrute[]> {
 // Vue « toutes les candidatures » (RG-FIL-08)
 // ---------------------------------------------------------------------------
 export interface LigneCandidature {
-  id: string; /** D-640 : CAN-AAAA-NNNN */ numero?: string | null; nom: string; prenom: string; offreId: string; offre: string; etape: Colonne; dateCandidature: string; source: string;
+  id: string; /** D-645 : CAN-AAAA-NNNN */ numero?: string | null; nom: string; prenom: string; offreId: string; offre: string; etape: Colonne; dateCandidature: string; source: string;
   /** Vrai si l'offre est Publiée : la fiche garde ses contrôles habituels (RG-REC-02). */
   ouverte: boolean;
 }
