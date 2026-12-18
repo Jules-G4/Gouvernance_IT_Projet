@@ -39,7 +39,7 @@ export default function FiltresOffres({ etat, onChange, menus, compte, cleDefaut
   return (
     <form className={`${st.barreFiltres} ${r.barreFiltresOffres}`} ref={zone} aria-label="Filtres des offres" onSubmit={(e) => e.preventDefault()}>
       <div className={`${f.champBarre} ${r.rechercheOffres}`}>
-        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Offre, manager ou RH" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
+        <Champ id={`${idBase}-recherche`} type="search" inputMode="search" libelle="Rechercher une offre" libelleMasque placeholder="Offre, n° (OFF-…), manager ou RH" value={etat.recherche} maxLength={60} autoComplete="off" spellCheck={false}
           onChange={(e) => onChange({ ...etat, recherche: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
       </div>
       <button type="button" className={st.boutonMenu} data-actif={pastilles.length ? "oui" : undefined} ref={declencheur} aria-expanded={deplie} aria-controls={deplie ? `${idBase}-criteres` : undefined} onClick={() => { setDeplie(!deplie); setOuvert(null); }}>

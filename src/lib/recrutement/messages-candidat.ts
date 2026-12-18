@@ -46,7 +46,7 @@ async function envoyerInterne(ctx: CtxRec, d: { carteId: string; offreId: string
   }
   const a = admin();
   const [c, o, e] = await Promise.all([
-    a.from("candidatures").select("prenom, nom, email, colonne, offre_delai_reponse").eq("id", d.carteId).single(),
+    a.from("candidatures").select("numero, prenom, nom, email, colonne, offre_delai_reponse").eq("id", d.carteId).single(),
     a.from("offres_emploi").select("intitule, type_contrat").eq("id", d.offreId).single(),
     a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, statut, lien_visio").eq("candidature_id", d.carteId).limit(100),
   ]);
@@ -71,7 +71,7 @@ async function envoyerInterne(ctx: CtxRec, d: { carteId: string; offreId: string
   const invitation = modele.id === "confirmation" && entretien !== null;
   const maintenant = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const pieceJointe = invitation && entretien
-    ? { nom: "entretien.ics", type: "text/calendar", contenu: icsInvitation({ ...entretien, lieu, poste: o.data.intitule }, maintenant) }
+    ? { nom: "entretien.ics", type: "text/calendar", contenu: icsInvitation({ ...entretien, lieu, poste: o.data.intitule, reference: (c.data as { numero?: string | null }).numero ?? null }, maintenant) }
     : undefined;
   // D-306 (lot B) : l'« Envoi de l'offre » joint l'offre de contrat PDF (RG-REC-119) quand elle est possible ; l'export reste tracé par donneesOffreContrat
   let pdf: PieceJointe | undefined;
@@ -81,7 +81,10 @@ async function envoyerInterne(ctx: CtxRec, d: { carteId: string; offreId: string
   }
   // D-321 : lien de suivi signé ajouté à la fin du message (si le site a son secret)
   const lien = lienSuivi(d.carteId);
-  const corpsFinal = lien ? `${corps}\n\nPour suivre l'avancement de votre candidature : ${lien}` : corps;
+  const corpsLien = lien ? `${corps}\n\nPour suivre l'avancement de votre candidature : ${lien}` : corps;
+  // D-640 : numéro de la candidature rappelé en pied de mail (sans donnée personnelle), à citer dans tout échange
+  const numeroCand = (c.data as { numero?: string | null }).numero;
+  const corpsFinal = numeroCand ? `${corpsLien}\n\nRéférence de votre candidature : ${numeroCand}` : corpsLien;
   const mode = modeEnvoi();
   // RG-REC-127 : verrou anti double envoi (la clé unique refuse la 2e insertion, même simultanée)
   const verrou = await inscrireMail(a, { candidature_id: d.carteId, modele_id: modele.id, etape: c.data.colonne, mode, envoye_par: ctx.moi.id }, modele.objet, corps);

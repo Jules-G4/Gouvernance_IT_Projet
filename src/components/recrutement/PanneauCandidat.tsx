@@ -104,7 +104,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
     <PanneauLateral
       titre={rectification && fiche ? titreRectification(fiche.prenom, fiche.nom) : fiche ? `${fiche.prenom} ${fiche.nom}` : `${carte.prenom} ${carte.nom}`}
       libelleFermer="Fermer" onFermer={onFermer} fermerSurVoile centre tresLarge={grille !== null && !rectification}
-      etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>; })() : undefined}
+      etiquette={fiche && !rectification ? (() => { const e = etiquetteCandidat(fiche.colonne, fiche.entretiens); return <><span className={s.etiquette} data-ton={e.ton}>{e.texte}</span>{fiche.numero && <span className={s.meta} title="Numéro de la candidature"> · N° {fiche.numero}</span>}</>; })() : undefined}
       actionsEntete={fiche && !rectification && !fiche.lectureSeule && ouverte ? (
         <>
           {boutonsNavigation}

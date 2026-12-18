@@ -52,7 +52,7 @@ export default function RechercheCandidatsBarre() {
       <label htmlFor={`${id}-champ`} className={s.rechercheLibelle}>Rechercher un candidat</label>
       <input
         id={`${id}-champ`} type="search" className={s.rechercheChamp} autoComplete="off" value={mots}
-        placeholder="Nom, prénom ou compétence, dans toutes les offres"
+        placeholder="Nom, compétence ou n° (CAN-…), dans toutes les offres"
         aria-expanded={panneau} aria-controls={`${id}-resultats`}
         onChange={(e) => { setMots(e.target.value); setOuvert(true); }} onFocus={() => setOuvert(true)}
       />
@@ -66,7 +66,7 @@ export default function RechercheCandidatsBarre() {
                 <li key={l.id} className={s.ligneProposition}>
                   <Link href={`/recrutement/offres/${l.offreId}`} onClick={() => setOuvert(false)} className={s.cellulePrincipale}>
                     <strong>{l.prenom} {l.nom}</strong>
-                    <span className={s.meta}>{l.offre} · candidature du {dateFr(l.dateCandidature)}</span>
+                    <span className={s.meta}>{l.numero ? `${l.numero} · ` : ""}{l.offre} · candidature du {dateFr(l.dateCandidature)}</span>
                   </Link>
                   <Badge statut="neutre" icone={null}>{l.etape}</Badge>
                 </li>
