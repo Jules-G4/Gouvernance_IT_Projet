@@ -326,3 +326,62 @@ D-270 (04/12) disait : « le RH en vue Manager reçoit la réponse du manager »
 - **Données sensibles** : le commentaire libre peut contenir de la santé ou de l'opinion : mention « n'écris rien sur ta santé, ta famille ou tes opinions » à côté du champ (comme RG-ENT-39).
 - **Kit de préparation** : lecture seule ; ne contient jamais potentiel, 9-box ni évaluation d'une autre personne ; le PDF est généré côté serveur avec les mêmes contrôles de périmètre.
 - **Contournements à tester** : évalué qui valide lui-même ; manager hors ligne qui lit un % ; collaborateur qui lit le repère de revue RH ; mise à jour après signature d'un nouvel annuel ; modification de la cible ou du mode après signature.
+
+## Audit du 18/12/2026 : lot Talents (D-670, RG-ENT-83 à 88) — Proposée
+
+**Portée** : sous-onglets « 9-box », « Potentiel » et « Départs et compétences critiques » dans la page Talents ; barre de filtres service / manager / campagne ou année ; correction motivée du potentiel (RG-ENT-83) ; départs critiques (RG-ENT-84) ; compétences critiques (RG-ENT-85) ; repère « Objectifs atteints » ; aide sur « Soumis » (RG-ENT-87) ; graphique de suivi de campagne dans le Pilotage (RG-ENT-88). **Rien n'est encore codé** : l'audit fixe les droits attendus avant la maquette et le code. Le détail par ligne est dans la matrice, sous-partie **11.13**.
+
+**Code relu en lecture seule** : `talents.ts` (`peutVoir` = RH ou vue manager de gestion ; refus tracé ; jamais soi-même ; clé `potentiel` absente pour le manager ; tri, filtre ou colonne visant le potentiel refusés côté manager), `lot-potentiel.ts`, `succession.ts` (calcul pur, aucune lecture), `pilotage-service.ts` (`ctx.estRh` obligatoire, aucun contenu d'entretien), `ent_saisir_potentiel` (fonction SQL réservée à la clé de service). **Constat : l'existant est conforme** ; les risques ci-dessous concernent ce qui va être **ajouté**.
+
+### Principes du lot
+1. **Le calcul du CDC §8.5 ne change pas** (performance = évaluation globale signée ; potentiel posé par la RH, 1 à 3). Les nouveautés sont des **présentations** et une **correction tracée du potentiel**.
+2. **La vue active décide** (RG-GTA-98) : seuls RH_ADMIN en vue RH et le manager en vue manager voient Talents. Collaborateur et RH en vue collaborateur : ni sous-onglet, ni données, ni appel direct.
+3. **Jamais sa propre case** (RG-ENT-26) : la personne connectée est exclue de tous les graphiques, listes et compteurs, y compris les départs et compétences critiques. Pour une compétence critique, elle ne compte pas dans les « porteurs » affichés à son propre sujet.
+4. **Les filtres sont des choix, pas des droits** : service, manager, campagne ou année sont relus et validés côté serveur (valeur inconnue = « Tous »). Le filtre « manager » **ne peut jamais élargir** le périmètre : l'intersection avec la ligne du manager connecté est recalculée côté serveur (un manager qui passe l'identifiant d'un autre manager obtient son propre périmètre ou un refus tracé, jamais la ligne de l'autre).
+5. **Seuil de petit effectif PT-07 (5)** : tout agrégat sur moins de 5 personnes affiche « effectif trop petit » ; le serveur n'envoie pas le nombre. Un filtre combiné (service × manager × année) qui fait tomber l'effectif sous 5 est masqué de la même façon, pour éviter de **déduire une personne par recoupement**.
+6. **Pas de prédiction ni de profilage** : « départ critique » est un **signal** tiré de données déjà collectées (fin de contrat, souhaits déclarés dans l'entretien), jamais une décision automatisée (art. 22 RGPD). Libellé permanent : « Signaux issus des entretiens et des contrats, pas une prédiction. » Aucune question « souhaitez-vous partir ? » n'est ajoutée aux formulaires.
+
+### Données sensibles et finalités
+| Donnée | Sensibilité | Qui lit | Protection |
+|---|---|---|---|
+| **Risque de départ** (souhait d'évolution + fin de contrat) | Élevée : peut nuire à la carrière si elle fuit | **RH_ADMIN (vue RH) nominatif** ; **manager : compteurs seulement**, masqués sous 5 | Nom jamais envoyé au manager (clé absente) ; jamais dans le PDF, l'historique, l'assistant, l'agenda ni les exports |
+| **Souhait « changer de métier / mobilité »** | Moyenne (opinion et projet personnel) | Évalué, évaluateur, RH (règle existante) | Inchangé ; le lot ne l'étend pas à l'équipe ni à un autre manager |
+| **Correction du potentiel** (valeur, motif, commentaire) | Élevée (évaluation) | RH_ADMIN seul | Jamais visible du collaborateur ni du manager ; **commentaire libre limité à 200 caractères** avec mise en garde « n'écris rien sur la santé, la famille ou les opinions » ; absent des PDF, exports et de Jules |
+| **Compétences critiques** (compétence, nombre de porteurs, nombre de postes) | Faible si agrégé ; **forte si un porteur est nommé** | RH : compteurs ; **liste nominative des porteurs : RH seulement** | Sous 5 porteurs agrégés **et** ≤ 2 porteurs : le nombre exact peut identifier la personne → **nom réservé à la RH**, le manager voit « 1 ou 2 personnes » sans nom (voir Q-RGPD-C-03) |
+| **Repère « Objectifs atteints »** | Moyenne | Mêmes droits que les objectifs (RG-ENT-15) | Lecture seule dans le détail d'une case de la **RH** ; **jamais** dans la grille, jamais pour le manager hors sa ligne ; **n'influence pas la case** |
+| **Suivi de campagne** (graphique) | Faible | RH (vue RH) | Nombres et pourcentages seulement ; service < 5 masqué (PIL-02) |
+
+### Journalisation
+- **Correction du potentiel** : une trace **par correction** : auteur, date, personne, **motif (liste fermée)** ; **ancienne et nouvelle valeur conservées dans une table réservée à la RH** (nécessaires pour restituer « Calculé : … » et justifier devant l'intéressé en cas d'accès RGPD), mais **jamais dans le journal général** (même principe que POT-03 : l'avis RGPD prime). Le **commentaire** reste dans la table réservée, pas dans le journal général.
+- **Refus** : tout appel hors droit (sous-onglet, filtre manager hors périmètre, correction par un non-RH) est **tracé** avec l'action seulement, sans paramètre ni valeur.
+- **Consultation des départs critiques** (liste nominative) : **tracée** (qui, quand, filtre appliqué, nombre de lignes), car c'est une lecture sensible.
+- **Durées** : corrections de potentiel et leurs commentaires **jusqu'au prochain entretien annuel signé** (RG-ENT-83), puis **12 mois** d'archive en table réservée RH, puis purge ; journal des consultations : **12 mois**. **À coder avant le gel** (même lot que la purge des relances) ; à inscrire dans la section RGPD du rapport.
+- **Droit d'accès (art. 15)** : la personne peut demander à la RH ce qui la concerne ; la fonction d'export de la RH doit alors pouvoir restituer valeur, motif et commentaire d'**une** personne. Procédure à décrire, pas d'écran en plus.
+
+### Risques relevés (avant code)
+| N° | Risque | Gravité | Correction attendue |
+|---|---|---|---|
+| R-TAL-01 | Le filtre « manager » est une **valeur envoyée par le navigateur** : sans recontrôle, un manager peut lire la ligne d'un autre | **Bloquante** | Périmètre = ligne du manager connecté ∩ filtre, calculé côté serveur ; valeur hors périmètre = refus tracé |
+| R-TAL-02 | **Recoupement par filtres** (service × manager × année) pour deviner un départ ou un potentiel individuel | Majeure | Seuil 5 appliqué **après** tous les filtres ; compteurs à 0 côté serveur |
+| R-TAL-03 | Graphique **à bulles / points** qui place des noms (survol) pour le manager | **Bloquante** | Pour le manager : barres agrégées uniquement, aucun nom dans la réponse |
+| R-TAL-04 | Le commentaire de la correction peut contenir de la santé ou de l'opinion | Majeure | Limite 200 caractères, mise en garde, jamais dans un journal général, PDF ou export |
+| R-TAL-05 | **« Départ critique » perçu comme étiquette** (décision automatisée, effet sur promotion) | Majeure | Libellé « signal », aucune décision déclenchée par le lot, aucun effet automatique sur la case |
+| R-TAL-06 | Le **repère « Objectifs atteints »** contredit la note globale et prête à confusion avec la performance | Mineure | Libellé « repère », jamais dans la grille ; aucun calcul de case |
+| R-TAL-07 | Une correction **visible du collaborateur** par un détour (PDF, fiche, Jules, notification) | **Bloquante** | Aucune sortie vers le collaborateur ; test de fuite sur ces canaux |
+| R-TAL-08 | Un tableau « équivalent » du graphique reprend le nom **par accessibilité** et le donne au manager | Majeure | Le tableau équivalent est construit sur la **même réponse** que le graphique (mêmes droits, mêmes masquages) |
+
+### Questions pour l'équipe (avec recommandation)
+- **Q-RGPD-C-03 (compétences critiques, qui voit les noms)** : (A) **RH seule nominative, manager compteurs sans nom (recommandé)** ; (B) manager nominatif dans sa ligne ; (C) personne nominatif. Recommandation A : cohérente avec RG-ENT-84 et le seuil 5.
+- **Q-RGPD-C-04 (traces de consultation)** : tracer la **consultation de la liste nominative** des départs critiques (qui, quand, 12 mois) ? Recommandation : **oui**.
+- **Q-RGPD-C-05 (durée des corrections)** : conservation 12 mois après le prochain entretien annuel signé, puis purge. Recommandation : **oui**, à valider par l'agent RH.
+
+### Cas de contournement à transmettre à qa-e2e (base de test pour les écritures)
+1. 1002 (manager) ouvre `/entretiens?onglet=talents&sous=departs` : voit des **compteurs sans nom** ; la réponse brute ne contient aucun nom ni identifiant de départ critique.
+2. 1002 ajoute `&manager=<identifiant d'un autre manager>` : refus tracé ou retour à sa ligne ; jamais la ligne de l'autre.
+3. 1004 (collaborateur) ouvre l'adresse de chaque sous-onglet et appelle chaque action : refus ; RH (1091) **en vue collaborateur** : refus.
+4. 1002 appelle l'action de correction du potentiel : refus tracé ; valeur 0, 4, `"2"`, 1.5, objet : erreur de bornes ; commentaire de 201 caractères : erreur ; motif hors liste : erreur.
+5. 1091 (RH) tente de corriger **son propre** potentiel : refus (D-031) ; sa propre ligne absente des graphiques.
+6. Après une correction par la RH : aucune trace côté 1004 (fiche, accueil, PDF d'entretien, tiroir de Jules, agenda, notifications).
+7. Filtres combinés qui laissent < 5 personnes : réponse brute sans effectif ni pourcentage.
+8. Valeurs inconnues de `service`, `manager`, `campagne`, `annee` dans l'adresse : retour à « Tous », aucune erreur technique.
+9. Aucun potentiel, motif ni commentaire dans l'export ou le PDF du plan de succession.
