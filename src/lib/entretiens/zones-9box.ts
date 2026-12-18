@@ -33,6 +33,6 @@ export const MOTIFS_CORRECTION = [
   { code: "erreur_saisie", libelle: "Erreur de saisie corrigée" },
 ] as const;
 export const COMMENTAIRE_MAX = 200;
-export type SousOnglet = "boite" | "potentiel";
-/** Sous-onglet demandé : valeur inconnue = « 9-box » ; « Potentiel » n'existe que pour la RH (TAL-02). */
-export const sousOngletValide = (v: unknown, estRh: boolean): SousOnglet => (v === "potentiel" && estRh ? "potentiel" : "boite");
+export type SousOnglet = "boite" | "potentiel" | "departs";
+/** Sous-onglet demandé : valeur inconnue = « 9-box » ; « Potentiel » n'existe que pour la RH (TAL-02) ; « Départs » pour la RH et le manager (TAL-05). */
+export const sousOngletValide = (v: unknown, estRh: boolean): SousOnglet => (v === "potentiel" && estRh ? "potentiel" : v === "departs" ? "departs" : "boite");

@@ -656,3 +656,17 @@
 .panneauCorrection { display: flex; flex-direction: column; gap: var(--jules-esp-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); background: var(--jules-blanc); max-width: 36rem; }
 .panneauCorrection textarea { font: inherit; border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-2); }
 .actionsCorrection { display: flex; gap: var(--jules-esp-2); flex-wrap: wrap; }
+
+/* Talents : départs et compétences critiques (RG-ENT-84, 85) */
+.bandeauSignal { display: inline-flex; align-items: center; gap: 0.375rem; margin: 0; padding: 0.375rem 0.75rem; border-radius: var(--jules-radius-champ); background: var(--jules-information-fond); color: var(--jules-information-texte); font-size: var(--jules-t-sm); font-weight: 600; }
+.deuxBlocs { display: grid; gap: var(--jules-esp-4, 1.5rem); grid-template-columns: 1fr; }
+@media (min-width: 1100px) { .deuxBlocs { grid-template-columns: 1fr 1fr; } }
+.matriceDeparts { display: grid; grid-template-columns: 90px repeat(3, minmax(0, 1fr)); gap: var(--jules-esp-2); }
+.tableauEquivalent { width: 100%; border-collapse: collapse; font-size: var(--jules-t-sm); }
+.tableauEquivalent th, .tableauEquivalent td { text-align: left; padding: 0.375rem 0.5rem; border-bottom: 1px solid var(--jules-bordure-douce); }
+.barresCompetences { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.barresCompetences li { display: grid; grid-template-columns: 1fr; gap: 0.25rem; }
+.nomCompetence { font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem; color: var(--jules-attention-texte); }
+.barreCompetence { display: block; height: 0.5rem; border-radius: 999px; background: var(--jules-surface-2); overflow: hidden; }
+.barreCompetence > span { display: block; height: 100%; background: var(--jules-action); border-radius: 0 4px 4px 0; }
+.valeurCompetence { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }

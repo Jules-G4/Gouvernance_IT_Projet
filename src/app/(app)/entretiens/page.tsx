@@ -30,6 +30,7 @@ import { relancesRecues } from "@/lib/entretiens/relances";
 import { listeModeles, ouvrirModele } from "@/lib/entretiens/formulaires";
 import { listeParcoursDus } from "@/lib/entretiens/parcours-dus";
 import { grille9box } from "@/lib/entretiens/talents";
+import { vueDeparts } from "@/lib/entretiens/departs-service";
 import { vueSuccession } from "@/lib/entretiens/succession-service";
 import { vuePilotage } from "@/lib/entretiens/pilotage-service";
 import PilotageEntretiens from "@/components/entretiens/PilotageEntretiens";
@@ -85,7 +86,9 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const r = await grille9box(ctx, service, undefined, { manager: un(params.manager), campagne: un(params.campagne) });
       if (r.statut !== "ok") return <AccesRefuse />;
       const eq = await vueEquite(ctx);
-      contenu = <><TalentsClient grille={r.grille} sous={un(params.sous)} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
+      const filtresT = { manager: un(params.manager), campagne: un(params.campagne) };
+      const dp = un(params.sous) === "departs" ? await vueDeparts(ctx, service, filtresT) : null;
+      contenu = <><TalentsClient grille={r.grille} sous={un(params.sous)} departs={dp && dp.statut === "ok" ? dp.vue : undefined} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
     } else if (onglet === "pilotage") {
       const r = await vuePilotage(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;

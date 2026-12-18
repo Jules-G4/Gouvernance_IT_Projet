@@ -12,6 +12,8 @@ import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { dateFr, LIBELLE_PERF, LIBELLE_POTENTIEL } from "@/lib/entretiens/regles";
 import type { Grille, NonPositionne, PersonneBox } from "@/lib/entretiens/talents";
 import LotPotentiel from "./LotPotentiel";
+import DepartsCompetences from "./DepartsCompetences";
+import type { VueDeparts } from "@/lib/entretiens/departs-service";
 import { LOT_MAX } from "@/lib/entretiens/lot";
 import { COMMENTAIRE_MAX, LEGENDE_FAMILLES, MOTIFS_CORRECTION, sousOngletValide, zoneDe, type FamilleZone } from "@/lib/entretiens/zones-9box";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
@@ -153,8 +155,9 @@ function TableauNonPositionnes({ grille, lot, basculer, panneauInitial }: { gril
 const ICONE_FAMILLE: Record<FamilleZone, NomIcone> = { talent: "coche", solide: "cercle", accompagner: "attention", traiter: "croix" };
 const CLASSE_FAMILLE: Record<FamilleZone, string> = { talent: c.zoneTalent, solide: c.zoneSolide, accompagner: c.zoneAccompagner, traiter: c.zoneTraiter };
 
-export default function TalentsClient({ grille, panneauInitial, sous }: { grille: Grille; panneauInitial?: "colonnes" | "filtres"; sous?: string }) {
+export default function TalentsClient({ grille, panneauInitial, sous, departs }: { grille: Grille; panneauInitial?: "colonnes" | "filtres"; sous?: string; departs?: VueDeparts }) {
   const vueSous = sousOngletValide(sous, grille.saisie != null);
+  const peutDeparts = true;   // la page n'est servie qu'à la RH et au manager (le serveur refuse tout autre profil avant d'arriver ici)
   const routeur = useRouter();
   const [lot, setLot] = useState<Record<number, string>>({});
   const saisieRef = useRef<HTMLDetailsElement>(null);
@@ -166,7 +169,7 @@ export default function TalentsClient({ grille, panneauInitial, sous }: { grille
   /** RG-ENT-86 : les filtres vivent dans l'adresse ; le serveur relit et valide chaque valeur. */
   const aller = (chg: Record<string, string>) => {
     const q = new URLSearchParams({ onglet: "talents" });
-    const actuel: Record<string, string> = { sous: vueSous === "potentiel" ? "potentiel" : "", service: grille.filtre ?? "", manager: grille.filtreManager == null ? "" : String(grille.filtreManager), campagne: grille.filtreCampagne ?? "", ...chg };
+    const actuel: Record<string, string> = { sous: vueSous === "boite" ? "" : vueSous, service: grille.filtre ?? "", manager: grille.filtreManager == null ? "" : String(grille.filtreManager), campagne: grille.filtreCampagne ?? "", ...chg };
     for (const [k, v] of Object.entries(actuel)) if (v) q.set(k, v);
     routeur.push(`/entretiens?${q.toString()}`);
   };
@@ -203,12 +206,11 @@ export default function TalentsClient({ grille, panneauInitial, sous }: { grille
           {(grille.filtre || grille.filtreManager != null || grille.filtreCampagne) && <button type="button" className={c.fermerCase} onClick={() => routeur.push("/entretiens?onglet=talents")}>Réinitialiser</button>}
         </form>
       </div>
-      {grille.saisie != null && (
-        <div role="tablist" aria-label="Vues de la page Talents" className={c.sousOnglets}>
-          <button type="button" role="tab" id="tab-boite" aria-selected={vueSous === "boite"} className={c.sousOnglet} onClick={() => aller({ sous: "" })}>9-box</button>
-          <button type="button" role="tab" id="tab-potentiel" aria-selected={vueSous === "potentiel"} className={c.sousOnglet} onClick={() => aller({ sous: "potentiel" })}>Potentiel</button>
-        </div>
-      )}
+      <div role="tablist" aria-label="Vues de la page Talents" className={c.sousOnglets}>
+        <button type="button" role="tab" id="tab-boite" aria-selected={vueSous === "boite"} className={c.sousOnglet} onClick={() => aller({ sous: "" })}>9-box</button>
+        {grille.saisie != null && <button type="button" role="tab" id="tab-potentiel" aria-selected={vueSous === "potentiel"} className={c.sousOnglet} onClick={() => aller({ sous: "potentiel" })}>Potentiel</button>}
+        {peutDeparts && <button type="button" role="tab" id="tab-departs" aria-selected={vueSous === "departs"} className={c.sousOnglet} onClick={() => aller({ sous: "departs" })}>Départs et compétences critiques</button>}
+      </div>
       {vueSous === "boite" && (
       <>
       <section className={c.introTalent} aria-label="Avancement de la grille">
@@ -280,6 +282,7 @@ export default function TalentsClient({ grille, panneauInitial, sous }: { grille
       )}
       </>
       )}
+      {vueSous === "departs" && (departs ? <DepartsCompetences vue={departs} /> : <EtatVide icone="info" titre="Les chiffres ne sont pas disponibles pour l'instant.">Réessaie dans un instant.</EtatVide>)}
       {vueSous === "potentiel" && (
       <>
       <details className={c.groupeSuivi} open={panneauInitial !== undefined}>

@@ -1620,8 +1620,8 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 **Simplification assumée** : aucune.
 
 ### RG-ENT-83 — Ajustement motivé du positionnement en cours d'année
-**Statut** : Proposée
-**Validation** : non validée (question Q-ENT-20, **reformulée le 18/12/2026 : l'ajustement porte sur le potentiel, jamais sur la case ni sur la performance, pour respecter le CDC §8.5**)
+**Statut** : Validée
+**Validation** : 18/12/2026 (D-671, Éloïse SCHMIT) ; avant : non validée (question Q-ENT-20, **reformulée le 18/12/2026 : l'ajustement porte sur le potentiel, jamais sur la case ni sur la performance, pour respecter le CDC §8.5**)
 **Source** : demande de la collègue (18/12/2026) ; RG-ENT-81 ; D-031 (personne ne s'évalue soi-même).
 **Règle** : la RH peut **déplacer** une personne d'une case à l'autre **sans attendre le prochain entretien**, en choisissant un **motif dans une liste fermée** (« Objectif fixé trop élevé », « Changement de poste ou de périmètre », « Événement exceptionnel de l'année », « Erreur de saisie corrigée ») et un **commentaire de 200 caractères** obligatoire. La case ajustée est marquée **« Ajusté »** (mot + icône) avec la date et l'auteur, et reste valable **jusqu'au prochain entretien annuel signé**, qui **recalcule** la case. Chaque ajustement est **tracé** (qui, quand, ancienne case, nouvelle case, motif) et le **calcul d'origine reste lisible** à côté (« Calculé : Performance moyenne × Potentiel fort »). Le collaborateur n'en est **jamais informé**.
 **Rôles concernés** : RH_ADMIN en vue RH seulement (le manager peut le **demander** par un message à la RH, hors périmètre de codage).
@@ -1630,8 +1630,8 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 **Simplification assumée** : pas de comité de calibration ni de double validation.
 
 ### RG-ENT-84 — Départs critiques (matrice « risque de départ × impact de la perte »)
-**Statut** : Proposée
-**Validation** : non validée (questions Q-ENT-21 à Q-ENT-23)
+**Statut** : Validée
+**Validation** : 18/12/2026 (D-671, Éloïse SCHMIT) ; avant : non validée (questions Q-ENT-21 à Q-ENT-23)
 **Source** : demande de la collègue (18/12/2026) ; RG-ENT-39, 65, 81 ; Q-ENT-14 (A : fin de contrat du CSV) ; L1132-1.
 **Règle** (si l'option A de Q-ENT-21 est retenue) : un graphique à deux axes place chaque personne évaluable : **abscisse = risque de départ** (Faible, Moyen, Élevé) et **ordonnée = impact de la perte** (Faible, Moyen, Élevé). **Risque** : « Élevé » si fin de contrat dans les **12 mois** ou souhait « changer de métier » ou « mobilité géographique » à l'horizon « moins d'1 an » ; « Moyen » pour l'horizon « 1 à 2 ans » ; sinon « Faible ». **Impact** : « Élevé » si la personne est **titulaire d'un poste clé** (RG-ENT-65) ; « Moyen » si elle est en **Performance forte ou Potentiel fort** ; sinon « Faible ». Les cases « Risque élevé × Impact élevé » forment la liste **« Départs critiques »**. Libellé de lecture permanent : « Signaux issus des entretiens et des contrats, pas une prédiction. » **Aucune question « souhaitez-vous partir ? » n'est ajoutée** à l'entretien.
 **Rôles concernés** : RH_ADMIN en vue RH, **nominatif** ; MANAGER : **compteurs** de sa ligne, sans nom (Q-ENT-23) ; jamais le COLLABORATEUR.
@@ -1640,8 +1640,8 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 **Simplification assumée** : critères fixes, sans pondération ni apprentissage ; horizon maximal 12 mois (aucune donnée à 5 ans).
 
 ### RG-ENT-85 — Compétences critiques
-**Statut** : Proposée
-**Validation** : non validée (question Q-ENT-24)
+**Statut** : Validée
+**Validation** : 18/12/2026 (D-671, Éloïse SCHMIT) ; avant : non validée (question Q-ENT-24)
 **Source** : demande de la collègue (18/12/2026) ; RG-ENT-65, 68 ; `competences_cles` de la fiche ; RG-ENT-39 (compétences à développer).
 **Règle** (si l'option A de Q-ENT-24 est retenue) : une compétence est **critique** quand elle est **requise par au moins un poste clé** (compétences des titulaires et des offres de même intitulé, `competencesDuPoste`) **et** portée par **au plus 2 personnes actives** (paramètre unique). Graphique : **abscisse = nombre de personnes qui la portent**, **ordonnée = nombre de postes clés qui la requièrent**, une bulle par compétence ; zone d'alerte en haut à gauche. Un volet « Besoins » compte aussi, par compétence, les **personnes qui souhaitent la développer** (RG-ENT-39), **sans les nommer**.
 **Rôles concernés** : RH_ADMIN en vue RH ; MANAGER : compteurs de sa ligne ; jamais le COLLABORATEUR.
@@ -1650,24 +1650,24 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 **Simplification assumée** : pas de niveau de maîtrise ; la compétence est « portée » si elle est listée sur la fiche.
 
 ### RG-ENT-86 — Filtres des statistiques de la page Talents
-**Statut** : Proposée
-**Validation** : non validée (question Q-ENT-25)
+**Statut** : Validée
+**Validation** : 18/12/2026 (D-671, Éloïse SCHMIT) ; avant : non validée (question Q-ENT-25)
 **Règle** : la grille 9-box, les départs critiques et les compétences critiques partagent **les mêmes filtres**, conservés dans l'adresse : **service** (existe), **manager** (nouveau : toute la ligne de cette personne, D-006) et **campagne ou année** (nouveau : comparer 2025 et 2026). Un seul filtre actif de chaque sorte ; la sélection est relue et **validée côté serveur** (valeur inconnue = « Tous »). **Seuil de petit effectif** : un agrégat sur **moins de 5 personnes** n'affiche que « effectif trop petit » (PT-07, D-499), sauf la **liste nominative** que la personne connectée a déjà le droit de lire (RG-ENT-31).
 **Rôles concernés** : RH_ADMIN (tous les filtres) ; MANAGER (filtre manager = sa propre ligne seulement, pas de choix d'un autre manager).
 **Critère d'acceptation** : **Étant donné** 1091, **quand** elle filtre par manager 1002, **alors** seules les personnes de sa ligne apparaissent ; **quand** 1002 ajoute `manager=1046` dans l'adresse, **alors** refus tracé ou retour à sa propre ligne.
 **Simplification assumée** : un seul filtre de chaque sorte à la fois.
 
 ### RG-ENT-87 — Le mot « Soumis » expliqué
-**Statut** : Proposée
-**Validation** : non validée (question Q-ENT-26). Les statuts du CDC (Brouillon, En cours, Soumis, Signé) **ne changent pas**.
+**Statut** : Validée
+**Validation** : 18/12/2026 (D-671, Éloïse SCHMIT) ; avant : non validée (question Q-ENT-26). Les statuts du CDC (Brouillon, En cours, Soumis, Signé) **ne changent pas**.
 **Règle** : partout où « Soumis » s'affiche (pastille, frise, filtre, vue manager et vue RH), une **aide courte** dit : « **Soumis : le manager a terminé et envoyé ; la personne évaluée doit prendre connaissance, puis signer.** » La pastille garde son mot, son icône et sa couleur bleue (information jamais portée par la seule couleur). Aucune règle de statut ne change.
 **Rôles concernés** : tous les rôles qui voient une pastille d'entretien.
 **Critère d'acceptation** : **Étant donné** l'entretien Soumis de 1042 (évaluateur 1046), **quand** 1046, 1091 ou 1042 survolent ou ouvrent l'aide de la pastille, **alors** la phrase ci-dessus s'affiche, **et** le statut stocké reste `soumis`.
 **Simplification assumée** : aucune.
 
 ### RG-ENT-88 — Suivi de campagne en graphique
-**Statut** : Proposée
-**Validation** : non validée (aucune règle de calcul nouvelle : présentation des comptes de RG-ENT-12 et 73)
+**Statut** : Validée
+**Validation** : 18/12/2026 (D-671, Éloïse SCHMIT) ; avant : non validée (aucune règle de calcul nouvelle : présentation des comptes de RG-ENT-12 et 73)
 **Règle** : le suivi de campagne et le Pilotage affichent, en plus des chiffres, un **graphique en barres empilées** par campagne : Brouillon, En cours, Soumis, Signé, Non réalisé. Chaque segment porte son **libellé et son nombre** (pas la couleur seule) ; un tableau équivalent reste lisible au clavier et au lecteur d'écran. Aucune donnée nouvelle, aucune note, aucun potentiel.
 **Rôles concernés** : RH_ADMIN en vue RH ; MANAGER : sa ligne (comptes seulement).
 **Critère d'acceptation** : **Étant donné** « Entretien annuel 2027 » avec 66 brouillons, **quand** 1091 ouvre le Pilotage, **alors** la barre affiche « Brouillon 66 » et le total de la campagne ; la réponse du serveur ne contient ni bilan ni note.
