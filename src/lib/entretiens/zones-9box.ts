@@ -24,3 +24,15 @@ export const LEGENDE_FAMILLES: { famille: FamilleZone; libelle: string }[] = [
 
 /** Aide du mot « Soumis » (RG-ENT-87) : texte statique, aucune donnée ; le statut du CDC ne change pas. */
 export const AIDE_SOUMIS = "Soumis : l'évaluateur a terminé sa partie et l'a envoyée. Il reste à la personne évaluée à la lire, puis à signer.";
+
+/** RG-ENT-83 : motifs de correction du potentiel (liste fermée) ; le commentaire est obligatoire, 200 caractères au plus. */
+export const MOTIFS_CORRECTION = [
+  { code: "objectif_trop_eleve", libelle: "Objectif fixé trop élevé" },
+  { code: "changement_poste", libelle: "Changement de poste ou de périmètre" },
+  { code: "evenement_exceptionnel", libelle: "Événement exceptionnel de l'année" },
+  { code: "erreur_saisie", libelle: "Erreur de saisie corrigée" },
+] as const;
+export const COMMENTAIRE_MAX = 200;
+export type SousOnglet = "boite" | "potentiel";
+/** Sous-onglet demandé : valeur inconnue = « 9-box » ; « Potentiel » n'existe que pour la RH (TAL-02). */
+export const sousOngletValide = (v: unknown, estRh: boolean): SousOnglet => (v === "potentiel" && estRh ? "potentiel" : "boite");

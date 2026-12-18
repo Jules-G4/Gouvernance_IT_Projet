@@ -647,3 +647,12 @@
 
 /* Talents : barre de filtres commune (RG-ENT-86), trois filtres au plus */
 .filtresTalents { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: end; }
+
+/* Talents : sous-onglets (D-671) et panneau de correction du potentiel (RG-ENT-83) */
+.sousOnglets { display: flex; gap: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure-douce); }
+.sousOnglet { background: none; border: none; padding: var(--jules-esp-2) var(--jules-esp-3); font: inherit; font-weight: 600; color: var(--jules-texte-2); cursor: pointer; border-bottom: 3px solid transparent; min-height: 44px; }
+.sousOnglet[aria-selected="true"] { color: var(--jules-action-doux-texte); border-bottom-color: var(--jules-action); background: var(--jules-action-doux); }
+.sousOnglet:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.panneauCorrection { display: flex; flex-direction: column; gap: var(--jules-esp-2); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); background: var(--jules-blanc); max-width: 36rem; }
+.panneauCorrection textarea { font: inherit; border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-2); }
+.actionsCorrection { display: flex; gap: var(--jules-esp-2); flex-wrap: wrap; }

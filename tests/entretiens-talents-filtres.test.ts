@@ -11,7 +11,7 @@ const personnes = new Map([
 ]);
 const identites = new Map([...personnes.keys()].map((i) => [i, { prenom: `P${i}`, nom: `N${i}`, service: personnes.get(i)!.codeService, contrat: "CDI" }]));
 vi.mock("@/lib/entretiens/contexte", () => ({
-  admin: () => ({ from: () => ({ select: () => ({ in: () => ({ limit: async () => ({ data: [], error: null }) }) }) }) }),
+  admin: () => ({ from: () => ({ select: () => ({ in: () => ({ order: () => ({ limit: async () => ({ data: [], error: null }) }), limit: async () => ({ data: [], error: null }) }) }) }) }),
   echec: (c: string) => ({ statut: "echec", code: c }), refuse: { statut: "refuse" }, rpc: vi.fn(),
   organisation: async () => ({ personnes, identites }),
   ligneDe: (_o: unknown, id: number) => new Set([...personnes.values()].filter((p) => { let m = p.idManager; while (m !== null && m !== undefined) { if (m === id) return true; m = personnes.get(m)?.idManager ?? null; } return false; }).map((p) => p.id)),

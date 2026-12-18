@@ -98,7 +98,7 @@ describe("RG-ENT-23 : potentiel en lot (page Talent, RH seul)", () => {
   });
   const ligne = (id: number, prenom: string) => ({ id, prenom, nom: "Durand", initiales: "XD", service: "VENTES", evaluation: null, potentiel: null });
   it("le RH voit le panneau « Saisie du potentiel en lot » et une case « Lot » par personne", () => {
-    const h = renderToString(<TalentsClient grille={grille([ligne(1048, "Alice"), ligne(1052, "Bob")])} />);
+    const h = renderToString(<TalentsClient sous="potentiel" grille={grille([ligne(1048, "Alice"), ligne(1052, "Bob")])} />);
     for (const t of ["Saisie du potentiel en lot", "Coche des personnes", "50 au plus", "Ajouter Alice Durand au lot", "Lot"]) expect(h).toContain(t);
     expect(h.match(/type="checkbox"/g)).toHaveLength(2);
   });
@@ -130,7 +130,7 @@ describe("RG-ENT-25 : tableau des non positionnés (écran)", () => {
   const personne = (id: number, prenom: string, o: Record<string, unknown> = {}) => ({ id, prenom, nom: "Durand", initiales: "XD", service: "VENTES", manque: "entretien manquant", evaluateur: "Marc M", contrat: "CDI", dernierSigne: null, evaluation: null, ...o });
   const g = (o: Partial<Grille>): Grille => ({ cases: [0, 1, 2].map(() => [0, 1, 2].map(() => [])), nonPositionnes: [], services: ["VENTES"], filtre: null, talents: [], saisie: null, peutSaisir: false, ...o });
   it("RH : colonnes Lot, Nom, Donnée manquante, Service, Évaluateur ; le choix des colonnes propose Potentiel, Type de contrat et la date du dernier entretien signé", () => {
-    const h = renderToString(<TalentsClient panneauInitial="colonnes" grille={g({ saisie: [], peutSaisir: true, nonPositionnes: [personne(1047, "Pierre", { potentiel: 2 })] })} />);
+    const h = renderToString(<TalentsClient sous="potentiel" panneauInitial="colonnes" grille={g({ saisie: [], peutSaisir: true, nonPositionnes: [personne(1047, "Pierre", { potentiel: 2 })] })} />);
     for (const t of ["Lot", "Nom", "Donnée manquante", "Service", "Évaluateur", "Évaluation globale", "Potentiel", "Type de contrat", "Dernier entretien annuel signé", "Ajouter Pierre Durand au lot"]) expect(h).toContain(t);
   });
   it("manager : jamais de colonne Potentiel ni de case de lot ; le choix des colonnes ne propose pas le potentiel", () => {
@@ -142,7 +142,7 @@ describe("RG-ENT-25 : tableau des non positionnés (écran)", () => {
     expect(h).not.toContain("Lot<");
   });
   it("RH : sa propre ligne indique « Non communiqué » et sa case est désactivée", () => {
-    const h = renderToString(<TalentsClient grille={g({ saisie: [], peutSaisir: true, maLigne: personne(1095, "Anne", { manque: "non communiqué", propreLigne: true }) })} />);
+    const h = renderToString(<TalentsClient sous="potentiel" grille={g({ saisie: [], peutSaisir: true, maLigne: personne(1095, "Anne", { manque: "non communiqué", propreLigne: true }) })} />);
     expect(h).toContain("Non communiqué");
     expect(h).toContain("Ta propre ligne ne peut pas être ajoutée à un lot");
     expect(h).toMatch(/<input[^>]*disabled[^>]*>/);

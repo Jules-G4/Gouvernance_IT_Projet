@@ -6,10 +6,11 @@
 import { admin, echec, ligneDe, nomDe, organisation, refuse, rpc, tracerRefus, vueDeGestion, type CtxRec, type Echec, type Refus } from "./contexte";
 import { annuelsSignes } from "./signes";
 import { colonne9box, evaluateurPour, libelleNiveau } from "./regles";
+import { COMMENTAIRE_MAX, MOTIFS_CORRECTION } from "./zones-9box";
 
 const SERVICES = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT"] as const;
 
-export interface PersonneBox { id: number; prenom: string; nom: string; initiales: string; service: string }
+export interface PersonneBox { id: number; prenom: string; nom: string; initiales: string; service: string; /** RH seulement (jamais envoyé au manager) : potentiel corrigé depuis le dernier annuel signé. */ ajuste?: boolean }
 /**
  * Ligne du tableau des « non positionnés » (RG-ENT-25). `potentiel` n'existe QUE pour le RH_ADMIN (vue RH) : pour le manager la clé est absente
  * de la réponse (le masquage d'une colonne n'est qu'un confort : le serveur n'envoie pas la donnée). Sur sa propre ligne, le RH lit « non communiqué ».
@@ -24,7 +25,7 @@ export interface NonPositionne extends PersonneBox {
   /** Propre ligne du RH : potentiel et donnée manquante « non communiqués », non cochable pour un lot. */
   propreLigne?: boolean;
 }
-export interface LignePotentiel extends PersonneBox { evaluation: string | null; potentiel: number | null }
+export interface LignePotentiel extends PersonneBox { evaluation: string | null; potentiel: number | null; /** RH seulement : potentiel avant la dernière correction (« Calculé : … » reste lisible). */ potentielAvant?: number | null }
 export interface Grille {
   /** cases[performance 0..2][potentiel 0..2] */
   cases: PersonneBox[][][]; nonPositionnes: NonPositionne[]; services: readonly string[]; filtre: string | null;
@@ -81,6 +82,15 @@ export async function grille9box(ctx: CtxRec, service: unknown, options?: Option
   const pot = await admin().from("potentiels").select("id_collaborateur, valeur").in("id_collaborateur", ids.length ? ids : [-1]).limit(5000);
   if (pot.error) throw new Error("potentiels");
   const potentiel = new Map((pot.data ?? []).map((x) => [x.id_collaborateur as number, x.valeur as number]));
+  // RG-ENT-83 : corrections du potentiel faites DEPUIS le dernier entretien annuel signé (table réservée à la RH ; absente = aucune correction).
+  const ajustes = new Map<number, number | null>();
+  if (ctx.estRh && ids.length) {
+    const cr = await admin().from("potentiel_corrections").select("id_collaborateur, ancienne_valeur, cree_le").in("id_collaborateur", ids).order("cree_le", { ascending: true }).limit(5000);
+    if (!cr.error) for (const x of cr.data ?? []) {
+      const dernierSigne = signes.get(x.id_collaborateur as number)?.[0]?.signeLe ?? "";
+      if (String(x.cree_le) > dernierSigne && !ajustes.has(x.id_collaborateur as number)) ajustes.set(x.id_collaborateur as number, x.ancienne_valeur as number | null);
+    }
+  }
   const cases: PersonneBox[][][] = [0, 1, 2].map(() => [0, 1, 2].map(() => []));
   const non: NonPositionne[] = [];
   const saisie: LignePotentiel[] = [];
@@ -94,7 +104,8 @@ export async function grille9box(ctx: CtxRec, service: unknown, options?: Option
     const p: PersonneBox = { id, prenom: i.prenom, nom: i.nom, initiales: `${i.prenom[0] ?? ""}${i.nom[0] ?? ""}`.toUpperCase(), service: i.service };
     const evaluation = retenu(id)?.evaluation ?? null;      // dernier annuel signé SEULEMENT (RG-ENT-16, 11)
     const v = potentiel.get(id) ?? null;
-    saisie.push({ ...p, evaluation: libelleNiveau(evaluation), potentiel: v });
+    if (ajustes.has(id)) p.ajuste = true;
+    saisie.push({ ...p, evaluation: libelleNiveau(evaluation), potentiel: v, ...(ajustes.has(id) ? { potentielAvant: ajustes.get(id) } : {}) });
     if (evaluation !== null && v !== null) cases[colonne9box(evaluation) - 1][v - 1].push(p);
     else non.push({
       ...p, ...detail(id), ...(ctx.estRh ? { potentiel: v } : {}),
@@ -128,5 +139,18 @@ export async function saisirPotentiel(ctx: CtxRec, collab: unknown, valeur: unkn
   if (r.ok) return { statut: "ok" };
   if (r.code === "ENT_PROPRE_POTENTIEL") return echec(r.code);
   if (r.code === "ENT_RESERVE_RH" || r.code === "ENT_INTROUVABLE") { await tracerRefus(ctx, "potentiel_saisie", null); return refuse; }
+  return echec(r.code);
+}
+
+/** RG-ENT-83 : correction motivée du potentiel (RH_ADMIN en vue RH seulement, jamais le sien). Tout est revérifié par la fonction SQL ; le collaborateur n'est jamais prévenu. */
+export async function corrigerPotentiel(ctx: CtxRec, collab: unknown, valeur: unknown, motif: unknown, commentaire: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  if (!ctx.estRh || !vueDeGestion(ctx) || typeof collab !== "number" || !Number.isInteger(collab)) { await tracerRefus(ctx, "potentiel_correction", null); return refuse; }
+  if (typeof valeur !== "number" || !Number.isInteger(valeur) || valeur < 1 || valeur > 3) return echec("ENT_POTENTIEL_BORNES");
+  if (typeof motif !== "string" || !MOTIFS_CORRECTION.some((m) => m.code === motif)) return echec("ENT_MOTIF_INVALIDE");
+  const com = typeof commentaire === "string" ? commentaire.trim() : "";
+  if (com.length < 1 || com.length > COMMENTAIRE_MAX) return echec("ENT_COMMENTAIRE_BORNES");
+  const r = await rpc("ent_corriger_potentiel", { p_collab: collab, p_valeur: valeur, p_motif: motif, p_commentaire: com, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (r.ok) return { statut: "ok" };
+  if (r.code === "ENT_RESERVE_RH" || r.code === "ENT_INTROUVABLE") { await tracerRefus(ctx, "potentiel_correction", null); return refuse; }
   return echec(r.code);
 }

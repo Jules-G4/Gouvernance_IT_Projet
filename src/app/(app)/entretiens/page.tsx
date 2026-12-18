@@ -85,7 +85,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const r = await grille9box(ctx, service, undefined, { manager: un(params.manager), campagne: un(params.campagne) });
       if (r.statut !== "ok") return <AccesRefuse />;
       const eq = await vueEquite(ctx);
-      contenu = <><TalentsClient grille={r.grille} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
+      contenu = <><TalentsClient grille={r.grille} sous={un(params.sous)} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
     } else if (onglet === "pilotage") {
       const r = await vuePilotage(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;

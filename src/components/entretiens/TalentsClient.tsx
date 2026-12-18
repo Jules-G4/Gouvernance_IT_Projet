@@ -6,14 +6,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { actionPotentiel } from "@/app/(app)/entretiens/actions";
+import { actionCorrigerPotentiel, actionPotentiel } from "@/app/(app)/entretiens/actions";
 import { Badge, Bouton, Choix, EtatVide, Selecteur, Tableau } from "@/components/ui/base";
 import { TableauInteractif } from "@/components/ui/TableauInteractif";
 import { dateFr, LIBELLE_PERF, LIBELLE_POTENTIEL } from "@/lib/entretiens/regles";
 import type { Grille, NonPositionne, PersonneBox } from "@/lib/entretiens/talents";
 import LotPotentiel from "./LotPotentiel";
 import { LOT_MAX } from "@/lib/entretiens/lot";
-import { LEGENDE_FAMILLES, zoneDe, type FamilleZone } from "@/lib/entretiens/zones-9box";
+import { COMMENTAIRE_MAX, LEGENDE_FAMILLES, MOTIFS_CORRECTION, sousOngletValide, zoneDe, type FamilleZone } from "@/lib/entretiens/zones-9box";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 import c from "./entretiens.module.css";
 
@@ -37,7 +37,21 @@ function TableauPotentiel({ saisie, lot, basculer }: { saisie: NonNullable<Grill
       else setMessages((m) => ({ ...m, [id]: "message" in r && r.message ? r.message : "Oups, ça n'a pas marché." }));
     } catch { setMessages((m) => ({ ...m, [id]: "Oups, ça n'a pas marché." })); }
   }
+  const [corrige, setCorrige] = useState<number | null>(null);
+  const [saisieCorr, setSaisieCorr] = useState({ valeur: "", motif: "", commentaire: "" });
+  const [messageCorr, setMessageCorr] = useState("");
+  const cible = saisie.find((p) => p.id === corrige);
+  async function enregistrerCorrection() {
+    if (corrige === null) return;
+    setMessageCorr("");
+    try {
+      const r = await actionCorrigerPotentiel(corrige, Number(saisieCorr.valeur), saisieCorr.motif, saisieCorr.commentaire);
+      if (r.statut === "ok") { setMessageCorr("Correction enregistrée. La case est marquée « Ajusté » jusqu'au prochain entretien annuel signé. La personne concernée n'est pas prévenue."); setCorrige(null); routeur.refresh(); }
+      else setMessageCorr("message" in r && r.message ? r.message : "Oups, ça n'a pas marché.");
+    } catch { setMessageCorr("Oups, ça n'a pas marché."); }
+  }
   return (
+    <>
     <div className={c.defilant}><Tableau
       legende="Potentiel des collaborateurs"
       colonnes={[{ cle: "lot", titre: "Lot", sansTri: true }, { cle: "personne", titre: "Personne" }, { cle: "service", titre: "Service" }, { cle: "perf", titre: "Performance" }, { cle: "potentiel", titre: "Potentiel" }, { cle: "enregistrer", titre: "" }]}
@@ -54,12 +68,35 @@ function TableauPotentiel({ saisie, lot, basculer }: { saisie: NonNullable<Grill
           enregistrer: (
             <>
               <Bouton variante="secondaire" compact disabled={(valeurs[p.id] ?? "") === ""} onClick={() => enregistrer(p.id)}>Enregistrer</Bouton>
+              {p.potentiel !== null && <Bouton variante="secondaire" compact onClick={() => { setCorrige(p.id); setSaisieCorr({ valeur: String(p.potentiel), motif: "", commentaire: "" }); setMessageCorr(""); }}>Corriger</Bouton>}
+              {p.ajuste && <Badge statut="info" icone="historique">Ajusté{p.potentielAvant ? ` · avant : ${LIBELLE_POTENTIEL_COURT[p.potentielAvant - 1]}` : ""}</Badge>}
               {messages[p.id] && <span className="legende" role="status"> {messages[p.id]}</span>}
             </>
           ),
         },
       }))}
     /></div>
+    {messageCorr && <p className="legende" role="status">{messageCorr}</p>}
+    {cible && (
+      <section className={c.panneauCorrection} aria-labelledby="titre-correction">
+        <h3 id="titre-correction">{`Corriger le potentiel de ${cible.prenom} ${cible.nom}`}</h3>
+        <Selecteur id="correction-valeur" libelle="Nouveau potentiel" largeur="auto" value={saisieCorr.valeur} onChange={(x) => setSaisieCorr((v) => ({ ...v, valeur: x.target.value }))}>
+          <option value="1">1 — faible</option><option value="2">2 — moyen</option><option value="3">3 — fort</option>
+        </Selecteur>
+        <Selecteur id="correction-motif" libelle="Motif" largeur="auto" value={saisieCorr.motif} onChange={(x) => setSaisieCorr((v) => ({ ...v, motif: x.target.value }))}>
+          <option value="">Choisis un motif</option>
+          {MOTIFS_CORRECTION.map((m) => <option key={m.code} value={m.code}>{m.libelle}</option>)}
+        </Selecteur>
+        <label htmlFor="correction-commentaire">Commentaire (obligatoire)</label>
+        <textarea id="correction-commentaire" maxLength={COMMENTAIRE_MAX} rows={3} value={saisieCorr.commentaire} onChange={(x) => setSaisieCorr((v) => ({ ...v, commentaire: x.target.value }))} />
+        <p className="legende">{saisieCorr.commentaire.length} / {COMMENTAIRE_MAX} caractères. N&apos;écris rien sur la santé, la famille ou les opinions de la personne. Elle n&apos;est pas prévenue.</p>
+        <div className={c.actionsCorrection}>
+          <Bouton disabled={!saisieCorr.valeur || !saisieCorr.motif || saisieCorr.commentaire.trim() === ""} onClick={enregistrerCorrection}>Enregistrer la correction</Bouton>
+          <Bouton variante="secondaire" onClick={() => setCorrige(null)}>Annuler</Bouton>
+        </div>
+      </section>
+    )}
+    </>
   );
 }
 
@@ -116,7 +153,8 @@ function TableauNonPositionnes({ grille, lot, basculer, panneauInitial }: { gril
 const ICONE_FAMILLE: Record<FamilleZone, NomIcone> = { talent: "coche", solide: "cercle", accompagner: "attention", traiter: "croix" };
 const CLASSE_FAMILLE: Record<FamilleZone, string> = { talent: c.zoneTalent, solide: c.zoneSolide, accompagner: c.zoneAccompagner, traiter: c.zoneTraiter };
 
-export default function TalentsClient({ grille, panneauInitial }: { grille: Grille; panneauInitial?: "colonnes" | "filtres" }) {
+export default function TalentsClient({ grille, panneauInitial, sous }: { grille: Grille; panneauInitial?: "colonnes" | "filtres"; sous?: string }) {
+  const vueSous = sousOngletValide(sous, grille.saisie != null);
   const routeur = useRouter();
   const [lot, setLot] = useState<Record<number, string>>({});
   const saisieRef = useRef<HTMLDetailsElement>(null);
@@ -128,7 +166,7 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
   /** RG-ENT-86 : les filtres vivent dans l'adresse ; le serveur relit et valide chaque valeur. */
   const aller = (chg: Record<string, string>) => {
     const q = new URLSearchParams({ onglet: "talents" });
-    const actuel: Record<string, string> = { service: grille.filtre ?? "", manager: grille.filtreManager == null ? "" : String(grille.filtreManager), campagne: grille.filtreCampagne ?? "", ...chg };
+    const actuel: Record<string, string> = { sous: vueSous === "potentiel" ? "potentiel" : "", service: grille.filtre ?? "", manager: grille.filtreManager == null ? "" : String(grille.filtreManager), campagne: grille.filtreCampagne ?? "", ...chg };
     for (const [k, v] of Object.entries(actuel)) if (v) q.set(k, v);
     routeur.push(`/entretiens?${q.toString()}`);
   };
@@ -165,6 +203,14 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
           {(grille.filtre || grille.filtreManager != null || grille.filtreCampagne) && <button type="button" className={c.fermerCase} onClick={() => routeur.push("/entretiens?onglet=talents")}>Réinitialiser</button>}
         </form>
       </div>
+      {grille.saisie != null && (
+        <div role="tablist" aria-label="Vues de la page Talents" className={c.sousOnglets}>
+          <button type="button" role="tab" id="tab-boite" aria-selected={vueSous === "boite"} className={c.sousOnglet} onClick={() => aller({ sous: "" })}>9-box</button>
+          <button type="button" role="tab" id="tab-potentiel" aria-selected={vueSous === "potentiel"} className={c.sousOnglet} onClick={() => aller({ sous: "potentiel" })}>Potentiel</button>
+        </div>
+      )}
+      {vueSous === "boite" && (
+      <>
       <section className={c.introTalent} aria-label="Avancement de la grille">
         <div className={c.avancementBloc}>
           <p className={c.avancementTalent} role="status"><strong>{positionnes} {positionnes > 1 ? "collaborateurs positionnés" : "collaborateur positionné"} sur {total}</strong> · page confidentielle</p>
@@ -223,18 +269,33 @@ export default function TalentsClient({ grille, panneauInitial }: { grille: Gril
           )}
         </section>
       )}
+      {grille.saisie != null ? (
+        <p className="legende">{grille.nonPositionnes.length} sans entretien annuel signé ou sans potentiel : <button type="button" className={c.fermerCase} onClick={() => aller({ sous: "potentiel" })}>voir dans « Potentiel »</button></p>
+      ) : (
+        <details className={c.groupeSuivi} open={panneauInitial !== undefined}>
+          <summary><span>Non positionnés</span><span className={c.compteur}>{grille.nonPositionnes.length}</span><span className={c.voirListe}>Voir la liste</span></summary>
+          <p className="legende">Il manque l&apos;entretien annuel signé ou le potentiel. Filtre la colonne « Donnée manquante » pour choisir la raison.</p>
+          <TableauNonPositionnes grille={grille} lot={lot} basculer={basculer} panneauInitial={panneauInitial} />
+        </details>
+      )}
+      </>
+      )}
+      {vueSous === "potentiel" && (
+      <>
       <details className={c.groupeSuivi} open={panneauInitial !== undefined}>
         <summary><span>Non positionnés</span><span className={c.compteur}>{grille.nonPositionnes.length}</span><span className={c.voirListe}>Voir la liste</span></summary>
         <p className="legende">Il manque l&apos;entretien annuel signé ou le potentiel. Filtre la colonne « Donnée manquante » pour choisir la raison.</p>
         <TableauNonPositionnes grille={grille} lot={lot} basculer={basculer} panneauInitial={panneauInitial} />
       </details>
       {grille.saisie && (
-        <details ref={saisieRef} className={c.groupeSuivi}>
+        <details ref={saisieRef} className={c.groupeSuivi} open>
           <summary><span>Saisir le potentiel</span>{nbLot > 0 && <span className={c.compteur}>{nbLot}</span>}<span className={c.voirListe}>Ouvrir</span></summary>
           <LotPotentiel lot={lot} noms={noms} onChange={setLot} onFini={() => {}} />
           <p className="legende">Choisis 1 (faible), 2 (moyen) ou 3 (fort), puis clique sur « Enregistrer ».</p>
           <TableauPotentiel saisie={grille.saisie} lot={lot} basculer={basculer} />
         </details>
+      )}
+      </>
       )}
     </div>
   );

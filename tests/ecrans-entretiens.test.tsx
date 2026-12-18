@@ -79,7 +79,7 @@ describe("9-box et objectifs", () => {
     expect(h).not.toContain("Saisir le potentiel");
   });
   it("le RH voit la saisie du potentiel", () => {
-    const h = renderToString(<TalentsClient grille={{ ...grille, peutSaisir: true, saisie: [{ ...p(1052, "Manon", "ROUSSEAU"), evaluation: "Dépasse les attentes", potentiel: 3 }] }} />);
+    const h = renderToString(<TalentsClient sous="potentiel" grille={{ ...grille, peutSaisir: true, saisie: [{ ...p(1052, "Manon", "ROUSSEAU"), evaluation: "Dépasse les attentes", potentiel: 3 }] }} />);
     expect(h).toContain("Saisir le potentiel");
   });
   it("RG-ENT-17 : historique avec flèche d'évolution ; C3 : jamais de potentiel dans le bloc de la fiche", () => {

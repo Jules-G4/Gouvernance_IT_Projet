@@ -11,7 +11,7 @@ import { basculerModele, dupliquerModele, enregistrerModele, listeModeles, ouvri
 import { deciderAvancement, majAvancement, majObjectif } from "@/lib/entretiens/objectifs";
 import { confirmerLotPotentiel, preparerLotPotentiel } from "@/lib/entretiens/lot-potentiel";
 import { deciderSuccesseur, marquerPosteCle } from "@/lib/entretiens/succession-service";
-import { grille9box, saisirPotentiel, type OptionsTableau } from "@/lib/entretiens/talents";
+import { corrigerPotentiel, grille9box, saisirPotentiel, type OptionsTableau } from "@/lib/entretiens/talents";
 
 export type { ReponseAction };
 const obj = (v: unknown): Record<string, unknown> => (typeof v === "object" && v ? (v as Record<string, unknown>) : {});
@@ -39,6 +39,7 @@ export async function actionDeciderAvancement(id: string, decision: string, moti
 
 export async function actionGrille(service: string | null, options?: OptionsTableau) { return avecCtx((ctx) => grille9box(ctx, service, obj(options))); }
 export async function actionPotentiel(collab: number, valeur: number) { return avecCtx((ctx) => saisirPotentiel(ctx, collab, valeur)); }
+export async function actionCorrigerPotentiel(collab: number, valeur: number, motif: string, commentaire: string) { return avecCtx((ctx) => corrigerPotentiel(ctx, collab, valeur, motif, commentaire)); }
 export async function actionPreparerLot(lignes: unknown) { return avecCtx((ctx) => preparerLotPotentiel(ctx, lignes)); }
 export async function actionConfirmerLot(jeton: string, lignes: unknown) { return avecCtx((ctx) => confirmerLotPotentiel(ctx, jeton, lignes)); }
 

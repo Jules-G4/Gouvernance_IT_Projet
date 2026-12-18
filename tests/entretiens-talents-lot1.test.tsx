@@ -33,3 +33,13 @@ describe("RG-ENT-88 : répartition par statut d'une campagne", () => {
     expect(v.campagnes[0].repartition).toEqual({ nonCommence: 1, enCours: 2, soumis: 1, signe: 3 });
   });
 });
+
+import { sousOngletValide, MOTIFS_CORRECTION } from "@/lib/entretiens/zones-9box";
+describe("D-671 lot 3 : sous-onglets (TAL-02)", () => {
+  it("« Potentiel » n'existe que pour la RH ; valeur inconnue = 9-box", () => {
+    expect(sousOngletValide("potentiel", true)).toBe("potentiel");
+    expect(sousOngletValide("potentiel", false)).toBe("boite");
+    expect(sousOngletValide("nimportequoi", true)).toBe("boite");
+    expect(MOTIFS_CORRECTION).toHaveLength(4);
+  });
+});
