@@ -11,13 +11,14 @@ import { useEffect, useRef, useState } from "react";
 import { POSES } from "@/components/jules/Jules";
 import { adresseAvecRepere, CHEMINS, etapeDe, nombreEtapes, PARAMETRE, repereDepuisParametre, sansParametre } from "@/lib/assistant/accompagnement";
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
+import AideOffre from "./AideOffre";
 import { useJules } from "./ContexteJules";
 import s from "./accompagnement.module.css";
 
 const visible = (el: Element) => (el as HTMLElement).getClientRects().length > 0;
 /** Cherche l'élément par son adresse EXACTE (comparaison de texte, jamais de sélecteur construit avec la valeur).
  *  Zone « page » : un lien (href) OU un bouton portant l'attribut dédié data-jules-cible (bouton qui navigue par le routeur, ex. « Nouvelle offre »). */
-function trouver(cible: string, zone: "menu" | "page" | "champ"): HTMLElement | null {
+function trouver(cible: string, zone: "menu" | "page" | "champ" | "formulaire"): HTMLElement | null {
   if (zone === "champ") { const el = document.getElementById(cible); return el && visible(el) ? el : null; } // identifiant exact, jamais de sélecteur construit
   const racine = zone === "menu" ? document.querySelectorAll("nav a[href]") : document.querySelectorAll("#contenu a[href], #contenu [data-jules-cible]");
   return ([...racine] as HTMLElement[]).find((a) => (a.getAttribute("href") === cible || a.getAttribute("data-jules-cible") === cible) && visible(a)) ?? null;
@@ -54,11 +55,17 @@ export default function Accompagnement() {
     if (!e1) return;
     // Déjà sur la page de l'étape suivante (ex. formulaire « Nouvelle offre ») : on saute les étapes de navigation jusqu'au guide du formulaire
     let n = 1;
-    while (n < nombreEtapes(suite.chemin) && etapeDe(suite.chemin, n)?.zone !== "champ" && (chemin === etapeDe(suite.chemin, n)!.cible || chemin.startsWith(`${etapeDe(suite.chemin, n)!.cible}/`))) n++;
+    while (n < nombreEtapes(suite.chemin) && !["champ", "formulaire"].includes(etapeDe(suite.chemin, n)?.zone ?? "") && (chemin === etapeDe(suite.chemin, n)!.cible || chemin.startsWith(`${etapeDe(suite.chemin, n)!.cible}/`))) n++;
     if (n > 1) accompagner(suite.chemin, n, false);
     else if (e1.zone === "page" && chemin !== e1.cible) routeur.push(adresseAvecRepere(e1.cible, e1.repere));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [suite?.depart]);
+
+  // D-640 : le panneau « Remplis les champs » s'arrête quand on quitte la page de la nouvelle offre
+  useEffect(() => {
+    const e = suite ? etapeDe(suite.chemin, suite.etape) : null;
+    if (e?.zone === "formulaire" && chemin !== e.cible && !chemin.startsWith(`${e.cible}/`)) arreter();
+  }, [suite, chemin, arreter]);
 
   // Recherche de la cible, repositionnement, clic, Échap
   useEffect(() => {
@@ -66,7 +73,7 @@ export default function Accompagnement() {
     setRect(null); setAbsente(false); setViseMenu(false); setConsigneMobile(null);
     if (!suite) return;
     const e = etapeDe(suite.chemin, suite.etape);
-    if (!e) return;
+    if (!e || e.zone === "formulaire") return; // D-640 : le panneau AideOffre gère lui-même ses repères
     const debut = Date.now();
     let nettoyer: (() => void) | null = null;
     let signale = false;
@@ -124,6 +131,7 @@ export default function Accompagnement() {
   if (!suite) return null;
   const e = etapeDe(suite.chemin, suite.etape);
   if (!e) return null;
+  if (e.zone === "formulaire") return chemin === e.cible || chemin.startsWith(`${e.cible}/`) ? <AideOffre fermer={arreter} /> : null; // D-640
   const total = nombreEtapes(suite.chemin);
   const enChamp = e.zone === "champ";
   const premierChamp = CHEMINS[suite.chemin].findIndex((x) => x.zone === "champ") + 1;

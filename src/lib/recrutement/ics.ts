@@ -29,7 +29,7 @@ const dateHeure = (date: string, heure: string, plusMinutes = 0) => {
   return `${d.getUTCFullYear()}${z(d.getUTCMonth() + 1)}${z(d.getUTCDate())}T${z(d.getUTCHours())}${z(d.getUTCMinutes())}00`;
 };
 
-export interface InvitationEntretien { id: string; debut: string; dureeMinutes: number; type: string; poste: string; lienVisio: string | null; /** D-630 : adresse de l'entretien en présentiel. */ lieu?: string | null }
+export interface InvitationEntretien { id: string; debut: string; dureeMinutes: number; type: string; poste: string; lienVisio: string | null; /** D-630 : adresse de l'entretien en présentiel. */ lieu?: string | null; /** D-645 : numéro de la candidature (CAN-…), repris dans la description. */ reference?: string | null }
 
 /** RG-REC-126 : fichier .ics d'un seul entretien, pour le candidat (titre = poste, lieu = lien de visio s'il y en a un). */
 export function icsInvitation(e: InvitationEntretien, horodatage: string): string {
@@ -37,7 +37,7 @@ export function icsInvitation(e: InvitationEntretien, horodatage: string): strin
   const lignes = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Jules SIRH//Recrutement//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "BEGIN:VEVENT", `UID:${e.id}@jules-sirh`, `DTSTAMP:${horodatage}`, `DTSTART:${dateHeure(date, heure)}`, `DTEND:${dateHeure(date, heure, e.dureeMinutes)}`,
-    `SUMMARY:${echapper(`Entretien pour le poste de ${e.poste}`)}`, `DESCRIPTION:${echapper(`Entretien ${e.type.toLowerCase()}`)}`,
+    `SUMMARY:${echapper(`Entretien pour le poste de ${e.poste}`)}`, `DESCRIPTION:${echapper(`Entretien ${e.type.toLowerCase()}${e.reference ? ` · Réf. ${e.reference}` : ""}`)}`,
     ...(e.type === "Visio" && e.lienVisio ? [`LOCATION:${echapper(e.lienVisio)}`] : e.type === "Présentiel" && e.lieu ? [`LOCATION:${echapper(e.lieu)}`] : []),
     "END:VEVENT", "END:VCALENDAR",
   ];

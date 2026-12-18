@@ -17,6 +17,7 @@ export interface PersonneChoix { id: number; nom: string; prenom: string; servic
 /** Offre telle qu'envoyée au navigateur (liste blanche, RG-REC-07). Les champs « RH » ne sont jamais renseignés pour les autres rôles. */
 export interface OffreVue {
   id: string;
+  /** D-645 : numéro lisible OFF-AAAA-NNNN (généré par la base). */ numero?: string | null;
   intitule: string;
   codeService: string | null;
   typeContrat: string | null;
@@ -41,11 +42,11 @@ export interface OffreVue {
 }
 
 type LigneOffre = {
-  id: string; intitule: string; code_service: string | null; type_contrat: string | null; niveau_classification: string | null;
+  id: string; numero?: string | null; intitule: string; code_service: string | null; type_contrat: string | null; niveau_classification: string | null;
   description: string | null; profil_recherche: string | null; competences: string[]; poste_reference: string | null; id_manager: number | null;
   statut: StatutOffre; date_publication: string | null; date_cloture: string | null; cree_par?: number | null;
 };
-const COLONNES_OFFRE = "id, intitule, code_service, type_contrat, niveau_classification, description, profil_recherche, competences, poste_reference, id_manager, statut, date_publication, date_cloture, cree_par";
+const COLONNES_OFFRE = "id, numero, intitule, code_service, type_contrat, niveau_classification, description, profil_recherche, competences, poste_reference, id_manager, statut, date_publication, date_cloture, cree_par";
 
 async function personnes(ids: number[]): Promise<Map<number, { nom: string; prenom: string; actif: (jour: string) => boolean }>> {
   const m = new Map<number, { nom: string; prenom: string; actif: (jour: string) => boolean }>();
@@ -113,7 +114,7 @@ function versVue(ctx: CtxRec, o: LigneOffre, pers: Awaited<ReturnType<typeof per
   const m = o.id_manager !== null ? pers.get(o.id_manager) : undefined;
   const manager = ctx.moi.profil === "MANAGER" && ctx.vue === "manager" && o.id_manager === ctx.moi.id && o.statut !== "brouillon";
   return {
-    id: o.id, intitule: o.intitule, codeService: o.code_service, typeContrat: o.type_contrat, niveau: o.niveau_classification,
+    id: o.id, numero: o.numero ?? null, intitule: o.intitule, codeService: o.code_service, typeContrat: o.type_contrat, niveau: o.niveau_classification,
     description: o.description, profil: o.profil_recherche, competences: o.competences, statut: o.statut,
     datePublication: o.date_publication, dateCloture: o.date_cloture, clotureDepassee: clotureDepassee(o.statut, o.date_cloture, ctx.dateRef),
     managerNom: m ? `${m.prenom} ${m.nom}` : null,

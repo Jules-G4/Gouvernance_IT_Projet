@@ -30,7 +30,7 @@ export interface EntretienVue {
   lienVisio: string | null;
 }
 export interface FicheVue {
-  id: string; nom: string; prenom: string; email: string; telephone: string | null; source: string; dateCandidature: string; competences: string[];
+  id: string; /** D-645 : CAN-AAAA-NNNN */ numero?: string | null; nom: string; prenom: string; email: string; telephone: string | null; source: string; dateCandidature: string; competences: string[];
   colonne: Colonne; lectureSeule: boolean;
   /** D-554 : prénom et nom du RH connecté, qui signe les mails au candidat (relu côté serveur). */ signataire?: string;
   cv: { type: "pdf" | "lien"; nom: string | null; lien: string | null } | null;
@@ -66,7 +66,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
   const a = admin();
   // D-209 : la fiche s'ouvre vite : toutes les lectures indépendantes partent ENSEMBLE (l'offre est déjà connue par le contrôle de droit) et plus aucune analyse de CV n'a lieu à l'ouverture
   const [c, o, h, e, reponses, documents] = await Promise.all([
-    a.from("candidatures").select("id, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, cv_analyse_statut, motif_refus, offre_delai_reponse, offre_reponse").eq("id", d.carte.id).single(),
+    a.from("candidatures").select("id, numero, offre_id, nom, prenom, email, telephone, source, date_candidature, competences, colonne, refuse_le, cv_type, cv_nom, cv_lien, message_interne, collaborateur_id, message_candidat, info_acceptee_le, info_version, reference_candidature, competences_cv, cv_analyse_le, cv_analyse_statut, motif_refus, offre_delai_reponse, offre_reponse").eq("id", d.carte.id).single(),
     a.from("offres_emploi").select("competences, type_contrat").eq("id", d.carte.offre_id).single(),
     a.from("historique_candidature").select("id, cree_le, evenement, colonne_depart, colonne_arrivee, auteur_id, auteur_libelle, motif, commentaire").eq("candidature_id", d.carte.id).order("id", { ascending: true }).limit(500),
     a.from("entretiens_recrutement").select("id, type_entretien, debut, duree_minutes, interlocuteurs, statut, lien_visio").eq("candidature_id", d.carte.id).order("debut", { ascending: true }).limit(100),
@@ -107,7 +107,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
   return {
     statut: "ok",
     fiche: {
-      id: c.data.id, nom: c.data.nom, prenom: c.data.prenom, email: c.data.email, telephone: c.data.telephone, source: c.data.source,
+      id: c.data.id, numero: (c.data.numero as string | null) ?? null, nom: c.data.nom, prenom: c.data.prenom, email: c.data.email, telephone: c.data.telephone, source: c.data.source,
       dateCandidature: c.data.date_candidature, competences: c.data.competences ?? [], colonne, lectureSeule: !estActive(colonne), signataire: ctx.libelle,
       cv: c.data.cv_type ? { type: c.data.cv_type, nom: c.data.cv_nom, lien: c.data.cv_type === "lien" ? c.data.cv_lien : null } : null,
       comparatif: comp,
