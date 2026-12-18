@@ -109,6 +109,7 @@ F["Jules"] = [
 ("Assistant à fiches fixes (sans LLM), tiroir, « Y aller avec moi »", "En prod", "-", "Tous", "RG-JUL, D-469", ""),
 ("Lot L1 : sujets Onboarding (J-ONB-01 à 14) et Départs (J-OFF-01 à 05)", "En cours", "P1", "RH", "D-467", "Contenu à relire par Elsa"),
 ("People analytics : Talent en sous-onglets Onboarding et Offboarding, rapports en cartes, onglet Marché", "En cours", "P1", "RH", "D-620", "PR vers develop ; export Excel/CSV des vues Onboarding/Offboarding à confirmer"),
+("People analytics : bibliothèque de rapports (recherche, favoris, lecture, thème Absences) et onglet Packs PDF/Excel", "En cours", "P1", "RH", "D-645, RG-PA-BIB-01 à 11", "Une PR (lot 18/12) ; à valider : rapport manager, envoi planifié, N-1 sur la page rapport"),
 ("Lot L2 : People analytics (J-PA-01 à 16)", "En cours", "P1", "RH", "D-468 (jules)", "Contenu à relire par Elsa ; numéro D-468 en double avec GTA 6e vague : à renuméroter"),
 ("Lot L3 : Recrutement approfondi (où en est <personne> / <offre>, conseil)", "En cours", "P1", "RH, Manager", "D-471", "Écart au plan D-467 (nommer la personne dans le périmètre) à valider par Elsa"),
 ("Lots L4 / L7a : onboarding en retard + « Cocher » après Confirmer", "En cours", "P1", "RH", "D-470", "Première action d'écriture"),

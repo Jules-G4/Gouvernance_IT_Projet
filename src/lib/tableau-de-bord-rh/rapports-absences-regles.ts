@@ -1,5 +1,5 @@
 /**
- * D-640 (RG-PA-BIB-09 à 11) : rapports d'ABSENCES de la bibliothèque People analytics. Calcul PUR, sur des lignes SANS nom, e-mail ni commentaire.
+ * D-645 (RG-PA-BIB-09 à 11) : rapports d'ABSENCES de la bibliothèque People analytics. Calcul PUR, sur des lignes SANS nom, e-mail ni commentaire.
  * Population : absences VALIDÉES des 12 derniers mois (le télétravail n'est pas une absence ; les indisponibilités de freelances non plus).
  * Confidentialité renforcée (RGPD, art. 9 : santé) : (1) le motif est regroupé, jamais le détail médical : « Absence médicale » réunit maladie, accident et congé pathologique ;
  * (2) le seuil de 5 compte des PERSONNES, pas des demandes (une personne avec cinq arrêts ne fait pas un groupe) : on agrège d'abord une ligne par personne et par groupe ;

@@ -40,7 +40,7 @@ export class Page {
     this.c.push(octets(`BT /${gras ? "F2" : "F1"} ${taille} Tf ${x} ${y} Td (`, echapper(enWinAnsi(t)), ") Tj ET\n"));
   }
   ligne(x1: number, y1: number, x2: number, y2: number, ep = 0.6) { this.c.push(octets(`${ep} w ${x1} ${y1} m ${x2} ${y2} l S\n`)); }
-  /** D-640 : rectangle plein (barre de graphique), gris par défaut. */
+  /** D-645 : rectangle plein (barre de graphique), gris par défaut. */
   plein(x: number, y: number, l: number, h: number, gris = 0.35) { this.c.push(octets(`${gris} g ${x} ${y} ${l} ${h} re f 0 g\n`)); }
   rect(x: number, y: number, l: number, h: number, ep = 0.8) { this.c.push(octets(`${ep} w ${x} ${y} ${l} ${h} re S\n`)); }
   case(x: number, y: number, cochee: boolean) {

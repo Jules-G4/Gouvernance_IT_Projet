@@ -1,5 +1,5 @@
 /**
- * D-640 (RG-PA-BIB-01 à 08) : bibliothèque de rapports de People analytics. Calcul PUR (aucune base, aucun navigateur).
+ * D-645 (RG-PA-BIB-01 à 08) : bibliothèque de rapports de People analytics. Calcul PUR (aucune base, aucun navigateur).
  * Le catalogue ne contient que des TRIPLETS (jeu, regroupement, calcul) de listes fermées déjà validées côté serveur (RG-PA-RAP-01 à 05) et des liens vers les vues Onboarding / Offboarding :
  * aucune donnée nouvelle, aucun accès nouveau. La « lecture » d'un rapport (chiffres clés, « à retenir », vigilance) est écrite par des RÈGLES FERMÉES à partir du rapport déjà confidentialisé
  * (groupes de moins de 5 réunis ou masqués) : aucune IA, aucune formulation libre, rien qui ne soit déjà dans le tableau. Les packs (RG-PA-BIB-07) assemblent plusieurs rapports du catalogue pour la RH.

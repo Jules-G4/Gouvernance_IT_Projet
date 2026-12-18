@@ -1,6 +1,6 @@
 "use client";
 /**
- * D-640 (RG-PA-BIB-01 à 03) : catalogue de la bibliothèque de rapports : recherche, filtre par thème, favoris et récents (gardés dans CE navigateur, sans donnée personnelle),
+ * D-645 (RG-PA-BIB-01 à 03) : catalogue de la bibliothèque de rapports : recherche, filtre par thème, favoris et récents (gardés dans CE navigateur, sans donnée personnelle),
  * cartes qui disent la question RH avant le clic. Aucun calcul ici : un clic ouvre le rapport (le serveur calcule et confidentialise).
  */
 import Link from "next/link";

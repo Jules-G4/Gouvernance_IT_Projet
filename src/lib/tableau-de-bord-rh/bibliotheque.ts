@@ -1,5 +1,5 @@
 /**
- * D-640 (RG-PA-BIB-07, 08) : fabrication des fichiers de la bibliothèque (PDF d'un rapport, PDF ou Excel d'un pack). SERVEUR UNIQUEMENT.
+ * D-645 (RG-PA-BIB-07, 08) : fabrication des fichiers de la bibliothèque (PDF d'un rapport, PDF ou Excel d'un pack). SERVEUR UNIQUEMENT.
  * RH_ADMIN en vue RH seulement : chaque rapport passe par `executerRapport` (refus neutre tracé, seuils de confidentialité). Le navigateur n'envoie que des CODES
  * (pack, format, service) relus ici ; le fichier est fabriqué en mémoire puis renvoyé, jamais conservé.
  */

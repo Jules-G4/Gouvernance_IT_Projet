@@ -5027,3 +5027,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 125 : Refonte des rapports People analytics (bibliothèque et packs)
+
+**Date, auteur et outil** : 18/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Choisir une refonte des rapports parmi trois propositions, puis développer la bibliothèque avec un onglet Packs.
+
+**Prompt initial** : « Ensuite pour les rapports, il faut vraiment tout revoir. Fais mois plusieurs propositions et je te dis » ; puis « je n'aime aucune des propositions reporting », « je préfère la bibliotèque quand meme », « améliore la bibliotèque », « Tu peux faire la 1 avec en + un onglet (Pack par destinataire ?) ».
+
+**Résultat brut** : trois propositions (bibliothèque, packs, atelier) dans un document avec maquettes, puis version 2 de la bibliothèque ; D-645, RG-PA-BIB-01 à 11 ; catalogue de 32 entrées dont thème Absences, recherche, favoris, chiffres clés et « à retenir » par règles fermées, PDF, onglet Packs (PDF et Excel multi-feuilles) ; aucune migration ; tests tests/bibliotheque-rapports-d645.test.ts.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

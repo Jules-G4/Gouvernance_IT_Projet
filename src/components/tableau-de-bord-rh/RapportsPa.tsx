@@ -26,7 +26,7 @@ type Jeu = keyof typeof JEUX;
 /** D-370 : séparateur français, euros arrondis à l'unité (3 001 €), autres valeurs à 1 décimale au plus. */
 export const fmt = (v: number | null, u: string) => (v === null ? "n.d." : `${v.toLocaleString("fr-FR", { maximumFractionDigits: u === "€" ? 0 : 1 })} ${u === "personnes" || u === "candidatures" ? "" : u}`.trim());
 
-/** D-640 : tous les jeux de la bibliothèque (le constructeur n'en propose que deux : « absences » n'est pas enregistrable, aucune migration). */
+/** D-645 : tous les jeux de la bibliothèque (le constructeur n'en propose que deux : « absences » n'est pas enregistrable, aucune migration). */
 const LISTES: Record<JeuBib, { dims: { code: string; libelle: string }[]; mesures: { code: string; libelle: string }[] }> = {
   effectifs: JEUX.effectifs, recrutement: JEUX.recrutement, absences: { dims: DIMENSIONS_ABSENCES, mesures: MESURES_ABSENCES },
 };
@@ -79,7 +79,7 @@ export default function RapportsPa({ choix, enregistres = [] }: { enregistres?: 
   }, [courant, rapport]);
   useEffect(() => { if (init.auto) void lancer(init.courant); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /** D-640 : un rapport de la bibliothèque s'ouvre d'un clic et le serveur le recalcule à chaque changement de filtre ou de regroupement. */
+  /** D-645 : un rapport de la bibliothèque s'ouvre d'un clic et le serveur le recalcule à chaque changement de filtre ou de regroupement. */
   async function lancer(c: Courant, f: { service: string; du: string; au: string } = { service, du, au }) {
     setOccupe(true); setMessage(null);
     try {

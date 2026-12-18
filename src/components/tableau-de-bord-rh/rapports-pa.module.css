@@ -7,7 +7,7 @@
 .carteRapport h4 { margin: 0; font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
 .carteRapport p { flex: 1; margin: 0; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 
-/* D-640 : bibliothèque (recherche, filtres de thème, favoris) et page rapport : jetons existants uniquement */
+/* D-645 : bibliothèque (recherche, filtres de thème, favoris) et page rapport : jetons existants uniquement */
 .recherche { max-width: 28rem; }
 .pastilles { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); margin: 0; padding: 0; list-style: none; }
 .pastille { min-height: 2.25rem; padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-champ); border-radius: 999px; background: var(--jules-blanc); color: var(--jules-brun); font: inherit; font-size: var(--jules-t-sm); cursor: pointer; }
