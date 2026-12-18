@@ -1564,3 +1564,176 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 - **ux-ui** : emplacement (onglet ou menu) ; remplacer le bloc empilé par un lien ; fiche claire (4 blocs courts), « Mes pistes » avec trois colonnes de suivi ; message d'invitation sans souhait ; accessibilité (statut jamais en couleur seule).
 - **qa-e2e** : 3 rôles × catalogue / Mes pistes / suivi après signature ; PDF signé inchangé après un changement de suivi ; liens officiels présents ; RH ou manager en appel direct du suivi refusés.
 - **Impact développement** (hors rh-metier) : la fonction SQL `ent_piste_suivi` ne contrôle pas le statut de l'entretien : le suivi est donc **déjà modifiable après la signature**. Reste à vérifier que le PDF signé affiche bien l'état **figé à la signature** (aujourd'hui il peut relire l'état courant) : si oui, il faudra figer la valeur à la signature.
+
+
+---
+
+## Instruction rh-metier du 18/12/2026 — retours de la collègue d'Éloïse SCHMIT : 9-box pilotée par les entretiens, départs et compétences critiques, stratégie à 5 ans
+
+> **Statut : tout est « Proposé », rien n'est codé, aucune règle « Validée » n'est modifiée.** Règles **RG-ENT-81 à 88** (numéros libres sur cette branch ; à revérifier à la fusion) et questions **Q-ENT-18 à Q-ENT-26**. Décision à consigner après réponse : **D-670 proposée** (plus haut numéro vu : D-660 sur `claude/lot-2026-12-18` ; à revérifier avec les PR ouvertes). Données **fictives** seulement ; les documents de performance du SIRH réel d'Éloïse ne doivent **jamais** être copiés dans le dépôt (CLAUDE.md §11.5) : on s'en sert pour s'inspirer, pas pour recopier.
+
+### 1. Ce qui existe déjà (à ne pas refaire)
+
+| Besoin de la collègue | Existant | Écart |
+|---|---|---|
+| Case de la 9-box calculée, jamais saisie à la main | **Déjà vrai** : case = f(évaluation globale signée, potentiel) (`talents.ts`, RG-ENT-18, 19, 31) | La **performance** vient aujourd'hui de la **note globale** (CDC §8.5 : « axe X = performance (note globale) »), pas de l'atteinte des objectifs |
+| Potentiel issu de l'entretien | Potentiel **saisi par la RH seule**, 1 à 3 (CDC §8.5 ; RG-ENT-23, lot de 50 max) | **Écart au CDC** si le manager le propose |
+| Vue équipe | Le manager voit **sa ligne** (RG-ENT-31, D-006) ; filtre **service** (CDC §8.5) | Filtre **manager** : nouveau |
+| Objectifs pondérés et avancement | **Livré** : poids = 100 % (RG-ENT-08), avancement par mode chiffré / étapes / qualitatif (RG-ENT-70, D-498, RG-ENT-15) | Aucune donnée nouvelle à saisir |
+| Suivi de campagne | **Livré** en chiffres et pourcentages (RG-ENT-12, 73 Pilotage) | Version **graphique** : nouveauté de présentation |
+| Statuts Brouillon → En cours → Soumis → Vu → Signé | **Livrés** ; la colonne « Prochaine étape » dit déjà « Le collaborateur doit prendre connaissance » (RG-ENT-29) | Explication du mot « Soumis » |
+| Départs, compétences critiques | **Rien** de nominal. Existent seulement : souhaits structurés (RG-ENT-39 : type, horizon, poste visé, compétences à développer), postes clés et successeurs (RG-ENT-65, plan de succession, D-455), fin de contrat du CSV, compétences de la fiche (`competences_cles`) | Tout est à définir |
+| Stratégie à 5 ans | Succession (postes clés, horizons « prêt maintenant / 1 à 2 ans / plus de 2 ans ») | **Limite** : les souhaits de la section 4 vont jusqu'à « 3 ans et plus » ; aucune donnée ne couvre 5 ans |
+
+### 2. Pratiques RH de référence (connaissance générale, non vérifiée en ligne dans cette instruction)
+
+- **9-box / revue des talents** : deux axes **distincts** (performance passée × potentiel futur). On ne les fusionne pas en une seule jauge, sinon on perd l'information ; le positionnement est **discuté en calibration** (comité de revue) et un **ajustement est toujours motivé**. Les noms de cases (« Étoile », « Talent à développer », « Performance à surveiller »…) ne sont pas normalisés : le CDC n'en impose aucun.
+- **Départs critiques** (matrice « risque de départ × impact de la perte ») : on croise la **probabilité qu'une personne parte** (signaux : souhait de mobilité, fin de contrat) et **l'importance de sa perte** (poste clé, performance et potentiel forts). Ce sont des **signaux de dialogue**, jamais une prédiction ni un motif de décision individuelle.
+- **GPEC** : anticiper les besoins en emplois et compétences à moyen terme. C. trav., art. L2242-20 : négociation obligatoire seulement à partir de **300 salariés** ; l'entreprise fictive compte ~100 personnes : démarche **volontaire, simplifiée**.
+- **RGPD / droit** : un souhait de départ est une donnée sensible pour la relation de travail ; minimisation (RGPD art. 5.1.c), pas de décision fondée sur l'âge, la santé ou la situation familiale (C. trav., art. L1132-1). Voir « Points pour rgpd-securite ».
+
+### 3. Règles proposées
+
+### RG-ENT-81 — Performance de la 9-box : atteinte pondérée des objectifs
+**Statut** : Proposée
+**Validation** : non validée (questions Q-ENT-18 et Q-ENT-19)
+**Source** : demande de la collègue (18/12/2026) ; CDC §8.4 et §8.5 ; RG-ENT-08, 15, 18, 31, 70. **Écart au CDC §8.5** (performance = note globale) : déclencheur de validation humaine.
+**Règle** : pour une personne évaluable (RG-ENT-31), la **performance** est l'**atteinte pondérée** de ses objectifs : `performance % = Σ (poids_i × avancement_i) ÷ 100`, sur les objectifs du **dernier entretien annuel signé**, avec l'avancement de chacun (RG-ENT-70 : Atteint = 100 %, « en cours » = son % saisi, Non démarré = 0 %). Elle se range en 3 colonnes par deux **seuils** (paramètres uniques, proposés : **moins de 60 %** = faible, **60 % à moins de 90 %** = moyenne, **90 % et plus** = forte). **Repli** : sans objectifs mesurés, la colonne vient de l'évaluation globale signée (`colonne9box`, comme aujourd'hui) et la case porte la mention « Repère : évaluation globale ». Le **potentiel** reste un axe séparé (1 à 3) : on **ne calcule pas** de moyenne entre performance et potentiel.
+**Rôles concernés** : RH_ADMIN (toute l'entreprise), MANAGER (sa ligne) ; jamais le COLLABORATEUR, jamais sa propre case (RG-ENT-26 inchangée).
+**Cas limites** :
+- Poids ≠ 100 % : impossible sur un entretien signé (RG-ENT-08) ; sinon la personne reste « non positionnée ».
+- Un objectif sans avancement saisi : compté **0 %** et signalé « avancement non renseigné ».
+- Seuil pile (60,0 % ou 90,0 %) : colonne supérieure.
+**Critères d'acceptation** :
+- **Étant donné** 1048 avec trois objectifs de poids 50 %, 30 % et 20 % (poids de l'exemple, fictifs) et des avancements de 70 %, 100 % et 0 %, **quand** la RH ouvre Talents, **alors** sa performance est **65 %** (0,5 × 70 + 0,3 × 100 + 0,2 × 0), donc la colonne « Performance moyenne ».
+- **Étant donné** 1052 avec un seul objectif de 100 % atteint à 100 %, **alors** performance 100 %, colonne « Performance forte ».
+- **Étant donné** 1004 (collaborateur), **quand** il appelle les données de la 9-box par URL ou appel direct, **alors** refus tracé.
+**Simplification assumée** : seuils fixes à 60 % et 90 % (aucun référentiel officiel) ; pas de moyenne de plusieurs années.
+
+### RG-ENT-82 — Potentiel proposé en entretien, confirmé par la RH
+**Statut** : Proposée
+**Validation** : non validée (question Q-ENT-19). **Écart au CDC §8.5** (potentiel « défini par le RH_ADMIN »).
+**Règle** (si l'option B de Q-ENT-19 est retenue) : à la **soumission** d'un entretien annuel, l'évaluateur peut indiquer un **potentiel proposé** de 1 à 3, avec un court motif (200 caractères). Il est **invisible de la personne évaluée** (jamais dans le PDF signé ni dans « Mes entretiens »). La RH le **confirme ou le modifie** (RG-ENT-23, en lot) : seule la valeur **confirmée** entre dans la 9-box. Tant qu'elle n'est pas confirmée, la personne reste « non positionnée : potentiel à confirmer ».
+**Rôles concernés** : MANAGER évaluateur (propose), RH_ADMIN (confirme), COLLABORATEUR (jamais).
+**Cas limites** : l'évaluateur est une RH qui s'évalue elle-même : impossible (D-031) ; proposition modifiée après soumission : refusée.
+**Critère d'acceptation** : **Étant donné** 1002 qui propose 3 pour 1004 à la soumission, **quand** 1004 ouvre son entretien et son PDF, **alors** aucune trace du potentiel ; **quand** 1091 ouvre « Non positionnés », **alors** 1004 y figure avec « potentiel à confirmer : 3 ».
+**Simplification assumée** : aucune.
+
+### RG-ENT-83 — Ajustement motivé du positionnement en cours d'année
+**Statut** : Proposée
+**Validation** : non validée (question Q-ENT-20)
+**Source** : demande de la collègue (18/12/2026) ; RG-ENT-81 ; D-031 (personne ne s'évalue soi-même).
+**Règle** : la RH peut **déplacer** une personne d'une case à l'autre **sans attendre le prochain entretien**, en choisissant un **motif dans une liste fermée** (« Objectif fixé trop élevé », « Changement de poste ou de périmètre », « Événement exceptionnel de l'année », « Erreur de saisie corrigée ») et un **commentaire de 200 caractères** obligatoire. La case ajustée est marquée **« Ajusté »** (mot + icône) avec la date et l'auteur, et reste valable **jusqu'au prochain entretien annuel signé**, qui **recalcule** la case. Chaque ajustement est **tracé** (qui, quand, ancienne case, nouvelle case, motif) et le **calcul d'origine reste lisible** à côté (« Calculé : Performance moyenne × Potentiel fort »). Le collaborateur n'en est **jamais informé**.
+**Rôles concernés** : RH_ADMIN en vue RH seulement (le manager peut le **demander** par un message à la RH, hors périmètre de codage).
+**Cas limites** : ajustement vers la case calculée : ignoré ; personne qui devient inactive : ajustement clos ; sa propre case : impossible.
+**Critère d'acceptation** : **Étant donné** 1048 calculée en « Performance moyenne × Potentiel fort », **quand** 1091 la déplace en « Performance forte × Potentiel fort » avec le motif « Objectif fixé trop élevé » et un commentaire, **alors** la case affiche « Ajusté le JJ/MM/AAAA par 1091 », la case calculée reste consultable, et une trace existe ; **quand** 1002 ou 1004 appelle l'ajustement directement, **alors** refus tracé ; **quand** un nouvel entretien annuel est signé, **alors** l'ajustement est clos.
+**Simplification assumée** : pas de comité de calibration ni de double validation.
+
+### RG-ENT-84 — Départs critiques (matrice « risque de départ × impact de la perte »)
+**Statut** : Proposée
+**Validation** : non validée (questions Q-ENT-21 à Q-ENT-23)
+**Source** : demande de la collègue (18/12/2026) ; RG-ENT-39, 65, 81 ; Q-ENT-14 (A : fin de contrat du CSV) ; L1132-1.
+**Règle** (si l'option A de Q-ENT-21 est retenue) : un graphique à deux axes place chaque personne évaluable : **abscisse = risque de départ** (Faible, Moyen, Élevé) et **ordonnée = impact de la perte** (Faible, Moyen, Élevé). **Risque** : « Élevé » si fin de contrat dans les **12 mois** ou souhait « changer de métier » ou « mobilité géographique » à l'horizon « moins d'1 an » ; « Moyen » pour l'horizon « 1 à 2 ans » ; sinon « Faible ». **Impact** : « Élevé » si la personne est **titulaire d'un poste clé** (RG-ENT-65) ; « Moyen » si elle est en **Performance forte ou Potentiel fort** ; sinon « Faible ». Les cases « Risque élevé × Impact élevé » forment la liste **« Départs critiques »**. Libellé de lecture permanent : « Signaux issus des entretiens et des contrats, pas une prédiction. » **Aucune question « souhaitez-vous partir ? » n'est ajoutée** à l'entretien.
+**Rôles concernés** : RH_ADMIN en vue RH, **nominatif** ; MANAGER : **compteurs** de sa ligne, sans nom (Q-ENT-23) ; jamais le COLLABORATEUR.
+**Cas limites** : freelances et stagiaires exclus (RG-ENT-31) ; personne sans entretien signé : risque calculé, impact « Faible » ; fin de contrat dépassée : personne non évaluable.
+**Critère d'acceptation** : **Étant donné** 1073, titulaire du poste clé « Responsable logistique » (RG-ENT-75), avec un souhait « changer de métier — moins d'1 an » (exemple fictif), **quand** 1091 ouvre « Départs critiques », **alors** 1073 est dans « Risque élevé × Impact élevé » ; **quand** 1004 appelle les données par URL ou appel direct, **alors** refus tracé et **aucun nom** dans la réponse du manager 1002.
+**Simplification assumée** : critères fixes, sans pondération ni apprentissage ; horizon maximal 12 mois (aucune donnée à 5 ans).
+
+### RG-ENT-85 — Compétences critiques
+**Statut** : Proposée
+**Validation** : non validée (question Q-ENT-24)
+**Source** : demande de la collègue (18/12/2026) ; RG-ENT-65, 68 ; `competences_cles` de la fiche ; RG-ENT-39 (compétences à développer).
+**Règle** (si l'option A de Q-ENT-24 est retenue) : une compétence est **critique** quand elle est **requise par au moins un poste clé** (compétences des titulaires et des offres de même intitulé, `competencesDuPoste`) **et** portée par **au plus 2 personnes actives** (paramètre unique). Graphique : **abscisse = nombre de personnes qui la portent**, **ordonnée = nombre de postes clés qui la requièrent**, une bulle par compétence ; zone d'alerte en haut à gauche. Un volet « Besoins » compte aussi, par compétence, les **personnes qui souhaitent la développer** (RG-ENT-39), **sans les nommer**.
+**Rôles concernés** : RH_ADMIN en vue RH ; MANAGER : compteurs de sa ligne ; jamais le COLLABORATEUR.
+**Cas limites** : compétence orthographiée de deux façons : rapprochement par normalisation (comme `competencesManquantes`) ; aucune donnée : message « Aucune compétence critique pour le moment ».
+**Critère d'acceptation** : **Étant donné** une compétence requise par 2 postes clés et portée par 1 seule personne active (1073), **alors** elle figure dans la zone d'alerte avec « 1 porteur · 2 postes clés » ; portée par 3 personnes, elle n'y figure pas.
+**Simplification assumée** : pas de niveau de maîtrise ; la compétence est « portée » si elle est listée sur la fiche.
+
+### RG-ENT-86 — Filtres des statistiques de la page Talents
+**Statut** : Proposée
+**Validation** : non validée (question Q-ENT-25)
+**Règle** : la grille 9-box, les départs critiques et les compétences critiques partagent **les mêmes filtres**, conservés dans l'adresse : **service** (existe), **manager** (nouveau : toute la ligne de cette personne, D-006) et **campagne ou année** (nouveau : comparer 2025 et 2026). Un seul filtre actif de chaque sorte ; la sélection est relue et **validée côté serveur** (valeur inconnue = « Tous »). **Seuil de petit effectif** : un agrégat sur **moins de 5 personnes** n'affiche que « effectif trop petit » (PT-07, D-499), sauf la **liste nominative** que la personne connectée a déjà le droit de lire (RG-ENT-31).
+**Rôles concernés** : RH_ADMIN (tous les filtres) ; MANAGER (filtre manager = sa propre ligne seulement, pas de choix d'un autre manager).
+**Critère d'acceptation** : **Étant donné** 1091, **quand** elle filtre par manager 1002, **alors** seules les personnes de sa ligne apparaissent ; **quand** 1002 ajoute `manager=1046` dans l'adresse, **alors** refus tracé ou retour à sa propre ligne.
+**Simplification assumée** : un seul filtre de chaque sorte à la fois.
+
+### RG-ENT-87 — Le mot « Soumis » expliqué
+**Statut** : Proposée
+**Validation** : non validée (question Q-ENT-26). Les statuts du CDC (Brouillon, En cours, Soumis, Signé) **ne changent pas**.
+**Règle** : partout où « Soumis » s'affiche (pastille, frise, filtre, vue manager et vue RH), une **aide courte** dit : « **Soumis : le manager a terminé et envoyé ; la personne évaluée doit prendre connaissance, puis signer.** » La pastille garde son mot, son icône et sa couleur bleue (information jamais portée par la seule couleur). Aucune règle de statut ne change.
+**Rôles concernés** : tous les rôles qui voient une pastille d'entretien.
+**Critère d'acceptation** : **Étant donné** l'entretien Soumis de 1042 (évaluateur 1046), **quand** 1046, 1091 ou 1042 survolent ou ouvrent l'aide de la pastille, **alors** la phrase ci-dessus s'affiche, **et** le statut stocké reste `soumis`.
+**Simplification assumée** : aucune.
+
+### RG-ENT-88 — Suivi de campagne en graphique
+**Statut** : Proposée
+**Validation** : non validée (aucune règle de calcul nouvelle : présentation des comptes de RG-ENT-12 et 73)
+**Règle** : le suivi de campagne et le Pilotage affichent, en plus des chiffres, un **graphique en barres empilées** par campagne : Brouillon, En cours, Soumis, Signé, Non réalisé. Chaque segment porte son **libellé et son nombre** (pas la couleur seule) ; un tableau équivalent reste lisible au clavier et au lecteur d'écran. Aucune donnée nouvelle, aucune note, aucun potentiel.
+**Rôles concernés** : RH_ADMIN en vue RH ; MANAGER : sa ligne (comptes seulement).
+**Critère d'acceptation** : **Étant donné** « Entretien annuel 2027 » avec 66 brouillons, **quand** 1091 ouvre le Pilotage, **alors** la barre affiche « Brouillon 66 » et le total de la campagne ; la réponse du serveur ne contient ni bilan ni note.
+**Simplification assumée** : aucune.
+
+### 4. Questions fermées à trancher (une réponse = une lettre)
+
+**Q-ENT-18 — D'où vient la performance de la 9-box ?** *(à confirmer : j'ai compris « performance = atteinte pondérée des objectifs de l'année ; potentiel à part »)*
+- **A** : rester sur l'**évaluation globale signée** (CDC §8.5, déjà livré). Zéro écart, mais la grille ne reflète pas les objectifs.
+- **B (recommandée)** : **atteinte pondérée des objectifs** (RG-ENT-81), avec **repli** sur l'évaluation globale. Cohérent avec les objectifs mesurables déjà livrés (RG-ENT-70) ; écart au CDC à consigner.
+- **C** : **moyenne** de l'atteinte pondérée et de l'évaluation globale normalisée. Plus nuancé, mais deux notes à expliquer en soutenance.
+Question de lecture pour vous : « moyenne pondérée entre potentiel et performance » veut-elle dire **une seule jauge** (fusion) ? Je le déconseille : une 9-box a **deux axes**.
+
+**Q-ENT-19 — Qui donne le potentiel ?**
+- **A** : la **RH seule**, comme le CDC (déjà livré).
+- **B (recommandée)** : le **manager le propose** à la soumission, la **RH confirme** (RG-ENT-82) : le potentiel « sort de l'entretien » sans que la RH le devine seule.
+- **C** : le manager le saisit directement, sans confirmation RH : écart plus fort, risque de dérive d'un manager à l'autre.
+
+**Q-ENT-20 — Qui peut ajuster en cours d'année, et jusqu'à quand ?**
+- **A (recommandée)** : **RH seule**, motif d'une liste fermée + commentaire de 200 caractères, valable **jusqu'au prochain entretien signé** (RG-ENT-83).
+- **B** : le manager propose, la RH valide (deux étapes) : plus de contrôle, plus d'écrans.
+- **C** : ajustement sans date de fin (permanent) : risque de case figée.
+
+**Q-ENT-21 — Que veut dire « départ critique » ?**
+- **A (recommandée)** : **signaux existants** (fin de contrat sous 12 mois, souhait de changer de métier ou de mobilité à moins d'1 an) **croisés avec l'impact** (poste clé, performance ou potentiel forts) (RG-ENT-84). Aucune donnée nouvelle.
+- **B** : ajouter dans l'entretien une question « envisagez-vous de quitter l'entreprise ? ». Plus direct, mais **donnée sensible** nouvelle, écart au CDC, réponses peu fiables, et modification de la structure du formulaire (non sans votre validation).
+- **C** : seulement les **fins de contrat** (Q-ENT-14 A). Très simple, mais ne couvre pas les CDI.
+
+**Q-ENT-22 — Où placer les deux nouveaux graphiques ?**
+- **A (recommandée)** : dans la page **Talents**, par un sélecteur « Grille 9-box · Départs critiques · Compétences critiques » : **pas d'onglet en plus**.
+- **B** : un onglet « Stratégie » à part : plus visible, mais un onglet de plus.
+
+**Q-ENT-23 — Qui voit les départs critiques nominativement ?**
+- **A (recommandée)** : **RH seule**, nominatif ; le manager voit seulement des **compteurs** de sa ligne (masqués sous 5).
+- **B** : le manager voit les noms de **sa** ligne. Utile en réunion, mais expose des signaux sensibles à plus de monde.
+- **C** : personne n'est nommé, seulement des effectifs : plus sûr, moins utile.
+
+**Q-ENT-24 — Que veut dire « compétence critique » ?**
+- **A (recommandée)** : **requise par un poste clé et portée par 2 personnes actives au plus** (RG-ENT-85).
+- **B** : compétences les plus souvent **« à développer »** dans les souhaits (besoin de formation, sans lien avec les postes clés).
+- **C** : A et B ensemble sur deux graphiques : plus complet, plus long à défendre.
+
+**Q-ENT-25 — Quel troisième filtre en plus de service et manager ?**
+- **A (recommandée)** : **campagne ou année** (comparer deux années, utile pour montrer une évolution à un manager).
+- **B** : **type de contrat** (CDI, CDD, alternance).
+- **C** : aucun troisième filtre.
+
+**Q-ENT-26 — Comment lever la confusion sur « Soumis » ?**
+- **A (recommandée)** : **aide courte** sur la pastille, statut inchangé (RG-ENT-87). Reste conforme au CDC.
+- **B** : renommer en « À signer par la personne évaluée » : plus clair, mais **écart au CDC** (statuts imposés).
+- **C** : A + libellé complété « Soumis — en attente de la personne » dans la liste.
+
+**Question sur les formulaires (point 8) — à traiter avec l'équipe, non numérotée comme règle** : la collègue juge inutile d'avoir plusieurs formulaires (10 modèles par famille + un générique, RG-ENT-39 et suivantes). Options : **A (recommandée)** conserver les modèles mais **ne plus en ajouter**, les objectifs types restant des suggestions modifiables ; **B** un **modèle unique** (objectifs saisis librement) : plus simple, mais retire du code déjà livré et testé ; **C** ne rien changer. Rien n'est modifié sans votre validation explicite (sujet déjà noté « à rediscuter »).
+
+### 5. Stratégie « dans 5 ans, que se passe-t-il ? » : ce qu'on peut défendre honnêtement
+
+Les entretiens donnent trois **signaux d'anticipation** : (1) souhaits d'évolution (type, horizon, poste visé, compétences à développer) ; (2) plan de succession (postes clés, successeurs, horizons) ; (3) fins de contrat. Les **départs critiques** croisent (1) et (3) avec l'impact ; les **compétences critiques** croisent (2) avec les fiches. **Limite à dire en soutenance** : les horizons saisis ne dépassent pas « 3 ans et plus » ; le module parle donc d'**anticipation à 12 mois et de vigilance à 3 ans**, pas de prévision à 5 ans. Ce n'est pas une GPEC obligatoire (moins de 300 salariés).
+
+### 6. Compte rendu rh-metier
+
+- **Règles créées** (toutes Proposées) : **RG-ENT-81 à 88**. **Questions** : **Q-ENT-18 à 26**, plus le point sur les formulaires.
+- **Écarts au CDC à valider** : performance de la 9-box (RG-ENT-81, §8.5), potentiel proposé par le manager (RG-ENT-82, §8.5), plus tout renommage de statut (Q-ENT-26 B). Le reste est un **ajout** (graphiques, filtres, départs et compétences critiques) : **changement de périmètre** et **nouvel écran** : validation humaine obligatoire avant le code (CLAUDE.md §7).
+- **Simplifications assumées** : seuils 60 % / 90 % ; critères fixes sans pondération ; horizon 12 mois ; pas de comité de calibration ; GPEC volontaire (< 300 salariés).
+- **Décision proposée** : **D-670** (« 9-box pilotée par les entretiens, départs et compétences critiques, aide sur le mot Soumis ») après réponses ; numéro à revérifier avec les PR ouvertes.
+- **Points pour rgpd-securite** : un **départ potentiel** est un signal sensible (art. 5.1.c, L1132-1) : nominatif RH seulement ; seuil de 5 pour tout agrégat ; ajustement et motif **jamais visibles du collaborateur** ni dans le PDF, l'historique, l'assistant ou les exports ; tracé de l'ajustement (qui, quand, ancienne et nouvelle case) ; la réponse du serveur au manager ne contient **aucun nom** dans les départs critiques ; filtre manager validé côté serveur (pas de choix d'un autre manager) ; durée de conservation des ajustements à fixer (proposition : 12 mois, comme D-499).
+- **Points pour ux-ui** : code couleur **plus prononcé** de la 9-box (zones basse / moyenne / haute, **mot + icône**, jamais la couleur seule) ; sélecteur à trois vues dans Talents ; graphique de campagne avec tableau équivalent ; aide « Soumis » ; lire d'abord `docs/charte-graphique.md`, `docs/maquettes/design-system.md` et la méthode du skill **dataviz** (palette accessible).
+- **Points pour product-owner** : à passer **avant** ux-ui : combien d'écrans en plus (cible : zéro onglet ajouté), clics pour « montrer à un manager sa situation » (filtre manager + 9-box en 2 clics).
+- **Points pour qa-e2e** : refus par URL et appel direct pour 1004, 1002 et 1091 en vue collaborateur sur les 3 vues et l'ajustement ; manager sans nom dans « départs critiques » ; `manager=` forgé ; effectif < 5 masqué ; calcul 65 % de l'exemple 1048 (test Vitest) ; ajustement tracé puis clos par un nouvel entretien signé.
+- **Ordre de travail proposé** (après vos réponses) : (1) RG-ENT-87 et 88 et la couleur de la 9-box (présentation, peu de risque), (2) RG-ENT-86 filtres, (3) RG-ENT-81 à 83 (calcul, potentiel, ajustement), (4) RG-ENT-84 et 85 (départs et compétences critiques).
