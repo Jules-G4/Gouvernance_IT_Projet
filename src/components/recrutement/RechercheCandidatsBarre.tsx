@@ -76,7 +76,7 @@ export default function RechercheCandidatsBarre() {
         <strong><Surligne texte={`${l.prenom} ${l.nom}`} mots={motsLus} /></strong>
         <span className={s.meta}>
           {parComp && l.competence ? <>compétence : <Surligne texte={l.competence} mots={motsLus} /> · </> : null}
-          {l.offre} · candidature du {dateFr(l.dateCandidature)}
+          {l.numero ? `${l.numero} · ` : ""}{l.offre} · candidature du {dateFr(l.dateCandidature)}
         </span>
       </Link>
       <Badge statut="neutre" icone={null}>{l.etape}</Badge>
@@ -89,7 +89,7 @@ export default function RechercheCandidatsBarre() {
       <label htmlFor={`${id}-champ`} className={s.rechercheLibelle}>Rechercher un candidat</label>
       <input
         id={`${id}-champ`} type="search" className={s.rechercheChamp} autoComplete="off" value={mots}
-        placeholder="Nom, prénom ou compétence, dans toutes les offres"
+        placeholder="Nom, prénom, compétence ou n° (CAN-…), dans toutes les offres"
         role="combobox" aria-expanded={panneau} aria-controls={`${id}-resultats`}
         onChange={(e) => { setMots(e.target.value); setOuvert(true); }} onFocus={() => setOuvert(true)}
       />

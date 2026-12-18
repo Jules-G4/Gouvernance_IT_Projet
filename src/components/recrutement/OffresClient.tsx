@@ -23,6 +23,7 @@ import { Badge, Banniere, Bouton, Carte, Champ, Choix, EnTetePage, EtatVide, Lie
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
 import { correspondRecherche } from "@/lib/recherche";
+import { numeroCorrespond } from "@/lib/recrutement/numeros";
 import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
 import type { OffreVue } from "@/lib/recrutement/offres";
 import s from "./recrutement.module.css";
@@ -58,7 +59,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   const passe = (o: OffreVue) =>
     (fr.statuts.length === 0 || fr.statuts.includes(o.statut)) && (fr.services.length === 0 || fr.services.includes(o.codeService ?? "")) &&
     (fr.managers.length === 0 || fr.managers.includes(o.managerNom ?? "")) && (fr.contrats.length === 0 || fr.contrats.includes(o.typeContrat ?? "")) && (fr.gestionnaires.length === 0 || fr.gestionnaires.includes(o.rhNom ?? "")) &&
-    (!mot || correspondRecherche([o.intitule, o.managerNom, o.rhNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]], mot));
+    (!mot || correspondRecherche([o.intitule, o.numero, o.managerNom, o.rhNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]], mot) || numeroCorrespond(o.numero, fr.recherche));
   const mesOffres = rh ? offres.filter((o) => o.mienne && passe(o)) : [];
   // D-365 : « Toutes les offres » (celles des autres) est repliée par défaut quand la personne a ses propres offres ; elle s'ouvre seule dès qu'une recherche ou un filtre est actif
   const [autresOuvert, setAutresOuvert] = useState<boolean | null>(null);
@@ -132,6 +133,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
                     <div className={s.offreTitre}>
                       <h2><Link href={`/recrutement/offres/${o.id}`} className="lien-autonome">{o.intitule}</Link></h2>
                       <Badge statut={STATUT[o.statut]}>{LIBELLE_STATUT[o.statut]}</Badge>
+                      {o.numero && <span className={s.meta} title="Numéro de l'offre">N° {o.numero}</span>}
                       {o.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
                       {o.managerInactif && <Badge statut="erreur">Manager inactif : à réaffecter</Badge>}
                       {rh && o.rhInactif && <Badge statut="attention" icone="info">RH inactif : à reprendre</Badge>}
