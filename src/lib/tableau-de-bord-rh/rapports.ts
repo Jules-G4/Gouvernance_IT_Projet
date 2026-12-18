@@ -47,7 +47,7 @@ async function lignesRecrutement(du?: string | null, au?: string | null): Promis
   return (c.data ?? []).filter((x) => (!du || String(x.date_candidature).slice(0, 10) >= du) && (!au || String(x.date_candidature).slice(0, 10) <= au)).map((x) => ({ source: x.source as string, etape: x.colonne as string, mois: String(x.date_candidature).slice(0, 7), service: svc.get(x.offre_id as string) ?? "", integre: x.colonne === "Intégré", reponse: (x.offre_reponse as "acceptee" | "refusee" | null) ?? null }));
 }
 
-/** D-645 (RG-PA-BIB-09) : absences VALIDÉES des 12 derniers mois, réduites à (personne anonyme, service, motif regroupé, mois, jours) : ni nom, ni commentaire, ni détail médical. */
+/** D-650 (RG-PA-BIB-09) : absences VALIDÉES des 12 derniers mois, réduites à (personne anonyme, service, motif regroupé, mois, jours) : ni nom, ni commentaire, ni détail médical. */
 async function lignesAbsences(jour: string): Promise<LigneAbsence[]> {
   const a = admin();
   const debut = `${Number(jour.slice(0, 4)) - 1}${jour.slice(4)}`;

@@ -1,6 +1,6 @@
 "use client";
 /**
- * D-645 (RG-PA-BIB-07, 08) : onglet « Packs » de People analytics : des documents prêts pour un destinataire (direction, représentants du personnel, équipe RH), assemblés
+ * D-650 (RG-PA-BIB-07, 08) : onglet « Packs » de People analytics : des documents prêts pour un destinataire (direction, représentants du personnel, équipe RH), assemblés
  * à partir des rapports de la bibliothèque, à télécharger en PDF ou en Excel (une feuille par rapport, filtres dans « Informations »). RH seulement.
  * Le navigateur n'envoie que des codes (pack, format, service) ; le serveur calcule avec les mêmes seuils de confidentialité. Pas d'envoi planifié ni de pack manager (à valider).
  */

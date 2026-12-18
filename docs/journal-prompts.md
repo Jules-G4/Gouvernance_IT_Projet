@@ -5036,7 +5036,7 @@ _À compléter par l'équipe_
 
 **Prompt initial** : « Ensuite pour les rapports, il faut vraiment tout revoir. Fais mois plusieurs propositions et je te dis » ; puis « je n'aime aucune des propositions reporting », « je préfère la bibliotèque quand meme », « améliore la bibliotèque », « Tu peux faire la 1 avec en + un onglet (Pack par destinataire ?) ».
 
-**Résultat brut** : trois propositions (bibliothèque, packs, atelier) dans un document avec maquettes, puis version 2 de la bibliothèque ; D-645, RG-PA-BIB-01 à 11 ; catalogue de 32 entrées dont thème Absences, recherche, favoris, chiffres clés et « à retenir » par règles fermées, PDF, onglet Packs (PDF et Excel multi-feuilles) ; aucune migration ; tests tests/bibliotheque-rapports-d645.test.ts.
+**Résultat brut** : trois propositions (bibliothèque, packs, atelier) dans un document avec maquettes, puis version 2 de la bibliothèque ; D-650, RG-PA-BIB-01 à 11 ; catalogue de 32 entrées dont thème Absences, recherche, favoris, chiffres clés et « à retenir » par règles fermées, PDF, onglet Packs (PDF et Excel multi-feuilles) ; aucune migration ; tests tests/bibliotheque-rapports-d650.test.ts.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

@@ -1,4 +1,4 @@
-// D-645 : bibliothèque de rapports People analytics (RG-PA-BIB-01 à 11)
+// D-650 : bibliothèque de rapports People analytics (RG-PA-BIB-01 à 11)
 import { describe, expect, it } from "vitest";
 import { DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, type Rapport } from "@/lib/tableau-de-bord-rh/rapports-regles";
 import { DIMENSIONS_ABSENCES, MESURES_ABSENCES, groupeMotif, rapportAbsences, type LigneAbsence } from "@/lib/tableau-de-bord-rh/rapports-absences-regles";

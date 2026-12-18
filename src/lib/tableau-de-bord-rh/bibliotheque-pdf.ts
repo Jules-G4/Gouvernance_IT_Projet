@@ -1,5 +1,5 @@
 /**
- * D-645 (RG-PA-BIB-08) : PDF d'un rapport ou d'un pack de la bibliothèque People analytics. Écrit à la main, sans dépendance (CLAUDE.md §5) : A4, texte réel (pas d'image),
+ * D-650 (RG-PA-BIB-08) : PDF d'un rapport ou d'un pack de la bibliothèque People analytics. Écrit à la main, sans dépendance (CLAUDE.md §5) : A4, texte réel (pas d'image),
  * polices standard Helvetica, barres pleines en gris. Le rapport reçu est DÉJÀ confidentialisé (groupes < 5 réunis ou masqués) : rien n'est recalculé ni ajouté ici.
  * Jamais de nom, d'e-mail ni de commentaire : le jeu « absences » est déjà réduit à des motifs regroupés.
  */
