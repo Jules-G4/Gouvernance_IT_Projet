@@ -19,7 +19,7 @@ describe("D-351 : fiche candidat", () => {
   });
   it("D-420 : un seul bouton discret « Plus » rassemble messagerie, offre, coordonnées et données personnelles", () => {
     expect(f).toContain('resume="Plus : coordonnées, messagerie, données personnelles"');
-    for (const x of ["Messagerie : messages types au candidat", "Offre : conditions, signature, réponse du candidat"]) expect(f).toContain(`resume="${x}"`);
+    for (const x of ["Historique des mails", "Offre : conditions, signature, réponse du candidat"]) expect(f).toContain(`resume="${x}"`);
   });
   it("« Autres informations » est scindé en Coordonnées et Données personnelles", () => {
     expect(f).not.toContain("Autres informations (coordonnées");

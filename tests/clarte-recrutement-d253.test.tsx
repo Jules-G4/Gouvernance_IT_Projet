@@ -61,9 +61,9 @@ describe("D-253 demandes : filtre par statut", () => {
     expect(h).not.toContain("Poste b");
     expect(h).not.toContain("Poste c");
   });
-  it("manager : voit toutes ses demandes au départ", () => {
+  it("manager : arrive sur « À faire » au départ (D-530)", () => {
     const h = renderToString(<DemandesClient rh={false} demandes={[demande("a", "en_attente"), demande("b", "acceptee")]} />);
     expect(h).toContain("Poste a");
-    expect(h).toContain("Poste b");
+    expect(h).not.toContain("Poste b");
   });
 });

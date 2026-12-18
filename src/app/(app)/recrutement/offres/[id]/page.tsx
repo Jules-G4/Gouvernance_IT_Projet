@@ -8,13 +8,13 @@ import Link from "next/link";
 import AccesRefuse from "@/components/pages/AccesRefuse";
 import { Badge, Carte, LienRetour } from "@/components/ui/base";
 import s from "@/components/recrutement/recrutement.module.css";
+import EtatLinkedinOffre from "@/components/recrutement/EtatLinkedinOffre";
 import KanbanClient from "@/components/recrutement/KanbanClient";
-import CoutOffre from "@/components/recrutement/CoutOffre";
 import { lireCanauxOffre } from "@/lib/recrutement/canaux-offre";
-import { libelleCanal } from "@/lib/recrutement/canaux-regles";
 import { lireCoutOffre } from "@/lib/recrutement/cout-offre";
 import { kanbanDe } from "@/lib/recrutement/candidats";
 import PostulerClient from "@/components/recrutement/PostulerClient";
+import CooptationClient from "@/components/recrutement/CooptationClient";
 import { etatPourOffre } from "@/lib/recrutement/interne";
 import { demandeDeOffre } from "@/lib/recrutement/demandes";
 import { ficheOffre } from "@/lib/recrutement/offres";
@@ -46,9 +46,8 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
         ]);
         return (
           <>
-            {k.kanban.estRh && canaux.length > 0 && <p className="legende">Diffusion : {canaux.map(libelleCanal).join(", ")}</p>}
-            {k.kanban.estRh && <CoutOffre offreId={id} cout={cout} candidatures={k.kanban.cartes.length} embauches={k.kanban.cartes.filter((x) => x.colonne === "Intégré").length} />}
-            <KanbanClient questions={questions} demandeId={demandeId} kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />
+            {k.kanban.estRh && <EtatLinkedinOffre offreId={id} />}
+            <KanbanClient cout={cout} canaux={canaux} questions={questions} demandeId={demandeId} kanban={k.kanban} moi={g.ctx.moi.id} vue={g.ctx.vue} adresse={adresse} propositions={p && p.statut === "ok" ? p.propositions : []} />
           </>
         );
       }
@@ -71,6 +70,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
             {o.managerNom && <p className={s.meta}>Manager de l&apos;offre : {o.managerNom}</p>}
           </div>
           {demandeId && <div className={s.offreHeroAction}><Link href={`/recrutement/demandes#demande-${demandeId}`}>Voir la demande</Link></div>}
+          {g.ctx.vue === "collaborateur" && o.statut === "publiee" && <div className={s.offreHeroAction}><CooptationClient offreId={o.id} intitule={o.intitule} /></div>}
           {etatPostuler && <div className={s.offreHeroAction}><PostulerClient offreId={o.id} intitule={o.intitule} etat={etatPostuler} /></div>}
         </Carte>
         {o.description && <Carte className={s.offreSection}><h2>Description du poste</h2><p className={s.texteOffreInterne}>{o.description}</p></Carte>}

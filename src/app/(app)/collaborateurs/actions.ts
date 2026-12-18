@@ -5,6 +5,8 @@
  * serveur à chaque appel (contexteServeur). Les actions serveur de Next.js n'acceptent que POST depuis
  * la même origine (contrôle de l'origine contre le CSRF). Le texte recherché n'est jamais journalisé.
  */
+import { contexteRec } from "@/lib/recrutement/contexte";
+import { listerRhReferents } from "@/lib/recrutement/demandes-referent";
 import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { changerVue, etatVue, modifierFiche, rechercherCollaborateurs, reveler, type ReponseModification, type ReponseRecherche, type ReponseRevelation } from "@/lib/collaborateurs/services";
 import type { Vue } from "@/lib/collaborateurs/acces";
@@ -62,6 +64,18 @@ export async function actionModifierFiche(id: string, champs: Record<string, str
   if (c.etat === "erreur") return { statut: "erreur" };
   try {
     return await modifierFiche(c.ctx, id, champs);
+  } catch {
+    return { statut: "erreur" };
+  }
+}
+
+/** D-580 : RH proposés comme référent dans la fiche (RH en vue RH seulement ; droit relu sur le serveur). */
+export async function actionListerRhReferents(): Promise<{ statut: "ok"; rh: { id: number; nom: string }[] } | { statut: "refuse" } | { statut: "erreur" }> {
+  try {
+    const c = await contexteRec();
+    if (c.etat !== "actif") return { statut: "refuse" };
+    const rh = await listerRhReferents(c.ctx);
+    return rh ? { statut: "ok", rh } : { statut: "refuse" };
   } catch {
     return { statut: "erreur" };
   }

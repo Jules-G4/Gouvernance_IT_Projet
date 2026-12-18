@@ -6,6 +6,7 @@
  */
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { URL_IMPORTS } from "@/lib/liens";
+import { GUIDE_CREER_OFFRE, GUIDE_ONBOARDING, GUIDE_STATS_RECRUTEMENT } from "./guides-formulaires";
 import type { CodeChemin } from "./types";
 
 export const PARAMETRE = "jules";
@@ -13,9 +14,18 @@ export interface Etape {
   repere: string;
   /** Adresse (href) exacte de l'élément visé : menu ou bouton/onglet de la page. Jamais une donnée de personne. */
   cible: string;
-  zone: "menu" | "page";
+  /** « champ » : élément d'un formulaire, cible = identifiant exact ; Jules explique et donne des idées (guides-formulaires.ts). */
+  zone: "menu" | "page" | "champ";
   nom: string;
   consigne: string;
+  /** Zone « champ » : à quoi sert le champ et comment le remplir. */
+  explication?: string;
+  /** Zone « champ » : idées proposées à la personne. */
+  idees?: readonly string[];
+  /** Zone « champ » : champ facultatif (dit à la personne). */
+  facultatif?: boolean;
+  /** Zone « champ » (D-561) : identifiant d'un bouton de la page (ex. « Suivant » d'un formulaire en pages) à actionner une fois si le champ visé n'est pas encore affiché. */
+  prealable?: string;
   /** Sous 1024 px, quand la cible n'est pas dans la barre du bas : autre entrée, du menu réel, qui y mène (ANO-QA-02). */
   mobile?: { cible: string; consigne: string };
 }
@@ -24,6 +34,7 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   "creer-offre": [
     { repere: "creer-offre-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement »." },
     { repere: "creer-offre-2", cible: "/recrutement/offres/nouvelle", zone: "page", nom: "Nouvelle offre", consigne: "Clique sur « Nouvelle offre »." },
+    ...GUIDE_CREER_OFFRE,
   ],
   "poser-conge": [
     { repere: "poser-conge-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },
@@ -34,6 +45,7 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   ],
   onboarding: [
     { repere: "onboarding-1", cible: "/onboarding", zone: "menu", nom: "Onboarding/Offboarding", consigne: "Clique sur « Onboarding/Offboarding » dans le menu." },
+    ...GUIDE_ONBOARDING,
   ],
   importer: [
     { repere: "importer-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs »." },
@@ -75,6 +87,7 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   "statistiques-recrutement": [
     { repere: "statistiques-recrutement-1", cible: "/people-analytics", zone: "menu", nom: "People analytics", consigne: "Clique sur « People analytics »." },
     { repere: "statistiques-recrutement-2", cible: "/people-analytics?onglet=recrutement", zone: "page", nom: "Recrutement", consigne: "Clique sur l'onglet « Recrutement »." },
+    ...GUIDE_STATS_RECRUTEMENT,
   ],
   entretiens: [
     { repere: "entretiens-1", cible: "/entretiens", zone: "menu", nom: "Entretiens", consigne: "Clique sur « Entretiens », puis choisis l'onglet indiqué." },

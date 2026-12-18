@@ -37,6 +37,8 @@ interface Definition {
   chemin?: CodeChemin;
   lien?: LienFiche | null | ((p: ProfilAssistant, v: VueAssistant) => LienFiche | null);
   texte: string | ((p: ProfilAssistant, v: VueAssistant) => string);
+  /** D-630 : pas à pas (liste numérotée quand le texte parle d'« étapes »). */
+  lignes?: string[];
 }
 
 let compteur = 100;
@@ -48,6 +50,7 @@ export function definir(d: Definition): Sujet {
     contenu: (p, v): ContenuFiche => ({
       texte: typeof d.texte === "string" ? d.texte : d.texte(p, v),
       lien: typeof d.lien === "function" ? d.lien(p, v) : d.lien ?? null,
+      ...(d.lignes ? { lignes: d.lignes } : {}),
     }),
   };
 }

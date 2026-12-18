@@ -32,8 +32,27 @@ function Exemples({ exemples, onChoisir, desactive }: { exemples: string[]; onCh
   );
 }
 
-/** Découpe un texte en phrases (le point d'une abréviation n'existe pas dans les textes de Jules). */
-const phrases = (t: string): string[] => t.split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+/**
+ * Découpe un texte en phrases. D-630 : on ne coupe jamais à l'intérieur d'un guillemet français « … » ni d'une parenthèse
+ * (une question entre guillemets, « Comment faire ? », reste d'un seul tenant, avec son point final).
+ */
+export function phrases(t: string): string[] {
+  const out: string[] = [];
+  let profondeur = 0;
+  let debut = 0;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === "«" || c === "(") profondeur += 1;
+    else if ((c === "»" || c === ")") && profondeur > 0) profondeur -= 1;
+    else if (profondeur === 0 && /[.!?]/.test(c)) {
+      let j = i + 1;
+      while (j < t.length && /[.!?»)"]/.test(t[j])) j += 1; // ponctuation et guillemet fermant restent avec la phrase
+      if (j >= t.length || /\s/.test(t[j])) { out.push(t.slice(debut, j).trim()); debut = j; i = j - 1; }
+    }
+  }
+  if (debut < t.length) out.push(t.slice(debut).trim());
+  return out.filter(Boolean);
+}
 /** Les lignes sont des étapes à suivre dans l'ordre (« suis ces étapes », « les étapes pour… ») : liste numérotée ; sinon liste à puces. */
 const sontDesEtapes = (t: string): boolean => /\bétapes?\b/i.test(t);
 
@@ -48,7 +67,9 @@ function CorpsReponse({ texte, lignes }: { texte: string; lignes: string[] }) {
   return (
     <>
       <p className={s.resume}>{resume}</p>
-      {suite.length > 0 && <ul className={s.points}>{suite.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+      {/* D-630 : les puces sont réservées aux explications (au moins deux phrases après le résumé) ; une salutation ou une courte relance reste une phrase simple */}
+      {suite.length === 1 && <p>{suite[0]}</p>}
+      {suite.length > 1 && <ul className={s.points}>{suite.map((x, i) => <li key={i}>{x}</li>)}</ul>}
       {lignes.length > 0 && (numerotees
         ? <ol className={s.etapes}>{lignes.map((l, i) => <li key={i}>{l}</li>)}</ol>
         : <ul className={s.lignes}>{lignes.map((l, i) => <li key={i}>{l}</li>)}</ul>)}

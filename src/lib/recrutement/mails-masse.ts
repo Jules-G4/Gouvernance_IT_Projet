@@ -5,11 +5,15 @@
  */
 import { admin, idOpaque, refuse, tracerRefus, echec, type CtxRec, type Echec, type Refus } from "./contexte";
 import { envoyerMessageCandidat } from "./messages-candidat";
+import { MAX_MAILS_MASSE } from "./mails-masse-limite";
 import { controleMessage, modelesEtape, prochainEntretien, signer } from "./modeles-messages";
 
-import { MAX_MAILS_MASSE, type Blocage, type LigneMail } from "./mails-masse-types";
-export { MAX_MAILS_MASSE };
-export type { Blocage, LigneMail };
+export { MAX_MAILS_MASSE } from "./mails-masse-limite";
+export type Blocage = "a_completer" | "sans_adresse";
+export interface LigneMail {
+  carteId: string; offreId: string; offre: string; nom: string; prenom: string; colonne: string;
+  modeleId: string; libelle: string; blocage: Blocage | null; envoyeLe: string | null;
+}
 export type Issue = "envoye" | "deja_envoye" | "a_completer" | "sans_adresse" | "refuse" | "echec";
 export interface ResultatMasse { statut: "ok"; envoyes: number; dejaEnvoyes: number; bloques: number; echecs: number; details: { carteId: string; issue: Issue }[] }
 

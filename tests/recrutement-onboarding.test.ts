@@ -91,10 +91,11 @@ describe("Créer le collaborateur : droits AVANT la clé de service (CT-RB-53 à
     expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ code: "REC_DEJA_CREE", message: expect.stringContaining("1101") });
     expect(appelsAuth).toEqual([]);
   });
-  it("RG-REC-43 : e-mail déjà utilisé : refusé avant tout compte", async () => {
-    m.tables.collaborateurs.push({ id_collaborateur: 1004, email: "j.rousseau@entreprise.fr", profil_acces: "COLLABORATEUR", date_embauche: "2020-01-01", date_fin_contrat: null, nom: "F", prenom: "C" });
-    expect(await o.creerCollaborateur(rh, ONBOARDING, valide)).toMatchObject({ code: "REC_EMAIL_PRIS" });
-    expect(appelsAuth).toEqual([]);
+  it("RG-REC-43, D-566 : adresse automatique déjà prise : numéro suivant ; l'adresse envoyée par le navigateur n'est jamais reprise", async () => {
+    m.tables.collaborateurs.push({ id_collaborateur: 1004, email: "jrousseau@entreprise.fr", profil_acces: "COLLABORATEUR", date_embauche: "2020-01-01", date_fin_contrat: null, nom: "F", prenom: "C" });
+    m.reponses.rec_creer_collaborateur = { ok: true, id: 1102 };
+    await o.creerCollaborateur(rh, ONBOARDING, { ...valide, email: "pirate@autre.fr" });
+    expect(appelsAuth[0]).toMatchObject({ nom: "createUser", args: { email: "jrousseau1@entreprise.fr" } });
   });
   it("RG-REC-44 : création réussie, profil forcé à COLLABORATEUR même si le navigateur en envoie un autre ; D-265 : compte NON bloqué avant l'arrivée, mot de passe aléatoire (jamais celui de démonstration)", async () => {
     m.reponses.rec_creer_collaborateur = { ok: true, id: 1101 };
@@ -102,8 +103,8 @@ describe("Créer le collaborateur : droits AVANT la clé de service (CT-RB-53 à
     expect(r).toMatchObject({ statut: "ok", id: 1101, actif: false });
     const rpc = m.appels.find((a) => a.nom === "rec_creer_collaborateur")!;
     expect(JSON.stringify(rpc.args)).not.toMatch(/RH_ADMIN/);
-    expect(rpc.args.p_v).toMatchObject({ nom: "ROUSSEAU", email: "j.rousseau@entreprise.fr", id_manager: "1002", niveau_classification: "Employé N3" });
-    expect(appelsAuth[0]).toMatchObject({ nom: "createUser", args: { email: "j.rousseau@entreprise.fr", email_confirm: true } });
+    expect(rpc.args.p_v).toMatchObject({ nom: "ROUSSEAU", email: "jrousseau@entreprise.fr", id_manager: "1002", niveau_classification: "Employé N3" });
+    expect(appelsAuth[0]).toMatchObject({ nom: "createUser", args: { email: "jrousseau@entreprise.fr", email_confirm: true } });
     expect(appelsAuth[0].args).not.toHaveProperty("ban_duration");
     expect(String(appelsAuth[0].args.password).length).toBeGreaterThanOrEqual(24);
   });
@@ -186,6 +187,12 @@ describe("Contrôles de saisie à la création (RG-REC-43, 45)", () => {
     expect(c({ soldeCp: "-2,0" }).erreurs.soldeCp).toBeDefined();
     expect(c({ soldeCp: "2,55" }).erreurs.soldeCp).toBeDefined();
     expect(c({ dateNaissance: "2027-01-04" }).erreurs.dateNaissance).toContain("04/01/2027");
+  });
+  it("D-569 : date de naissance facultative (absente = null, aucune erreur) ; saisie invalide refusée", () => {
+    const r = c({ dateNaissance: "" });
+    expect(r.erreurs.dateNaissance).toBeUndefined();
+    expect(r.valeurs?.date_naissance).toBeNull();
+    expect(c({ dateNaissance: "31/02/2000" }).erreurs.dateNaissance).toBeDefined();
   });
   it("âge de 14 ans : accepté avec avertissement ; CDD sans fin : avertissement ; fin avant l'arrivée : refusée", () => {
     expect(c({ dateNaissance: "2012-06-01" }).avertissements).toContain("Âge à l'embauche inférieur à 16 ans : vérifie les dates.");

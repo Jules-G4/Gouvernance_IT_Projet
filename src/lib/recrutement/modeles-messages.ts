@@ -11,7 +11,9 @@ export interface ModeleMessage { id: string; libelle: string; objet: string; tex
 export interface DonneesMessage {
   prenom: string; nom: string; poste: string;
   /** Prochain entretien planifié (le plus proche), sinon null. */
-  entretien: { debut: string; type: string; lienVisio: string | null } | null;
+  entretien: { debut: string; type: string; lienVisio: string | null; /** D-630 : adresse de l'entretien en présentiel (saisie à la planification). */ lieu?: string | null } | null;
+  /** D-630 : motif du refus, repris dans le mail de refus (le motif choisi à la validation du refus). */
+  motif?: string | null;
   /** Date de réponse attendue saisie dans le suivi de l'offre (AAAA-MM-JJ), sinon null. */
   delaiReponse: string | null;
 }
@@ -38,10 +40,10 @@ export function prochainEntretien<T extends { debut: string; statut: string }>(l
 function lieuEntretien(e: NonNullable<DonneesMessage["entretien"]>): string {
   if (e.type === "Visio") return e.lienVisio ? `en visio, à ce lien : ${e.lienVisio}` : "en visio (le lien vous sera envoyé)";
   if (e.type === "Téléphonique") return "par téléphone (nous vous appellerons)";
-  return "dans nos locaux, [adresse à compléter]";
+  return e.lieu && e.lieu.trim() ? `à l'adresse suivante : ${e.lieu.trim()}` : "dans nos locaux (l'adresse exacte vous sera précisée par le service des ressources humaines)";
 }
 
-/** RG-REC-120 point 2 : modèles proposés pour une colonne ; liste vide pour « Refusé » (modèles de refus) et « Intégré » (dossier d'arrivée). */
+/** RG-REC-120 point 2 : modèles proposés pour une colonne ; liste vide pour « Intégré » (dossier d'arrivée). */
 export function modelesEtape(colonne: string, d: DonneesMessage): ModeleMessage[] {
   const nom = `${nettoyer(d.prenom)} ${nettoyer(d.nom)}`.trim();
   const poste = nettoyer(d.poste);
@@ -50,24 +52,25 @@ export function modelesEtape(colonne: string, d: DonneesMessage): ModeleMessage[
     id: "accuse", libelle: "Accusé de réception", objet: `Votre candidature au poste de ${poste}`,
     texte: `${bonjour}\n\nNous avons bien reçu votre candidature au poste de ${poste} et vous remercions de l'intérêt que vous portez à notre entreprise.\n\nNotre équipe l'étudie avec attention et reviendra vers vous rapidement.\n\n${SIGNATURE}`,
   };
-  const proposition: ModeleMessage = {
-    id: "proposition", libelle: "Proposition d'entretien", objet: `Entretien pour le poste de ${poste}`,
-    texte: `${bonjour}\n\nVotre candidature au poste de ${poste} a retenu notre attention et nous souhaiterions échanger avec vous.\n\nPourriez-vous nous indiquer vos disponibilités parmi les créneaux suivants ?\n- [créneau 1]\n- [créneau 2]\n- [créneau 3]\n\n${SIGNATURE}`,
+  // D-630 (RG-REC-127) : mail « Présélection », envoyé automatiquement quand la candidature est présélectionnée
+  const preselection: ModeleMessage = {
+    id: "preselection", libelle: "Présélection", objet: `Votre candidature au poste de ${poste} a été présélectionnée`,
+    texte: `${bonjour}\n\nNous avons le plaisir de vous informer que votre candidature au poste de ${poste} a été présélectionnée.\n\nNous reviendrons vers vous très prochainement pour convenir d'un entretien.\n\n${SIGNATURE}`,
   };
+  const motifRefus = d.motif && d.motif.trim() ? `\n\nMotif de cette décision : ${nettoyer(d.motif)}.` : "";
   switch (colonne) {
     case "Nouveau": return [accuse];
-    case "Présélectionné": return [proposition, accuse];
+    case "Présélectionné": return [preselection, accuse];
     case "Entretien planifié": {
       const e = d.entretien;
       const quand = e ? `le ${dateHeure(e.debut)}, ${lieuEntretien(e)}` : "le [date et heure], [lieu ou lien de visio]";
       return [
         { id: "confirmation", libelle: "Confirmation d'entretien", objet: `Confirmation de votre entretien pour le poste de ${poste}`,
           texte: `${bonjour}\n\nNous vous confirmons votre entretien pour le poste de ${poste} ${quand}.\n\nEn cas d'empêchement, merci de nous prévenir en répondant à ce message.\n\nAu plaisir d'échanger avec vous,\n\n${SIGNATURE}` },
-        proposition,
       ];
     }
     case "Offre envoyée": {
-      const avant = d.delaiReponse ? `avant le ${dateCourte(d.delaiReponse)}` : "avant le [date]";
+      const avant = d.delaiReponse ? `avant le ${dateCourte(d.delaiReponse)}` : "dans les meilleurs délais";
       return [
         { id: "offre", libelle: "Envoi de l'offre", objet: `Notre proposition pour le poste de ${poste}`,
           texte: `${bonjour}\n\nNous avons le plaisir de vous proposer le poste de ${poste}. Vous trouverez notre offre de contrat en pièce jointe.\n\nNous vous remercions de nous faire part de votre réponse ${avant}, en nous retournant l'offre datée et signée.\n\nNous restons à votre disposition pour toute question.\n\n${SIGNATURE}` },
@@ -75,6 +78,12 @@ export function modelesEtape(colonne: string, d: DonneesMessage): ModeleMessage[
           texte: `${bonjour}\n\nNous revenons vers vous au sujet de notre proposition pour le poste de ${poste}. Votre réponse est attendue ${avant}.\n\nN'hésitez pas à nous contacter si vous avez des questions avant de vous décider.\n\n${SIGNATURE}` },
       ];
     }
+    case "Refusé": return [ // D-551 : les refus partent aussi depuis l'adresse Jules (texte formel, vouvoiement, signature du RH connecté)
+      { id: "refus_direct", libelle: "Refus", objet: `Suite de votre candidature au poste de ${poste}`,
+        texte: `${bonjour}\n\nNous vous remercions de l'intérêt que vous portez à notre entreprise et du temps consacré à votre candidature au poste de ${poste}.\n\nAprès étude attentive de votre dossier, nous ne pouvons malheureusement pas donner suite à votre candidature pour ce poste.${motifRefus}\n\nNous vous souhaitons plein succès dans vos recherches.\n\n${SIGNATURE}` },
+      { id: "refus_apres_entretien", libelle: "Refus après entretien", objet: `Suite à notre entretien pour le poste de ${poste}`,
+        texte: `${bonjour}\n\nNous vous remercions d'avoir pris le temps d'échanger avec nous pour le poste de ${poste}, et de l'intérêt que vous portez à notre entreprise.\n\nAprès réflexion, nous avons décidé de ne pas poursuivre le processus de recrutement avec vous pour ce poste.${motifRefus}\n\nNous vous souhaitons plein succès pour la suite de vos recherches.\n\n${SIGNATURE}` },
+    ];
     default: return [];
   }
 }

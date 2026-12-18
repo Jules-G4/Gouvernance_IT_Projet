@@ -2,6 +2,8 @@
  * Offres d'emploi (RG-REC-01 à 08). Lecture selon le rôle (liste blanche) ; écritures réservées au RH_ADMIN actif en vue RH.
  * Ordre : session, rôle relu en base, vue, droit (RH), validation de forme, puis seulement la base (fonctions rec_*).
  */
+import { after } from "next/server";
+import { publierPostOffre } from "./linkedin";
 import { clePoste, dedoublonnerPostes } from "./postes-regles";
 import { nettoyerQuestions } from "./questions-offre";
 import { estActifLe } from "@/lib/absences/valideur";
@@ -247,7 +249,10 @@ export async function publierOffre(ctx: CtxRec, id: unknown): Promise<{ statut: 
   });
   if (manquants.length) return echec("REC_CHAMPS_MANQUANTS", { manquants, message: `Pour publier, il manque : ${manquants.join(", ")}. L'offre reste en brouillon.` });
   const r = await rpc("rec_publier_offre", { p_id: id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
-  return r.ok ? { statut: "ok" } : echec(r.code);
+  if (!r.ok) return echec(r.code);
+  // D-570 (RG-REC-173) : post LinkedIn après la réponse ; un échec ne touche jamais la publication de l'offre (RG-REC-174)
+  try { after(() => publierPostOffre(id).then(() => undefined, () => undefined)); } catch { /* hors requête (tests) : pas de post */ }
+  return { statut: "ok" };
 }
 
 export async function annulerOffre(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; cartesClose: number } | Refus | Echec> {
@@ -330,7 +335,10 @@ export async function postesDeReference(ctx: CtxRec): Promise<string[]> {
   // Postes ajoutés à la main par la RH (lecture tolérante tant que la migration 56 n'est pas appliquée)
   const ajoutes = await admin().from("postes_reference").select("intitule").limit(2000);
   if (!ajoutes.error) for (const x of ajoutes.data ?? []) if (typeof x.intitule === "string" && x.intitule) s.add(x.intitule);
-  return dedoublonnerPostes([...s]);
+  // D-630 : postes masqués de la liste par la RH (poste issu d'une offre ou d'un collaborateur : l'offre, elle, n'est jamais supprimée) ; lecture tolérante tant que la migration 65 n'est pas appliquée
+  const masques = await admin().from("postes_reference_masques").select("cle").limit(2000);
+  const cachees = new Set(masques.error ? [] : (masques.data ?? []).map((x) => String(x.cle)));
+  return dedoublonnerPostes([...s]).filter((p) => !cachees.has(clePoste(p)));
 }
 
 /** Ajoute un poste de référence (RH, vue RH). Le poste existe déjà (même nom à la casse et aux accents près) : on le renvoie sans doublon. */
@@ -340,11 +348,36 @@ export async function ajouterPosteReference(ctx: CtxRec, brut: unknown): Promise
   if (intitule.length < 2 || intitule.length > 120) return echec("REC_VALIDATION", { champs: { posteReference: "Saisis un intitulé de 2 à 120 caractères." } });
   const existants = await postesDeReference(ctx);
   const deja = existants.find((p) => clePoste(p) === clePoste(intitule));
+  await admin().from("postes_reference_masques").delete().eq("cle", clePoste(intitule)); // D-630 : ré-ajouter un poste masqué le fait réapparaître
   if (!deja) {
     const r = await admin().from("postes_reference").insert({ intitule, cree_par: ctx.moi.id });
     if (r.error && r.error.code !== "23505") return echec("REC_ERREUR");
   }
   return { statut: "ok", intitule: deja ?? intitule, postes: await postesDeReference(ctx) };
+}
+
+/**
+ * Supprime un poste de référence AJOUTÉ à la main (RH, vue RH). Aucune perte de données : les offres gardent leur texte « poste_reference » (pas de clé étrangère).
+ * Un intitulé issu des collaborateurs ou des offres reste proposé tant que ces données existent : on le dit (`encoreProposee`).
+ */
+export async function supprimerPosteReference(ctx: CtxRec, brut: unknown): Promise<{ statut: "ok"; postes: string[]; encoreProposee: boolean } | Refus | Echec> {
+  if (!ctx.estRh) { await tracerRefus(ctx, "offre_ecriture", null, null); return refuse; }
+  const intitule = typeof brut === "string" ? brut.replace(/\s+/g, " ").trim() : "";
+  if (intitule.length < 2 || intitule.length > 120) return echec("REC_VALIDATION", { champs: { posteReference: "Choisis un poste de référence de la liste." } });
+  const l = await admin().from("postes_reference").select("id, intitule").limit(2000);
+  if (l.error) return echec("REC_ERREUR");
+  const lignes = (l.data ?? []).filter((x) => typeof x.intitule === "string" && clePoste(x.intitule) === clePoste(intitule));
+  if (lignes.length) {
+    const d = await admin().from("postes_reference").delete().in("id", lignes.map((x) => x.id));
+    if (d.error) return echec("REC_ERREUR");
+  }
+  // D-630 : un poste issu d'une offre ou d'un collaborateur se MASQUE de la liste (l'offre et le collaborateur ne sont pas touchés, le déclencheur d'interdiction de suppression des offres reste en place)
+  if (await postesDeReference(ctx).then((p) => p.some((x) => clePoste(x) === clePoste(intitule)))) {
+    const m = await admin().from("postes_reference_masques").upsert({ cle: clePoste(intitule), intitule, masque_par: ctx.moi.id }, { onConflict: "cle" });
+    if (m.error) return echec("REC_VALIDATION", { champs: { posteReference: "Ce poste ne peut pas être retiré de la liste pour l'instant. Réessaie dans un moment." } });
+  }
+  const postes = await postesDeReference(ctx);
+  return { statut: "ok", postes, encoreProposee: postes.some((p) => clePoste(p) === clePoste(intitule)) };
 }
 
 export interface PreRemplissage {

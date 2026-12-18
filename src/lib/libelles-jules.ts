@@ -46,6 +46,7 @@ export const JULES_TIROIR = {
   fin: "C'est là. Je reste dans le coin si tu as besoin.", // M-JUL-32
   absente: "Je ne trouve pas ce bouton sur cet écran. Tu n'y as peut-être pas accès.", // M-JUL-33
   fermerMessage: "Fermer",
+  guide: { suivant: "Suivant", precedent: "Précédent", terminer: "Terminé", idees: "Idées", facultatif: "Facultatif", champ: (n: number, total: number) => `Champ ${n} sur ${total}`, introduction: "Je te guide champ par champ. Tu remplis, je t'explique.", fin: "Voilà, tu as fait le tour. Je reste dans le coin si besoin." },
   barre: { reduire: "Réduire le menu", agrandir: "Agrandir le menu", masquer: "Masquer le menu", afficher: "Afficher le menu" }, // M-JUL-34
   poignee: "Largeur du menu : utilise les flèches gauche et droite", // M-JUL-35
 } as const;

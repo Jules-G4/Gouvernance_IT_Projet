@@ -66,18 +66,18 @@ describe("« Y aller » : proposé seulement si la matrice des droits l'autorise
 describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
   it("les 5 chemins d'origine : étapes, 2 pages pour créer une offre, poser un congé, onboarding et importer ; 1 pour valider ; plus les 12 du chantier D-099", () => {
     expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider", ...Object.keys(ATTENDU_D099)].sort());
-    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([2, 2, 1, 1, 2]);
-    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d$/.test(r))).toHaveLength(8); // D-099 : « importer » passe de 1 à 2 étapes
+    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([16, 2, 4, 1, 2]); // creer-offre : 2 étapes de navigation + 14 champs du guide de formulaire
+    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d+$/.test(r))).toHaveLength(25); // D-099 : « importer » passe de 1 à 2 étapes
     expect(REPERES_AUTORISES).toHaveLength(new Set(REPERES_AUTORISES).size); // chaque repère est unique
   });
   it("un repère de la liste est reconnu ; toute autre valeur est ignorée de la même façon (null)", () => {
     expect(repereDepuisParametre("creer-offre-2")).toEqual({ chemin: "creer-offre", etape: 2 });
-    for (const v of ["inconnu", "", "x\"]", "<script>", "creer-offre-3", "CREER-OFFRE-1", "__proto__", "constructor", "toString", "creer-offre-1&id=1043", 1043, null, undefined, {}, ["creer-offre-1"], "a".repeat(500)]) {
+    for (const v of ["inconnu", "", "x\"]", "<script>", "creer-offre-99", "CREER-OFFRE-1", "__proto__", "constructor", "toString", "creer-offre-1&id=1043", 1043, null, undefined, {}, ["creer-offre-1"], "a".repeat(500)]) {
       expect(repereDepuisParametre(v), String(v)).toBeNull();
     }
   });
   it("l'adresse ne porte ni nom ni identifiant ; le paramètre est retiré et le reste conservé", () => {
-    for (const c of Object.values(CHEMINS)) for (const e of c) expect(adresseAvecRepere(e.cible, e.repere)).toMatch(/^\/[a-z/-]*(\?[a-z_=-]+&|\?)jules=[a-z]+(-[a-z]+)*-\d$/);
+    for (const c of Object.values(CHEMINS)) for (const e of c.filter((x) => x.zone !== "champ")) expect(adresseAvecRepere(e.cible, e.repere)).toMatch(/^\/[a-z/-]*(\?[a-z_=-]+&|\?)jules=[a-z]+(-[a-z]+)*-\d+$/);
     expect(sansParametre("/recrutement", "?jules=creer-offre-2", "")).toBe("/recrutement");
     expect(sansParametre("/recrutement", "?onglet=x&jules=creer-offre-2", "#a")).toBe("/recrutement?onglet=x#a");
     expect(sansParametre("/recrutement", "?jules=%3Cscript%3E", "")).toBe("/recrutement");
@@ -86,10 +86,11 @@ describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
     const t = readFileSync("src/components/jules/Accompagnement.tsx", "utf8");
     expect(t).not.toMatch(/querySelector(All)?\(\s*`/);
     expect(t).toContain('a.getAttribute("href") === cible');
+    expect(t).toContain("document.getElementById(cible)"); // guide de formulaire : identifiant exact
     expect(t).not.toContain("innerHTML");
   });
   it("tous les libellés sont écrits au tutoiement et sans donnée personnelle", () => {
-    for (const c of Object.values(CHEMINS)) for (const e of c) { expect(e.consigne).toMatch(/Clique|Ouvre|Voilà/); expect(e.consigne).not.toMatch(/\d/); }
+    for (const c of Object.values(CHEMINS)) for (const e of c) { if (e.zone !== "champ") expect(e.consigne).toMatch(/Clique|Ouvre|Voilà/); expect(e.consigne).not.toMatch(/\d/); }
     expect(T.bandeau(1, 2, "Clique sur « Recrutement ».")).toBe("Jules : étape 1 sur 2. Clique sur « Recrutement »."); // M-JUL-24
     expect(T.absente).toBe("Je ne trouve pas ce bouton sur cet écran. Tu n'y as peut-être pas accès."); // M-JUL-33
   });
@@ -156,5 +157,53 @@ describe("ANO-QA-03 : un chemin d'un autre rôle ne produit aucun halo ni bandea
     expect(corps.indexOf("cheminsPermis.split")).toBeGreaterThan(0);
     expect(corps.indexOf("return;")).toBeLessThan(corps.indexOf("setSuite"));
     expect(readFileSync("src/app/(app)/layout.tsx", "utf8")).toContain("chemins: cheminsAutorises(moi.role, vueJules)");
+  });
+});
+
+describe("Guide de formulaire « Créer une offre » (Jules mène jusqu'au bout)", () => {
+  const champs = CHEMINS["creer-offre"].filter((e) => e.zone === "champ");
+  it("chaque étape du guide désigne un élément réel du formulaire, explique et donne des idées", () => {
+    const src = readFileSync("src/components/recrutement/FormulaireOffre.tsx", "utf8");
+    expect(champs.length).toBe(14);
+    for (const e of champs) {
+      expect(src, e.cible).toMatch(new RegExp(`id="${e.cible}"`));
+      expect(e.explication?.length, e.cible).toBeGreaterThan(20);
+      expect(e.idees?.length, e.cible).toBeGreaterThan(0);
+      expect(`${e.consigne}${e.explication}${(e.idees ?? []).join("")}`, e.cible).not.toMatch(/\d{6,}|@/); // aucune donnée personnelle
+    }
+  });
+  it("onboarding et statistiques de recrutement : chaque étape de guide désigne un élément réel de la page", () => {
+    const pages: [string, string][] = [["onboarding", "src/app/(app)/onboarding/page.tsx"], ["statistiques-recrutement", "src/app/(app)/people-analytics/page.tsx"]];
+    for (const [chemin, f] of pages) {
+      const src = readFileSync(f, "utf8");
+      const gs = CHEMINS[chemin as keyof typeof CHEMINS].filter((e) => e.zone === "champ");
+      expect(gs.length, chemin).toBeGreaterThan(0);
+      for (const e of gs) { expect(src, e.cible).toContain(e.cible); expect(e.idees?.length, e.cible).toBeGreaterThan(0); }
+    }
+  });
+  it("les étapes sont consécutives et le dernier champ est l'enregistrement", () => {
+    CHEMINS["creer-offre"].forEach((e, i) => expect(e.repere).toBe(`creer-offre-${i + 1}`));
+    expect(champs.at(-1)?.cible).toBe("offre-enregistrer");
+  });
+  it("le guide est un lien de la chaîne « Y aller » : arriver par la page saute la navigation", () => {
+    const t = readFileSync("src/components/jules/Accompagnement.tsx", "utf8");
+    expect(t).toContain('zone !== "champ"');
+  });
+});
+
+describe("Repérage robuste des boutons visés (D-500)", () => {
+  it("« Nouvelle offre » est un bouton du routeur : il porte l'attribut dédié data-jules-cible, repéré par comparaison exacte", () => {
+    const e2 = etapeDe("creer-offre", 2)!;
+    expect(readFileSync("src/components/recrutement/OffresClient.tsx", "utf8")).toContain(`data-jules-cible="${e2.cible}"`);
+    const t = readFileSync("src/components/jules/Accompagnement.tsx", "utf8");
+    expect(t).toContain('getAttribute("data-jules-cible") === cible');
+    expect(t).not.toMatch(/querySelector(All)?\(\s*`/);
+  });
+  it("chaque cible « page » du guide existe dans le code d'un écran : lien (href) ou attribut data-jules-cible", () => {
+    const sources = ["src/components", "src/app"].flatMap((d) => (require("node:child_process").execSync(`grep -rl --include=*.tsx -e 'href' -e 'data-jules-cible' ${d}`).toString() as string).split("\n").filter(Boolean)).map((f) => readFileSync(f, "utf8")).join("\n");
+    for (const c of Object.values(CHEMINS)) for (const e of c.filter((x) => x.zone === "page")) {
+      const chemin = e.cible.split("?")[0];
+      expect(sources, e.repere).toContain(chemin.length > 1 ? chemin : "/");
+    }
   });
 });

@@ -5,8 +5,8 @@
  * Seuls les champs CHANGÉS sont envoyés. Salaire, soldes, profil d'accès et identifiant ne sont jamais proposés.
  */
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { actionModifierFiche } from "@/app/(app)/collaborateurs/actions";
+import { useEffect, useState } from "react";
+import { actionListerRhReferents, actionModifierFiche } from "@/app/(app)/collaborateurs/actions";
 import { Banniere, Bouton, Champ, Selecteur } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import ChoixManager from "@/components/collaborateurs/ChoixManager";
@@ -17,7 +17,7 @@ import { CATEGORIES, CONTRATS, SERVICES, type ChampModifiable } from "@/lib/coll
 export type VoletModifiable = "identite" | "poste" | "talent";
 const CHAMPS_VOLET: Record<VoletModifiable, ChampModifiable[]> = {
   identite: ["nom", "prenom", "date_naissance", "adresse", "code_postal", "ville", "telephone"],
-  poste: ["intitule_poste", "code_service", "categorie", "type_contrat", "taux_temps_travail", "date_embauche", "date_fin_contrat", "id_manager"],
+  poste: ["intitule_poste", "code_service", "categorie", "type_contrat", "taux_temps_travail", "date_embauche", "date_fin_contrat", "id_manager", "id_rh_referent"],
   talent: ["niveau_formation", "competences_cles"],
 };
 const SECTIONS: Record<VoletModifiable, string> = { identite: "Identité et coordonnées", poste: "Poste et contrat", talent: "Compétences et talent" };
@@ -28,7 +28,7 @@ function valeursDepart(f: Fiche): Record<ChampModifiable, string> {
     nom: f.nom, prenom: f.prenom, date_naissance: "", adresse: f.adresse ?? "", code_postal: f.codePostal ?? "", ville: f.ville ?? "", telephone: f.telephone ?? "",
     intitule_poste: f.poste, code_service: f.service, categorie: f.categorie ?? "Non déterminée", type_contrat: f.contrat.type,
     taux_temps_travail: String(Math.round(f.contrat.taux * 100)), date_embauche: f.contrat.dateEmbauche, date_fin_contrat: f.contrat.dateFin ?? "",
-    id_manager: f.manager ? String(f.manager.id) : "",
+    id_manager: f.manager ? String(f.manager.id) : "", id_rh_referent: f.rhReferent != null ? String(f.rhReferent) : "",
     niveau_formation: f.niveauFormation ?? "", competences_cles: (f.competencesCles ?? "").split("|").filter(Boolean).join(", "),
   };
 }
@@ -43,6 +43,12 @@ export default function ModificationFiche({ fiche }: { fiche: Fiche }) {
   const [message, setMessage] = useState<string | null>(null);
   const [erreurs, setErreurs] = useState<Partial<Record<ChampModifiable, string>>>({});
   const [toast, setToast] = useState<string | null>(null);
+  const [listeRh, setListeRh] = useState<{ id: number; nom: string }[]>([]);
+  const veutReferent = champs.includes("id_rh_referent");
+  useEffect(() => {
+    if (!ouvert || !veutReferent) return;
+    void actionListerRhReferents().then((r) => { if (r.statut === "ok") setListeRh(r.rh); });
+  }, [ouvert, veutReferent]);
   if (champs.length === 0) return null;
   const a = (c: ChampModifiable) => champs.includes(c);
   const maj = (c: ChampModifiable, val: string) => setV((x) => ({ ...x, [c]: val }));
@@ -100,6 +106,13 @@ export default function ModificationFiche({ fiche }: { fiche: Fiche }) {
             {a("date_embauche") && <Champ id="f-embauche" type="date" libelle="Date d'embauche" value={v.date_embauche} onChange={(e) => maj("date_embauche", e.target.value)} erreur={erreurs.date_embauche} />}
             {a("date_fin_contrat") && <Champ id="f-fin" type="date" libelle="Fin de contrat" value={v.date_fin_contrat} onChange={(e) => maj("date_fin_contrat", e.target.value)} erreur={erreurs.date_fin_contrat} aide="Laisse vide s'il n'y a pas de fin de contrat." />}
             {a("id_manager") && <ChoixManager id="f-manager" valeur={v.id_manager} nomActuel={fiche.manager ? `${fiche.manager.prenom ?? ""} ${fiche.manager.nom ?? ""}`.trim() || `n° ${fiche.manager.id}` : null} onChange={(x) => maj("id_manager", x)} erreur={erreurs.id_manager} />}
+            {a("id_rh_referent") && (
+              <Selecteur id="f-rh-referent" libelle="RH référent" value={v.id_rh_referent} onChange={(e) => maj("id_rh_referent", e.target.value)} erreur={erreurs.id_rh_referent}
+                aide="Les demandes de recrutement de cette personne arrivent chez ce RH. Sans référent, tous les RH les voient.">
+                <option value="">Aucun (tous les RH)</option>
+                {listeRh.map((x) => <option key={x.id} value={String(x.id)}>{x.nom}</option>)}
+              </Selecteur>
+            )}
             {CHAMPS_VOLET.talent.some(a) && <h3 style={{ margin: 0 }}>{SECTIONS.talent}</h3>}
             {a("niveau_formation") && <Champ id="f-formation" libelle="Niveau de formation" value={v.niveau_formation} maxLength={255} onChange={(e) => maj("niveau_formation", e.target.value)} erreur={erreurs.niveau_formation} />}
             {a("competences_cles") && <ChoixCompetences id="f-competences" libelle="Compétences du collaborateur" aide="Les compétences de la personne (utilisées pour l'accompagnement et les parcours). Elles ne servent pas à publier une offre." valeur={v.competences_cles} onChange={(x) => maj("competences_cles", x)} erreur={erreurs.competences_cles} />}

@@ -26,6 +26,7 @@ F["Général"] = [
 F["GTA"] = [
 ("Absences et congés : demande, validation manager, soldes, calendrier", "En prod", "-", "Tous", "RG-GTA-01 à 130, docs/regles/gta.md", ""),
 ("Panneau unique « Absences et congés » (soldes + demande) et « Autre motif »", "En prod", "-", "Collaborateur", "D-468, RG-GTA-196, 197", "6e vague Marie-Lou"),
+("Demande d'absence en cartes à pastille, commentaire dans la carte dépliée, soldes insuffisants en pastilles", "En cours", "-", "Collaborateur", "D-595, RG-GTA-199", "Maquette « 3 états » Marie-Lou 16/12"),
 ("Solde négatif bloqué dès la saisie ; congé N+1 décompté sur solde_cp_n1", "En prod", "-", "Collaborateur", "RG-GTA-184, 190, D-435", "Remise à zéro de solde_cp_n1 à la nouvelle année : À valider par l'agent RH"),
 ("Relance du valideur à 7 jours ; solde à une date ; PJ d'arrêt à la saisie", "En prod", "-", "Manager, Collaborateur", "RG-GTA-181, 182, 183", "Paramètres (7 j, 184 j, 48 h, rétroactivité 2 ans) : « à valider agent RH »"),
 ("Historique 12 mois de la vue collaborateur", "En prod", "-", "Collaborateur", "D-436 (annule D-433), CDC §5.3", "Retiré puis remis"),
@@ -137,6 +138,6 @@ DEMANDES_15_12 = [
 ("Rapports pré-établis, export Excel/CSV avec graphiques", "People Analytics", "À développer", "PA : Rapports pré-établis"),
 ("Rapports sur mesure, champs calculés, diffusion", "People Analytics", "À développer", "PA : Rapports sur mesure"),
 ("Rapports internes et externes (benchmark web par Jules)", "People Analytics", "À développer", "PA : Rapports internes et externes"),
-("Mails envoyés seuls, personnalisés, bouton « Envoyer le mail », action en masse", "Recrutement", "À développer", "Recrutement : Bouton « Envoyer le mail »"),
+("Mails 100 % automatiques (présélection, confirmation + .ics avec adresse, offre, refus avec motif, refus des autres à l'intégration) et Historique des mails en lecture seule", "Recrutement", "En cours", "D-630, RG-REC-153 (amendement) : PR retours du 16/12, migration 65 à appliquer"),
 ("Fichier Excel : une feuille par module, tenu à jour", "Général", "Fait (ce fichier)", "docs/suivi/fonctionnalites-jules.xlsx"),
 ]

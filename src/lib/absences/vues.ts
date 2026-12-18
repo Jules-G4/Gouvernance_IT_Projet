@@ -11,7 +11,8 @@ export const VUE_PAR_DEFAUT: VueCalendrier = "mois";
 
 export type StatutMarque = "validee" | "en_attente" | "brouillon";
 /** `teletravail` : le jour est un jour de télétravail (couleur propre, RG-GTA-176), pas une absence. */
-export interface MarqueAbsence { debut: DateIso; fin: DateIso; statut: StatutMarque; teletravail?: boolean }
+/** `code` : « CP » ou « RTT » seulement (types sans donnée sensible) ; jamais le type d'une maladie ou d'un congé familial (D-099). */
+export interface MarqueAbsence { debut: DateIso; fin: DateIso; statut: StatutMarque; teletravail?: boolean; code?: "CP" | "RTT" }
 
 /** Lundi de la semaine qui contient `d` (semaine du lundi au dimanche). */
 export const lundiDe = (d: DateIso): DateIso => ajouterJours(d, -(jourSemaineIso(d) - 1));
@@ -32,6 +33,10 @@ export function decalerSemaine(d: DateIso, n: number): DateIso {
 /** Statut de l'absence qui couvre le jour (la première trouvée) ou undefined. Week-ends et fériés ne sont jamais marqués. */
 export const marqueDuJour = (j: DateIso, marques: readonly MarqueAbsence[] | undefined): StatutMarque | undefined =>
   marques?.find((m) => j >= m.debut && j <= m.fin)?.statut;
+
+/** Code court (« CP » ou « RTT ») de l'absence qui couvre le jour, pour la case du calendrier (maquette de Marie-Lou, 16/12/2026). */
+export const codeDuJour = (j: DateIso, marques: readonly MarqueAbsence[] | undefined): "CP" | "RTT" | undefined =>
+  marques?.find((m) => j >= m.debut && j <= m.fin)?.code;
 
 /** Vrai si l'absence qui couvre le jour (la première trouvée) est du télétravail. */
 export const teletravailLeJour = (j: DateIso, marques: readonly MarqueAbsence[] | undefined): boolean =>

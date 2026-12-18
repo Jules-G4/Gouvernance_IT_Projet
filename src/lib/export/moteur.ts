@@ -12,7 +12,7 @@
  */
 import { correspondFiltre, trierPar, type Sens, type ValeurTri } from "@/lib/tableau";
 import { construireCsv } from "./csv";
-import { construireXlsx, type Cellule, type ColonneFeuille } from "./xlsx";
+import { construireXlsx, type Cellule, type ColonneFeuille, type Feuille } from "./xlsx";
 
 export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mois" | "import-avertissements" | "import-historique-rejets" | "import-historique" | "absences" | "candidats" | "entretiens"
   | "stats-tout" | "stats-offres" | "stats-delais" | "stats-conversion" | "stats-sources" | "stats-mois" | "tdb-effectifs";
@@ -84,7 +84,8 @@ export type Preparation =
   | { ok: true; auteurId: number; profil: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue: "rh" | "manager"; colonnes: ColonneExport[]; lignes: LigneExport[]; /** Codes (périmètre, semaine, mois) ajoutés à la trace : jamais un nom ni un contenu. */ trace?: Record<string, string>; filtrerRecherche?: (l: LigneExport, terme: string) => boolean;
     /** D-212 : prénom et nom de la personne qui exporte (feuille « Informations » ; jamais dans la trace ni le nom du fichier). */ auteurNom?: string;
     /** D-212 : périmètre lisible (« Toute l'entreprise »…), écrit dans la feuille « Informations » seulement. */ perimetre?: string;
-    /** D-212 : lignes d'information propres au rapport (offre, campagne, période…), dans la feuille « Informations » seulement. */ infos?: [string, string][] }
+    /** D-212 : lignes d'information propres au rapport (offre, campagne, période…), dans la feuille « Informations » seulement. */ infos?: [string, string][];
+    /** D-630 : Excel en UNE FEUILLE PAR RUBRIQUE (valeur de la colonne `colonne`) avec un graphique natif quand la rubrique a au moins 2 valeurs numériques ; `formes` : « secteurs » (camembert) par rubrique, sinon colonnes. */ rubriques?: { colonne: string; categorie: string; valeur: string; formes?: Record<string, "colonnes" | "secteurs"> } }
   | { ok: false; motif: "droits" | "vue" | "indisponible"; auteurId?: number; profil?: "RH_ADMIN" | "MANAGER" | "COLLABORATEUR"; vue?: string; /** Identifiant interne de l'offre ou de la campagne visée (jamais un nom), écrit dans la trace du refus. */ trace?: Record<string, string> };
 
 export interface TraceExport {
@@ -253,9 +254,29 @@ export async function produireExport(
     octets.set(info.slice(3), tableauCsv.length + 2); // sans le BOM de la seconde partie
     return { statut: "ok", nomFichier: nomFichier(tableau, maintenant, "csv"), octets, nbLignes: lignes.length };
   }
+  const feuilleInfos: Feuille = { nom: "Informations", colonnes: [{ titre: "Information" }, { titre: "Valeur" }], lignes: informations.map(([k, v]) => [k, v]) };
+  const rub = prep.rubriques;
+  if (rub && colonnes.some((c) => c.cle === rub.colonne) && colonnes.some((c) => c.cle === rub.categorie) && colonnes.some((c) => c.cle === rub.valeur)) {
+    // D-630 : une feuille par rubrique, sans les filtres (ils sont dans « Informations »), avec graphique natif
+    const reste = colonnes.filter((c) => c.cle !== rub.colonne);
+    const groupes = new Map<string, LigneExport[]>();
+    for (const l of lignes) { const k = l.textes[rub.colonne] ?? ""; groupes.set(k, [...(groupes.get(k) ?? []), l]); }
+    const pris = new Set<string>(["informations"]);
+    const feuillesRub: Feuille[] = [...groupes.entries()].map(([nomRub, ls]) => {
+      let nom = (nomRub || "Données").replace(/[\\/?*[\]:]/g, " ").trim().slice(0, 31) || "Données";
+      for (let i = 2; pris.has(nom.toLowerCase()); i++) nom = `${nom.slice(0, 28)} ${i}`;
+      pris.add(nom.toLowerCase());
+      const iCat = reste.findIndex((c) => c.cle === rub.categorie), iVal = reste.findIndex((c) => c.cle === rub.valeur);
+      const rows = ls.map((l) => reste.map((c) => l.valeurs[c.cle] ?? ""));
+      const numeriques = rows.filter((x) => typeof x[iVal] === "number").length;
+      return { nom, colonnes: reste.map((c) => ({ titre: c.titre, format: c.format })), lignes: rows,
+        ...(numeriques >= 2 && iCat >= 0 && iVal >= 0 ? { graphique: { type: rub.formes?.[nomRub] ?? "colonnes", titre: nomRub, categories: iCat, valeurs: iVal } } : {}) };
+    });
+    return { statut: "ok", nomFichier: nomFichier(tableau, maintenant), octets: construireXlsx([...feuillesRub, feuilleInfos]), nbLignes: lignes.length };
+  }
   const octets = construireXlsx([
     { nom: TABLEAUX[tableau].titre.replace(/[\\/?*[\]:]/g, " ").slice(0, 31), colonnes: colonnes.map((c) => ({ titre: c.titre, format: c.format })), lignes: lignes.map((l) => colonnes.map((c) => l.valeurs[c.cle] ?? "")) },
-    { nom: "Informations", colonnes: [{ titre: "Information" }, { titre: "Valeur" }], lignes: informations.map(([k, v]) => [k, v]) },
+    feuilleInfos,
   ]);
   return { statut: "ok", nomFichier: nomFichier(tableau, maintenant), octets, nbLignes: lignes.length };
 }

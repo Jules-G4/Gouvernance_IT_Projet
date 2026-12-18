@@ -4,6 +4,7 @@
  * le statut ni une date calculée : tout est relu ou recalculé sur le serveur (contexteRec, droitSurOffre, droitSurCarte).
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
+import { apercuPost, deconnecterLinkedin, reessayerPost } from "@/lib/recrutement/linkedin";
 import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCreneaux } from "@/lib/recrutement/liens-creneaux";
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
 import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
@@ -16,7 +17,6 @@ import { genererLienAgenda, revoquerLienAgenda } from "@/lib/recrutement/agenda"
 import { enregistrerCddOffre } from "@/lib/recrutement/cdd-offre";
 import { marquerPointIntegration, repondreQuestionnaire } from "@/lib/recrutement/suivi-integration";
 import { envoyerMessageCandidat, mailsEnvoyesDeLaCarte } from "@/lib/recrutement/messages-candidat";
-import { envoyerMailsEnMasse } from "@/lib/recrutement/mails-masse";
 import { creerEtEnvoyerAcces } from "@/lib/recrutement/embauche";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { rechercherCandidatures, rechercherDansKanban } from "@/lib/recrutement/filtre-candidatures";
@@ -39,7 +39,7 @@ import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-reg
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre, reanalyserCv } from "@/lib/recrutement/analyse-cv";
-import { ajouterPosteReference, preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
+import { ajouterPosteReference, supprimerPosteReference, preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
 
@@ -121,10 +121,6 @@ export async function actionEnvoyerMailAuto(carteId: string, modeleId: string, r
 }
 export async function actionMailsEnvoyes(carteId: string) {
   return avecCtx((ctx) => mailsEnvoyesDeLaCarte(ctx, carteId));
-}
-/** RG-REC-127 : mails automatiques en masse (RH, offres qu'il gère). */
-export async function actionEnvoyerMailsEnMasse(couples: { carteId: string; modeleId: string }[]) {
-  return avecCtx((ctx) => envoyerMailsEnMasse(ctx, couples));
 }
 export async function actionSuivreOffre(carteId: string, delai: string | null, reponse: string | null) {
   return avecCtx((ctx) => suivreOffre(ctx, carteId, delai, reponse));
@@ -279,6 +275,9 @@ export async function actionPreciserEnMasse(ids: string[], motif: string, commen
 }
 
 /** D-211 : pré-remplissage de l'offre depuis le poste de référence (RH ; aide à la saisie, rien n'est enregistré). */
+export async function actionSupprimerPosteReference(intitule: string) {
+  return avecCtx((ctx) => supprimerPosteReference(ctx, intitule));
+}
 export async function actionAjouterPosteReference(intitule: string) {
   return avecCtx((ctx) => ajouterPosteReference(ctx, intitule));
 }
@@ -391,4 +390,17 @@ export async function actionCloreDepart(id: number, statut: string) {
 // D-334 (RG-REC-141) : demande de signature électronique simple de l'offre de contrat (RH gestionnaire de l'offre)
 export async function actionDemanderSignature(carteId: string, conditions: Record<string, unknown>, avecCode = false) {
   return avecCtx((ctx) => demanderSignature(ctx, carteId, conditions, avecCode === true));
+}
+
+/** D-570 : aperçu du post LinkedIn (texte public) avant publication ; RH seulement. */
+export async function actionApercuLinkedin(offreId: string) {
+  return avecCtx((ctx) => apercuPost(ctx, offreId));
+}
+/** D-570 (RG-REC-174) : nouvel essai du post LinkedIn d'une offre publiée, après un échec. */
+export async function actionReessayerLinkedin(offreId: string) {
+  return avecCtx((ctx) => reessayerPost(ctx, offreId));
+}
+/** D-570 : déconnecte le compte LinkedIn de Jules (supprime le jeton). */
+export async function actionDeconnecterLinkedin() {
+  return avecCtx((ctx) => deconnecterLinkedin(ctx));
 }

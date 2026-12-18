@@ -2,6 +2,8 @@
  * D-172, RG-GTA-170 à 173 : planning de l'équipe (focus sur une personne). Droits, périmètre, fenêtre de dates, statuts, mise en page.
  * Dépôt en mémoire (tests/aides-absences.ts) : fichier fictif conforme, jamais de donnée réelle.
  */
+import { vi } from "vitest";
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => {} }) }));
 import { describe, expect, it } from "vitest";
 import type { ContexteAbs, DemandeLigne } from "@/lib/absences/services";
 import { fenetrePlanning, planningEquipe, PLANNING_JOURS_MAX, type PlanningEquipe } from "@/lib/tableau-de-bord/services";

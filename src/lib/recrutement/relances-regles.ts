@@ -17,19 +17,19 @@ export function jalonDuJour(arrivee: string, dateRef: string): JalonRelance | nu
 
 export function elementsManquants(p: { obligatoires: TypeJustificatif[]; presents: TypeJustificatif[]; infosConfirmees: boolean }): string[] {
   const m = p.obligatoires.filter((t) => !p.presents.includes(t)).map((t) => libelleJustificatif(t));
-  return p.infosConfirmees ? m : ["Confirmation de tes informations", ...m];
+  return p.infosConfirmees ? m : ["Confirmation de vos informations", ...m];
 }
 
 export function courrielRelance(p: { prenom: string; manquants: string[]; jalon: JalonRelance; lien: string }): { objet: string; corps: string } {
   return {
-    objet: `Ton dossier d'arrivée : il manque encore ${p.manquants.length > 1 ? "des éléments" : "un élément"}`,
+    objet: `Votre dossier d'arrivée : il manque encore ${p.manquants.length > 1 ? "des éléments" : "un élément"}`,
     corps: [
       `Bonjour ${p.prenom},`, "",
-      `Ton arrivée approche (dans ${p.jalon} jours). Pour que tout soit prêt, il manque encore :`,
+      `Votre arrivée approche (dans ${p.jalon} jours). Pour que tout soit prêt, il manque encore :`,
       ...p.manquants.map((m) => `- ${m}`), "",
-      `Tu peux les compléter ici : ${p.lien}`, "",
-      "Si tu as déjà tout envoyé, ignore ce message.", "",
-      "À très vite,", "Le service RH",
+      `Vous pouvez les compléter ici : ${p.lien}`, "",
+      "Si vous avez déjà tout envoyé, merci d'ignorer ce message.", "",
+      "Cordialement,", "Le service des ressources humaines",
     ].join("\n"),
   };
 }

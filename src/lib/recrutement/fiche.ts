@@ -17,6 +17,7 @@ import { admin, droitSurCarte, echec, idOpaque, refuse, rpc, tracerRefus, type C
 import { marquerConsultee } from "@/lib/carriere/signaux";
 import { etatVivierCarte } from "./vivier";
 import { offreContratPossible } from "./pdf";
+import { envoyerRefusAuto } from "./candidats";
 import { MOTIF_A_PRECISER, MOTIFS_REFUS, comparatif, estActive, finConservation, lienCvValide, controlerFichierCv, estColonne, type Colonne, type Comparatif } from "./regles";
 
 const BUCKET = "cv-candidats";
@@ -31,6 +32,7 @@ export interface EntretienVue {
 export interface FicheVue {
   id: string; nom: string; prenom: string; email: string; telephone: string | null; source: string; dateCandidature: string; competences: string[];
   colonne: Colonne; lectureSeule: boolean;
+  /** D-554 : prénom et nom du RH connecté, qui signe les mails au candidat (relu côté serveur). */ signataire?: string;
   cv: { type: "pdf" | "lien"; nom: string | null; lien: string | null } | null;
   /** null : comparatif impossible (RG-REC-19 pt 5). */ comparatif: Comparatif | null;
   /** D-188 : refus enregistré sans motif : le motif est à préciser. */ motifAPreciser: boolean;
@@ -106,7 +108,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
     statut: "ok",
     fiche: {
       id: c.data.id, nom: c.data.nom, prenom: c.data.prenom, email: c.data.email, telephone: c.data.telephone, source: c.data.source,
-      dateCandidature: c.data.date_candidature, competences: c.data.competences ?? [], colonne, lectureSeule: !estActive(colonne),
+      dateCandidature: c.data.date_candidature, competences: c.data.competences ?? [], colonne, lectureSeule: !estActive(colonne), signataire: ctx.libelle,
       cv: c.data.cv_type ? { type: c.data.cv_type, nom: c.data.cv_nom, lien: c.data.cv_type === "lien" ? c.data.cv_lien : null } : null,
       comparatif: comp,
       motifAPreciser: colonne === "Refusé" && c.data.motif_refus === MOTIF_A_PRECISER,
@@ -258,6 +260,7 @@ export async function preciserMotif(ctx: CtxRec, carteId: unknown, motif: unknow
   const com = typeof commentaire === "string" ? commentaire.trim() : "";
   if (com.length > 255) return echec("REC_COMMENTAIRE_LONG");
   const r = await rpc("rec_preciser_motif", { p_carte: d.carte.id, p_motif: motif, p_commentaire: com, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  if (r.ok) await envoyerRefusAuto(ctx, d.carte.id, d.offre.id, motif).catch(() => undefined); // D-630 : le mail de refus part quand le motif est précisé
   return r.ok ? { statut: "ok" } : echec(r.code);
 }
 

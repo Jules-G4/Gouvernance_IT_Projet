@@ -9,16 +9,18 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { POSES } from "@/components/jules/Jules";
-import { adresseAvecRepere, etapeDe, nombreEtapes, PARAMETRE, repereDepuisParametre, sansParametre } from "@/lib/assistant/accompagnement";
+import { adresseAvecRepere, CHEMINS, etapeDe, nombreEtapes, PARAMETRE, repereDepuisParametre, sansParametre } from "@/lib/assistant/accompagnement";
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { useJules } from "./ContexteJules";
 import s from "./accompagnement.module.css";
 
 const visible = (el: Element) => (el as HTMLElement).getClientRects().length > 0;
-/** Cherche l'élément par son adresse EXACTE (comparaison de texte, jamais de sélecteur construit avec la valeur). */
-function trouver(cible: string, zone: "menu" | "page"): HTMLAnchorElement | null {
-  const racine = zone === "menu" ? document.querySelectorAll("nav a[href]") : document.querySelectorAll("#contenu a[href]");
-  return ([...racine] as HTMLAnchorElement[]).find((a) => a.getAttribute("href") === cible && visible(a)) ?? null;
+/** Cherche l'élément par son adresse EXACTE (comparaison de texte, jamais de sélecteur construit avec la valeur).
+ *  Zone « page » : un lien (href) OU un bouton portant l'attribut dédié data-jules-cible (bouton qui navigue par le routeur, ex. « Nouvelle offre »). */
+function trouver(cible: string, zone: "menu" | "page" | "champ"): HTMLElement | null {
+  if (zone === "champ") { const el = document.getElementById(cible); return el && visible(el) ? el : null; } // identifiant exact, jamais de sélecteur construit
+  const racine = zone === "menu" ? document.querySelectorAll("nav a[href]") : document.querySelectorAll("#contenu a[href], #contenu [data-jules-cible]");
+  return ([...racine] as HTMLElement[]).find((a) => (a.getAttribute("href") === cible || a.getAttribute("data-jules-cible") === cible) && visible(a)) ?? null;
 }
 /** Menu replié (barre latérale masquée) : on vise d'abord le bouton du menu. */
 function boutonMenuReplie(): HTMLElement | null {
@@ -50,7 +52,10 @@ export default function Accompagnement() {
     if (!suite || suite.silencieux || suite.etape !== 1) return;
     const e1 = etapeDe(suite.chemin, 1);
     if (!e1) return;
-    if (nombreEtapes(suite.chemin) > 1 && (chemin === e1.cible || chemin.startsWith(`${e1.cible}/`))) accompagner(suite.chemin, 2, false);
+    // Déjà sur la page de l'étape suivante (ex. formulaire « Nouvelle offre ») : on saute les étapes de navigation jusqu'au guide du formulaire
+    let n = 1;
+    while (n < nombreEtapes(suite.chemin) && etapeDe(suite.chemin, n)?.zone !== "champ" && (chemin === etapeDe(suite.chemin, n)!.cible || chemin.startsWith(`${etapeDe(suite.chemin, n)!.cible}/`))) n++;
+    if (n > 1) accompagner(suite.chemin, n, false);
     else if (e1.zone === "page" && chemin !== e1.cible) routeur.push(adresseAvecRepere(e1.cible, e1.repere));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [suite?.depart]);
@@ -65,6 +70,7 @@ export default function Accompagnement() {
     const debut = Date.now();
     let nettoyer: (() => void) | null = null;
     let signale = false;
+    let prealableFait = false;
     const lier = (el: HTMLElement, versSuivant: boolean) => {
       const clic = (ev: MouseEvent) => {
         if (versSuivant && ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
@@ -81,11 +87,16 @@ export default function Accompagnement() {
       const mob = e.mobile && window.matchMedia("(max-width: 1023px)").matches ? e.mobile : null;
       setConsigneMobile(mob ? mob.consigne : null);
       const cible = trouver(mob ? mob.cible : e.cible, e.zone);
+      const enChamp = e.zone === "champ";
       const menu = !cible && e.zone === "menu" ? boutonMenuReplie() : null;
       const el = cible ?? menu;
       if (!el) {
         if (element.current) { element.current = null; nettoyer?.(); nettoyer = null; setRect(null); setViseMenu(false); }
-        if (!suite.silencieux && Date.now() - debut > 1500) setAbsente(true);
+        // D-561 : formulaire en pages : le champ visé est sur une autre page, on actionne une fois le bouton « Suivant » prévu par l'étape
+        if (enChamp && e.prealable && !prealableFait) { const b = document.getElementById(e.prealable); if (b && visible(b)) { prealableFait = true; b.click(); return; } }
+        // Guide de formulaire : un champ absent (ex. bloc non affiché pour ce cas) est sauté, jamais un blocage
+        if (enChamp && Date.now() - debut > 1500) { if (etapeDe(suite.chemin, suite.etape + 1)) accompagner(suite.chemin, suite.etape + 1, false); else arreter(); return; }
+        if (!suite.silencieux && Date.now() - debut > 4000) setAbsente(true);
         return;
       }
       setAbsente(false);
@@ -93,7 +104,7 @@ export default function Accompagnement() {
         nettoyer?.();
         element.current = el;
         setViseMenu(!!menu && !cible);
-        nettoyer = lier(el, !!cible && !!etapeDe(suite.chemin, suite.etape + 1));
+        nettoyer = enChamp ? null : lier(el, !!cible && !!etapeDe(suite.chemin, suite.etape + 1)); // guide de formulaire : un clic dans la page ne l'arrête pas
         if (!signale) { signale = true; el.focus({ preventScroll: true }); }
         el.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       }
@@ -103,17 +114,22 @@ export default function Accompagnement() {
     boucle();
     const iv = setInterval(boucle, 250);
     const touche = (ev: KeyboardEvent) => { if (ev.key === "Escape") arreter(); };
-    const dehors = (ev: PointerEvent) => { if (element.current && !element.current.contains(ev.target as Node) && !(ev.target as HTMLElement).closest?.("[data-halo-bulle]")) arreter(); };
-    const stop = setTimeout(arreter, 5 * 60_000);
+    const dehors = (ev: PointerEvent) => { if (e.zone !== "champ" && element.current && !element.current.contains(ev.target as Node) && !(ev.target as HTMLElement).closest?.("[data-halo-bulle]")) arreter(); };
+    const stop = setTimeout(arreter, (e.zone === "champ" ? 30 : 5) * 60_000);
     window.addEventListener("keydown", touche);
     window.addEventListener("pointerdown", dehors, true);
     return () => { clearInterval(iv); clearTimeout(stop); window.removeEventListener("keydown", touche); window.removeEventListener("pointerdown", dehors, true); nettoyer?.(); };
-  }, [suite, arreter, routeur, chemin]);
+  }, [suite, arreter, accompagner, routeur, chemin]);
 
   if (!suite) return null;
   const e = etapeDe(suite.chemin, suite.etape);
   if (!e) return null;
   const total = nombreEtapes(suite.chemin);
+  const enChamp = e.zone === "champ";
+  const premierChamp = CHEMINS[suite.chemin].findIndex((x) => x.zone === "champ") + 1;
+  const nbChamps = CHEMINS[suite.chemin].filter((x) => x.zone === "champ").length;
+  const numChamp = suite.etape - premierChamp + 1;
+  const dernier = suite.etape >= total;
   const consigne = viseMenu ? T.menuReplie(e.nom) : consigneMobile ?? e.consigne;
   const largeur = typeof window === "undefined" ? 320 : Math.min(320, window.innerWidth - 16);
   const bulle = rect && typeof window !== "undefined"
@@ -133,7 +149,27 @@ export default function Accompagnement() {
           <div className={s.halo} aria-hidden="true" style={{ left: rect.x - 4, top: rect.y - 4, width: rect.w + 8, height: rect.h + 8 }}>
             <span className={s.etiquette}>{T.ici} <span aria-hidden="true">↓</span></span>
           </div>
-          {bulle && (
+          {enChamp ? (
+            <div className={s.guide} data-halo-bulle role="status" aria-live="polite">
+              <Image src={POSES.officiel.src} width={18} height={48} alt="" />
+              <div className={s.guideCorps}>
+                <p className={s.guideEtape}>{T.guide.champ(numChamp, nbChamps)}{e.facultatif ? ` · ${T.guide.facultatif}` : ""}</p>
+                <p><strong>{e.nom}</strong> : {e.explication}</p>
+                {e.idees?.length ? (
+                  <>
+                    <p className={s.guideEtape}>{T.guide.idees}</p>
+                    <ul>{e.idees.map((i) => <li key={i}>{i}</li>)}</ul>
+                  </>
+                ) : null}
+                <div className={s.guideActions}>
+                  {suite.etape > premierChamp && <button type="button" className={s.quitter} onClick={() => accompagner(suite.chemin, suite.etape - 1, false)}>{T.guide.precedent}</button>}
+                  {dernier
+                    ? <button type="button" className={s.quitter} onClick={arreter}>{T.guide.terminer}</button>
+                    : <button type="button" className={s.quitter} onClick={() => accompagner(suite.chemin, suite.etape + 1, false)}>{T.guide.suivant}</button>}
+                </div>
+              </div>
+            </div>
+          ) : bulle && (
             <div className={s.bulle} data-halo-bulle role="status" style={{ ...bulle, width: largeur }}>
               <Image src={POSES.officiel.src} width={18} height={48} alt="" />
               <p><span className="sr-only">{T.annonce(e.nom)} </span>{consigne}</p>

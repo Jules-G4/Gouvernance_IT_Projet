@@ -1053,9 +1053,22 @@ export const FAIRE = {
   cloche: {
     masquer: (t: string) => `Masquer la notification : ${t}`,
     toutMasquer: "Tout effacer",
-    reafficher: (n: number) => `Réafficher (${n})`,
+    historique: "Voir l'historique", // D-540 : remplace « Réafficher » ; effacer = vraiment retiré de la cloche
     erreur: "Oups, impossible de masquer pour l'instant. Réessaie dans un instant.",
-    aide: "Masquer ne supprime rien : le dossier reste à traiter. Le rappel revient s'il y a du nouveau.",
+    aide: "Effacer retire la notification de la cloche : le dossier reste à traiter et la notification reste dans l'historique.",
+  },
+  // D-540 : page « Historique des notifications »
+  historique: {
+    titreOnglet: "Historique des notifications",
+    titre: "Historique des notifications",
+    sousTitre: "Toutes les notifications reçues ces 90 derniers jours, y compris celles que tu as effacées de la cloche.",
+    vide: "Aucune notification reçue pour l'instant.",
+    videTexte: "Tes prochaines notifications apparaîtront ici dès qu'elles passent par la cloche.",
+    erreur: "L'historique n'a pas pu être chargé. Recharge la page dans un instant.",
+    retour: "Retour à l'accueil",
+    enCours: "En cours",
+    aFaire: "À faire",
+    voir: "Ouvrir",
   },
   reporter: (texte: string) => `Reporter à demain : « ${texte} »`,
   erreurReporter: "Oups, la tâche n'a pas pu être reportée. Réessaie dans un instant.",

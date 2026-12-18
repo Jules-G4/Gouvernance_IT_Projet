@@ -114,7 +114,6 @@ export default function OnboardingClient({ fiche: f, dossier, parrainage, materi
       {/* D-273 : le retour mène à la liste des onboardings (entrée du menu) ; le tableau de l'offre reste accessible en action secondaire */}
       <EnTetePage
         retour={{ href: "/onboarding", libelle: "Retour aux onboardings" }}
-        ariane={[{ href: "/", libelle: "Accueil" }, { href: "/onboarding", libelle: "Onboarding/Offboarding" }, { libelle: `${f.prenom} ${f.nom}` }]}
         titre={<>Onboarding : {f.prenom} {f.nom}</>}
         actions={<>
           {!("interne" in f.collaborateur) && !f.collaborateur.cree && f.collaborateur.peutCreer && <LienBouton href={`/onboarding/${f.id}/creer`}>Créer le collaborateur</LienBouton>}

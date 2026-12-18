@@ -33,13 +33,24 @@ export function faussaire(m: Monde) {
     const chaine = () => b;
     b.select = chaine; b.order = chaine; b.limit = chaine;
     b.eq = (c: string, v: unknown) => { filtres.push((r) => r[c] === v); return b; };
-    b.ilike = (c: string, v: string) => { filtres.push((r) => String(r[c]).toLowerCase() === v.toLowerCase()); return b; };
+    b.ilike = (c: string, v: string) => {
+      // motif SQL minimal : « % » = suite quelconque, « \\x » = caractère littéral
+      const re = new RegExp(`^${v.toLowerCase().replace(/\\(.)/g, "\u0000$1").split("").map((ch, i, a) => (a[i - 1] === "\u0000" ? ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : ch === "\u0000" ? "" : ch === "%" ? ".*" : ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).join("")}$`);
+      filtres.push((r) => re.test(String(r[c]).toLowerCase())); return b;
+    };
     b.gte = (c: string, v: string) => { filtres.push((r) => String(r[c]) >= v); return b; };
     b.lte = (c: string, v: string) => { filtres.push((r) => String(r[c]) <= v); return b; };
+    b.not = (c: string, op: string, v: unknown) => { filtres.push((r) => op === "is" ? (v === null ? r[c] != null : r[c] !== v) : !String(v).replace(/[()]/g, "").split(",").includes(String(r[c]))); return b; };
     b.in = (c: string, v: unknown[]) => { filtres.push((r) => v.includes(r[c])); return b; };
     b.maybeSingle = async () => ({ data: lignes()[0] ?? null, error: null });
     b.single = async () => ({ data: lignes()[0] ?? null, error: null });
-    b.then = (ok: (v: unknown) => unknown) => ok({ data: lignes(), error: null, count: lignes().length });
+    b.upsert = (row: Record<string, unknown>) => { m.tables[table] = [...(m.tables[table] ?? []).filter((r) => r.cle !== row.cle), row]; return b; };
+    let suppression = false;
+    b.delete = () => { suppression = true; return b; };
+    b.then = (ok: (v: unknown) => unknown) => {
+      if (suppression) { const a = lignes(); m.tables[table] = (m.tables[table] ?? []).filter((r) => !a.includes(r)); return ok({ data: null, error: null }); }
+      return ok({ data: lignes(), error: null, count: lignes().length });
+    };
     return b;
   };
   const storage = { from: () => ({ upload: async () => ({ error: null }), remove: async () => ({ error: null }), createSignedUrl: async (c: string) => ({ data: { signedUrl: `https://stockage.test/${c}?jeton=x` }, error: null }) }) };

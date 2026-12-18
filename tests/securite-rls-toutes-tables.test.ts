@@ -63,6 +63,7 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "carriere_consultations",
   "carriere_ecartes",
   "postes_reference",
+  "postes_reference_masques",
   "carriere_limites",
   "carriere_textes_information",
   "carriere_traces_anonymes",
@@ -96,6 +97,8 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "rec_liens_creneaux",
   "rec_relances_pieces",
   "parcours_contrat", // D-491 : parcours d'entretiens mémorisés par type de contrat, lus et écrits par le serveur seulement
+  "notifications_historique", // D-540 : historique de la cloche, serveur seulement
+  "liaison_linkedin", // D-570 : jeton LinkedIn chiffré, serveur seulement
   "references_externes",
   "regularisations_rh",
   "reponses_candidature",
