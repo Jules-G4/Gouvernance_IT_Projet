@@ -9,7 +9,7 @@
 import { estDateIso } from "@/lib/absences/calendrier";
 import { admin, echec, idOpaque, refuse, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { type DemandeFiltre, TRIS_CANDIDATURES } from "./filtre-codes";
-import { correspond, LIMITE_PAR_MINUTE, zonesCandidature, lireMots, motsSensibles } from "./mots";
+import { competenceTrouvee, correspond, LIMITE_PAR_MINUTE, zonesCandidature, lireMots, motsSensibles } from "./mots";
 import { questionsDeOffre } from "./questions-offre-serveur";
 import { SEPARATEUR_CHOIX } from "./questions-offre";
 import { accesCandidats, COLONNES, SOURCES, type Colonne, type StatutOffre } from "./regles";
@@ -109,6 +109,8 @@ export interface LigneCandidature {
   id: string; nom: string; prenom: string; offreId: string; offre: string; etape: Colonne; dateCandidature: string; source: string;
   /** Vrai si l'offre est Publiée : la fiche garde ses contrôles habituels (RG-REC-02). */
   ouverte: boolean;
+  /** D-600 : libellé de la compétence qui correspond à la saisie (jamais le texte du CV), seulement si une saisie est faite. */
+  competence?: string | null;
 }
 export interface ListeCandidatures {
   lignes: LigneCandidature[];
@@ -188,6 +190,7 @@ export async function rechercherCandidatures(ctx: CtxRec, demande: unknown): Pro
     brutes.filter((l) => (offres.length === 0 || offres.includes(l.offre_id)) && retient(l, criteres)).map((l): LigneCandidature => ({
       id: l.id, nom: l.nom, prenom: l.prenom, offreId: l.offre_id, offre: parOffre.get(l.offre_id)?.intitule ?? "", etape: l.colonne,
       dateCandidature: l.date_candidature, source: l.source, ouverte: parOffre.get(l.offre_id)?.ouverte ?? false,
+      ...(criteres.mots.length ? { competence: competenceTrouvee(criteres.mots, [...(l.competences ?? []), ...(l.competences_cv ?? [])]) } : {}),
     })),
     criteres.tri,
   );

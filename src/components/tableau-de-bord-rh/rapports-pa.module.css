@@ -1,0 +1,8 @@
+/* D-620 : rapports prêts à l'emploi en cartes par thème (jetons existants uniquement) */
+.filtreRapports { max-width: 22rem; }
+.theme { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.theme h3 { margin: 0; font-size: var(--jules-t-carte); font-weight: var(--jules-poids-titre); }
+.cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--jules-esp-3); margin: 0; padding: 0; list-style: none; }
+.carteRapport { display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-2); min-width: 0; padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); }
+.carteRapport h4 { margin: 0; font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
+.carteRapport p { flex: 1; margin: 0; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }

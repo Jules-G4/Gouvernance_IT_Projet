@@ -5,6 +5,7 @@
  * Aucun calcul ici : chaque onglet réutilise son composant et ses contrôles.
  * D-485 (Elsa, 15/12) : refonte en trois tableaux de bord (Général, Talent, Gestion) puis une section Rapports. Les anciennes adresses (synthese, effectifs,
  * recrutement, insights) restent valides et ouvrent l'onglet qui les contient (ALIAS) : liens de Jules, signets, tests.
+ * D-620 (Elsa, 16/12) : Talent = trois sous-onglets (Recrutement, Onboarding, Offboarding) ; « Nous dans le temps » et « Nous et le marché » quittent Rapports pour un onglet Marché.
  * D-273 : en-tête commun (EnTetePage), titres des blocs = nom de l'onglet, People Insights ouvert d'emblée dans son onglet.
  */
 import type { Metadata } from "next";
@@ -13,6 +14,8 @@ import AideALaLecture from "@/components/people-insights/AideALaLecture";
 import StatistiquesRecrutement from "@/components/recrutement/StatistiquesRecrutement";
 import EvolutionEffectifs from "@/components/tableau-de-bord-rh/EvolutionEffectifs";
 import VigilanceRetention from "@/components/tableau-de-bord-rh/VigilanceRetention";
+import ParcoursPa from "@/components/tableau-de-bord-rh/ParcoursPa";
+import MarchePa from "@/components/tableau-de-bord-rh/MarchePa";
 import RapportsPa from "@/components/tableau-de-bord-rh/RapportsPa";
 import { comparaisonInterne, comparaisonMarche, listerRapportsEnregistres } from "@/lib/tableau-de-bord-rh/rapports";
 import SyntheseDashboard from "@/components/tableau-de-bord-rh/SyntheseDashboard";
@@ -26,7 +29,9 @@ import { ouvrirRec } from "../recrutement/garde";
 
 export const metadata: Metadata = { title: "People analytics" };
 type Params = Record<string, string | string[] | undefined>;
-const ONGLETS = ["general", "talent", "gestion", "rapports"] as const;
+const ONGLETS = ["general", "talent", "gestion", "rapports", "marche"] as const;
+const VUES_TALENT = ["recrutement", "onboarding", "offboarding"] as const;
+type VueTalent = (typeof VUES_TALENT)[number];
 type Onglet = (typeof ONGLETS)[number];
 const ALIAS: Record<string, Onglet> = { synthese: "general", recrutement: "talent", effectifs: "gestion", insights: "gestion" };
 /** D-408 : un onglet = une question, dite sous les onglets. */
@@ -34,7 +39,8 @@ const QUESTION: Record<Onglet, string> = {
   general: "Où en est-on ? Un chiffre par sujet ; le détail est dans Talent et Gestion.",
   talent: "Comment attire-t-on et recrute-t-on ? Candidatures, parcours, sources, délais, coûts et qualité.",
   gestion: "Qui sommes-nous ? Effectifs, répartitions, évolution, rétention, absentéisme et points de vigilance.",
-  rapports: "Je prépare un fichier : rapports prêts à l'emploi (Talent, Gestion), rapports sur mesure, comparaison avec le marché.",
+  rapports: "Je prépare un fichier : rapports prêts à l'emploi (Talent, Gestion, Onboarding, Offboarding) et rapports sur mesure.",
+  marche: "Où nous situons-nous ? Nos chiffres dans le temps, et face aux références du marché (Apec, DARES…) saisies par la RH.",
 };
 
 export default async function PagePeopleAnalytics({ searchParams }: { searchParams: Promise<Params> }) {
@@ -65,10 +71,16 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
     ? { services: str(q.services), offres: str(q.offres), statuts: str(q.statuts), du: str(q.du), au: str(q.au) }
     : { services: serviceCommun ?? undefined, offres: undefined, statuts: undefined, du: commun.periode === 12 ? annee.du : debutFenetre(jour, commun.periode), au: commun.periode === 12 ? annee.au : jour };
   // D-389 : les deux lectures de l'onglet Rapports partent ensemble (elles étaient enchaînées)
-  const rapports = o === "rapports" ? await Promise.all([comparaison(g.ctx), listerRapportsEnregistres(g.ctx).catch(() => []), interne(g.ctx)]) : null;
+  const rapports = o === "rapports" ? await listerRapportsEnregistres(g.ctx).catch(() => []) : null;
+  const marche = o === "marche" ? await Promise.all([comparaison(g.ctx), interne(g.ctx)]) : null;
+  // D-620 : l'onglet Talent a trois sous-onglets (Recrutement, Onboarding, Offboarding), choisis par ?vue=
+  const brutVue = typeof q.vue === "string" ? q.vue : "";
+  const vue: VueTalent = (VUES_TALENT as readonly string[]).includes(brutVue) ? (brutVue as VueTalent) : "recrutement";
+  const lienVue = (x: VueTalent) => { const p = new URLSearchParams({ onglet: "talent" }); if (x !== "recrutement") p.set("vue", x); for (const [k, v] of portee) p.set(k, v); return `/people-analytics?${p.toString()}`; };
+  const duParcours = commun.periode === 12 ? annee.du : debutFenetre(jour, commun.periode);
   return (
     <div className={s.pile}>
-      <EnTetePage ariane={[{ href: "/", libelle: "Accueil" }, { libelle: "People analytics" }]} titre="People analytics" sousTitre="Tableau de bord, effectifs, recrutement et indicateurs RH de l'entreprise." />
+      <EnTetePage ariane={[{ href: "/", libelle: "Accueil" }, { libelle: "People analytics" }]} titre="People analytics" sousTitre="Tableau de bord, effectifs, recrutement, onboarding, offboarding et indicateurs RH de l'entreprise." />
       <Onglets
         etiquette="Sections de People analytics"
         onglets={[
@@ -76,13 +88,24 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
           { href: lien("talent"), libelle: "Talent", actif: o === "talent" },
           { href: lien("gestion"), libelle: "Gestion", actif: o === "gestion" },
           { href: lien("rapports"), libelle: "Rapports", actif: o === "rapports" },
+          { href: lien("marche"), libelle: "Marché", actif: o === "marche" },
         ]}
       />
       <p id="pa-question" className="legende" data-question-onglet={o}>{QUESTION[o]}</p>
       {o === "general" && <SyntheseDashboard ctx={g.ctx} q={q} />}
       {o === "gestion" && <><BlocEffectifsRh filtres={q} titre="Effectifs" /><EvolutionEffectifs /><VigilanceRetention /><AideALaLecture integre /></>}
-      {o === "talent" && <StatistiquesRecrutement searchParams={Promise.resolve(filtreRecrutement)} />}
-      {o === "rapports" && <RapportsPa comparaison={rapports![0]} choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={rapports![1]} interne={rapports![2]} />}
+      {o === "talent" && (
+        <>
+          <Onglets etiquette="Vues de Talent" onglets={[
+            { href: lienVue("recrutement"), libelle: "Recrutement", actif: vue === "recrutement" },
+            { href: lienVue("onboarding"), libelle: "Onboarding", actif: vue === "onboarding" },
+            { href: lienVue("offboarding"), libelle: "Offboarding", actif: vue === "offboarding" },
+          ]} />
+          {vue === "recrutement" ? <StatistiquesRecrutement searchParams={Promise.resolve(filtreRecrutement)} /> : <ParcoursPa ctx={g.ctx} vue={vue} service={serviceCommun} periode={commun.periode} du={duParcours} />}
+        </>
+      )}
+      {o === "rapports" && <RapportsPa choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={rapports!} />}
+      {o === "marche" && <MarchePa comparaison={marche![0]} interne={marche![1]} />}
     </div>
   );
 }

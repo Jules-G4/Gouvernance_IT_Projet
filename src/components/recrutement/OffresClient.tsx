@@ -22,7 +22,7 @@ import MenuActions from "@/components/ui/MenuActions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, EnTetePage, EtatVide, LienBouton, MessageErreurChamp, Selecteur, type Statut } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { NAVIGATION } from "@/lib/libelles";
-import { normaliser } from "@/lib/recherche";
+import { correspondRecherche } from "@/lib/recherche";
 import { dateFr, LIBELLE_STATUT, type StatutOffre } from "@/lib/recrutement/regles";
 import type { OffreVue } from "@/lib/recrutement/offres";
 import s from "./recrutement.module.css";
@@ -54,11 +54,11 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fr]); // le statut est préfiltré pour le RH seulement ; D-268 : recherche et filtres aussi en vue collaborateur
   // la recherche ignore les accents et les majuscules (« eleonore » trouve « Éléonore »), comme toutes les barres de recherche de l'application
-  const mot = normaliser(fr.recherche.trim());
+  const mot = fr.recherche.trim();
   const passe = (o: OffreVue) =>
     (fr.statuts.length === 0 || fr.statuts.includes(o.statut)) && (fr.services.length === 0 || fr.services.includes(o.codeService ?? "")) &&
     (fr.managers.length === 0 || fr.managers.includes(o.managerNom ?? "")) && (fr.contrats.length === 0 || fr.contrats.includes(o.typeContrat ?? "")) && (fr.gestionnaires.length === 0 || fr.gestionnaires.includes(o.rhNom ?? "")) &&
-    (!mot || [o.intitule, o.managerNom, o.rhNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]].some((t) => normaliser(t ?? "").includes(mot)));
+    (!mot || correspondRecherche([o.intitule, o.managerNom, o.rhNom, o.codeService, o.typeContrat, o.niveau, LIBELLE_STATUT[o.statut]], mot));
   const mesOffres = rh ? offres.filter((o) => o.mienne && passe(o)) : [];
   // D-365 : « Toutes les offres » (celles des autres) est repliée par défaut quand la personne a ses propres offres ; elle s'ouvre seule dès qu'une recherche ou un filtre est actif
   const [autresOuvert, setAutresOuvert] = useState<boolean | null>(null);

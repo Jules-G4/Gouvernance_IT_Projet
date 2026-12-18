@@ -55,7 +55,7 @@ describe("recherche sans accents ni majuscules (barres de recherche)", () => {
     expect(normaliser("Éléonore").includes(normaliser("ELEONORE"))).toBe(true);
     expect(normaliser("Chargé(e) de recrutement").includes(normaliser("charge"))).toBe(true);
     const src = (await import("node:fs")).readFileSync("src/components/recrutement/OffresClient.tsx", "utf8");
-    expect(src).toContain("normaliser(fr.recherche.trim())");
+    expect(src).toContain("correspondRecherche(");  // D-600 : début de mot, sans accents ni casse
     expect(src).not.toContain(".toLowerCase().includes(mot)");
   });
 });
