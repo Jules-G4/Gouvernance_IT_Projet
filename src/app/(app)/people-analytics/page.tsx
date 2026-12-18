@@ -16,6 +16,7 @@ import EvolutionEffectifs from "@/components/tableau-de-bord-rh/EvolutionEffecti
 import VigilanceRetention from "@/components/tableau-de-bord-rh/VigilanceRetention";
 import ParcoursPa from "@/components/tableau-de-bord-rh/ParcoursPa";
 import MarchePa from "@/components/tableau-de-bord-rh/MarchePa";
+import PacksPa from "@/components/tableau-de-bord-rh/PacksPa";
 import RapportsPa from "@/components/tableau-de-bord-rh/RapportsPa";
 import { comparaisonInterne, comparaisonMarche, listerRapportsEnregistres } from "@/lib/tableau-de-bord-rh/rapports";
 import SyntheseDashboard from "@/components/tableau-de-bord-rh/SyntheseDashboard";
@@ -29,7 +30,7 @@ import { ouvrirRec } from "../recrutement/garde";
 
 export const metadata: Metadata = { title: "People analytics" };
 type Params = Record<string, string | string[] | undefined>;
-const ONGLETS = ["general", "talent", "gestion", "rapports", "marche"] as const;
+const ONGLETS = ["general", "talent", "gestion", "rapports", "packs", "marche"] as const;
 const VUES_TALENT = ["recrutement", "onboarding", "offboarding"] as const;
 type VueTalent = (typeof VUES_TALENT)[number];
 type Onglet = (typeof ONGLETS)[number];
@@ -39,7 +40,8 @@ const QUESTION: Record<Onglet, string> = {
   general: "Où en est-on ? Un chiffre par sujet ; le détail est dans Talent et Gestion.",
   talent: "Comment attire-t-on et recrute-t-on ? Candidatures, parcours, sources, délais, coûts et qualité.",
   gestion: "Qui sommes-nous ? Effectifs, répartitions, évolution, rétention, absentéisme et points de vigilance.",
-  rapports: "Je prépare un fichier : rapports prêts à l'emploi (Talent, Gestion, Onboarding, Offboarding) et rapports sur mesure.",
+  rapports: "Je cherche un rapport : bibliothèque par thème (Talent, Gestion, Absences, Onboarding, Offboarding), chiffres clés, exports, et rapports sur mesure.",
+  packs: "Je prépare un document pour quelqu'un : un pack par destinataire (direction, représentants du personnel, équipe RH), en PDF ou en Excel.",
   marche: "Où nous situons-nous ? Nos chiffres dans le temps, et face aux références du marché (Apec, DARES…) saisies par la RH.",
 };
 
@@ -88,6 +90,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
           { href: lien("talent"), libelle: "Talent", actif: o === "talent" },
           { href: lien("gestion"), libelle: "Gestion", actif: o === "gestion" },
           { href: lien("rapports"), libelle: "Rapports", actif: o === "rapports" },
+          { href: lien("packs"), libelle: "Packs", actif: o === "packs" },
           { href: lien("marche"), libelle: "Marché", actif: o === "marche" },
         ]}
       />
@@ -105,6 +108,7 @@ export default async function PagePeopleAnalytics({ searchParams }: { searchPara
         </>
       )}
       {o === "rapports" && <RapportsPa choix={{ jeu: str(q.jeu), dim: str(q.dim), mesure: str(q.mesure) }} enregistres={rapports!} />}
+      {o === "packs" && <PacksPa />}
       {o === "marche" && <MarchePa comparaison={marche![0]} interne={marche![1]} />}
     </div>
   );

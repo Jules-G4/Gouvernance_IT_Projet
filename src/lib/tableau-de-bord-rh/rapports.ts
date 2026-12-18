@@ -12,6 +12,7 @@ import { DIRECTIONS } from "./effectifs";
 // D-400 : service en clair (« Informatique »), jamais le code (« IT »)
 const nomService = (c: string | null | undefined) => DIRECTIONS.find((d) => d.code === c)?.libelle ?? (c ?? "");
 import { admin, echec, refuse, tracerRefus, type CtxRec, type Echec, type Refus } from "@/lib/recrutement/contexte";
+import { groupeMotif, rapportAbsences, type LigneAbsence } from "./rapports-absences-regles";
 import { composerSurMesure, validerSurMesure, type DefinitionSurMesure, type RapportMesure } from "./rapports-mesure-regles";
 import {
   agreger, comparer, DIMENSIONS_EFFECTIFS, DIMENSIONS_RECRUTEMENT, MESURES_EFFECTIFS, MESURES_RECRUTEMENT, SEUIL_RAPPORT, validerRapportEnregistre, validerReference,
@@ -46,6 +47,25 @@ async function lignesRecrutement(du?: string | null, au?: string | null): Promis
   return (c.data ?? []).filter((x) => (!du || String(x.date_candidature).slice(0, 10) >= du) && (!au || String(x.date_candidature).slice(0, 10) <= au)).map((x) => ({ source: x.source as string, etape: x.colonne as string, mois: String(x.date_candidature).slice(0, 7), service: svc.get(x.offre_id as string) ?? "", integre: x.colonne === "Intégré", reponse: (x.offre_reponse as "acceptee" | "refusee" | null) ?? null }));
 }
 
+/** D-640 (RG-PA-BIB-09) : absences VALIDÉES des 12 derniers mois, réduites à (personne anonyme, service, motif regroupé, mois, jours) : ni nom, ni commentaire, ni détail médical. */
+async function lignesAbsences(jour: string): Promise<LigneAbsence[]> {
+  const a = admin();
+  const debut = `${Number(jour.slice(0, 4)) - 1}${jour.slice(4)}`;
+  const [d, c] = await Promise.all([
+    a.from("demandes_absence").select("id_collaborateur, type_absence, date_debut, duree, indisponibilite").eq("statut", "validee").gte("date_debut", debut).lte("date_debut", jour).limit(10000),
+    a.from("collaborateurs").select("id_collaborateur, code_service").limit(5000),
+  ]);
+  if (d.error || c.error) throw new Error("absences");
+  const svc = new Map((c.data ?? []).map((x) => [Number(x.id_collaborateur), nomService(x.code_service as string | null)]));
+  const lignes: LigneAbsence[] = [];
+  for (const x of d.data ?? []) {
+    const motif = groupeMotif(String(x.type_absence));
+    if (!motif || x.indisponibilite) continue;
+    lignes.push({ personne: Number(x.id_collaborateur), service: svc.get(Number(x.id_collaborateur)) ?? "", motif, mois: String(x.date_debut).slice(0, 7), jours: Number(x.duree ?? 0), demandes: 1 });
+  }
+  return lignes;
+}
+
 export type ReponseRapport = { statut: "ok"; rapport: Rapport } | Refus | Echec;
 
 export async function executerRapport(ctx: CtxRec, brut: { jeu?: unknown; dimension?: unknown; mesure?: unknown; du?: unknown; au?: unknown; service?: unknown }): Promise<ReponseRapport> {
@@ -66,6 +86,11 @@ export async function executerRapport(ctx: CtxRec, brut: { jeu?: unknown; dimens
     if (du && au && du > au) return echec("REC_VALIDATION", { message: "La date de début doit être avant la date de fin." });
     const perimetre = du || au ? `Candidatures reçues ${du ? `du ${dateFr(du)}` : "depuis l'origine"}${au ? ` au ${dateFr(au)}` : ` jusqu'au ${dateFr(ctx.dateRef)}`}` : `Toutes les candidatures enregistrées, sans limite de période, au ${dateFr(ctx.dateRef)}`;
     return { statut: "ok", rapport: { ...agreger((await lignesRecrutement(du, au)).filter((l) => !svc || l.service === svc.libelle), dim, mes), jeu: "recrutement", perimetre: perimetre + portee, libelleEffectif: "Nombre de candidatures" } };
+  }
+  if (brut.jeu === "absences") {
+    const r = rapportAbsences((await lignesAbsences(ctx.dateRef)).filter((l) => !svc || l.service === svc.libelle), String(brut.dimension), String(brut.mesure));
+    if (!r) return echec("REC_VALIDATION", { message: "Choisis une dimension et une mesure de la liste." });
+    return { statut: "ok", rapport: { ...r, jeu: "absences", perimetre: `Absences validées des 12 derniers mois (hors télétravail), motifs regroupés${portee}` } };
   }
   return echec("REC_VALIDATION", { message: "Choisis un jeu de données de la liste." });
 }

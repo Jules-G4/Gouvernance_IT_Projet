@@ -6,3 +6,25 @@
 .carteRapport { display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-2); min-width: 0; padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); }
 .carteRapport h4 { margin: 0; font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
 .carteRapport p { flex: 1; margin: 0; font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+
+/* D-640 : bibliothèque (recherche, filtres de thème, favoris) et page rapport : jetons existants uniquement */
+.recherche { max-width: 28rem; }
+.pastilles { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); margin: 0; padding: 0; list-style: none; }
+.pastille { min-height: 2.25rem; padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-champ); border-radius: 999px; background: var(--jules-blanc); color: var(--jules-brun); font: inherit; font-size: var(--jules-t-sm); cursor: pointer; }
+.pastille[aria-pressed="true"] { background: var(--jules-action-doux); border-color: var(--jules-action); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); }
+.carteHaut { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--jules-esp-2); width: 100%; }
+.carteHaut h4 { margin: 0; }
+.etoile { flex: none; min-width: 2.25rem; min-height: 2.25rem; border: 0; background: transparent; color: var(--jules-action); font-size: var(--jules-t-lg); line-height: 1; cursor: pointer; border-radius: var(--jules-radius-champ); }
+.carteActions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--jules-esp-3); margin: 0; padding: 0; list-style: none; }
+.chiffre { display: flex; flex-direction: column; gap: var(--jules-esp-1); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-surface-entete); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); }
+.chiffre strong { font-size: var(--jules-t-xl, 1.5rem); line-height: 1.2; }
+.chiffre span { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.retenir { margin: 0; padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-poudre); border-radius: var(--jules-radius-carte); color: var(--jules-brun); }
+.retenir h3 { margin: 0 0 var(--jules-esp-1); font-size: var(--jules-t-md); }
+.retenir p { margin: 0; }
+.filtresRapport { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--jules-esp-3); align-items: end; }
+.lies { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
+.packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: var(--jules-esp-4); }
+.pack { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.pack ul { margin: 0; padding-left: var(--jules-esp-5); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
