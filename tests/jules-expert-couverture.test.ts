@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Jules expert (D-640, audit du 18/12/2026) : jeu de test large Recrutement / Onboarding / Offboarding. Formulations LIBRES (familières, avec fautes), distinctes de celles
+ * Jules expert (D-660, audit du 18/12/2026) : jeu de test large Recrutement / Onboarding / Offboarding. Formulations LIBRES (familières, avec fautes), distinctes de celles
  * qui nourrissent le moteur. Mesure le taux de compréhension par module : cible > 90 % (la bonne fiche, directement). Une précision à deux choix qui contient la bonne fiche compte à part.
  */
 import { describe, expect, it } from "vitest";
@@ -87,7 +87,7 @@ function mesure(cas: Cas[]) {
   }
   return { ok, partiel, total: cas.length, taux: ok / cas.length, echecs };
 }
-describe("Jules expert : taux de compréhension (D-640)", () => {
+describe("Jules expert : taux de compréhension (D-660)", () => {
   for (const [nom, cas] of [["Recrutement", REC], ["Onboarding / Offboarding", ONB]] as const) {
     it(`${nom} : plus de 90 % de bonnes fiches`, () => {
       const m = mesure(cas);

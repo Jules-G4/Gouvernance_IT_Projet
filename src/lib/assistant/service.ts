@@ -59,7 +59,7 @@ const complet = (x: { prenom: string; nom: string }) => `${x.prenom} ${x.nom}`;
  * Rien de reconnu : null, la question suit le chemin habituel (explication).
  */
 async function repondrePrefill(c: ContexteAssistant, texte: string): Promise<{ code: string; r: ReponseAssistant } | null> {
-  // D-640 : « J'ai recruté X, je veux l'intégrer (sur l'offre Y) » parle d'une intégration, pas de l'ouverture d'une offre
+  // D-660 : « J'ai recruté X, je veux l'intégrer (sur l'offre Y) » parle d'une intégration, pas de l'ouverture d'une offre
   if (veutIntegrer(texte)) return null;
   if (c.vue === "collaborateur" && veutPoserUneAbsence(texte)) {
     const d = datesDansLaPhrase(texte, c.dateRef ?? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }));
@@ -83,13 +83,13 @@ async function repondrePrefill(c: ContexteAssistant, texte: string): Promise<{ c
  */
 async function repondreRecrutementCible(c: ContexteAssistant, texte: string, derniereChance = false): Promise<{ code: string; r: ReponseAssistant } | null> {
   const S = c.sources.recrutement;
-  // derniereChance (D-640) : la question n'a été comprise par aucun sujet (ex. réponse libre « elsa payan juriste contrat » à une précision) : on cherche une cible
+  // derniereChance (D-660) : la question n'a été comprise par aucun sujet (ex. réponse libre « elsa payan juriste contrat » à une précision) : on cherche une cible
   if (!S || !estAutorisee({ droits: RH_MANAGER }, c.moi.profil, c.vue) || !(derniereChance || declencheRecrutement(texte))) return null;
   const offres = await S.offres().catch(() => null);
   if (!offres) return null;
   const cible = choisirCible(texte, offres);
   if (!cible) {
-    // D-640 : informations manquantes : Jules demande de quelle offre ou de quel candidat il s'agit, avec des boutons
+    // D-660 : informations manquantes : Jules demande de quelle offre ou de quel candidat il s'agit, avec des boutons
     const sans = derniereChance ? null : parleSansNommer(texte);
     if (sans && offres.length > 0) {
       const texteDemande = sans === "offre" ? "De quelle offre parles-tu ? Choisis-la ci-dessous ou écris son intitulé ou son numéro (OFF-2026-0001)." : "De quel candidat parles-tu ? Écris son prénom et son nom, ou son numéro (CAN-2026-0001), ou choisis d'abord l'offre ci-dessous.";
@@ -99,7 +99,7 @@ async function repondreRecrutementCible(c: ContexteAssistant, texte: string, der
   }
   if (cible.genre === "ambigu") return { code: "REC_AMBIGU", r: { ...reponse("ok", "Je veux être sûr de te répondre sur la bonne cible. Choisis :", cible.lignes), choix: cible.choix } };
   if (cible.genre === "candidat" && veutIntegrer(texte)) {
-    // D-640 : intégration d'un candidat recruté : la marche à suivre (fiches J-REC-11, 14 et 33), avec la fiche du candidat comme point d'entrée
+    // D-660 : intégration d'un candidat recruté : la marche à suivre (fiches J-REC-11, 14 et 33), avec la fiche du candidat comme point d'entrée
     const f = TOUTES_FICHES.find((x) => x.code === "J-REC-14");
     const base = f ? f.contenu(c.moi.profil, c.vue).texte : "";
     const etape = cible.carte.colonne === "Offre envoyée" ? "Elle est à l'étape « Offre envoyée » : tu peux la passer en « Intégré » (service RH, avec la date d'arrivée)." : cible.carte.colonne === "Intégré" ? "Elle est déjà « Intégrée » : il reste à créer le collaborateur depuis la fiche d'onboarding." : `Elle est à l'étape « ${cible.carte.colonne} » : « Intégré » ne se fait que depuis « Offre envoyée », avec la date d'arrivée.`;
@@ -345,7 +345,7 @@ async function traiter(c: ContexteAssistant, texte: unknown): Promise<Traite> {
   // 4. compréhension : petites phrases, fiches, intentions, identité (aucune lecture à ce stade)
   const choix = comprendre(texte, c.moi.profil, c.vue);
   if (!choix) {
-    // D-640 : rien compris : peut-être la réponse libre à une précision (nom, intitulé, numéro) ; sinon l'aide habituelle
+    // D-660 : rien compris : peut-être la réponse libre à une précision (nom, intitulé, numéro) ; sinon l'aide habituelle
     try {
       const derniere = await repondreRecrutementCible(c, texte, true);
       if (derniere) { await noter(c, derniere.code, derniere.r.statut); return sansMemoire(derniere.r); }

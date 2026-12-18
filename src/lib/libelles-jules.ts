@@ -107,7 +107,7 @@ export const JULES_RECAP = {
   note: "Comptes anonymes : un sujet n'apparaît qu'à partir de 5 questions. Jules ne garde ni le texte tapé ni le nom des personnes.",
 } as const;
 
-/** D-640 : création d'offre, panneau « Remplis les champs » (remplace le guide champ par champ). */
+/** D-660 : création d'offre, panneau « Remplis les champs » (remplace le guide champ par champ). */
 export const JULES_AIDE_OFFRE = {
   accueil: "Remplis les champs. Tu as une question sur un des champs ?",
   choisir: "Choisis un champ :",

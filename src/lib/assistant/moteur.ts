@@ -19,7 +19,7 @@ import type { ProfilAssistant, VueAssistant } from "./types";
 
 /** Seuil des petites phrases : plus strict que celui des sujets (« merci » ne doit pas capter « merci, comment faire une demande d'absence ? »). */
 export const SEUIL_CONVERSATION = 0.85;
-/** D-640 : tournures d'une question d'explication (comment, pourquoi, c'est quoi, où mettre/trouver, je veux/dois + verbe) et seuil de proximité d'une fiche pour l'emporter sur une intention de données. */
+/** D-660 : tournures d'une question d'explication (comment, pourquoi, c'est quoi, où mettre/trouver, je veux/dois + verbe) et seuil de proximité d'une fiche pour l'emporter sur une intention de données. */
 const QUESTION_EXPLICATION = /^\s*(comment|pourquoi|c ?est quoi|qu ?est[- ]ce|que (?:se passe|signifie|veut)|a quoi serv|quelle est la (?:duree|difference)|ou (?:je |est |sont |mettre|trouver|voir|puis|peut|faire)|je (?:veux|voudrais|souhaite|dois|cherche a)|j ai (?:recrute|embauche)|en tant que|peut[- ]on|combien de temps)/;
 const SEUIL_EXPLICATION = 0.6;
 const SEUIL_EXPLICATION_FAIBLE = 0.4;
@@ -38,9 +38,9 @@ const CANDIDATS: Candidat<Sujet>[] = [
   ...TOUTES_FICHES.map((fiche): Candidat<Sujet> => ({ valeur: { k: "fiche", fiche }, formulations: formulationsMoteur(fiche) })),
   ...SUJETS_IDENTITE.map((sujet): Candidat<Sujet> => ({ valeur: { k: "identite", sujet }, formulations: [sujet.exemple, ...sujet.formulations] })),
 ];
-/** D-640 : poids des mots calculés sur toutes les formulations des sujets (pas sur les petites phrases). */
+/** D-660 : poids des mots calculés sur toutes les formulations des sujets (pas sur les petites phrases). */
 calibrer(CANDIDATS.flatMap((c) => c.formulations.map((f) => jetons(f))));
-/** D-640 : à proximité égale, un sujet précis (J-REC-07…) l'emporte sur une fiche générale du lot D-091 (FICHE_xx) : elle perd 5 % de score. */
+/** D-660 : à proximité égale, un sujet précis (J-REC-07…) l'emporte sur une fiche générale du lot D-091 (FICHE_xx) : elle perd 5 % de score. */
 function classerSujets(texte: string, candidats: readonly Candidat<Sujet>[]) {
   return classer(texte, candidats)
     .map((c) => (c.valeur.k === "fiche" && c.valeur.fiche.code.startsWith("FICHE_") ? { ...c, score: c.score * 0.95 } : c))
@@ -65,7 +65,7 @@ export function comprendre(texte: string, profil: ProfilAssistant, vue: VueAssis
   // 2. radicaux (lot D-091)
   const k = choisir(texte);
   if (k?.type === "fiche") {
-    // D-640 : une fiche des radicaux (lot D-091) ne masque pas un sujet nettement plus proche (« refuser un candidat » n'est pas « avancer un candidat »)
+    // D-660 : une fiche des radicaux (lot D-091) ne masque pas un sujet nettement plus proche (« refuser un candidat » n'est pas « avancer un candidat »)
     const cl = classerSujets(texte, CANDIDATS.filter((x) => x.valeur.k === "fiche"));
     const mien = cl.find((x) => x.valeur.k === "fiche" && x.valeur.fiche === k.fiche)?.score ?? 0;
     const top = cl[0];
@@ -73,7 +73,7 @@ export function comprendre(texte: string, profil: ProfilAssistant, vue: VueAssis
     return k;
   }
   const intention = scoreIntention(texte);
-  // D-640 : une question « comment faire / c'est quoi / où mettre… » est une explication : une fiche proche l'emporte sur une intention de DONNÉES
+  // D-660 : une question « comment faire / c'est quoi / où mettre… » est une explication : une fiche proche l'emporte sur une intention de DONNÉES
   // (« Comment annuler une offre ? » ne doit pas lister les recrutements en cours). Une intention reconnue sur UN seul mot (« candidat », « offre »)
   // est une donnée faible : une fiche à demi proche suffit, et sans fiche on ne répond pas par une liste de données.
   if (k?.type === "intention" && intention && intention.score < 2 && QUESTION_EXPLICATION.test(sansAccent(texte))) {
@@ -85,7 +85,7 @@ export function comprendre(texte: string, profil: ProfilAssistant, vue: VueAssis
       if (deux && deux.valeur.k === "fiche" && deux.score >= seuil && un.score - deux.score <= 0.04 && estAutorisee(un.valeur.fiche, profil, vue) && estAutorisee(deux.valeur.fiche, profil, vue)) return { type: "precision", choix: [un.valeur.fiche, deux.valeur.fiche] };
       return { type: "fiche", fiche: un.valeur.fiche };
     }
-    if (faible) return null;
+    if (faible && (intention.i.code === "CANDIDATS_ATTENTE_ENTRETIEN" || intention.i.code === "RECRUTEMENTS_EN_COURS")) return null;
   }
   if (k?.type === "intention" && intention && intention.score >= 2) return k;
 

@@ -1,5 +1,5 @@
 /**
- * Sujets ajoutés par le chantier « Jules expert » (D-640, audit du 18/12/2026) : Recrutement, Onboarding et Offboarding.
+ * Sujets ajoutés par le chantier « Jules expert » (D-660, audit du 18/12/2026) : Recrutement, Onboarding et Offboarding.
  * Texte FIXE, aucune lecture. Chaque texte reprend une règle ou une décision écrite (docs/regles/module-b-recrutement.md, docs/decisions.md) : rien n'est inventé.
  * Sources : RG-REC-02, 12, 21, 34, 160 à 163 ; RG-OFF-01, 03, 04 ; D-175, D-176, D-181, D-328, D-630.
  * Les mots interdits de Jules (salaire, motif…) restent refusés : aucun sujet ne les contient.
@@ -72,7 +72,7 @@ export const SUJETS_EXPERT: Sujet[] = [
   }),
 ];
 
-/** D-640 : les tournures libres de ces sujets sont des formulations de renfort (moteur seulement, testées dans tests/jules-expert-couverture.test.ts). */
+/** D-660 : les tournures libres de ces sujets sont des formulations de renfort (moteur seulement, testées dans tests/jules-expert-couverture.test.ts). */
 export const PLUS_EXPERT: Record<string, string[]> = Object.fromEntries(SUJETS_EXPERT.map((f) => [f.code, f.questions.slice(4)]));
 /** Quatre formulations restent dans la fiche (testées une à une, strictement) ; les autres vont au moteur seulement. */
 for (const f of SUJETS_EXPERT) f.questions = f.questions.slice(0, 4);

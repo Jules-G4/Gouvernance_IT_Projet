@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Jules expert (D-640) : mesure INDÉPENDANTE, écrite APRÈS le réglage des formulations (aucune de ces phrases n'a servi à le régler).
+ * Jules expert (D-660) : mesure INDÉPENDANTE, écrite APRÈS le réglage des formulations (aucune de ces phrases n'a servi à le régler).
  * Elle donne le taux réaliste de compréhension sur des tournures nouvelles ; une précision à deux choix cliquables qui contient la bonne fiche compte « acceptable ».
  */
 import { describe, expect, it } from "vitest";
@@ -53,7 +53,7 @@ const CAS: Cas[] = [
   ["comment fermer un dossier de départ ?", "J-OFF-02"], ["comment calculer le préavis d'un salarié ?", "J-OFF-04"],
   ["quels documents donner à un salarié qui quitte l'entreprise ?", "J-OFF-05"],
 ];
-describe("Jules expert : mesure indépendante (D-640)", () => {
+describe("Jules expert : mesure indépendante (D-660)", () => {
   it("taux de compréhension sur des tournures nouvelles", () => {
     let ok = 0, acc = 0; const rates: string[] = [];
     for (const [q, att] of CAS) {

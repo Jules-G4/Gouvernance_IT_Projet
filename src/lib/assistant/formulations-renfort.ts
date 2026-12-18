@@ -1,5 +1,5 @@
 /**
- * Formulations de renfort de Jules (D-640, audit du 18/12/2026) : tournures libres, familières ou fautives qui doivent retrouver une fiche de Recrutement,
+ * Formulations de renfort de Jules (D-660, audit du 18/12/2026) : tournures libres, familières ou fautives qui doivent retrouver une fiche de Recrutement,
  * d'Onboarding ou d'Offboarding. Elles s'ajoutent aux formulations de la fiche (catalogue.formulationsDe) : ni le texte, ni les droits, ni le lien ne changent.
  * Clé = code de la fiche (J-REC-xx, J-ONB-xx, J-OFF-xx, FICHE_xx). Aucune donnée : des phrases types seulement.
  */

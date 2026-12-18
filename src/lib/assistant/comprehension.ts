@@ -37,7 +37,7 @@ const SYNONYMES: Record<string, string> = {
   entretiens: "entretien", entretient: "entretien", entreitien: "entretien",
   recrutement: "recrutement", recrutemnt: "recrutement",
   ofre: "offre", ofres: "offre", oofre: "offre",
-  candidat: "candidat", candidate: "candidat", candidature: "candidat",
+  candidat: "candidat", candidate: "candidat", candidature: "candidature",
   dashboard: "tableau",
   rajouter: "ajouter", saisir: "ajouter", enregistrer: "ajouter", inscrire: "ajouter", renseigner: "ajouter",
   sauvegarder: "garder", conserver: "garder", stocker: "garder", mettre: "mettre",
@@ -109,7 +109,7 @@ export function memeMot(a: string, b: string): boolean {
 }
 
 /**
- * D-640 : poids des mots. Un mot rare dans l'ensemble des formulations (« linkedin », « vivier », « dpae ») compte plus qu'un mot qui revient partout
+ * D-660 : poids des mots. Un mot rare dans l'ensemble des formulations (« linkedin », « vivier », « dpae ») compte plus qu'un mot qui revient partout
  * (« candidat », « offre », « entretien ») : sans cela, deux mots communs suffisaient à proposer une mauvaise fiche. Sans calibrage, tous les poids valent 1.
  */
 let POIDS: ReadonlyMap<string, number> | null = null;
@@ -117,7 +117,7 @@ export function calibrer(formulations: readonly (readonly string[])[]): void {
   const df = new Map<string, number>();
   for (const f of formulations) for (const m of new Set(f)) df.set(m, (df.get(m) ?? 0) + 1);
   const n = formulations.length;
-  POIDS = new Map([...df].map(([m, d]) => [m, 1 + Math.log(1 + n / d) / 2]));
+  POIDS = new Map([...df].map(([m, d]) => [m, 1 + Math.log(1 + n / d) / 4]));
 }
 const poids = (m: string): number => POIDS?.get(m) ?? 1;
 
@@ -126,16 +126,19 @@ export function proximite(question: readonly string[], formulation: readonly str
   if (question.length === 0 || formulation.length === 0) return 0;
   const pris = new Set<number>();
   let trouves = 0;
+  let nb = 0;
   for (const t of formulation) {
     const i = question.findIndex((q, k) => !pris.has(k) && memeMot(q, t));
-    if (i >= 0) { pris.add(i); trouves += poids(t); }
+    if (i >= 0) { pris.add(i); trouves += poids(t); nb++; }
   }
   if (trouves === 0) return 0;
   const totalQ = question.reduce((s, q) => s + poids(q), 0);
   const totalF = formulation.reduce((s, f) => s + poids(f), 0);
   const precision = trouves / totalQ;
   const rappel = trouves / totalF;
-  return (2 * precision * rappel) / (precision + rappel);
+  const f1 = (2 * precision * rappel) / (precision + rappel);
+  // un seul mot en commun ne désigne jamais un sujet à lui seul (sauf question et formulation d'un seul mot) : le plafond reste sous SEUIL
+  return nb === 1 && (question.length >= 2 || formulation.length >= 2) ? Math.min(f1, 0.69) : f1;
 }
 
 export const SEUIL = 0.72;

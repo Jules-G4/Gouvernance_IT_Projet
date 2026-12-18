@@ -6,6 +6,7 @@
  * Règles reprises : RG-REC-09 (étapes), RG-REC-116 (jours dans l'étape, seuils SEUILS_ETAPE), RG-REC-118 (avis comptés, jamais agrégés), D-351 (prochaine étape).
  */
 import { jetons, memeMot } from "./comprehension";
+import { lireNumero } from "@/lib/recrutement/numeros";
 import { prochaineEtape } from "@/lib/recrutement/prochaine-etape";
 import { SEUILS_ETAPE, TYPES_ENTRETIEN, estActive, type Colonne } from "@/lib/recrutement/regles";
 import { datesDansLaPhrase } from "./prefill-regles";
@@ -25,13 +26,12 @@ const EXPLICATION = /^\s*(comment|pourquoi je ne|ou voir|ou trouver)\b/i;
 
 /** « Où en est … » : « ou » et « en » sont des mots vides pour le moteur, la tournure est donc reconnue sur le texte. */
 const OU_EN_EST = /\bou\s+en\s+(est|sont)\b/;
-/** D-640 : numéros automatiques OFF-2026-0001 (offre) et CAN-2026-0001 (candidature), insensibles à la casse. */
-export const NUMERO = /\b(OFF|CAN)-(\d{4})-(\d{4,})\b/i;
+/** D-660 : numéros automatiques OFF-AAAA-NNNN et CAN-AAAA-NNNN (D-645) : la lecture vient de src/lib/recrutement/numeros.ts. */
 export const numeroDans = (texte: string): { genre: "OFF" | "CAN"; numero: string } | null => {
-  const m = NUMERO.exec(texte);
-  return m ? { genre: m[1].toUpperCase() as "OFF" | "CAN", numero: `${m[1].toUpperCase()}-${m[2]}-${m[3]}` } : null;
+  const n = lireNumero(texte);
+  return n ? { genre: n.type, numero: n.numero } : null;
 };
-/** D-640 : « J'ai recruté X, je veux l'intégrer » : l'intégration d'un candidat recruté, jamais l'ouverture d'une offre. */
+/** D-660 : « J'ai recruté X, je veux l'intégrer » : l'intégration d'un candidat recruté, jamais l'ouverture d'une offre. */
 export function veutIntegrer(texte: string): boolean {
   const b = texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   return /\b(integr|embauch|j ai recrute|j'ai recrute|ai recrute|on a recrute|nous avons recrute|recrute\w* (?:sur|pour)|creer le collaborateur|creer son compte|creer sa fiche)/.test(b);
@@ -62,7 +62,7 @@ export type Cible =
  */
 export function choisirCible(texte: string, offres: readonly OffreSuivi[]): Cible | null {
   const q = jetons(texte);
-  // D-640 : un numéro automatique désigne une offre ou une candidature sans ambiguïté
+  // D-660 : un numéro automatique désigne une offre ou une candidature sans ambiguïté
   const num = numeroDans(texte);
   if (num) {
     const cible = (n: string | null | undefined) => (n ?? "").toUpperCase() === num.numero;
@@ -72,7 +72,7 @@ export function choisirCible(texte: string, offres: readonly OffreSuivi[]): Cibl
   }
   let personnes: { offre: OffreSuivi; carte: CarteSuivi }[] = [];
   for (const o of offres) for (const c of o.cartes) if (tousPresents(motsCles(`${c.prenom} ${c.nom}`), q)) personnes.push({ offre: o, carte: c });
-  // D-640 : « Elsa Payan Juriste contrat » : l'intitulé (même partiel, un mot de plus de 3 lettres) départage les offres d'une même personne
+  // D-660 : « Elsa Payan Juriste contrat » : l'intitulé (même partiel, un mot de plus de 3 lettres) départage les offres d'une même personne
   if (personnes.length > 1) {
     const avecOffre = personnes.filter((p) => { const m = motsCles(p.offre.intitule).filter((x) => x.length > 3); return m.length > 0 && m.some((x) => q.some((y) => memeMot(x, y))); });
     if (avecOffre.length >= 1 && avecOffre.length < personnes.length) personnes = avecOffre;
@@ -92,14 +92,14 @@ export function choisirCible(texte: string, offres: readonly OffreSuivi[]): Cibl
   return { genre: "ambigu", lignes: m4.map((x) => `Offre « ${x.o.intitule} »`), choix: m4.map((x) => ({ libelle: x.o.intitule, question: `Où en est l'offre ${x.o.intitule} ?` })) };
 }
 
-/** D-640 : « cette offre », « mon candidat » sans nom : Jules doit demander de laquelle il s'agit. */
+/** D-660 : « cette offre », « mon candidat » sans nom : Jules doit demander de laquelle il s'agit. */
 export const parleSansNommer = (texte: string): "offre" | "candidat" | null => {
   const b = texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   if (/\b(cette|mon|ma|l|la|notre|une)\s*(offre|annonce)\b/.test(b) && !/\b(creer|nouvelle|ouvrir|publier)\b/.test(b)) return "offre";
   if (/\b(ce|cet|mon|le|un|notre)\s+(candidat)\b|\b(cette|ma|la)\s+candidature\b/.test(b)) return "candidat";
   return null;
 };
-/** D-640 : les offres du périmètre proposées en choix (au plus six, les plus actives d'abord). */
+/** D-660 : les offres du périmètre proposées en choix (au plus six, les plus actives d'abord). */
 export function choixOffres(offres: readonly OffreSuivi[]): ChoixJules[] {
   return [...offres].sort((a, b) => b.cartes.length - a.cartes.length).slice(0, 6).map((o) => ({ libelle: o.intitule, question: `Où en est l'offre ${o.intitule} ?` }));
 }

@@ -104,7 +104,7 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onE
         <BulleJules taille={24}>
           {e.reponse && <CorpsReponse texte={e.reponse.texte} lignes={e.reponse.lignes} />}
           {e.reponse?.actions && <ActionsJules actions={e.reponse.actions} />}
-          {/* D-640 : choix cliquables (offre, candidat, sujet) : un clic renvoie la question complète à Jules */}
+          {/* D-660 : choix cliquables (offre, candidat, sujet) : un clic renvoie la question complète à Jules */}
           {e.reponse?.choix && e.reponse.choix.length > 0 && (
             <ul className={s.choix} aria-label={T.choisir}>
               {e.reponse.choix.map((c) => <li key={c.question}><button type="button" className={s.choixBouton} onClick={() => onExemple(c.question)}>{c.libelle}</button></li>)}
