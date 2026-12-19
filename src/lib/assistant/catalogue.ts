@@ -10,6 +10,7 @@ import { PLUS_ANCIENNES_ONB, SUJETS_ONB } from "./sujets-onb";
 import { PLUS_ANCIENNES_PA, SUJETS_PA } from "./sujets-pa";
 import { PLUS_EXPERT, SUJETS_EXPERT } from "./sujets-expert";
 import { RENFORT } from "./formulations-renfort";
+import { RENFORT_2 } from "./formulations-renfort-2";
 
 const PLUS: Record<string, string[]> = { ...PLUS_ANCIENNES, ...PLUS_ANCIENNES_REC, ...PLUS_ANCIENNES_ENT, ...PLUS_ANCIENNES_ONB, ...PLUS_ANCIENNES_PA };
 
@@ -22,7 +23,7 @@ export const TOUTES_FICHES: Fiche[] = [...ANCIENNES, ...SUJETS];
 /** Formulations d'une fiche pour le moteur de compréhension. */
 export const formulationsDe = (f: Fiche): string[] => [...f.questions, ...(f.plus ?? [])];
 /** D-660 : formulations du moteur = celles de la fiche + les formulations de renfort (audit du 18/12 ; tournures libres, testées à part dans tests/jules-expert-couverture.test.ts). */
-export const formulationsMoteur = (f: Fiche): string[] => [...formulationsDe(f), ...(PLUS_EXPERT[f.code] ?? []), ...(RENFORT[f.code] ?? [])];
+export const formulationsMoteur = (f: Fiche): string[] => [...formulationsDe(f), ...(PLUS_EXPERT[f.code] ?? []), ...(RENFORT[f.code] ?? []), ...(RENFORT_2[f.code] ?? [])];
 
 /** Sujets du chantier D-099 portés par une fiche du lot D-091 (même texte, formulations supplémentaires). */
 export const SUJETS_PORTES_PAR_ANCIENNES: Readonly<Record<string, string>> = {
