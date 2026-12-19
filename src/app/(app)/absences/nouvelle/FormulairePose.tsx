@@ -129,7 +129,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         {indispo && <p>{ECRAN.freelanceBulle}</p>}
         <details className={s.detailCalcul}>
           <summary>{ECRAN.voirDetailCalcul}</summary>
-          <div className={s.pileSerree}>
+          <div className={s.pileSerree} id="pose-type">
             {explication && <span>{explication.trim()}</span>}
             {lignes}
           </div>
@@ -229,6 +229,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         {d.types.length === 1 && <p className="texte-2">{ECRAN.freelanceAide(d.contrat)}</p>}
       </div>
 
+      <div id="pose-dates">
       <Calendrier
         debut={debut as never}
         fin={finChoisie as never}
@@ -237,6 +238,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         onChange={changerDates}
         marques={d.existantes.filter((e) => e.statut === "validee" || e.statut === "en_attente" || e.statut === "brouillon").map((e) => ({ debut: e.debut as never, fin: e.fin as never, statut: e.statut as "validee" | "en_attente" | "brouillon", teletravail: e.type === "TELETRAVAIL" }))}
       />
+      </div>
       {debut && fin && (
         <p role="status">{debut === fin ? `Le ${jourComplet(debut)}` : `Du ${jourComplet(debut)} au ${jourComplet(fin)}`}</p>
       )}
@@ -318,7 +320,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       {sansValideur && !indispo && <Banniere statut="attention"><p>{M.aucunValideur}</p></Banniere>}
       {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
 
-      <div className={s.barreEnvoi}>
+      <div className={s.barreEnvoi} id="pose-envoyer">
         <Bouton type="submit" pleineLargeur disabled={enCours || !debut || !fin || (sansValideur && !indispo) || (controle !== null && !controle.ok && controle.code === "solde_insuffisant")}>{libelleBouton}</Bouton>
         <Bouton type="button" variante="discret" pleineLargeur disabled={enCours || !debut || !fin} onClick={() => void soumettre("brouillon")}>{ECRAN.brouillonBouton}</Bouton>
       </div>

@@ -80,3 +80,38 @@ export const GUIDE_STATS_RECRUTEMENT: readonly Etape[] = [
     "Chaque onglet répond à une seule question : ici, comment l'entreprise attire et recrute (candidatures, parcours, sources, délais, coûts, qualité).",
     ["Repère d'abord les délais : un délai qui s'allonge signale un goulot dans le parcours.", "Compare les sources de candidatures : garde celles qui mènent à des embauches.", "Besoin d'un fichier ? L'onglet « Rapports » prépare les exports."]),
 ];
+
+/** Demande de recrutement du manager (page /recrutement/demandes/nouvelle) : du premier champ jusqu'à « Envoyer la demande ». Champs absents (ex. justification d'un CDD) sautés. */
+export const GUIDE_DEMANDE_RECRUTEMENT: readonly Etape[] = [
+  champ("demande-recrutement-4", "d-intitule", "Poste recherché", "Dis quel poste tu cherches.",
+    "C'est le titre du besoin que le service RH va étudier. Obligatoire.", ["Métier + spécialité : « Gestionnaire paie », « Chargé de recrutement ».", "Aucun nom de personne."]),
+  champ("demande-recrutement-5", "d-service", "Service", "Choisis le service concerné.", "Facultatif : il aide le service RH à rattacher l'offre.", ["Le service où le poste sera créé."], true),
+  champ("demande-recrutement-6", "d-nb", "Nombre de postes", "Indique le nombre de postes.", "Obligatoire : combien de personnes tu veux recruter pour ce besoin.", ["Un seul poste dans la plupart des cas."]),
+  champ("demande-recrutement-7", "d-contrat", "Type de contrat", "Choisis le type de contrat.", "Facultatif. Un CDD demande un motif (remplacement, surcroît d'activité).", ["CDI pour un besoin durable ; CDD seulement avec un motif légal."], true),
+  champ("demande-recrutement-8", "d-justification", "Pourquoi ce besoin ?", "Explique ton besoin.", "Obligatoire : le service RH lit ce texte pour accepter ou refuser (1 000 caractères maximum).", ["Dis ce qui change : départ, charge de travail, nouveau projet.", "Reste factuel, sans nom de personne."]),
+  champ("demande-recrutement-9", "d-description", "Rédiger l'offre", "Tu peux déjà rédiger l'offre (facultatif).", "Description, profil et compétences : le service RH les reprend pour créer l'offre. Tu peux les laisser vides.", ["Commence par la mission en une phrase."], true),
+  champ("demande-recrutement-10", "demande-envoyer", "Envoyer la demande", "Clique sur « Envoyer la demande ».", "Le service RH est prévenu. Tu suis le statut dans « Demandes » : En attente, Acceptée ou Refusée. Tu peux annuler tant qu'elle n'est pas traitée.", ["Relis ton besoin une fois avant d'envoyer."]),
+];
+
+/** Suivre ses demandes (manager) ou y répondre (RH) : la liste des demandes et ce qu'on peut y faire. */
+export const GUIDE_SUIVI_DEMANDES: readonly Etape[] = [
+  champ("suivre-demande-3", "h-demandes", "Mes demandes", "Retrouve ta demande dans la liste.",
+    "Chaque demande a son statut : En attente, Acceptée (l'offre est créée) ou Refusée, avec le motif donné par le service RH.", ["Une demande acceptée : « Voir l'offre » dès qu'elle est publiée.", "Une demande en attente : tu peux encore l'annuler."]),
+];
+export const GUIDE_REPONSE_DEMANDES: readonly Etape[] = [
+  champ("repondre-demande-3", "h-demandes", "Demandes des managers", "Traite les demandes en attente.",
+    "Sur chaque ligne : « Accepter » crée l'offre (ou la relie à une offre existante), « Refuser » demande un motif que le manager lira. Après une acceptation, « Compléter l'offre » ouvre l'offre à finaliser.",
+    ["Accepte seulement un besoin dont le motif est clair.", "Un refus doit toujours expliquer pourquoi."]),
+];
+
+/** Poser une absence (page /absences/nouvelle) : type, dates, envoi. */
+export const GUIDE_POSE_ABSENCE: readonly Etape[] = [
+  champ("poser-conge-3", "pose-type", "Type d'absence", "Choisis le type d'absence.", "Congé payé, RTT ou un autre motif : le type règle les contrôles et le solde utilisé.", ["Vérifie ton solde en haut de page avant de choisir."]),
+  champ("poser-conge-4", "pose-dates", "Dates", "Clique le premier puis le dernier jour dans le calendrier.", "Les week-ends et jours fériés ne sont pas décomptés. Pour une demi-journée, coche la case sous le calendrier.", ["Un seul jour : clique-le une seule fois."]),
+  champ("poser-conge-5", "pose-envoyer", "Envoyer", "Envoie ta demande, ou garde-la en brouillon.", "« Envoyer » la transmet à ton manager ; « Enregistrer en brouillon » ne l'envoie pas. Tu suis ensuite son statut dans Absences.", ["Le bouton reste grisé tant que les dates manquent."]),
+];
+
+/** Valider une demande d'absence (manager, RH) : la décision sur la première demande. */
+export const GUIDE_DECISION_ABSENCE: readonly Etape[] = [
+  champ("valider-2", "decision-absence", "Valider ou refuser", "Décide : « Valider » ou « Refuser ».", "Le décompte (durée, solde avant et après) est sur la carte. Un refus demande un commentaire que la personne lira. Chaque demande se traite une par une.", ["Regarde l'alerte de la carte avant de valider (équipe, solde)."]),
+];

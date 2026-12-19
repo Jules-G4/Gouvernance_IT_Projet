@@ -6,7 +6,7 @@
  */
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { URL_IMPORTS } from "@/lib/liens";
-import { GUIDE_ONBOARDING, GUIDE_STATS_RECRUTEMENT } from "./guides-formulaires";
+import { GUIDE_DECISION_ABSENCE, GUIDE_DEMANDE_RECRUTEMENT, GUIDE_ONBOARDING, GUIDE_POSE_ABSENCE, GUIDE_REPONSE_DEMANDES, GUIDE_STATS_RECRUTEMENT, GUIDE_SUIVI_DEMANDES } from "./guides-formulaires";
 import type { CodeChemin } from "./types";
 
 export const PARAMETRE = "jules";
@@ -40,9 +40,11 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   "poser-conge": [
     { repere: "poser-conge-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },
     { repere: "poser-conge-2", cible: "/absences/nouvelle", zone: "page", nom: "Faire une demande d'absence", consigne: "Clique sur « Faire une demande d'absence »." },
+    ...GUIDE_POSE_ABSENCE,
   ],
   valider: [
     { repere: "valider-1", cible: "/absences/a-valider", zone: "page", nom: "Demandes à valider", consigne: "Voilà les demandes qui t'attendent. Clique sur « Demandes à valider »." },
+    ...GUIDE_DECISION_ABSENCE,
   ],
   onboarding: [
     { repere: "onboarding-1", cible: "/onboarding", zone: "menu", nom: "Onboarding/Offboarding", consigne: "Clique sur « Onboarding/Offboarding » dans le menu." },
@@ -73,6 +75,22 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   ],
   "trouver-collaborateur": [
     { repere: "trouver-collaborateur-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs » (« Équipe » pour un manager)." },
+  ],
+  "demande-recrutement": [
+    { repere: "demande-recrutement-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement » (« Mes offres » pour un manager)." },
+    { repere: "demande-recrutement-2", cible: "/recrutement/demandes", zone: "page", nom: "Demandes", consigne: "Clique sur l'onglet « Demandes »." },
+    { repere: "demande-recrutement-3", cible: "/recrutement/demandes/nouvelle", zone: "page", nom: "Faire une demande", consigne: "Clique sur « Faire une demande »." },
+    ...GUIDE_DEMANDE_RECRUTEMENT,
+  ],
+  "suivre-demande": [
+    { repere: "suivre-demande-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement » (« Mes offres » pour un manager)." },
+    { repere: "suivre-demande-2", cible: "/recrutement/demandes", zone: "page", nom: "Demandes", consigne: "Clique sur l'onglet « Demandes »." },
+    ...GUIDE_SUIVI_DEMANDES,
+  ],
+  "repondre-demande": [
+    { repere: "repondre-demande-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement »." },
+    { repere: "repondre-demande-2", cible: "/recrutement/demandes", zone: "page", nom: "Demandes", consigne: "Clique sur l'onglet « Demandes »." },
+    ...GUIDE_REPONSE_DEMANDES,
   ],
   recrutement: [
     { repere: "recrutement-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement » (« Mes offres » pour un manager, « Offres ouvertes » pour un collaborateur)." },
