@@ -13,6 +13,7 @@ import { adresseAvecRepere, CHEMINS, etapeDe, nombreEtapes, PARAMETRE, repereDep
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import AideOffre from "./AideOffre";
 import { useJules } from "./ContexteJules";
+import GuideDeplacable from "./GuideDeplacable";
 import s from "./accompagnement.module.css";
 
 const visible = (el: Element) => (el as HTMLElement).getClientRects().length > 0;
@@ -158,7 +159,7 @@ export default function Accompagnement() {
             <span className={s.etiquette}>{T.ici} <span aria-hidden="true">↓</span></span>
           </div>
           {enChamp ? (
-            <div className={s.guide} data-halo-bulle role="status" aria-live="polite">
+            <GuideDeplacable>
               <Image src={POSES.officiel.src} width={18} height={48} alt="" />
               <div className={s.guideCorps}>
                 <p className={s.guideEtape}>{T.guide.champ(numChamp, nbChamps)}{e.facultatif ? ` · ${T.guide.facultatif}` : ""}</p>
@@ -176,7 +177,7 @@ export default function Accompagnement() {
                     : <button type="button" className={s.quitter} onClick={() => accompagner(suite.chemin, suite.etape + 1, false)}>{T.guide.suivant}</button>}
                 </div>
               </div>
-            </div>
+            </GuideDeplacable>
           ) : bulle && (
             <div className={s.bulle} data-halo-bulle role="status" style={{ ...bulle, width: largeur }}>
               <Image src={POSES.officiel.src} width={18} height={48} alt="" />
