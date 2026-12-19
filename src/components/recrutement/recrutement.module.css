@@ -31,7 +31,7 @@
 /* Kanban (refonte graphique D-099) : colonnes de 280 px qui défilent dans leur cadre ; carte à plat sur fond de colonne, élévation 1 */
 /* D-277 : 5 colonnes visibles en 13 pouces (1366 px avec la barre latérale) */
 /* D-300 : 5 colonnes de même largeur, plus de colonne « Refusé » écrasée */
-.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(176px, 1fr); /* D-630 : toujours une seule ligne, défilement horizontal au-delà */ gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
+.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(232px, 1fr); /* D-630 : toujours une seule ligne ; D-641 : 232 px minimum par colonne, le défilement horizontal prend le relais (plus de colonnes écrasées) */ gap: var(--jules-esp-3); overflow-x: auto; padding-bottom: var(--jules-esp-3); scroll-snap-type: x proximity; }
 .colonneEtTri { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; scroll-snap-align: start; }
 .colonneEtTri > .colonne { flex: 1; }
 .colonne { background: var(--jules-surface-2); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-2); display: flex; flex-direction: column; gap: var(--jules-esp-2); min-height: 180px; scroll-snap-align: start; }
@@ -49,6 +49,16 @@
 .carteHaut { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--jules-esp-2); }
 .carte .carteNom { flex: 1; min-width: 0; justify-content: flex-start; height: auto; min-height: var(--jules-cible-tactile); padding: 0; color: var(--jules-brun); text-align: left; font-weight: var(--jules-poids-action); }
 .carte .carteNom:hover { color: var(--jules-brun); }
+/* D-641 : carte compacte, rien ne déborde (nom, badge d'étape et actions tiennent dans la largeur de la colonne) */
+.carte { min-width: 0; overflow-wrap: anywhere; }
+.carte .carteNom { overflow: hidden; }
+.carteNomTexte { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.metaLigne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-1) var(--jules-esp-2); min-width: 0; }
+.etapeBadge { display: block; max-width: 100%; min-width: 0; }
+.etapeBadge > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actionsCarte { display: flex; align-items: center; gap: var(--jules-esp-1); min-width: 0; }
+.actionsCarte > button { flex: none; }
+.actionsCarte > .boutonSuite { flex: 1 1 0; min-width: 0; overflow: hidden; }
 .carteDeplacer { flex: none; margin: calc(-1 * var(--jules-esp-1)) calc(-1 * var(--jules-esp-1)) 0 0; }
 /* Menu « Déplacer » : flottant (élévation 2), jamais dans le flux de la carte */
 .menuDeplacer { position: absolute; z-index: 5; top: 52px; right: var(--jules-esp-2); min-width: 220px; max-width: calc(var(--jules-largeur-colonne-kanban) - var(--jules-esp-4)); display: flex; flex-direction: column; gap: var(--jules-esp-1); margin: 0; padding: var(--jules-esp-2); list-style: none; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); }
@@ -638,3 +648,7 @@ form.barreFiltresOffres > ul button { min-height: var(--jules-cible-tactile); ma
 .etapesFormulaire li { display: inline-flex; align-items: center; gap: var(--jules-esp-2); padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); color: var(--jules-texte-2); font-weight: var(--jules-poids-action); }
 .etapesFormulaire li[data-actif="oui"] { background: var(--jules-action-doux); color: var(--jules-texte); box-shadow: inset 0 0 0 2px var(--jules-action); }
 .etapesFormulaire li span { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--jules-blanc); }
+/* D-600 : groupes et surlignage de la recherche de candidats */
+.rechercheGroupe { margin: var(--jules-esp-2) 0 var(--jules-esp-1); font-size: var(--jules-t-md); font-weight: 600; color: var(--jules-texte-2); }
+.surlignage { background: var(--jules-attention-fond); color: inherit; border-radius: 2px; padding: 0 1px; }
+.ligneProposition[data-actif] { background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); }

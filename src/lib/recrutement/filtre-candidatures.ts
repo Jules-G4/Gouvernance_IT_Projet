@@ -9,7 +9,7 @@
 import { estDateIso } from "@/lib/absences/calendrier";
 import { admin, echec, idOpaque, refuse, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { type DemandeFiltre, TRIS_CANDIDATURES } from "./filtre-codes";
-import { correspond, LIMITE_PAR_MINUTE, zonesCandidature, lireMots, motsSensibles } from "./mots";
+import { competenceTrouvee, correspond, LIMITE_PAR_MINUTE, zonesCandidature, lireMots, motsSensibles } from "./mots";
 import { questionsDeOffre } from "./questions-offre-serveur";
 import { SEPARATEUR_CHOIX } from "./questions-offre";
 import { accesCandidats, COLONNES, SOURCES, type Colonne, type StatutOffre } from "./regles";
@@ -90,12 +90,12 @@ async function offresDuPerimetre(ctx: CtxRec): Promise<OffrePerimetre[]> {
 /** D-240 : RH en vue RH, ou manager en vue manager (périmètre = ses offres) : la page « Candidats » et l'onglet leur sont ouverts. */
 export const aDroit = (ctx: CtxRec) => ctx.estRh || (ctx.moi.profil === "MANAGER" && ctx.vue === "manager");
 
-interface LigneBrute { id: string; offre_id: string; nom: string; prenom: string; date_candidature: string; source: string; colonne: Colonne; competences: string[]; competences_cv?: string[] | null }
+interface LigneBrute { id: string; numero?: string | null; offre_id: string; nom: string; prenom: string; date_candidature: string; source: string; colonne: Colonne; competences: string[]; competences_cv?: string[] | null }
 
 async function candidaturesDe(ids: string[]): Promise<LigneBrute[]> {
   const res: LigneBrute[] = [];
   for (let i = 0; i < ids.length; i += 100) {
-    const c = await admin().from("candidatures").select("id, offre_id, nom, prenom, date_candidature, source, colonne, competences, competences_cv").in("offre_id", ids.slice(i, i + 100)).limit(20000);
+    const c = await admin().from("candidatures").select("id, numero, offre_id, nom, prenom, date_candidature, source, colonne, competences, competences_cv").in("offre_id", ids.slice(i, i + 100)).limit(20000);
     if (c.error) throw new Error("candidatures");
     res.push(...((c.data ?? []) as LigneBrute[]));
   }
@@ -106,9 +106,11 @@ async function candidaturesDe(ids: string[]): Promise<LigneBrute[]> {
 // Vue « toutes les candidatures » (RG-FIL-08)
 // ---------------------------------------------------------------------------
 export interface LigneCandidature {
-  id: string; nom: string; prenom: string; offreId: string; offre: string; etape: Colonne; dateCandidature: string; source: string;
+  id: string; /** D-645 : CAN-AAAA-NNNN */ numero?: string | null; nom: string; prenom: string; offreId: string; offre: string; etape: Colonne; dateCandidature: string; source: string;
   /** Vrai si l'offre est Publiée : la fiche garde ses contrôles habituels (RG-REC-02). */
   ouverte: boolean;
+  /** D-600 : libellé de la compétence qui correspond à la saisie (jamais le texte du CV), seulement si une saisie est faite. */
+  competence?: string | null;
 }
 export interface ListeCandidatures {
   lignes: LigneCandidature[];
@@ -186,8 +188,9 @@ export async function rechercherCandidatures(ctx: CtxRec, demande: unknown): Pro
   const parOffre = new Map(perimetre.map((p) => [p.id, p]));
   const lignes = trierLignes(
     brutes.filter((l) => (offres.length === 0 || offres.includes(l.offre_id)) && retient(l, criteres)).map((l): LigneCandidature => ({
-      id: l.id, nom: l.nom, prenom: l.prenom, offreId: l.offre_id, offre: parOffre.get(l.offre_id)?.intitule ?? "", etape: l.colonne,
+      id: l.id, numero: l.numero ?? null, nom: l.nom, prenom: l.prenom, offreId: l.offre_id, offre: parOffre.get(l.offre_id)?.intitule ?? "", etape: l.colonne,
       dateCandidature: l.date_candidature, source: l.source, ouverte: parOffre.get(l.offre_id)?.ouverte ?? false,
+      ...(criteres.mots.length ? { competence: competenceTrouvee(criteres.mots, [...(l.competences ?? []), ...(l.competences_cv ?? [])]) } : {}),
     })),
     criteres.tri,
   );

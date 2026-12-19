@@ -111,3 +111,9 @@
   border: 1px solid var(--jules-bordure); font-weight: 700; font-size: var(--jules-t-sm); display: grid; place-items: center;
 }
 .recap { background: var(--jules-blanc); border: 2px solid var(--jules-action); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-3); margin-bottom: var(--jules-esp-2); }
+
+/* D-660 : choix cliquables d'une précision (même gabarit que les exemples) */
+.choix { list-style: none; margin: var(--jules-esp-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.choixBouton { min-height: var(--jules-cible-tactile); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-action-fonce); border-radius: var(--jules-radius-champ); color: var(--jules-action-fonce); font-weight: 600; cursor: pointer; text-align: left; font-size: var(--jules-t-md); }
+.choixBouton:hover { background: var(--jules-action-doux); }
+.choixBouton:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }

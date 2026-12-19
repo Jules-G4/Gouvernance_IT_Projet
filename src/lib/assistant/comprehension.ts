@@ -23,7 +23,7 @@ const SYNONYMES: Record<string, string> = {
   cree: "creer", creation: "creer", creez: "creer", crer: "creer",
   accepter: "valider", approuver: "valider", validation: "valider", validee: "valider",
   rejeter: "refuser", ecarter: "refuser", refus: "refuser", declin: "refuser",
-  supprimer: "annuler", retirer: "annuler", abandonner: "annuler", annulation: "annuler",
+  supprimer: "annuler", arreter: "annuler", retirer: "annuler", abandonner: "annuler", annulation: "annuler",
   deplacer: "avancer", progresser: "avancer", faire: "faire",
   salarie: "collaborateur", employe: "collaborateur", personnel: "collaborateur", subordonne: "collaborateur", equipier: "collaborateur",
   responsable: "manager", n1: "manager", chef: "manager", superieur: "manager", hierarchique: "manager",
@@ -39,6 +39,28 @@ const SYNONYMES: Record<string, string> = {
   ofre: "offre", ofres: "offre", oofre: "offre",
   candidat: "candidat", candidate: "candidat", candidature: "candidature",
   dashboard: "tableau",
+  rajouter: "ajouter", saisir: "ajouter", enregistrer: "ajouter", inscrire: "ajouter", renseigner: "ajouter",
+  sauvegarder: "garder", conserver: "garder", stocker: "garder", mettre: "mettre",
+  consulter: "voir", afficher: "voir", visualiser: "voir", acceder: "voir",
+  dossier: "fiche", rdv: "entretien", rendez: "entretien",
+  limite: "echeance", delai: "echeance", signifie: "signifier", signifier: "signifier", correspondre: "signifier", dire: "signifier",
+  marche: "fonctionner", fonctionne: "fonctionner", fonctionnement: "fonctionner",
+  analyser: "analyser", analyse: "analyser", lire: "analyser", lu: "analyser", detecter: "analyser", detecte: "analyser",
+  score: "correspondance", pourcentage: "correspondance", taux: "correspondance",
+  indicateur: "statistique", chiffre: "statistique", stat: "statistique",
+  canau: "canal", fermer: "cloturer", terminer: "cloturer", clore: "cloturer", cloture: "cloturer",
+  lancer: "creer", ouvrir: "ouvrir",
+  offboarder: "offboarding", offboard: "offboarding", onboarder: "onboarding", onboard: "onboarding", offbording: "offboarding", onbording: "onboarding", ofboarding: "offboarding",
+  demission: "depart", demissionner: "depart", quitter: "depart", partir: "depart", sortie: "depart", retraite: "depart",
+  buddy: "parrain", marraine: "parrain", parrainer: "parrain", parrainage: "parrain",
+  cooptation: "recommander", coopter: "recommander", recommandation: "recommander",
+  arrivant: "recrue", annonce: "offre", curriculum: "cv", equipement: "materiel", ordinateur: "materiel",
+  recruter: "recrutement", recrute: "recrutement", recrutez: "recrutement", embaucher: "integrer", embauche: "integrer", integration: "integrer", integre: "integrer",
+  programmer: "fixer", organiser: "fixer", caler: "fixer", evaluer: "noter", evaluation: "noter",
+  publier: "publier", poster: "publier", diffuser: "publier", diffusion: "publier",
+  epingler: "favori", epingle: "favori", accompagnateur: "parrain", tuteur: "parrain", tutrice: "parrain", referent: "parrain",
+  batir: "creer", construire: "creer", concevoir: "creer", fabriquer: "creer", bouger: "avancer", glisser: "avancer",
+  amie: "recommander", ami: "recommander", copain: "recommander", copine: "recommander", connaissance: "recommander", informatique: "materiel",
   weekend: "week-end", samedi: "week-end", dimanche: "week-end",
   ferie: "ferie", ferier: "ferie", feriee: "ferie",
 };
@@ -89,24 +111,43 @@ export function memeMot(a: string, b: string): boolean {
   return a[0] === b[0] && distance(a, b, 1) <= 1;
 }
 
-/** Proximité entre une question et une formulation, de 0 à 1 (mesure F des mots trouvés). */
+/**
+ * D-660 : poids des mots. Un mot rare dans l'ensemble des formulations (« linkedin », « vivier », « dpae ») compte plus qu'un mot qui revient partout
+ * (« candidat », « offre », « entretien ») : sans cela, deux mots communs suffisaient à proposer une mauvaise fiche. Sans calibrage, tous les poids valent 1.
+ */
+let POIDS: ReadonlyMap<string, number> | null = null;
+export function calibrer(formulations: readonly (readonly string[])[]): void {
+  const df = new Map<string, number>();
+  for (const f of formulations) for (const m of new Set(f)) df.set(m, (df.get(m) ?? 0) + 1);
+  const n = formulations.length;
+  POIDS = new Map([...df].map(([m, d]) => [m, 1 + Math.log(1 + n / d) / 4]));
+}
+const poids = (m: string): number => POIDS?.get(m) ?? 1;
+
+/** Proximité entre une question et une formulation, de 0 à 1 (mesure F pondérée des mots trouvés). */
 export function proximite(question: readonly string[], formulation: readonly string[]): number {
   if (question.length === 0 || formulation.length === 0) return 0;
   const pris = new Set<number>();
   let trouves = 0;
+  let nb = 0;
+  let trouvesQ = 0;
   for (const t of formulation) {
     const i = question.findIndex((q, k) => !pris.has(k) && memeMot(q, t));
-    if (i >= 0) { pris.add(i); trouves++; }
+    if (i >= 0) { pris.add(i); trouves += poids(t); trouvesQ += poids(question[i]); nb++; }
   }
   if (trouves === 0) return 0;
-  const precision = trouves / question.length;
-  const rappel = trouves / formulation.length;
-  return (2 * precision * rappel) / (precision + rappel);
+  const totalQ = question.reduce((s, q) => s + poids(q), 0);
+  const totalF = formulation.reduce((s, f) => s + poids(f), 0);
+  const precision = trouvesQ / totalQ;
+  const rappel = trouves / totalF;
+  const f1 = (2 * precision * rappel) / (precision + rappel);
+  // un seul mot en commun ne désigne jamais un sujet à lui seul (sauf question et formulation d'un seul mot) : le plafond reste sous SEUIL
+  return nb === 1 && (question.length >= 2 || formulation.length >= 2) ? Math.min(f1, 0.69) : f1;
 }
 
 export const SEUIL = 0.72;
 export const SEUIL_PRECISION = 0.5;
-const ECART_EGALITE = 0.08;
+const ECART_EGALITE = 0.04;
 
 export interface Candidat<T> { valeur: T; formulations: readonly string[] }
 export interface Classe<T> { valeur: T; score: number }

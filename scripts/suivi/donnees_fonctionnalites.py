@@ -39,6 +39,7 @@ F["GTA"] = [
 ]
 
 F["Recrutement"] = [
+("Numéro automatique des offres (OFF-AAAA-NNNN) et des candidatures (CAN-AAAA-NNNN), recherche par numéro", "En cours", "P1", "RH, Manager", "D-650", "Migration 20261218000066 à appliquer avant la release ; recherche Jules par numéro (autre thread)"),
 ("Offres : création, statuts, publication, clôture, manager rattaché", "En prod", "-", "RH, Manager", "RG-REC-01 à 08", ""),
 ("Demandes de recrutement (onglet tableau + bouton « Faire une demande »)", "En cours", "P1", "Manager, RH", "D-244, D-429", "Bug signalé par Elsa 15/12 (détail d'une demande, bouton « Faire une demande ») : correctif en PR 458 (D-472, numéro pris)"),
 ("Demande liée à une personne recrutée : statut « Fermée » ou « Réalisée »", "En cours", "P1", "RH, Manager", "Demande Elsa 15/12", "PR 458 (statut Réalisée, D-472) à vérifier contre la demande ; statut à poser automatiquement au passage en « Intégré » (RG-REC-28)"),
@@ -108,6 +109,8 @@ F["Entretiens et performance"] = [
 F["Jules"] = [
 ("Assistant à fiches fixes (sans LLM), tiroir, « Y aller avec moi »", "En prod", "-", "Tous", "RG-JUL, D-469", ""),
 ("Lot L1 : sujets Onboarding (J-ONB-01 à 14) et Départs (J-OFF-01 à 05)", "En cours", "P1", "RH", "D-467", "Contenu à relire par Elsa"),
+("People analytics : Talent en sous-onglets Onboarding et Offboarding, rapports en cartes, onglet Marché", "En cours", "P1", "RH", "D-620", "PR vers develop ; export Excel/CSV des vues Onboarding/Offboarding à confirmer"),
+("People analytics : bibliothèque de rapports (recherche, favoris, lecture, thème Absences) et onglet Packs PDF/Excel", "En cours", "P1", "RH", "D-650, RG-PA-BIB-01 à 11", "Une PR (lot 18/12) ; à valider : rapport manager, envoi planifié, N-1 sur la page rapport"),
 ("Lot L2 : People analytics (J-PA-01 à 16)", "En cours", "P1", "RH", "D-468 (jules)", "Contenu à relire par Elsa ; numéro D-468 en double avec GTA 6e vague : à renuméroter"),
 ("Lot L3 : Recrutement approfondi (où en est <personne> / <offre>, conseil)", "En cours", "P1", "RH, Manager", "D-471", "Écart au plan D-467 (nommer la personne dans le périmètre) à valider par Elsa"),
 ("Lots L4 / L7a : onboarding en retard + « Cocher » après Confirmer", "En cours", "P1", "RH", "D-470", "Première action d'écriture"),
