@@ -112,7 +112,7 @@ export async function dossierDepart(ctx: CtxRec, id: unknown): Promise<{ statut:
   if (d.error || !d.data || !p.data) return refuse;
   const faites = t.error ? [] : (t.data ?? []).map((x) => x.code as string);
   const contrat = (p.data.type_contrat as string | null) ?? null;
-  // D-682 : repreneur (lecture tolérante tant que la migration 68 n'est pas appliquée) et collègues du même service
+  // D-682 : repreneur (lecture tolérante tant que la migration 70 n'est pas appliquée) et collègues du même service
   const rp = await admin().from("departs").select("repreneur_id").eq("id_collaborateur", Number(id)).maybeSingle();
   const repId = !rp.error && rp.data ? ((rp.data as { repreneur_id: number | null }).repreneur_id ?? null) : null;
   const col = await admin().from("collaborateurs").select("id_collaborateur, prenom, nom, date_embauche, date_fin_contrat").eq("code_service", p.data.code_service as string).limit(500);

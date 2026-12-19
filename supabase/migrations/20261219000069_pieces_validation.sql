@@ -13,20 +13,7 @@ alter table public.onboarding_justificatifs
 alter table public.rec_relances_pieces drop constraint if exists rec_relances_pieces_jalon_check;
 alter table public.rec_relances_pieces add constraint rec_relances_pieces_jalon_check check (jalon in (10, 7, 5, 3, 1));
 
-alter table public.journal_recrutement drop constraint if exists journal_recrutement_evenement_check;
-alter table public.journal_recrutement add constraint journal_recrutement_evenement_check
-  check (evenement in (
-    'offre_creee','offre_modifiee','offre_publiee','offre_annulee','offre_reaffectee','candidature_creee',
-    'mouvement','refus','cloture_auto','note_ajoutee','entretien_planifie','entretien_realise','entretien_annule',
-    'integre','tache_cochee','tache_decochee','arrivee_corrigee','collaborateur_cree','export_pdf','cv_modifie','acces_refuse',
-    'depot_annule','purge_carriere','purge_carriere_echec','effacement_carriere','rectification_carriere','cv_efface_carriere',
-    'offre_rouverte','offre_dupliquee','grille_enregistree','grille_terminee','motif_precise','cv_analyse','refus_retire','offre_reprise',
-    'demande_creee','demande_acceptee','demande_refusee','demande_annulee','echange_ajoute','offre_suivie',
-    'acces_arrivee_envoye','acces_arrivee_active','infos_arrivee_modifiees','dossier_arrivee_transmis','dossier_arrivee_rouvert','justificatif_depose','justificatif_supprime','justificatif_lu','dpae_effectuee',
-    'questionnaire_integration','point_integration_fait','point_integration_retire','cout_offre_saisi','parrain_choisi','tache_parrain','approbation_demandee','approbation_decidee','lien_creneaux_cree','lien_creneaux_revoque','creneau_choisi',
-    'accuse_lecture','cooptation_recue','cooptation_traitee','relance_pieces',
-    'materiel_tache','depart_ouvert','depart_tache','depart_clos','signature_demandee','signature_donnee',
-    'justificatif_valide','justificatif_refuse'));
+-- Journal : les décisions sur les pièces réutilisent l'événement « justificatif_depose » (détail « valide:type » ou « refuse:type », sans contenu), pour ne pas redéfinir la liste des événements.
 
 -- Dépôt : un fichier par type ; un remplacement repasse la pièce « déposée » (motif et vérification effacés). Ne touche pas un fichier déjà validé.
 create or replace function public.rec_arrivee_deposer(p_onboarding uuid, p_type text, p_chemin text, p_taille integer, p_auteur integer, p_libelle text)
@@ -89,7 +76,7 @@ begin
   get diagnostics n = row_count;
   if n = 0 then return jsonb_build_object('ok', false, 'code', 'ONB_PIECE_INTROUVABLE'); end if;
   select * into ctx from public.rec_arrivee_contexte(p_onboarding);
-  perform public.rec_journaliser('justificatif_valide', p_auteur, p_libelle, ctx.o_offre, ctx.o_carte, null, null, p_type);
+  perform public.rec_journaliser('justificatif_depose', p_auteur, p_libelle, ctx.o_offre, ctx.o_carte, null, null, 'valide:' || p_type);
   return jsonb_build_object('ok', true);
 end $$;
 
@@ -106,7 +93,7 @@ begin
   if n = 0 then return jsonb_build_object('ok', false, 'code', 'ONB_PIECE_INTROUVABLE'); end if;
   update public.onboardings set dossier_statut = 'non_transmis', rouvert_motif = left(m, 200) where id = p_onboarding and dossier_statut = 'transmis';
   select * into ctx from public.rec_arrivee_contexte(p_onboarding);
-  perform public.rec_journaliser('justificatif_refuse', p_auteur, p_libelle, ctx.o_offre, ctx.o_carte, null, null, p_type);
+  perform public.rec_journaliser('justificatif_depose', p_auteur, p_libelle, ctx.o_offre, ctx.o_carte, null, null, 'refuse:' || p_type);
   return jsonb_build_object('ok', true);
 end $$;
 
