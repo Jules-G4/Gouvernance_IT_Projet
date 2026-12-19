@@ -53,6 +53,8 @@ describe("RLS sur toutes les tables (SEC-02)", () => {
  * après contrôle du rôle (P-06). Toute NOUVELLE table sans policy fait échouer le test : l'ajouter ici est un choix explicite, à justifier dans la PR.
  */
 const SERVEUR_SEULEMENT = new Set<string>([
+  "cv_analyses", // D-662 : analyses de CV par IA, accès clé de service après contrôle du droit sur la fiche (lib/recrutement/analyse-cv-llm.ts)
+  "reglages_ia", // D-662 : réglage d'activation et plafond, RH seulement (reglerAnalyseIa)
   "compteurs_numero",
   "accords_suggestions",
   "agenda_jetons",
