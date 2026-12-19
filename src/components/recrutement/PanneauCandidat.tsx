@@ -26,6 +26,7 @@ import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import HistoriqueMails from "./HistoriqueMails";
 
 import ApercuCv from "./ApercuCv";
+import AnalyseIaCv from "./AnalyseIaCv";
 import { prechargerFiche, prendreFichePrechargee } from "./prechargement-fiche";
 import PreciserMotif from "./PreciserMotif";
 import RetirerRefus from "./RetirerRefus";
@@ -172,6 +173,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
   const [fenetreVivier, setFenetreVivier] = useState(false);
   const [messageVivier, setMessageVivier] = useState<string | null>(null);
   const [apercuCv, setApercuCv] = useState(false);
+  const [pageCv, setPageCv] = useState<number | null>(null);
   const [effacement, setEffacement] = useState(false);
   const [messageEffacement, setMessageEffacement] = useState<string | null>(null);
   // D-124 : suppression du CV seul à la demande du candidat
@@ -255,7 +257,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           {fiche.correspondance.pourcentage !== null && (
             <div className={s.lignesMatch}>
               <div data-ton="vert"><strong>Couvertes</strong>{pastilles(fiche.correspondance.couvertes, "succes")}</div>
-              <div data-ton="rouge"><strong>Manquantes</strong>{pastilles(fiche.correspondance.manquantes, "erreur")}</div>
+              <div data-ton="rouge"><strong>Non repérées, à vérifier</strong>{pastilles(fiche.correspondance.manquantes, "erreur")}</div>
               <div data-ton="bleu"><strong>En plus</strong>{pastilles(fiche.correspondance.enPlus, "information")}</div>
             </div>
           )}
@@ -265,8 +267,12 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       <div aria-labelledby="h-comp" role="group">
         <h4 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h4>
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
-        {(() => { const m = messageAnalyseCv(fiche.analyseCv); return m ? <p className="legende" data-analyse-cv={fiche.analyseCv}>{m.texte}{!fiche.lectureSeule && m.relancer && <> <Bouton variante="discret" type="button" onClick={async () => { await actionAnalyserCv(fiche.id); await recharger(); }}>Analyser le CV</Bouton></>}</p> : null; })()}
+        {(() => { const m = messageAnalyseCv(fiche.analyseCv); return m ? <p className="legende" data-analyse-cv={fiche.analyseCv}>{m.texte}{!fiche.lectureSeule && m.relancer && !fiche.analyseIa && <> <Bouton variante="discret" type="button" onClick={async () => { await actionAnalyserCv(fiche.id); await recharger(); }}>Analyser le CV</Bouton></>}</p> : null; })()}
       </div>
+      {/* D-662 : analyse du CV par IA (aide à la lecture, extraits vérifiés, jamais une décision) */}
+      {fiche.analyseIa && (
+        <AnalyseIaCv analyse={fiche.analyseIa} lectureSeule={fiche.lectureSeule} relancer={async () => { await actionAnalyserCv(fiche.id); await recharger(); }} voirPage={(n) => { setPageCv(n); setTimeout(() => document.getElementById("cv-integre")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50); }} />
+      )}
       </section>
       {fiche.criteres && fiche.criteres.length > 0 && (
         <Banniere statut="attention" role="status">
@@ -284,7 +290,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         {/* D-420 : le CV se télécharge sans l'ouvrir (lien direct, sans dépendre du lecteur PDF du navigateur) */}
         {fiche.cv?.type === "pdf" && <p className={s.actions}><LienBouton variante="secondaire" compact href={`/recrutement/cv/${fiche.id}?telecharger=1`}>Télécharger le CV</LienBouton><Bouton variante="secondaire" compact onClick={() => setApercuCv(true)}>Agrandir</Bouton></p>}
         {/* D-196 : le CV s affiche directement dans la fiche (aperçu intégré) ; le bouton à côté l agrandit en sur-couche */}
-        {fiche.cv?.type === "pdf" && <iframe className={s.cvIntegre} title={`CV : ${fiche.cv.nom ?? "PDF"}`} src={`/recrutement/cv/${fiche.id}#view=FitH`} />}
+        {fiche.cv?.type === "pdf" && <iframe className={s.cvIntegre} title={`CV : ${fiche.cv.nom ?? "PDF"}`} key={pageCv ?? 0} id="cv-integre" src={`/recrutement/cv/${fiche.id}#${pageCv ? `page=${pageCv}&` : ""}view=FitH`} />}
         {apercuCv && fiche.cv?.type === "pdf" && <ApercuCv carteId={fiche.id} nom={fiche.cv.nom ?? "CV"} onFermer={() => setApercuCv(false)} />}
         {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
                 {/* M-CAR-75 : carte du site sans CV (effacé à la demande du candidat) : état « Aucun CV », la carte n'est pas bloquée */}
