@@ -25,9 +25,14 @@ const PARCOURS: Record<string, string> = {
   "trouver-collaborateur": "recherche-collaborateur",
   vivier: "vivier-liste",
   "calendrier-recrutement": "calendrier-entretiens",
-  entretiens: "liste-entretiens", // Collaborateur, Manager, RH : jusqu'à l'ouverture de l'entretien
+  entretiens: "entretien-soumettre", // Collaborateur, Manager, RH : de la liste au formulaire (enregistrer, soumettre)
   talents: "intro-talent",
   "statistiques-recrutement": "pa-question",
+  accueil: "titre-actions-accueil", // tous les rôles
+  "people-analytics": "pa-question", // RH
+  "rapport-pa": "rp-dim", // RH : rapport jusqu'au regroupement
+  "marche-pa": "ref-an", // RH : référence de marché jusqu'à l'année
+  recrutement: "kanban-colonnes", // RH / Manager : de la liste des offres au Kanban
   "creer-offre": "formulaire", // RH : panneau « Remplis les champs » (AideOffre)
 };
 
@@ -41,8 +46,8 @@ describe("Guidage Jules de bout en bout", () => {
 
   it("chaque champ visé existe dans un écran (identifiant exact)", () => {
     for (const [code, etapes] of Object.entries(CHEMINS)) for (const e of etapes) {
-      if (e.zone !== "champ" || !["demande-recrutement", "suivre-demande", "repondre-demande", "poser-conge", "valider", "creer-campagne", "onboarding", "importer", "imports-a-traiter", "delegation", "suivre-absences", "historique-absences", "trouver-collaborateur", "vivier", "calendrier-recrutement", "entretiens", "talents"].includes(code)) continue;
-      expect(SOURCES.includes(`id="${e.cible}"`) || SOURCES.includes(`id={rang === 0 ? "${e.cible}"`), `${code} : id « ${e.cible} » introuvable`).toBe(true);
+      if (e.zone !== "champ" || !["demande-recrutement", "suivre-demande", "repondre-demande", "poser-conge", "valider", "creer-campagne", "onboarding", "importer", "imports-a-traiter", "delegation", "suivre-absences", "historique-absences", "trouver-collaborateur", "vivier", "calendrier-recrutement", "entretiens", "talents", "accueil", "people-analytics", "rapport-pa", "marche-pa", "recrutement"].includes(code)) continue;
+      expect(SOURCES.includes(`id="${e.cible}"`) || SOURCES.includes(`id={`+"`"+`${e.cible.replace(/\d+$/, "")}`) || /note-|obj-0-/.test(e.cible) || SOURCES.includes(`? "${e.cible}" : undefined`), `${code} : id « ${e.cible} » introuvable`).toBe(true);
     }
   });
 

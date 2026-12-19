@@ -40,7 +40,7 @@ export interface MemoireReponse { code: string; question: string; donnees: boole
 export type CodeChemin =
   | "creer-offre" | "poser-conge" | "valider" | "onboarding" | "importer"
   | "suivre-absences" | "historique-absences" | "delegation" | "accueil" | "imports-a-traiter" | "trouver-collaborateur"
-  | "creer-campagne" | "demande-recrutement" | "suivre-demande" | "repondre-demande" | "recrutement" | "calendrier-recrutement" | "vivier" | "statistiques-recrutement" | "entretiens" | "talents";
+  | "people-analytics" | "rapport-pa" | "marche-pa" | "creer-campagne" | "demande-recrutement" | "suivre-demande" | "repondre-demande" | "recrutement" | "calendrier-recrutement" | "vivier" | "statistiques-recrutement" | "entretiens" | "talents";
 /** Réponse du tiroir : la réponse de l'assistant, l'autorisation de mémoriser, et le chemin proposé SI la personne a le droit d'y aller (menu réel). */
 export type ReponseTiroir = ReponseAssistant & { memoire: MemoireReponse | null; chemin?: CodeChemin };
 

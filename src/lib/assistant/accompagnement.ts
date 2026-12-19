@@ -6,7 +6,7 @@
  */
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { URL_IMPORTS } from "@/lib/liens";
-import { GUIDE_CALENDRIER_RECRUTEMENT, GUIDE_CAMPAGNE, GUIDE_DELEGATION, GUIDE_ENTRETIENS, GUIDE_HISTORIQUE_ABSENCES, GUIDE_IMPORT, GUIDE_IMPORTS_A_TRAITER, GUIDE_SUIVRE_ABSENCES, GUIDE_TALENTS, GUIDE_TROUVER_COLLABORATEUR, GUIDE_VIVIER, GUIDE_DECISION_ABSENCE, GUIDE_DEMANDE_RECRUTEMENT, GUIDE_ONBOARDING, GUIDE_ONBOARDING_FIN, GUIDE_POSE_ABSENCE, GUIDE_REPONSE_DEMANDES, GUIDE_STATS_RECRUTEMENT, GUIDE_SUIVI_DEMANDES } from "./guides-formulaires";
+import { GUIDE_ACCUEIL, GUIDE_CALENDRIER_RECRUTEMENT, GUIDE_KANBAN, GUIDE_MARCHE_PA, GUIDE_PEOPLE_ANALYTICS, GUIDE_RAPPORTS_PA, GUIDE_CAMPAGNE, GUIDE_DELEGATION, GUIDE_ENTRETIENS, GUIDE_HISTORIQUE_ABSENCES, GUIDE_IMPORT, GUIDE_IMPORTS_A_TRAITER, GUIDE_SUIVRE_ABSENCES, GUIDE_TALENTS, GUIDE_TROUVER_COLLABORATEUR, GUIDE_VIVIER, GUIDE_DECISION_ABSENCE, GUIDE_DEMANDE_RECRUTEMENT, GUIDE_ONBOARDING, GUIDE_ONBOARDING_FIN, GUIDE_POSE_ABSENCE, GUIDE_REPONSE_DEMANDES, GUIDE_STATS_RECRUTEMENT, GUIDE_SUIVI_DEMANDES } from "./guides-formulaires";
 import type { CodeChemin } from "./types";
 
 export const PARAMETRE = "jules";
@@ -72,6 +72,7 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   ],
   accueil: [
     { repere: "accueil-1", cible: "/", zone: "menu", nom: "Accueil", consigne: "Clique sur « Accueil » : tu y trouves l'agenda et tes points à traiter." },
+    ...GUIDE_ACCUEIL,
   ],
   "imports-a-traiter": [
     { repere: "imports-a-traiter-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs »." },
@@ -101,6 +102,7 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   ],
   recrutement: [
     { repere: "recrutement-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement » (« Mes offres » pour un manager, « Offres ouvertes » pour un collaborateur)." },
+    ...GUIDE_KANBAN,
   ],
   "calendrier-recrutement": [
     { repere: "calendrier-recrutement-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement » (« Mes offres » pour un manager)." },
@@ -114,12 +116,26 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   ],
   "statistiques-recrutement": [
     { repere: "statistiques-recrutement-1", cible: "/people-analytics", zone: "menu", nom: "People analytics", consigne: "Clique sur « People analytics »." },
-    { repere: "statistiques-recrutement-2", cible: "/people-analytics?onglet=recrutement", zone: "page", nom: "Recrutement", consigne: "Clique sur l'onglet « Recrutement »." },
+    { repere: "statistiques-recrutement-2", cible: "/people-analytics?onglet=talent", zone: "page", nom: "Talent", consigne: "Clique sur l'onglet « Talent » (le recrutement y est détaillé)." },
     ...GUIDE_STATS_RECRUTEMENT,
   ],
   "creer-campagne": [
     { repere: "creer-campagne-1", cible: "/entretiens", zone: "menu", nom: "Entretiens", consigne: "Clique sur « Entretiens » (onglet « Campagnes »)." },
     ...GUIDE_CAMPAGNE,
+  ],
+  "people-analytics": [
+    { repere: "people-analytics-1", cible: "/people-analytics", zone: "menu", nom: "People analytics", consigne: "Clique sur « People analytics »." },
+    ...GUIDE_PEOPLE_ANALYTICS,
+  ],
+  "rapport-pa": [
+    { repere: "rapport-pa-1", cible: "/people-analytics", zone: "menu", nom: "People analytics", consigne: "Clique sur « People analytics »." },
+    { repere: "rapport-pa-2", cible: "/people-analytics?onglet=rapports", zone: "page", nom: "Rapports", consigne: "Clique sur l'onglet « Rapports »." },
+    ...GUIDE_RAPPORTS_PA,
+  ],
+  "marche-pa": [
+    { repere: "marche-pa-1", cible: "/people-analytics", zone: "menu", nom: "People analytics", consigne: "Clique sur « People analytics »." },
+    { repere: "marche-pa-2", cible: "/people-analytics?onglet=marche", zone: "page", nom: "Marché", consigne: "Clique sur l'onglet « Marché »." },
+    ...GUIDE_MARCHE_PA,
   ],
   entretiens: [
     { repere: "entretiens-1", cible: "/entretiens", zone: "menu", nom: "Entretiens", consigne: "Clique sur « Entretiens », puis choisis l'onglet indiqué." },

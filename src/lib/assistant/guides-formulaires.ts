@@ -163,8 +163,40 @@ export const GUIDE_CALENDRIER_RECRUTEMENT: readonly Etape[] = [
   fin("calendrier-recrutement-3", "calendrier-entretiens", "Calendrier", "Repère l'entretien dans le calendrier.", "Passe par jour, semaine ou mois ; clique un entretien pour l'ouvrir, ou un créneau libre pour en planifier un.", ["Le bouton d'abonnement ajoute le calendrier à ton agenda."]),
 ];
 export const GUIDE_ENTRETIENS: readonly Etape[] = [
-  fin("entretiens-2", "liste-entretiens", "Liste des entretiens", "Ouvre l'entretien avec « Ouvrir ».", "Le formulaire s'ouvre : on le remplit, on l'enregistre, puis on le signe. Un entretien signé n'est plus modifiable.", ["Commence par les entretiens à réaliser."]),
+  fin("entretiens-2", "liste-entretiens", "Liste des entretiens", "Ouvre l'entretien avec « Ouvrir ».", "Le formulaire s'ouvre dans la page : on le remplit, on l'enregistre, puis on le signe. Un entretien signé n'est plus modifiable.", ["Commence par les entretiens à réaliser."]),
+  champ("entretiens-3", "bilan-evaluateur", "Bilan de l'évaluateur", "Rédige le bilan de l'année.", "L'évaluateur résume l'année de la personne évaluée (3 000 caractères maximum).", ["Reste factuel : résultats, points forts, axes de progrès."], true, "ouvrir-entretien-1"),
+  champ("entretiens-4", "bilan-evalue", "Bilan de la personne évaluée", "Rédige ton bilan de l'année.", "La personne évaluée donne sa lecture de l'année avant l'échange.", ["Cite deux réussites et une difficulté."], true),
+  champ("entretiens-5", "note-1", "Compétences", "Note chaque compétence.", "Une note et un commentaire par compétence : ils nourrissent l'évaluation globale.", ["Appuie la note sur un exemple concret."], true),
+  champ("entretiens-6", "obj-0-intitule", "Objectifs de l'année suivante", "Fixe les objectifs.", "Intitulé, indicateur, échéance et poids : le total des poids doit faire 100 %.", ["3 à 5 objectifs mesurables suffisent."], true),
+  champ("entretiens-7", "evaluation-globale", "Évaluation globale", "Choisis l'évaluation globale.", "Elle résume l'année ; elle est reprise dans le compte rendu signé.", ["Relis les notes avant de choisir."], true),
+  champ("entretiens-8", "commentaire-evalue", "Commentaire de la personne évaluée", "Ajoute ton commentaire (facultatif).", "Tu peux réagir à l'évaluation avant de signer.", ["Reste factuel et constructif."], true),
+  champ("entretiens-9", "entretien-enregistrer", "Enregistrer", "Clique sur « Enregistrer ».", "L'enregistrement garde ta saisie sans la transmettre. Ensuite, « Soumettre » l'envoie à l'autre personne ; la finalisation signe l'entretien.", ["Enregistre souvent : rien n'est envoyé tant que tu ne soumets pas."], true),
+  champ("entretiens-10", "entretien-soumettre", "Soumettre", "Clique sur « Soumettre » quand c'est prêt.", "L'autre personne est notifiée. Le bouton « Finaliser » (évaluateur) signe l'entretien : il n'est plus modifiable ensuite.", ["Relis avant de soumettre."], true),
 ];
 export const GUIDE_TALENTS: readonly Etape[] = [
   fin("talents-3", "intro-talent", "Grille des talents", "Lis « À quoi sert cette page ? » puis renseigne la grille.", "Chaque personne reçoit sa seconde donnée, puis « Enregistrer » la place dans la grille.", ["Filtre par service pour avancer plus vite."]),
+];
+
+export const GUIDE_ACCUEIL: readonly Etape[] = [
+  fin("accueil-2", "titre-actions-accueil", "Prochaine action", "Regarde ta prochaine action.", "L'accueil met en avant ce qui demande une action (validation, entretien, onboarding, candidatures). Clique-la pour y aller directement.", ["Traite d'abord ce qui est en retard."]),
+];
+export const GUIDE_PEOPLE_ANALYTICS: readonly Etape[] = [
+  fin("people-analytics-2", "pa-question", "La question de l'onglet", "Lis la question de l'onglet.", "Chaque onglet répond à une seule question ; Général donne un chiffre par sujet, Talent et Gestion le détail.", ["Filtre par service et par période en haut de page."]),
+];
+export const GUIDE_RAPPORTS_PA: readonly Etape[] = [
+  fin("rapport-pa-3", "h-predefinis", "Bibliothèque de rapports", "Choisis un rapport dans la bibliothèque.", "Les rapports sont rangés par thème (Talent, Gestion, Absences, Onboarding, Offboarding). Un clic ouvre le rapport.", ["Les groupes de moins de cinq personnes sont regroupés pour protéger les données."]),
+  champ("rapport-pa-4", "rp-service", "Service", "Filtre par service (facultatif).", "Le rapport se recalcule pour le service choisi.", ["Laisse « Tous » pour une vue d'ensemble."], true),
+  champ("rapport-pa-5", "rp-dim", "Regrouper par", "Choisis comment regrouper les chiffres.", "La dimension (service, contrat, tranche d'âge…) découpe le rapport ; l'export CSV ou Excel reprend ce découpage.", ["Un seul regroupement à la fois reste plus lisible."], true),
+];
+export const GUIDE_MARCHE_PA: readonly Etape[] = [
+  fin("marche-pa-3", "h-interne", "Nous dans le temps", "Lis d'abord l'évolution de tes chiffres.", "Cette partie montre tes indicateurs dans le temps, sans comparaison externe.", ["Repère les écarts avant de te comparer."]),
+  fin("marche-pa-4", "h-marche", "Nous et le marché", "Compare avec les références du marché.", "Chaque référence porte une valeur, une année et une source obligatoire ; l'écart n'apparaît que si les périmètres sont comparables.", ["Ajoute une référence avec sa source (Apec, DARES…)."]),
+  champ("marche-pa-5", "ref-ind", "Indicateur", "Choisis l'indicateur à comparer.", "Liste fermée : le taux, la durée ou le coût que tu veux situer.", ["Un indicateur à la fois."], true),
+  champ("marche-pa-6", "ref-val", "Valeur de référence", "Saisis la valeur de référence.", "La valeur publiée par l'étude ou l'organisme.", ["Recopie la valeur telle qu'elle est publiée."], true),
+  champ("marche-pa-7", "ref-src", "Source", "Cite la source.", "Obligatoire : étude, organisme.", ["« Apec, baromètre 2026 »."], true),
+  champ("marche-pa-8", "ref-an", "Année", "Indique l'année du chiffre.", "Obligatoire : une référence ancienne est signalée à la lecture.", ["L'année de publication de l'étude."], true),
+];
+export const GUIDE_KANBAN: readonly Etape[] = [
+  champ("recrutement-2", "offre-premiere", "Liste des offres", "Ouvre une offre.", "L'offre s'ouvre avec son Kanban de candidatures.", ["Commence par une offre qui a des candidatures à traiter."], true),
+  champ("recrutement-3", "kanban-colonnes", "Kanban de l'offre", "Fais avancer les cartes dans les colonnes.", "Une carte = un candidat ; tu la glisses d'une colonne à l'autre. Un clic ouvre la fiche (CV, notes, entretiens). Certaines étapes (Offre envoyée, Intégré) sont réservées au service RH.", ["Planifie l'entretien depuis la fiche du candidat."], true, "offre-premiere"),
 ];

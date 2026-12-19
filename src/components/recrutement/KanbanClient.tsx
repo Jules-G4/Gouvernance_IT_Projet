@@ -444,7 +444,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
         </Selecteur>
       </div>
-      <div ref={zoneKanban} className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures">
+      <div ref={zoneKanban} id="kanban-colonnes" className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures">
         {colonnesVisuelles.map((d) => {
           const col = d.col;
           const cartes = kanban.cartes.filter((x) => dansColonne(x, d) && visible(x));
