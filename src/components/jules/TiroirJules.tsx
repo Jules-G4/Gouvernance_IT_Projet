@@ -102,7 +102,8 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onE
     case "ok":
       return (
         <BulleJules taille={24}>
-          {e.reponse && <CorpsReponse texte={e.reponse.texte} lignes={e.reponse.lignes} />}
+          {/* Quand des boutons de choix sont proposés, la liste en puces ferait doublon (retour Elsa 19/12) : on garde la phrase et les boutons */}
+          {e.reponse && <CorpsReponse texte={e.reponse.texte} lignes={e.reponse.choix?.length ? [] : e.reponse.lignes} />}
           {e.reponse?.actions && <ActionsJules actions={e.reponse.actions} />}
           {/* D-660 : choix cliquables (offre, candidat, sujet) : un clic renvoie la question complète à Jules */}
           {e.reponse?.choix && e.reponse.choix.length > 0 && (
