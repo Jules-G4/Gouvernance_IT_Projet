@@ -652,3 +652,31 @@ form.barreFiltresOffres > ul button { min-height: var(--jules-cible-tactile); ma
 .rechercheGroupe { margin: var(--jules-esp-2) 0 var(--jules-esp-1); font-size: var(--jules-t-md); font-weight: 600; color: var(--jules-texte-2); }
 .surlignage { background: var(--jules-attention-fond); color: inherit; border-radius: 2px; padding: 0 1px; }
 .ligneProposition[data-actif] { background: var(--jules-action-doux); border-radius: var(--jules-radius-carte); }
+
+/* D-670 (maquette v2, Elsa 19/12) : filtres rapides, statistiques de colonne, barre d'actions groupées sombre, bandeau Jules */
+.filtresRapides { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
+.pastilleFiltre { display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: 36px; padding: 0 var(--jules-esp-3); border-radius: var(--jules-radius-pilule); border: 1px solid var(--jules-bordure); background: var(--jules-blanc); color: var(--jules-brun); font: inherit; font-size: var(--jules-t-md); cursor: pointer; }
+.pastilleFiltre[aria-pressed="true"] { background: var(--jules-brun); color: var(--jules-blanc); border-color: var(--jules-brun); }
+.pastilleNb { display: inline-flex; min-width: 22px; justify-content: center; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-brun); font-size: var(--jules-t-sm); font-weight: 600; padding: 0 6px; }
+.statColonne { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-1) var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.barreSelection { background: var(--jules-brun); border-color: var(--jules-brun); color: var(--jules-blanc); position: sticky; bottom: var(--jules-esp-3); z-index: 5; box-shadow: var(--jules-ombre-menu); }
+.barreSelection > span { font-weight: 600; margin-right: auto; }
+.bandeauJules { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-2) var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); }
+.bandeauJules p { margin: 0; flex: 1; min-width: 200px; }
+.etiquetteJules { padding: 2px 10px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-brun); font-size: var(--jules-t-sm); font-weight: 600; }
+.carteHaut > .notifMatch { flex-shrink: 0; }
+
+/* D-670 (maquette v2) : colonne d'identité de la fiche candidat : avatar, carte de correspondance avec barre */
+.identiteTete { display: flex; align-items: center; gap: var(--jules-esp-3); }
+.avatarFiche { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: var(--jules-surface-2); color: var(--jules-brun); font-weight: 600; }
+.carteMatch { display: flex; flex-direction: column; gap: var(--jules-esp-2); padding: var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-surface-2); }
+.carteMatch p { margin: 0; }
+.barreMatch { display: block; height: 6px; border-radius: 999px; background: var(--jules-blanc); overflow: hidden; }
+.barreMatch > span { display: block; height: 100%; border-radius: 999px; background: var(--jules-action); }
+.barreMatch > span[data-niveau="eleve"] { background: var(--jules-succes-texte); }
+.barreMatch > span[data-niveau="moyen"] { background: var(--jules-attention-texte); }
+.barreMatch > span[data-niveau="faible"] { background: var(--jules-erreur-texte); }
+
+/* D-670 : le tableau défile DANS la page (7 colonnes et plus) au lieu d'élargir toute la page ; sans cela, le bord droit était hors écran et le défilement pendant le glisser ne partait jamais */
+.pile { min-width: 0; }
+.kanban { max-width: 100%; }

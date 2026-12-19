@@ -21,7 +21,7 @@ import { annonceColonne, LIBELLES_FILTRES, titreColonne, UNITE_CANDIDATURE } fro
 import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
-import { avertissementJour, COLONNES, dateFr, mentionEtape, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
+import { avertissementJour, COLONNES, dateFr, mentionEtape, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SEUILS_ETAPE, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import TriNouveaux from "./TriNouveaux";
 import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
@@ -59,7 +59,11 @@ function useDefilementPendantGlisser(zoneRef: React.RefObject<HTMLElement | null
       if (zone) {
         const r = zone.getBoundingClientRect();
         // le défilement horizontal ne joue que si le curseur est à la hauteur du tableau
-        if (pointeur.y >= r.top - 40 && pointeur.y <= r.bottom + 40) zone.scrollLeft += vitesse(pointeur.x, r.left, r.right);
+        // D-670 : les bords utiles sont ceux de la partie VISIBLE du tableau (s'il dépasse de la fenêtre, ses bords réels sont hors écran et la zone de défilement n'était jamais atteinte)
+        if (pointeur.y >= r.top - 40 && pointeur.y <= r.bottom + 40) {
+          const v = vitesse(pointeur.x, Math.max(r.left, 0), Math.min(r.right, window.innerWidth));
+          if (v) { const avant = zone.scrollLeft; zone.scrollLeft += v; if (zone.scrollLeft === avant) window.scrollBy(v, 0); }
+        }
       }
       const v = vitesse(pointeur.y, 0, window.innerHeight);
       if (v) window.scrollBy(0, v);
@@ -216,7 +220,32 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
 
   // D-425 : « Favoris du manager » : n'affiche que les cartes marquées par le manager de l'offre (combiné aux filtres)
   const [seulementFavoris, setSeulementFavoris] = useState(false);
-  const visible = (x: CarteVue) => (retenus === null || retenus.has(x.id) || epinglees.has(x.id)) && (!seulementFavoris || estFavori(x));
+  // D-670 (maquette v2) : filtres rapides en pastilles, combinés aux autres filtres (aucun appel serveur : lecture des cartes déjà reçues)
+  const [rapideSansAction, setRapideSansAction] = useState(false);
+  const [rapideScore, setRapideScore] = useState(false);
+  const [rapideSource, setRapideSource] = useState<string | null>(null);
+  const SEUIL_SANS_ACTION = 7;
+  const enEtapeActive = (x: CarteVue) => SEUILS_ETAPE[x.colonne] !== undefined && typeof x.joursEtape === "number";
+  const sansAction = (x: CarteVue) => enEtapeActive(x) && (x.joursEtape ?? 0) >= SEUIL_SANS_ACTION;
+  const sourcesPresentes = [...new Set(kanban.cartes.map((x) => x.source))].slice(0, 4);
+  const visible = (x: CarteVue) => (retenus === null || retenus.has(x.id) || epinglees.has(x.id)) && (!seulementFavoris || estFavori(x))
+    && (!rapideSansAction || sansAction(x)) && (!rapideScore || (typeof x.correspondance === "number" && x.correspondance >= 70)) && (rapideSource === null || x.source === rapideSource);
+  const nbSansAction = kanban.cartes.filter(sansAction).length;
+  const nbStagnantes = kanban.cartes.filter((x) => enEtapeActive(x) && (x.joursEtape ?? 0) >= 5).length;
+  /** D-670 : temps moyen dans l'étape et nombre de candidatures en retard (au-delà du seuil indicatif RG-REC-116), par colonne. */
+  const statColonne = (cartesCol: CarteVue[], col: Colonne) => {
+    const seuil = SEUILS_ETAPE[col];
+    const avecJours = cartesCol.filter((x) => typeof x.joursEtape === "number");
+    if (seuil === undefined || avecJours.length === 0) return null;
+    const moy = Math.round(avecJours.reduce((n, x) => n + (x.joursEtape ?? 0), 0) / avecJours.length);
+    return { moy, seuil, retard: avecJours.filter((x) => (x.joursEtape ?? 0) > seuil).length };
+  };
+  useEffect(() => {
+    if (selection.size === 0) return;
+    const echap = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector('[aria-modal="true"]')) setSelection(new Set()); };
+    document.addEventListener("keydown", echap);
+    return () => document.removeEventListener("keydown", echap);
+  }, [selection.size]);
   const parColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && visible(x));
   /** D-279 : précédent / suivant dans l'ordre visuel du tableau (colonnes de gauche à droite, cartes de haut en bas), filtres compris. */
   const navigationFiche = (id: string) => {
@@ -367,6 +396,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
         titre={offre.intitule}
+        meta={[offre.numero, offre.typeContrat, offre.niveau, kanban.cartes.length === 1 ? "1 candidature" : `${kanban.cartes.length} candidatures`].filter(Boolean).join(" · ")}
         compteur={offre.clotureDepassee || (ouverte && estRh && propositions.length > 0) ? (
           <>
             {offre.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
@@ -418,6 +448,13 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
       )}
+      {kanban.cartes.length > 0 && (
+        <div className={s.filtresRapides} role="group" aria-label="Filtres rapides">
+          <button type="button" className={s.pastilleFiltre} aria-pressed={rapideSansAction} onClick={() => setRapideSansAction((v) => !v)}>Sans action depuis {SEUIL_SANS_ACTION} j<span className={s.pastilleNb}>{nbSansAction}</span></button>
+          <button type="button" className={s.pastilleFiltre} aria-pressed={rapideScore} onClick={() => setRapideScore((v) => !v)}>Correspondance ≥ 70 %</button>
+          {sourcesPresentes.length > 1 && sourcesPresentes.map((src) => <button key={src} type="button" className={s.pastilleFiltre} aria-pressed={rapideSource === src} onClick={() => setRapideSource((v) => (v === src ? null : src))}>Source : {src}</button>)}
+        </div>
+      )}
       {kanban.cartes.length > 0 && questions.some((q) => q.genre !== "texte") && (
         <FiltreReponses questions={questions} selection={selReponses} onChange={(sel) => {
           selReponsesRef.current = sel; setSelReponses(sel);
@@ -464,6 +501,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               }}
             >
               <h3><span>{d.titre}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(nbRet, nbTot, filtreActif)}</Badge></span></h3>
+              {(() => { const st = statColonne(kanban.cartes.filter((x) => dansColonne(x, d)), col); return st && (
+                <p className={s.statColonne}>Temps moyen : {st.moy} j · objectif {st.seuil} j{st.retard > 0 && <span className={s.etapeAttention}>{st.retard} en retard</span>}</p>
+              ); })()}
               {/* D-389 : rangée d'actions de hauteur fixe, identique dans toutes les colonnes (boutons « Trier » alignés) */}
               {estRh && <div className={s.actionsColonne} data-actions-colonne="">
 {estRh && !kanban.autrui && col === "Refusé" && kanban.cartes.some((x) => x.colonne === "Refusé" && x.motifAPreciser) && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire" compact aria-label={`Refus à préciser (${kanban.cartes.filter((x) => x.colonne === "Refusé" && x.motifAPreciser).length})`}>À préciser</LienBouton>}
@@ -484,6 +524,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                             <input type="checkbox" className={s.carteCase} checked={selection.has(c.id)} onChange={() => basculer(c.id)} aria-label={`Sélectionner ${c.prenom} ${c.nom}`} />
                           )}
                           <Bouton variante="discret" compact className={s.carteNom} onMouseEnter={() => prechargerFiche(c.id)} onFocus={() => prechargerFiche(c.id)} title={`${c.prenom} ${c.nom}`} onClick={() => setFiche({ carte: c })}><span className={s.carteNomTexte}>{c.prenom} {c.nom}</span></Bouton>
+                        {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
+                                  <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"
+                                    aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`}>{c.correspondance} %</span>
+                                )}
                           {mouvements.length > 0 && (
                             <BoutonIcone
                               icone="deplacer" libelle={`Déplacer ${c.prenom} ${c.nom}`} data-deplacer="" className={s.carteDeplacer}
@@ -495,12 +539,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {/* D-300 : date et source sur une seule ligne, pour une carte plus compacte */}
                         <div className={s.metaLigne}><span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && <> · {c.source}</>}</span>
                         {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
-                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}</span>; })()}
+                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} data-jours={c.joursEtape} title="Jours depuis l'entrée dans cette étape">{m.texte}</span>; })()}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
-                        {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
-                          <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"
-                            aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`}>{c.correspondance} %</span>
-                        )}
                         </div>
                         {estRh && c.favori && <Badge statut="attention" icone="info">Favori du manager</Badge>}
                         {!estRh && (
@@ -567,6 +607,13 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
             {estRh && !kanban.autrui && kanban.offre.statut !== "pourvue" && kanban.offre.statut !== "annulee" && <PanneauParcours key={(kanban.etapesEntretien ?? []).join("|")} offreId={offre.id} etapes={kanban.etapesEntretien ?? ["Entretien"]} typeContrat={offre.typeContrat ?? ""} />}
           </div>
         </PanneauLateral>
+      )}
+      {nbStagnantes > 0 && (
+        <div className={s.bandeauJules} role="status">
+          <span className={s.etiquetteJules}>Jules</span>
+          <p>{nbStagnantes === 1 ? "1 candidature n'a pas bougé depuis 5 jours ou plus." : `${nbStagnantes} candidatures n'ont pas bougé depuis 5 jours ou plus.`}</p>
+          <Bouton variante="secondaire" compact onClick={() => { setRapideSansAction(true); }}>Voir celles de 7 j et plus</Bouton>
+        </div>
       )}
       <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
 

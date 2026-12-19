@@ -8,6 +8,8 @@ import { Carte, EtatVide, Tableau } from "@/components/ui/base";
 import { classeBouton } from "@/components/ui/bouton-classes";
 import Info from "@/components/ui/Info";
 import { Barres } from "./Barres";
+import { Entonnoir } from "@/components/recrutement/GraphiquesStatistiques";
+import { alertesPeopleAnalytics } from "@/lib/recrutement/alertes-pa-regles";
 import { BarresEntreesSorties, CourbeEffectifs } from "./GraphiquesSynthese";
 import { contexteEffectifs } from "@/lib/tableau-de-bord-rh/adaptateurs";
 import { DIRECTIONS, tableauEffectifs } from "@/lib/tableau-de-bord-rh/effectifs";
@@ -28,6 +30,13 @@ function Variation({ v, suffixe }: { v: number | null; suffixe: string }) {
   if (v === null) return null; // D-408 : une comparaison n'est affichée que si elle existe
   const sens = v > 0 ? "en hausse" : v < 0 ? "en baisse" : "stable";
   return <p className={st.variation}><strong>{v > 0 ? "▲ +" : v < 0 ? "▼ " : "= "}{v === 0 ? "0" : fr1(v)} %</strong> <span className="sr-only">{sens}</span> {suffixe}</p>;
+}
+
+/** D-670 (maquette v2) : mini-histogramme de tendance dans une tuile ; décoratif, la valeur reste écrite au-dessus. */
+function Tendance({ valeurs }: { valeurs: number[] }) {
+  if (valeurs.length < 2) return null;
+  const max = Math.max(1, ...valeurs);
+  return <span className={st.spark} aria-hidden="true">{valeurs.map((v, i) => <span key={i} className={i === valeurs.length - 1 ? st.sparkDernier : undefined} style={{ height: `${Math.max(8, (v / max) * 100)}%` }} />)}</span>;
 }
 
 function barresDecoupage(d: Decoupage, nom: string) {
@@ -88,6 +97,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
           <h3 className={st.tuileTitre}>Effectif actif<Info nom="Effectif actif">Collaborateurs sous contrat en fin de mois, hors personnes parties. Un effectif de moins de 5 personnes n&apos;est pas détaillé.</Info></h3>
           <p className={st.tuileValeur}>{evo.statut === "ok" && dernier ? dernier.effectif : "—"}</p>
           {evo.statut === "ok" && premier && dernier ? <Variation v={variationPct(dernier.effectif, premier.effectif)} suffixe={`depuis ${libMois(premier.mois)}`} /> : <p className={st.variation}>Effectif trop réduit (moins de 5)</p>}
+          {evo.statut === "ok" && <Tendance valeurs={fenetre.map((m) => m.effectif)} />}
           <Link className={st.tuileLien} href={`/people-analytics?onglet=gestion${suiteFiltre}`}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
@@ -121,6 +131,31 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
           <Link className={st.tuileLien} href={lienRec(suiteFiltre)}>Voir le détail</Link>
         </li>
       </ul>
+
+      {stats && (
+        <div className={st.grille}>
+          <Carte as="section" aria-labelledby="g-entonnoir" className={st.carte}>
+            <h3 id="g-entonnoir">Entonnoir de recrutement</h3>
+            {stats.taux.length === 0 ? <p className={st.vide}>Aucune candidature sur la période.</p> : <Entonnoir taux={stats.taux} />}
+            {stats.goulots.principal && (
+              <p className={st.alerteLigne}>La plus grosse attente est à l&apos;étape <strong>« {stats.goulots.principal.etape} »</strong> : {fr1(stats.goulots.principal.dureeMoyenne ?? 0)} j en moyenne.</p>
+            )}
+            <h4 className={st.sousTitre}>Délai moyen par étape</h4>
+            <Barres resume={`Délai moyen par étape : ${stats.goulots.lignes.map((l) => `${l.etape} ${l.dureeMoyenne ?? "non calculé"}`).join(", ")}.`}
+              lignes={stats.goulots.lignes.map((l) => ({ libelle: l.etape, valeur: l.dureeMoyenne === null ? "—" : `${fr1(l.dureeMoyenne)} j`, part: Math.min(100, ((l.dureeMoyenne ?? 0) / Math.max(1, ...stats.goulots.lignes.map((x) => x.dureeMoyenne ?? 0))) * 100) }))} />
+          </Carte>
+          <Carte as="section" aria-labelledby="g-bloque" className={st.carte}>
+            <h3 id="g-bloque">Ce qui bloque aujourd&apos;hui</h3>
+            {(() => { const al = alertesPeopleAnalytics(stats); return al.length === 0 ? <p className={st.vide}>Rien ne dépasse les seuils d&apos;alerte sur la période.</p> : (
+              <ul className={st.bloque}>{al.map((a) => <li key={a.id}><div><strong>{a.titre}</strong><p className="legende">{a.explication}</p></div><Link className={classeBouton({ variante: "secondaire", compact: true })} href={lienRec(suiteFiltre)}>Voir</Link></li>)}</ul>
+            ); })()}
+            <h4 className={st.sousTitre}>Sources</h4>
+            <Tableau legende="Candidatures par source" compact
+              colonnes={[{ cle: "source", titre: "Source" }, { cle: "nb", titre: "Candidatures", nombre: true }, { cle: "pc", titre: "Part", nombre: true }]}
+              lignes={stats.sources.lignes.filter((l) => l.nombre > 0).map((l) => ({ cle: l.source, cellules: { source: l.source, nb: l.nombre, pc: l.pourcent === null ? "—" : `${fr1(l.pourcent)} %` } }))} />
+          </Carte>
+        </div>
+      )}
 
       <div className={st.grille}>
         <Carte as="section" aria-labelledby="g-effectif" className={`${st.carte} ${st.large}`}>
