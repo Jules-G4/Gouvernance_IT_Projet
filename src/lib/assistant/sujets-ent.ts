@@ -19,7 +19,7 @@ const lienC = (p: string, v: string) => (estC(p, v) ? ENTRETIENS : null);
 
 export const SUJETS_ENT: Sujet[] = [
   definir({
-    id: "J-ENT-02", exemple: "Comment lancer une campagne d'entretiens ?", droits: RH_SEUL, sources: ["RG-ENT-01", "RG-ENT-02", "RG-ENT-03", "RG-ENT-20"], ...S, lien: ENTRETIENS,
+    id: "J-ENT-02", exemple: "Comment lancer une campagne d'entretiens ?", droits: RH_SEUL, sources: ["RG-ENT-01", "RG-ENT-02", "RG-ENT-03", "RG-ENT-20"], ...S, chemin: "creer-campagne" as const, lien: ENTRETIENS,
     plus: ["lancer une campagne", "créer une campagne", "démarrer les entretiens annuels", "nouvelle campagne"],
     texte: "Va dans Entretiens, onglet Campagnes, puis Nouvelle campagne : nom unique, type annuel, parcours ou mi-année, date de début, clôture postérieure et population. Lancer crée un seul entretien par personne ciblée, en Brouillon, une seule fois. La population est figée au lancement : seul le service RH lance une campagne pour que tout le monde soit traité de la même façon.",
   }),

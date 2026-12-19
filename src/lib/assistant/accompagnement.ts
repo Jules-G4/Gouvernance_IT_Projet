@@ -6,7 +6,7 @@
  */
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { URL_IMPORTS } from "@/lib/liens";
-import { GUIDE_DECISION_ABSENCE, GUIDE_DEMANDE_RECRUTEMENT, GUIDE_ONBOARDING, GUIDE_POSE_ABSENCE, GUIDE_REPONSE_DEMANDES, GUIDE_STATS_RECRUTEMENT, GUIDE_SUIVI_DEMANDES } from "./guides-formulaires";
+import { GUIDE_CAMPAGNE, GUIDE_DECISION_ABSENCE, GUIDE_DEMANDE_RECRUTEMENT, GUIDE_ONBOARDING, GUIDE_ONBOARDING_FIN, GUIDE_POSE_ABSENCE, GUIDE_REPONSE_DEMANDES, GUIDE_STATS_RECRUTEMENT, GUIDE_SUIVI_DEMANDES } from "./guides-formulaires";
 import type { CodeChemin } from "./types";
 
 export const PARAMETRE = "jules";
@@ -49,6 +49,7 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   onboarding: [
     { repere: "onboarding-1", cible: "/onboarding", zone: "menu", nom: "Onboarding/Offboarding", consigne: "Clique sur « Onboarding/Offboarding » dans le menu." },
     ...GUIDE_ONBOARDING,
+    ...GUIDE_ONBOARDING_FIN,
   ],
   importer: [
     { repere: "importer-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs »." },
@@ -107,6 +108,10 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
     { repere: "statistiques-recrutement-1", cible: "/people-analytics", zone: "menu", nom: "People analytics", consigne: "Clique sur « People analytics »." },
     { repere: "statistiques-recrutement-2", cible: "/people-analytics?onglet=recrutement", zone: "page", nom: "Recrutement", consigne: "Clique sur l'onglet « Recrutement »." },
     ...GUIDE_STATS_RECRUTEMENT,
+  ],
+  "creer-campagne": [
+    { repere: "creer-campagne-1", cible: "/entretiens", zone: "menu", nom: "Entretiens", consigne: "Clique sur « Entretiens » (onglet « Campagnes »)." },
+    ...GUIDE_CAMPAGNE,
   ],
   entretiens: [
     { repere: "entretiens-1", cible: "/entretiens", zone: "menu", nom: "Entretiens", consigne: "Clique sur « Entretiens », puis choisis l'onglet indiqué." },

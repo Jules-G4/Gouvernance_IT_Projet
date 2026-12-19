@@ -15,6 +15,8 @@ const PARCOURS: Record<string, string> = {
   "repondre-demande": "h-demandes", // RH : accepter ou refuser
   "poser-conge": "pose-envoyer", // Collaborateur : absence jusqu'à l'envoi
   valider: "decision-absence", // Manager / RH : valider ou refuser
+  "creer-campagne": "camp-creer", // RH : campagne d'entretiens jusqu'à la création
+  onboarding: "onb-liste", // RH : de la liste des arrivées à la checklist
   "creer-offre": "formulaire", // RH : panneau « Remplis les champs » (AideOffre)
 };
 
@@ -28,7 +30,7 @@ describe("Guidage Jules de bout en bout", () => {
 
   it("chaque champ visé existe dans un écran (identifiant exact)", () => {
     for (const [code, etapes] of Object.entries(CHEMINS)) for (const e of etapes) {
-      if (e.zone !== "champ" || !["demande-recrutement", "suivre-demande", "repondre-demande", "poser-conge", "valider"].includes(code)) continue;
+      if (e.zone !== "champ" || !["demande-recrutement", "suivre-demande", "repondre-demande", "poser-conge", "valider", "creer-campagne", "onboarding"].includes(code)) continue;
       expect(SOURCES.includes(`id="${e.cible}"`) || SOURCES.includes(`id={rang === 0 ? "${e.cible}"`), `${code} : id « ${e.cible} » introuvable`).toBe(true);
     }
   });

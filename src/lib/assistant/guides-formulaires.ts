@@ -115,3 +115,19 @@ export const GUIDE_POSE_ABSENCE: readonly Etape[] = [
 export const GUIDE_DECISION_ABSENCE: readonly Etape[] = [
   champ("valider-2", "decision-absence", "Valider ou refuser", "Décide : « Valider » ou « Refuser ».", "Le décompte (durée, solde avant et après) est sur la carte. Un refus demande un commentaire que la personne lira. Chaque demande se traite une par une.", ["Regarde l'alerte de la carte avant de valider (équipe, solde)."]),
 ];
+
+/** Onboarding : après les filtres, ouvrir une arrivée pour atteindre sa checklist (dernière action du parcours). */
+export const GUIDE_ONBOARDING_FIN: readonly Etape[] = [
+  champ("onboarding-5", "onb-liste", "Liste des arrivées", "Ouvre une arrivée pour voir sa checklist.",
+    "Clique sur le nom d'une personne : la checklist détaille chaque tâche, son échéance et qui la traite. C'est là que tu coches les tâches faites.", ["Commence par les arrivées proches.", "Une tâche en retard apparaît en rouge."]),
+];
+
+/** Lancer une campagne d'entretiens (RH, onglet Campagnes) : du bouton « Nouvelle campagne » jusqu'à « Créer la campagne ». */
+export const GUIDE_CAMPAGNE: readonly Etape[] = [
+  champ("creer-campagne-2", "camp-nom", "Nom", "Donne un nom à la campagne.", "Le formulaire s'ouvre avec « Nouvelle campagne ». Le nom doit être unique.", ["Type + année : « Entretien annuel 2027 »."], false, "camp-nouvelle"),
+  champ("creer-campagne-3", "camp-type", "Type", "Choisis le type d'entretien.", "Annuel, parcours ou mi-année : le type règle le formulaire et le calendrier.", ["Annuel pour le cycle de fin d'année."]),
+  champ("creer-campagne-4", "camp-debut", "Date de début", "Indique la date de début.", "Les entretiens sont ouverts à partir de cette date.", ["Laisse une semaine pour prévenir les managers."]),
+  champ("creer-campagne-5", "camp-cloture", "Date de clôture", "Indique la date de clôture.", "Elle doit être postérieure à la date de début. Après elle, la campagne remonte dans les alertes de retard.", ["Compte 4 à 6 semaines."]),
+  champ("creer-campagne-6", "camp-pop", "Population", "Choisis qui est concerné.", "Toute l'entreprise, un service ou un type de contrat.", ["Commence par une population large si c'est la première campagne."]),
+  champ("creer-campagne-7", "camp-creer", "Créer la campagne", "Clique sur « Créer la campagne ».", "La campagne est créée ; « Lancer la campagne » crée ensuite les entretiens, un par personne concernée.", ["Relis les dates avant de lancer : le lancement prévient les personnes."]),
+];
