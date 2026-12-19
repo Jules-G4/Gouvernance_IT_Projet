@@ -6,7 +6,7 @@
  */
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { URL_IMPORTS } from "@/lib/liens";
-import { GUIDE_CAMPAGNE, GUIDE_DECISION_ABSENCE, GUIDE_DEMANDE_RECRUTEMENT, GUIDE_ONBOARDING, GUIDE_ONBOARDING_FIN, GUIDE_POSE_ABSENCE, GUIDE_REPONSE_DEMANDES, GUIDE_STATS_RECRUTEMENT, GUIDE_SUIVI_DEMANDES } from "./guides-formulaires";
+import { GUIDE_CALENDRIER_RECRUTEMENT, GUIDE_CAMPAGNE, GUIDE_DELEGATION, GUIDE_ENTRETIENS, GUIDE_HISTORIQUE_ABSENCES, GUIDE_IMPORT, GUIDE_IMPORTS_A_TRAITER, GUIDE_SUIVRE_ABSENCES, GUIDE_TALENTS, GUIDE_TROUVER_COLLABORATEUR, GUIDE_VIVIER, GUIDE_DECISION_ABSENCE, GUIDE_DEMANDE_RECRUTEMENT, GUIDE_ONBOARDING, GUIDE_ONBOARDING_FIN, GUIDE_POSE_ABSENCE, GUIDE_REPONSE_DEMANDES, GUIDE_STATS_RECRUTEMENT, GUIDE_SUIVI_DEMANDES } from "./guides-formulaires";
 import type { CodeChemin } from "./types";
 
 export const PARAMETRE = "jules";
@@ -54,17 +54,21 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   importer: [
     { repere: "importer-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs »." },
     { repere: "importer-2", cible: URL_IMPORTS, zone: "page", nom: "Importer", consigne: "Clique sur « Importer », puis choisis ton fichier." },
+    ...GUIDE_IMPORT,
   ],
   "suivre-absences": [
     { repere: "suivre-absences-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },
+    ...GUIDE_SUIVRE_ABSENCES,
   ],
   "historique-absences": [
     { repere: "historique-absences-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },
     { repere: "historique-absences-2", cible: "/absences/historique", zone: "page", nom: "Historique", consigne: "Clique sur l'onglet « Historique »." },
+    ...GUIDE_HISTORIQUE_ABSENCES,
   ],
   delegation: [
     { repere: "delegation-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },
     { repere: "delegation-2", cible: "/absences/delegation", zone: "page", nom: "Délégation", consigne: "Clique sur l'onglet « Délégation »." },
+    ...GUIDE_DELEGATION,
   ],
   accueil: [
     { repere: "accueil-1", cible: "/", zone: "menu", nom: "Accueil", consigne: "Clique sur « Accueil » : tu y trouves l'agenda et tes points à traiter." },
@@ -73,9 +77,11 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
     { repere: "imports-a-traiter-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs »." },
     { repere: "imports-a-traiter-2", cible: URL_IMPORTS, zone: "page", nom: "Importer", consigne: "Clique sur « Importer »." },
     { repere: "imports-a-traiter-3", cible: "/imports?onglet=a-traiter", zone: "page", nom: "À traiter", consigne: "Clique sur l'onglet « À traiter »." },
+    ...GUIDE_IMPORTS_A_TRAITER,
   ],
   "trouver-collaborateur": [
     { repere: "trouver-collaborateur-1", cible: "/collaborateurs", zone: "menu", nom: "Collaborateurs", consigne: "Clique sur « Collaborateurs » (« Équipe » pour un manager)." },
+    ...GUIDE_TROUVER_COLLABORATEUR,
   ],
   "demande-recrutement": [
     { repere: "demande-recrutement-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement » (« Mes offres » pour un manager)." },
@@ -99,10 +105,12 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   "calendrier-recrutement": [
     { repere: "calendrier-recrutement-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement » (« Mes offres » pour un manager)." },
     { repere: "calendrier-recrutement-2", cible: "/recrutement/calendrier", zone: "page", nom: "Calendrier", consigne: "Clique sur l'onglet « Calendrier »." },
+    ...GUIDE_CALENDRIER_RECRUTEMENT,
   ],
   vivier: [
     { repere: "vivier-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement »." },
     { repere: "vivier-2", cible: "/recrutement/vivier", zone: "page", nom: "Vivier", consigne: "Clique sur l'onglet « Vivier »." },
+    ...GUIDE_VIVIER,
   ],
   "statistiques-recrutement": [
     { repere: "statistiques-recrutement-1", cible: "/people-analytics", zone: "menu", nom: "People analytics", consigne: "Clique sur « People analytics »." },
@@ -115,10 +123,12 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   ],
   entretiens: [
     { repere: "entretiens-1", cible: "/entretiens", zone: "menu", nom: "Entretiens", consigne: "Clique sur « Entretiens », puis choisis l'onglet indiqué." },
+    ...GUIDE_ENTRETIENS,
   ],
   talents: [
     { repere: "talents-1", cible: "/entretiens", zone: "menu", nom: "Entretiens", consigne: "Clique sur « Entretiens »." },
     { repere: "talents-2", cible: "/entretiens?onglet=talents", zone: "page", nom: "Talents", consigne: "Clique sur l'onglet « Talents »." },
+    ...GUIDE_TALENTS,
   ],
 };
 

@@ -35,7 +35,7 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
       )}
       {filtre && visibles.length === 0 ? (
         <EtatVide titre="Aucun résultat." action={<Bouton variante="secondaire" compact onClick={() => setRecherche("")}>Effacer la recherche</Bouton>}>Essaie le début d&apos;un nom, d&apos;un prénom ou d&apos;un service.</EtatVide>
-      ) : <div className={s.defilant}><Tableau
+      ) : <div className={s.defilant} id="liste-entretiens"><Tableau
         legende="Entretiens"
         colonnes={colonnes}
         lignes={visibles.map((l) => ({

@@ -17,6 +17,17 @@ const PARCOURS: Record<string, string> = {
   valider: "decision-absence", // Manager / RH : valider ou refuser
   "creer-campagne": "camp-creer", // RH : campagne d'entretiens jusqu'à la création
   onboarding: "onb-liste", // RH : de la liste des arrivées à la checklist
+  importer: "import-depot", // RH : de Collaborateurs à la zone de dépôt du CSV
+  "imports-a-traiter": "titre-onglet",
+  delegation: "deleg-creer", // RH : délégation jusqu'à la création
+  "suivre-absences": "solde",
+  "historique-absences": "hist-decisions",
+  "trouver-collaborateur": "recherche-collaborateur",
+  vivier: "vivier-liste",
+  "calendrier-recrutement": "calendrier-entretiens",
+  entretiens: "liste-entretiens", // Collaborateur, Manager, RH : jusqu'à l'ouverture de l'entretien
+  talents: "intro-talent",
+  "statistiques-recrutement": "pa-question",
   "creer-offre": "formulaire", // RH : panneau « Remplis les champs » (AideOffre)
 };
 
@@ -30,7 +41,7 @@ describe("Guidage Jules de bout en bout", () => {
 
   it("chaque champ visé existe dans un écran (identifiant exact)", () => {
     for (const [code, etapes] of Object.entries(CHEMINS)) for (const e of etapes) {
-      if (e.zone !== "champ" || !["demande-recrutement", "suivre-demande", "repondre-demande", "poser-conge", "valider", "creer-campagne", "onboarding"].includes(code)) continue;
+      if (e.zone !== "champ" || !["demande-recrutement", "suivre-demande", "repondre-demande", "poser-conge", "valider", "creer-campagne", "onboarding", "importer", "imports-a-traiter", "delegation", "suivre-absences", "historique-absences", "trouver-collaborateur", "vivier", "calendrier-recrutement", "entretiens", "talents"].includes(code)) continue;
       expect(SOURCES.includes(`id="${e.cible}"`) || SOURCES.includes(`id={rang === 0 ? "${e.cible}"`), `${code} : id « ${e.cible} » introuvable`).toBe(true);
     }
   });

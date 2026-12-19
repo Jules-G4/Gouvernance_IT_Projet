@@ -71,8 +71,8 @@ describe("« Y aller » : proposé seulement si la matrice des droits l'autorise
 describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
   it("les 5 chemins d'origine : étapes, 2 pages pour créer une offre, poser un congé, onboarding et importer ; 1 pour valider ; plus les 12 du chantier D-099", () => {
     expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider", ...Object.keys(ATTENDU_D099)].sort());
-    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([3, 5, 5, 2, 2]); // creer-offre : 2 étapes de navigation + 1 panneau « Remplis les champs » (D-640)
-    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d+$/.test(r))).toHaveLength(17); // + guides de fin de parcours (19/12) // D-099 : « importer » passe de 1 à 2 étapes
+    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([3, 5, 5, 2, 3]); // creer-offre : 2 étapes de navigation + 1 panneau « Remplis les champs » (D-640)
+    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d+$/.test(r))).toHaveLength(18); // + guides de fin de parcours (19/12) // D-099 : « importer » passe de 1 à 2 étapes
     expect(REPERES_AUTORISES).toHaveLength(new Set(REPERES_AUTORISES).size); // chaque repère est unique
   });
   it("un repère de la liste est reconnu ; toute autre valeur est ignorée de la même façon (null)", () => {

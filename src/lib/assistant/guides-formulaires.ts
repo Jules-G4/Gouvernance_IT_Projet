@@ -131,3 +131,40 @@ export const GUIDE_CAMPAGNE: readonly Etape[] = [
   champ("creer-campagne-6", "camp-pop", "Population", "Choisis qui est concerné.", "Toute l'entreprise, un service ou un type de contrat.", ["Commence par une population large si c'est la première campagne."]),
   champ("creer-campagne-7", "camp-creer", "Créer la campagne", "Clique sur « Créer la campagne ».", "La campagne est créée ; « Lancer la campagne » crée ensuite les entretiens, un par personne concernée.", ["Relis les dates avant de lancer : le lancement prévient les personnes."]),
 ];
+
+/** Fins de parcours des autres sujets (retour Elsa 19/12 : Jules montre le chemin jusqu'à la dernière action, pour tous les sujets). */
+const fin = (repere: string, cible: string, nom: string, consigne: string, explication: string, idees: string[], facultatif = false): Etape => champ(repere, cible, nom, consigne, explication, idees, facultatif);
+
+export const GUIDE_DELEGATION: readonly Etape[] = [
+  fin("delegation-3", "delegataire", "Délégataire", "Choisis qui valide à ta place.", "La personne choisie reçoit tes validations d'absence pendant la période.", ["Un collègue du même niveau, présent pendant ton absence."]),
+  fin("delegation-4", "du", "Du", "Indique le premier jour de la délégation.", "Début de la période où la personne valide à ta place.", ["Le premier jour de ton absence."]),
+  fin("delegation-5", "au", "Au", "Indique le dernier jour.", "Fin de la période : la délégation s'arrête toute seule.", ["Ton jour de retour."]),
+  fin("delegation-6", "deleg-creer", "Créer la délégation", "Clique sur « Créer la délégation ».", "Elle est active dès la date de début ; tu peux la révoquer à tout moment.", ["Vérifie les dates avant de créer."]),
+];
+export const GUIDE_IMPORT: readonly Etape[] = [
+  fin("importer-3", "import-depot", "Fichier à importer", "Dépose ton fichier CSV, ou choisis-le.", "Jules convertit l'encodage, le séparateur et les dates, puis affiche un rapport : lignes importées, lignes à traiter, avec la raison.", ["Un fichier CSV à la fois.", "Après l'import, ouvre « À traiter » pour corriger les lignes en erreur."]),
+];
+export const GUIDE_IMPORTS_A_TRAITER: readonly Etape[] = [
+  fin("imports-a-traiter-4", "titre-onglet", "Lignes à traiter", "Corrige les lignes de la liste.", "Chaque ligne indique la colonne, la valeur et la raison du rejet : corrige-la ou ignore-la.", ["Commence par les erreurs qui reviennent le plus."]),
+];
+export const GUIDE_HISTORIQUE_ABSENCES: readonly Etape[] = [
+  fin("historique-absences-3", "hist-decisions", "Décisions traitées", "Retrouve ici les demandes que tu as traitées.", "La liste garde la décision, la date et le commentaire de chaque demande.", ["Utilise-la pour répondre à « pourquoi a-t-elle été refusée ? »."]),
+];
+export const GUIDE_SUIVRE_ABSENCES: readonly Etape[] = [
+  fin("suivre-absences-2", "solde", "Ton solde", "Regarde ton solde et tes demandes.", "Le solde est mis à jour à chaque validation. Tes demandes sont listées dessous, avec leur statut ; tu peux en annuler ou reprendre un brouillon.", ["Une demande en attente peut encore être annulée."]),
+];
+export const GUIDE_TROUVER_COLLABORATEUR: readonly Etape[] = [
+  fin("trouver-collaborateur-2", "recherche-collaborateur", "Recherche", "Tape quelques lettres du nom.", "La recherche porte sur ton périmètre : le début d'un nom, d'un prénom ou d'un service suffit. Ouvre ensuite la fiche.", ["Pas besoin du nom complet."]),
+];
+export const GUIDE_VIVIER: readonly Etape[] = [
+  fin("vivier-3", "vivier-liste", "Fiches du vivier", "Ouvre une fiche du vivier.", "Le vivier réunit les profils gardés pour de prochaines offres ; tu peux en proposer un à une offre depuis sa fiche.", ["Proposer un profil du vivier n'envoie aucun mail au candidat."]),
+];
+export const GUIDE_CALENDRIER_RECRUTEMENT: readonly Etape[] = [
+  fin("calendrier-recrutement-3", "calendrier-entretiens", "Calendrier", "Repère l'entretien dans le calendrier.", "Passe par jour, semaine ou mois ; clique un entretien pour l'ouvrir, ou un créneau libre pour en planifier un.", ["Le bouton d'abonnement ajoute le calendrier à ton agenda."]),
+];
+export const GUIDE_ENTRETIENS: readonly Etape[] = [
+  fin("entretiens-2", "liste-entretiens", "Liste des entretiens", "Ouvre l'entretien avec « Ouvrir ».", "Le formulaire s'ouvre : on le remplit, on l'enregistre, puis on le signe. Un entretien signé n'est plus modifiable.", ["Commence par les entretiens à réaliser."]),
+];
+export const GUIDE_TALENTS: readonly Etape[] = [
+  fin("talents-3", "intro-talent", "Grille des talents", "Lis « À quoi sert cette page ? » puis renseigne la grille.", "Chaque personne reçoit sa seconde donnée, puis « Enregistrer » la place dans la grille.", ["Filtre par service pour avancer plus vite."]),
+];
