@@ -483,8 +483,18 @@ export function ColonneIdentite({ fiche, ouverte, rh }: { fiche: FicheVue; ouver
   const t = ouverte ? prochaineEtape(fiche.colonne, { rh, entretienAVenir: fiche.entretiens.some((x) => x.statut === "planifie"), entretienRealiseSansGrille: fiche.entretiens.some((x) => x.statut === "realise") && !fiche.avis }) : null;
   return (
     <aside className={s.colIdentite} aria-label="Identité et décision">
-      <p><span className={s.etiquette} data-ton={e.ton}>{e.texte}</span></p>
-      {pct !== null && <p className={s.correspondance}><strong className={s.pourcentage} data-niveau={niveauCorrespondance(pct)}>{pct} %</strong><span className={s.niveauMatch} data-niveau={niveauCorrespondance(pct)}>{LIBELLE_NIVEAU[niveauCorrespondance(pct)]}</span></p>}
+      <div className={s.identiteTete}>
+        <span className={s.avatarFiche} aria-hidden="true">{`${fiche.prenom?.[0] ?? ""}${fiche.nom?.[0] ?? ""}`.toUpperCase()}</span>
+        <div><strong>{fiche.prenom} {fiche.nom}</strong><br /><span className={s.etiquette} data-ton={e.ton}>{e.texte}</span></div>
+      </div>
+      {/* D-670 (maquette v2) : bloc « Correspondance » avec barre ; aide à la lecture, elle ne décide de rien */}
+      {pct !== null && (
+        <div className={s.carteMatch}>
+          <p className={s.correspondance}><strong className={s.pourcentage} data-niveau={niveauCorrespondance(pct)}>{pct} %</strong><span className={s.niveauMatch} data-niveau={niveauCorrespondance(pct)}>{LIBELLE_NIVEAU[niveauCorrespondance(pct)]}</span></p>
+          <span className={s.barreMatch} aria-hidden="true"><span data-niveau={niveauCorrespondance(pct)} style={{ width: `${Math.min(100, pct)}%` }} /></span>
+          {fiche.correspondance && <p className="legende">{fiche.correspondance.couvertes.length} compétence{fiche.correspondance.couvertes.length > 1 ? "s" : ""} sur {fiche.correspondance.demandees} demandée{fiche.correspondance.demandees > 1 ? "s" : ""}. Aide à la lecture : elle ne décide de rien.</p>}
+        </div>
+      )}
       {t && <p className={s.prochaineEtape}><strong>Prochaine étape :</strong> {t}</p>}
       <p className={s.contactLigne}>
         <a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>
