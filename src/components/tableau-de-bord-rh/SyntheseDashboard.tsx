@@ -9,6 +9,8 @@ import { classeBouton } from "@/components/ui/bouton-classes";
 import Info from "@/components/ui/Info";
 import { Barres } from "./Barres";
 import { Entonnoir } from "@/components/recrutement/GraphiquesStatistiques";
+import { BoutonCopier, BoutonExportRapport } from "./ActionsLecture";
+import { lectureJules, pointsATraiter, texteCodir } from "@/lib/tableau-de-bord-rh/synthese-lecture";
 import { alertesPeopleAnalytics } from "@/lib/recrutement/alertes-pa-regles";
 import { BarresEntreesSorties, CourbeEffectifs } from "./GraphiquesSynthese";
 import { contexteEffectifs } from "@/lib/tableau-de-bord-rh/adaptateurs";
@@ -70,6 +72,22 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
   const prec = stats?.precedent?.variations;
   const lienRec = (suite = "") => `/people-analytics?onglet=talent${suite}`;
   const suiteFiltre = (f.service ? `&service=${f.service}` : "") + (f.periode !== 12 ? `&periode=${f.periode}` : "");
+  // D-671 : « À traiter cette semaine » et « Lecture de Jules » : mêmes statistiques que les onglets (une seule source de vérité)
+  const aTraiter = stats ? pointsATraiter(stats) : [];
+  const phrases = stats ? lectureJules(stats, evo.statut === "ok" && premier && dernier ? { debut: premier.effectif, fin: dernier.effectif, depuis: libMois(premier.mois) } : null) : [];
+  const calculeLe = new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", " à");
+  const contexte = `${nomService}, du ${du.slice(8)}/${du.slice(5, 7)}/${du.slice(0, 4)} au ${au.slice(8)}/${au.slice(5, 7)}/${au.slice(0, 4)}`;
+  const lignesRapport: string[][] = [
+    ["Rapport People analytics (Général)"], ["Périmètre", contexte], ["Comparaison", "période précédente de même durée"], ["Calculé le", calculeLe], [],
+    ["Indicateur", "Valeur", "Variation vs période précédente", "Définition"],
+    ["Effectif actif", evo.statut === "ok" && dernier ? String(dernier.effectif) : "—", "—", "Collaborateurs sous contrat en fin de mois, hors personnes parties. Non détaillé sous 5 personnes."],
+    ["Turnover 12 mois", evo.statut === "ok" && evo.turnoverPct !== null ? `${fr1(evo.turnoverPct)} %` : "—", "—", "Départs des 12 derniers mois divisés par l'effectif moyen. Non calculé sous 5 départs."],
+    ["Recrutements", cles ? String(cles.recrutements) : "—", prec?.recrutements != null ? `${fr1(prec.recrutements)} %` : "—", "Personnes passées en « Intégré » sur la période."],
+    ["Candidatures reçues", cles ? String(cles.candidatures) : "—", prec?.candidatures != null ? `${fr1(prec.candidatures)} %` : "—", "Candidatures reçues sur la période, y compris refusées."],
+    ["Délai de recrutement (jours)", cles?.delaiMoyen != null ? fr1(cles.delaiMoyen) : "—", prec?.delaiMoyen != null ? `${fr1(prec.delaiMoyen)} %` : "—", "Jours entre la publication de l'offre et le passage en « Intégré »."],
+    ["Taux de conversion", cles?.tauxGlobal != null ? `${fr1(cles.tauxGlobal)} %` : "—", prec?.tauxGlobal != null ? `${fr1(prec.tauxGlobal)} %` : "—", "Part des candidatures reçues qui arrivent à « Intégré »."],
+    [], ["Lecture de Jules (à vérifier)", ...phrases.map((x) => x.texte)],
+  ];
   return (
     <div className={st.page}>
       <form method="get" className={st.filtres} role="search" aria-label="Filtrer le tableau de bord">
@@ -88,9 +106,25 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
         <span className={st.filtresActions}>
           <button type="submit" className={classeBouton({ variante: "secondaire" })}>Appliquer</button>
           {(f.service || f.periode !== 12) && <Link href="/people-analytics?onglet=general">Réinitialiser</Link>}
+          <BoutonExportRapport lignes={lignesRapport} nomFichier={`rapport-people-analytics-${au}.csv`} />
         </span>
       </form>
       <p className="legende">{nomService} · du {du.slice(8)}/{du.slice(5, 7)}/{du.slice(0, 4)} au {au.slice(8)}/{au.slice(5, 7)}/{au.slice(0, 4)}. Chiffres agrégés : un groupe de moins de 5 personnes n&apos;est jamais détaillé.</p>
+
+      {aTraiter.length > 0 && (
+        <section className={st.aTraiter} aria-labelledby="g-traiter">
+          <div className={st.aTraiterTete}><h3 id="g-traiter">À traiter cette semaine</h3><span className="legende">Calculé le {calculeLe} · {aTraiter.length} point{aTraiter.length > 1 ? "s" : ""}</span></div>
+          <ul className={st.aTraiterListe}>
+            {aTraiter.map((x) => (
+              <li key={x.id}>
+                <span className={st.pastilleChiffre}>{x.pastille}</span>
+                <div><strong>{x.titre}</strong><p className="legende">{x.detail}</p></div>
+                <Link className={classeBouton({ variante: x.lien === "file" ? "principal" : "secondaire", compact: true })} href={x.lien === "file" ? "/recrutement/pipeline" : `${lienRec(suiteFiltre)}#t-sources`}>{x.action}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <ul className={st.tuiles} aria-label="Chiffres clés">
         <li className={st.tuile}>
@@ -155,6 +189,19 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
               lignes={stats.sources.lignes.filter((l) => l.nombre > 0).map((l) => ({ cle: l.source, cellules: { source: l.source, nb: l.nombre, pc: l.pourcent === null ? "—" : `${fr1(l.pourcent)} %` } }))} />
           </Carte>
         </div>
+      )}
+
+      {phrases.length > 0 && (
+        <Carte as="section" aria-labelledby="g-lecture" className={st.carte}>
+          <h3 id="g-lecture">Lecture de Jules <span className={st.badgeVerifier}>à vérifier</span></h3>
+          <ol className={st.lecture}>{phrases.map((x) => <li key={x.id}>{x.texte}</li>)}</ol>
+          <p className="legende">Chaque phrase renvoie à un chiffre de cette page. Jules signale, il ne conclut pas à ta place : tu décides.</p>
+          <div className={st.lectureActions}>
+            {phrases.some((x) => x.lien === "entonnoir") && <a className={classeBouton({ variante: "secondaire", compact: true })} href="#g-entonnoir">Ouvrir l&apos;entonnoir</a>}
+            {phrases.some((x) => x.lien === "sources") && <Link className={classeBouton({ variante: "secondaire", compact: true })} href={`${lienRec(suiteFiltre)}#t-sources`}>Voir les sources</Link>}
+            <BoutonCopier texte={texteCodir(phrases, contexte, calculeLe)} />
+          </div>
+        </Carte>
       )}
 
       <div className={st.grille}>

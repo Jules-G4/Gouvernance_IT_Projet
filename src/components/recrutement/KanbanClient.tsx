@@ -123,6 +123,14 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     setSelection(new Set());
     setToast(ok === nouveauxSel.length ? { type: "succes", texte: ok === 1 ? "1 candidature est présélectionnée." : `${ok} candidatures sont présélectionnées.` } : { type: "erreur", texte: `${ok} candidature(s) présélectionnée(s) sur ${nouveauxSel.length} : vérifie les autres.` });
   }
+  /** D-671 : déplacement groupé ; chaque carte passe par la même action serveur que le glisser (droits, historique, soldes relus). */
+  async function deplacerSelection(vers: Colonne) {
+    const cibles = kanban.cartes.filter((x) => selection.has(x.id) && x.colonne !== vers);
+    let ok = 0;
+    for (const c of cibles) if (await envoyer(c, vers)) ok += 1;
+    setSelection(new Set());
+    setToast(ok === cibles.length ? { type: "succes", texte: ok === 1 ? `1 candidature est passée en « ${vers} ».` : `${ok} candidatures sont passées en « ${vers} ».` } : { type: "erreur", texte: `${ok} candidature(s) déplacée(s) sur ${cibles.length} : les autres ne peuvent pas aller en « ${vers} » depuis leur étape.` });
+  }
   /** D-312 : accusé de réception (modèle RG-REC-120, texte inchangé, signé à l'envoi) à chaque candidat de « Nouveau » de la sélection. */
   async function accuserSelection() {
     setOccupe(true);
@@ -221,9 +229,20 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   // D-425 : « Favoris du manager » : n'affiche que les cartes marquées par le manager de l'offre (combiné aux filtres)
   const [seulementFavoris, setSeulementFavoris] = useState(false);
   // D-670 (maquette v2) : filtres rapides en pastilles, combinés aux autres filtres (aucun appel serveur : lecture des cartes déjà reçues)
-  const [rapideSansAction, setRapideSansAction] = useState(false);
-  const [rapideScore, setRapideScore] = useState(false);
-  const [rapideSource, setRapideSource] = useState<string | null>(null);
+  // D-671 (spec UX 19/12, critère 16) : filtres rapides et tri conservés dans l'adresse (rechargement, retour depuis une fiche, lien partagé)
+  const param = (k: string) => (typeof adresse[k] === "string" ? (adresse[k] as string) : "");
+  const [rapideSansAction, setRapideSansAction] = useState(param("sans") === "1");
+  const [rapideScore, setRapideScore] = useState(param("score") === "1");
+  const [rapideSource, setRapideSource] = useState<string | null>(param("src") || null);
+  const [ordre, setOrdre] = useState<"" | "anciennete" | "date" | "score">((["anciennete", "date", "score"] as const).find((x) => x === param("tri")) ?? "");
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const poser = (k: string, v: string | null) => { if (v) url.searchParams.set(k, v); else url.searchParams.delete(k); };
+    poser("sans", rapideSansAction ? "1" : null); poser("score", rapideScore ? "1" : null); poser("src", rapideSource); poser("tri", ordre || null);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [rapideSansAction, rapideScore, rapideSource, ordre]);
+  /** D-671 : tri choisi par la personne (jamais automatique) ; sans choix, l'ordre du serveur est conservé. */
+  const classer = (l: CarteVue[]) => (ordre === "" ? l : [...l].sort((a, b) => ordre === "anciennete" ? (b.joursEtape ?? -1) - (a.joursEtape ?? -1) : ordre === "date" ? b.dateCandidature.localeCompare(a.dateCandidature) : (b.correspondance ?? -1) - (a.correspondance ?? -1)));
   const SEUIL_SANS_ACTION = 7;
   const enEtapeActive = (x: CarteVue) => SEUILS_ETAPE[x.colonne] !== undefined && typeof x.joursEtape === "number";
   const sansAction = (x: CarteVue) => enEtapeActive(x) && (x.joursEtape ?? 0) >= SEUIL_SANS_ACTION;
@@ -452,6 +471,11 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         <div className={s.filtresRapides} role="group" aria-label="Filtres rapides">
           <button type="button" className={s.pastilleFiltre} aria-pressed={rapideSansAction} onClick={() => setRapideSansAction((v) => !v)}>Sans action depuis {SEUIL_SANS_ACTION} j<span className={s.pastilleNb}>{nbSansAction}</span></button>
           <button type="button" className={s.pastilleFiltre} aria-pressed={rapideScore} onClick={() => setRapideScore((v) => !v)}>Correspondance ≥ 70 %</button>
+          <label className={s.triRapide}>Trier par
+            <select value={ordre} onChange={(e) => setOrdre(e.target.value as typeof ordre)}>
+              <option value="">Ordre d&apos;arrivée</option><option value="anciennete">Ancienneté dans l&apos;étape ↓</option><option value="date">Date de réception ↓</option><option value="score">Correspondance ↓ (aide, ne décide pas)</option>
+            </select>
+          </label>
           {sourcesPresentes.length > 1 && sourcesPresentes.map((src) => <button key={src} type="button" className={s.pastilleFiltre} aria-pressed={rapideSource === src} onClick={() => setRapideSource((v) => (v === src ? null : src))}>Source : {src}</button>)}
         </div>
       )}
@@ -468,10 +492,18 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {selection.size > 0 && (
         <div className={s.barreSelection} role="region" aria-label="Actions sur la sélection">
           <span>{selection.size === 1 ? "1 candidature sélectionnée" : `${selection.size} candidatures sélectionnées`}</span>
-          {selection.size >= 2 && selection.size <= 3 && <Bouton variante="secondaire" compact onClick={() => setComparaison(true)}>Comparer</Bouton>}
+          {selection.size >= 2 && selection.size <= 4 && <Bouton variante="secondaire" compact onClick={() => setComparaison(true)}>Comparer</Bouton>}
           {/* D-312 (idée 7) : actions groupées sur les candidatures de « Nouveau » de la sélection (le serveur revérifie chaque carte) */}
           {ouverte && nouveauxSel.length > 0 && <Bouton compact enCours={occupe} onClick={() => void presélectionnerSelection()}>{nouveauxSel.length === 1 ? "Présélectionner (1)" : `Présélectionner (${nouveauxSel.length})`}</Bouton>}
           {ouverte && estRh && nouveauxSel.length > 0 && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => void accuserSelection()}>{nouveauxSel.length === 1 ? "Envoyer l'accusé (1)" : `Envoyer l'accusé (${nouveauxSel.length})`}</Bouton>}
+          {/* D-671 : « Déplacer vers… » : le serveur revérifie chaque déplacement (une carte qui ne peut pas y aller reste en place, avec son message) */}
+          {ouverte && estRh && !kanban.autrui && (
+            <label className={s.deplacerGroupe}>Déplacer vers…
+              <select value="" disabled={occupe} onChange={(e) => { const vers = e.target.value as Colonne; if (vers) void deplacerSelection(vers); }}>
+                <option value="">Choisir</option><option value="Nouveau">Nouveau</option><option value="Présélectionné">Présélectionné</option>
+              </select>
+            </label>
+          )}
           <Bouton variante="refus" compact onClick={() => setRefusGroupe(true)}>Refuser la sélection</Bouton>
           <Bouton variante="secondaire" compact onClick={() => setSelection(new Set())}>Tout désélectionner</Bouton>
         </div>
@@ -484,7 +516,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       <div ref={zoneKanban} className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures">
         {colonnesVisuelles.map((d) => {
           const col = d.col;
-          const cartes = kanban.cartes.filter((x) => dansColonne(x, d) && visible(x));
+          const cartes = classer(kanban.cartes.filter((x) => dansColonne(x, d) && visible(x)));
           const nbTot = kanban.cartes.filter((x) => dansColonne(x, d)).length;
           const nbRet = kanban.cartes.filter((x) => dansColonne(x, d) && retenus !== null && retenus.has(x.id)).length;
           return (
@@ -539,7 +571,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {/* D-300 : date et source sur une seule ligne, pour une carte plus compacte */}
                         <div className={s.metaLigne}><span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && <> · {c.source}</>}</span>
                         {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
-                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} data-jours={c.joursEtape} title="Jours depuis l'entrée dans cette étape">{m.texte}</span>; })()}
+                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={s.pastilleJours} data-ton={(c.joursEtape ?? 0) <= 3 ? "vert" : (c.joursEtape ?? 0) <= 7 ? "ambre" : "rouge"} data-jours={c.joursEtape} title="Jours depuis l'entrée dans cette étape">{m.texte}</span>; })()}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
                         </div>
                         {estRh && c.favori && <Badge statut="attention" icone="info">Favori du manager</Badge>}

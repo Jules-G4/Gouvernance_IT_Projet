@@ -152,6 +152,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
             {fiche && onglet === "entretiens" && <OngletEntretiens fiche={fiche} ouverte={ouverte} recharger={charger} grille={grille} onGrille={setGrille} />}
             {fiche && onglet === "suivi" && <><OngletNotes fiche={fiche} /><h3 className={s.titreSection}>Historique</h3><OngletHistorique fiche={fiche} /></>}
           </div>
+          {fiche && grille === null && <ColonneEvaluation fiche={fiche} onNotes={() => setOnglet("suivi")} onEntretiens={() => setOnglet("entretiens")} />}
         </div>
       </div>
       )}
@@ -501,6 +502,44 @@ export function ColonneIdentite({ fiche, ouverte, rh }: { fiche: FicheVue; ouver
         {fiche.telephone && <><br /><a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></>}
         <br />{fiche.source} · reçue le {dateFr(fiche.dateCandidature)}
       </p>
+    </aside>
+  );
+}
+
+/**
+ * D-671 (spec UX 19/12, §2.4) : colonne de droite de la fiche (grand écran) : ce qu'on pense de la candidature. Résumé en LECTURE : les avis restent
+ * indépendants (chaque grille se remplit avant de voir les autres, RG-REC-118), les notes et les échanges sont dans leur onglet. Aucun score ne décide.
+ */
+export function ColonneEvaluation({ fiche, onNotes, onEntretiens }: { fiche: FicheVue; onNotes: () => void; onEntretiens: () => void }) {
+  const avis = fiche.avis;
+  const dernieres = fiche.historique.slice(0, 6);
+  return (
+    <aside className={s.colEvaluation} aria-label="Évaluation et activité">
+      <section className={s.carteLaterale}>
+        <h3>Grille d&apos;évaluation</h3>
+        {!avis ? <p className="legende">Aucune grille terminée pour le moment.</p> : (
+          <>
+            <p className={s.avisResume}>
+              <span>{avis.grillesTerminees === 1 ? "1 avis reçu" : `${avis.grillesTerminees} avis reçus`}{avis.grillesEnCours > 0 ? ` · ${avis.grillesEnCours} en cours` : ""}</span>
+              {(["tres_satisfaisant", "satisfaisant", "a_approfondir"] as const).filter((a) => avis.comptes[a] > 0).map((a) => <Badge key={a} statut={a === "a_approfondir" ? "attention" : "succes"} icone={null}>{APPRECIATION_LIBELLE[a]} · {avis.comptes[a]}</Badge>)}
+            </p>
+            <p className="legende">Avis indépendants : chaque évaluateur note avant de voir les autres.</p>
+          </>
+        )}
+        <Bouton variante="discret" compact onClick={onEntretiens}>Voir les entretiens</Bouton>
+      </section>
+      <section className={s.carteLaterale}>
+        <h3>Notes</h3>
+        <p className="legende">Note uniquement des éléments objectifs en lien avec le poste.</p>
+        <Bouton variante="discret" compact onClick={onNotes}>Lire et ajouter des notes</Bouton>
+      </section>
+      <section className={s.carteLaterale}>
+        <h3>Activité</h3>
+        <ol className={s.activiteListe}>
+          {dernieres.map((l, i) => <li key={i}><span className={s.meta}>{dateHeure(l.quand)}</span> {LIBELLE_EVENEMENT[l.evenement] ?? l.evenement}</li>)}
+        </ol>
+        {fiche.historique.length > dernieres.length && <Bouton variante="discret" compact onClick={onNotes}>Tout l&apos;historique</Bouton>}
+      </section>
     </aside>
   );
 }
