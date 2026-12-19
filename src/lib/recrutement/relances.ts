@@ -1,5 +1,5 @@
 /**
- * D-325 (RG-ONB-REL-01 à 03) : relances J-10 et J-5 des pièces manquantes (tâche planifiée, sans session). SERVEUR UNIQUEMENT.
+ * D-325 (RG-ONB-REL-01 à 03) : relances J-7, J-3 et J-1 des pièces manquantes (tâche planifiée, sans session). SERVEUR UNIQUEMENT.
  * Sans la clé courriel, les messages vont dans la boîte de démonstration (même mécanisme que les accès) : l'envoi réel s'active avec COURRIEL_API_CLE.
  * Sans la migration 34 (table des relances), rien n'est envoyé : on ne peut pas garantir une seule relance par jalon.
  */
@@ -25,11 +25,11 @@ export async function relancerPieces(dateRef: string): Promise<{ envoyees: numbe
     if (deja.error) { ignorees++; continue; } // migration 34 pas appliquée
     if (deja.data) { ignorees++; continue; }
     const [j, c] = await Promise.all([
-      a.from("onboarding_justificatifs").select("type").eq("onboarding_id", o.id).limit(10),
+      a.from("onboarding_justificatifs").select("type, statut").eq("onboarding_id", o.id).limit(10),
       a.from("candidatures").select("email, prenom").eq("id", o.candidature_id).single(),
     ]);
     if (j.error || c.error || !c.data?.email) { echecs++; continue; }
-    const manquants = elementsManquants({ obligatoires: piecesObligatoires(o.sejour_concerne === true), presents: (j.data ?? []).map((x) => x.type as TypeJustificatif), infosConfirmees: o.infos_confirmees_le !== null });
+    const manquants = elementsManquants({ obligatoires: piecesObligatoires(o.sejour_concerne === true), presents: (j.data ?? []).filter((x) => x.statut !== "refusee").map((x) => x.type as TypeJustificatif), infosConfirmees: o.infos_confirmees_le !== null });
     if (manquants.length === 0) { ignorees++; continue; }
     const m = courrielRelance({ prenom: c.data.prenom as string, manquants, jalon, lien: `${base()}/mon-arrivee` });
     if (!(await envoyerCourriels(o.id as string, [{ destinataire: c.data.email as string, ...m }]))) { echecs++; continue; }

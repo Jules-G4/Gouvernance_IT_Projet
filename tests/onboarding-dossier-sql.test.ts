@@ -48,7 +48,7 @@ describe("D-265 dossier d'arrivée", () => {
     expect((await fn("select rec_arrivee_confirmer($1,false) as r", [onb])).ok).toBe(true);
     const r = await fn("select rec_arrivee_transmettre($1,1101,'J') as r", [onb]);
     expect(r.code).toBe("ONB_PIECES_MANQUANTES");
-    expect(r.manquants).toEqual(["identite", "secu", "rib"]);
+    expect(r.manquants).toEqual(["contrat", "identite", "secu", "rib"]);
   });
   it("RG-REC-112 : un justificatif par type ; le remplacement rend l'ancien chemin", async () => {
     await deposer("identite"); await deposer("secu");
@@ -57,7 +57,7 @@ describe("D-265 dossier d'arrivée", () => {
     expect(Number(((await db.query("select count(*) n from onboarding_justificatifs where onboarding_id=$1", [onb])).rows[0] as { n: string }).n)).toBe(2);
   });
   it("RG-REC-113 : transmission réussie, puis plus aucune modification possible", async () => {
-    await deposer("rib");
+    await deposer("rib"); await deposer("contrat");
     expect((await fn("select rec_arrivee_transmettre($1,1101,'J') as r", [onb])).ok).toBe(true);
     expect((await deposer("rib")).code).toBe("ONB_TRANSMIS");
     expect((await fn("select rec_arrivee_modifier_infos($1,'X','Y','1995-05-05',1101,'J') as r", [onb])).code).toBe("ONB_TRANSMIS");
@@ -67,13 +67,35 @@ describe("D-265 dossier d'arrivée", () => {
     expect((await fn("select rec_arrivee_rouvrir($1,'RIB illisible',1091,'RH') as r", [onb])).ok).toBe(true);
     expect(((await db.query("select dossier_statut, infos_confirmees_le from onboardings where id=$1", [onb])).rows[0] as Record<string, unknown>)).toMatchObject({ dossier_statut: "non_transmis", infos_confirmees_le: null });
   });
+  it("D-680 (RG-ONB-PIE-02, 03) : refus avec motif obligatoire, rouvre le dossier, pièce validée non modifiable", async () => {
+    await fn("select rec_arrivee_confirmer($1,false) as r", [onb]);
+    await deposer("contrat"); await deposer("identite"); await deposer("secu"); await deposer("rib");
+    expect((await fn("select rec_arrivee_transmettre($1,1101,'J') as r", [onb])).ok).toBe(true);
+    expect((await fn("select rec_piece_refuser($1,'rib','  ',1091,'RH') as r", [onb])).code).toBe("ONB_MOTIF");
+    expect((await fn("select rec_piece_refuser($1,'rib','RIB illisible',1091,'RH') as r", [onb])).ok).toBe(true);
+    const o = (await db.query("select dossier_statut, rouvert_motif from onboardings where id=$1", [onb])).rows[0] as Record<string, unknown>;
+    expect(o).toMatchObject({ dossier_statut: "non_transmis", rouvert_motif: "RIB illisible" });
+    expect((await fn("select rec_piece_valider($1,'identite',1091,'RH') as r", [onb])).ok).toBe(true);
+    expect((await deposer("identite")).code).toBe("ONB_PIECE_VALIDEE");
+    expect((await deposer("rib")).ok).toBe(true); // redépôt : repasse « déposée », motif effacé
+    expect(((await db.query("select statut, motif_refus from onboarding_justificatifs where onboarding_id=$1 and type='rib'", [onb])).rows[0] as Record<string, unknown>)).toMatchObject({ statut: "deposee", motif_refus: null });
+    expect((await fn("select rec_piece_refuser($1,'rib','x',1091,'RH') as r", [onb])).ok).toBe(true);
+    expect((await fn("select rec_arrivee_confirmer($1,false) as r", [onb])).ok).toBe(true);
+    expect((await fn("select rec_arrivee_transmettre($1,1101,'J') as r", [onb])).code).toBe("ONB_PIECES_MANQUANTES"); // une pièce refusée compte comme manquante
+    await deposer("rib");
+    expect((await fn("select rec_arrivee_transmettre($1,1101,'J') as r", [onb])).ok).toBe(true);
+  });
   it("RG-REC-114 : « DPAE effectuée » exige le dossier transmis, supprime les lignes et rend les chemins ; une seule fois", async () => {
+    await fn("select rec_arrivee_rouvrir($1,'reprise',1091,'RH') as r", [onb]);
     expect((await fn("select rec_arrivee_dpae($1,1091,'RH') as r", [onb])).code).toBe("ONB_NON_TRANSMIS");
     await fn("select rec_arrivee_confirmer($1,false) as r", [onb]);
     expect((await fn("select rec_arrivee_transmettre($1,1101,'J') as r", [onb])).ok).toBe(true);
+    // D-680 : DPAE refusée tant que toutes les pièces ne sont pas validées par le RH
+    expect((await fn("select rec_arrivee_dpae($1,1091,'RH') as r", [onb])).code).toBe("ONB_PIECES_NON_VALIDEES");
+    for (const t of ["contrat", "identite", "secu", "rib"]) expect((await fn("select rec_piece_valider($1,$2,1091,'RH') as r", [onb, t])).ok).toBe(true);
     const r = await fn("select rec_arrivee_dpae($1,1091,'RH') as r", [onb]);
     expect(r.ok).toBe(true);
-    expect((r.chemins as string[]).length).toBe(3);
+    expect((r.chemins as string[]).length).toBe(4);
     expect(Number(((await db.query("select count(*) n from onboarding_justificatifs where onboarding_id=$1", [onb])).rows[0] as { n: string }).n)).toBe(0);
     expect((await fn("select rec_arrivee_dpae($1,1091,'RH') as r", [onb])).code).toBe("ONB_NON_TRANSMIS");
     const j = (await db.query("select detail from journal_recrutement where evenement='dpae_effectuee'")).rows as { detail: string | null }[];

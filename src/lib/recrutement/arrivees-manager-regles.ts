@@ -9,15 +9,15 @@ export const FENETRE_ARRIVEE_JOURS = 14;
 export const TACHES_MANAGER = [3, 2, 4] as const; // ordre de préparation : accès, matériel, équipe
 const LIBELLE: Record<number, string> = { 2: "matériel", 3: "accès informatiques", 4: "présentation de l'équipe" };
 
-export interface ArriveeBrute { offreId: string; prenom: string; nom: string; arrivee: string; collaborateurCree: boolean; faites: number[] }
-export interface ArriveeAPreparer { offreId: string; prenom: string; nom: string; arrivee: string; jours: number; restants: string[] }
+export interface ArriveeBrute { onboardingId?: string; offreId: string; prenom: string; nom: string; arrivee: string; collaborateurCree: boolean; faites: number[] }
+export interface ArriveeAPreparer { onboardingId?: string; offreId: string; prenom: string; nom: string; arrivee: string; jours: number; restants: string[] }
 
 export function arriveesAPreparer(l: ArriveeBrute[], dateRef: string): ArriveeAPreparer[] {
   const fin = ajouterJours(dateRef, FENETRE_ARRIVEE_JOURS);
   return l
     .filter((a) => !a.collaborateurCree && a.arrivee >= dateRef && a.arrivee <= fin)
     .map((a) => ({
-      offreId: a.offreId, prenom: a.prenom, nom: a.nom, arrivee: a.arrivee,
+      onboardingId: a.onboardingId, offreId: a.offreId, prenom: a.prenom, nom: a.nom, arrivee: a.arrivee,
       jours: Math.round((Date.parse(a.arrivee) - Date.parse(dateRef)) / 86400000),
       restants: TACHES_MANAGER.filter((n) => !a.faites.includes(n)).map((n) => LIBELLE[n]),
     }))

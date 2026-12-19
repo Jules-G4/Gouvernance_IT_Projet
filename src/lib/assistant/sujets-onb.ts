@@ -23,7 +23,7 @@ export const SUJETS_ONB: Sujet[] = [
   definir({
     id: "J-ONB-03", exemple: "Que veut dire « En retard » sur une tâche d'onboarding ?", droits: RH_SEUL, sources: ["RG-REC-121"], sensible: true, chemin: "onboarding", lien: ONB,
     plus: ["pourquoi une tâche est en retard", "tâche d'accueil en retard", "comment sortir du retard", "l'échéance est dépassée sur la checklist"],
-    texte: "Une tâche non cochée dont l'échéance est passée apparaît en retard. Il suffit de la cocher une fois faite : son statut est mis à jour tout de suite et l'action est tracée. L'application n'envoie pas de relance automatique, elle affiche seulement l'état.",
+    texte: "Une tâche non cochée dont l'échéance est passée apparaît en retard. Il suffit de la cocher une fois faite : son statut est mis à jour tout de suite et l'action est tracée. Les tâches de la checklist ne déclenchent pas de relance : seules les pièces manquantes du dossier d'arrivée sont relancées automatiquement (voir la question sur les relances de pièces).",
   }),
   definir({
     id: "J-ONB-04", exemple: "Où voir le suivi des premiers mois d'une recrue ?", droits: RH_SEUL, sources: ["RG-REC-124"], sensible: true, chemin: "onboarding", lien: ONB,
@@ -53,12 +53,12 @@ export const SUJETS_ONB: Sujet[] = [
   definir({
     id: "J-ONB-09", exemple: "Que fait la recrue dans Mon arrivée ?", droits: RH_SEUL, sources: ["RG-REC-111", "RG-REC-112", "RG-REC-113", "RG-ONB-SEM-01", "RG-ONB-SEM-02"], sensible: true, chemin: "onboarding", lien: ONB,
     plus: ["dossier d'arrivée de la recrue", "justificatifs à déposer par le nouvel arrivant", "transmettre mon dossier au service RH", "ma première semaine"],
-    texte: "Elle vérifie ou corrige ses informations personnelles, dépose les justificatifs demandés, puis clique sur Transmettre mon dossier au service RH : elle ne peut plus rien modifier ensuite. Une semaine avant l'arrivée apparaît aussi Ma première semaine, avec son manager et ses collègues, prénom, nom et poste seulement. Tu retrouves son dossier dans la fiche d'onboarding.",
+    texte: "Elle vérifie ou corrige ses informations personnelles, dépose les pièces demandées (contrat signé, pièce d'identité, justificatif de sécurité sociale, RIB), puis clique sur Transmettre mon dossier au service RH : elle ne peut plus rien modifier ensuite. Une semaine avant l'arrivée apparaît aussi Ma première semaine, avec son manager et ses collègues, prénom, nom et poste seulement. Tu retrouves son dossier dans la fiche d'onboarding.",
   }),
   definir({
     id: "J-ONB-10", exemple: "Que fait « DPAE effectuée » dans le dossier d'arrivée ?", droits: RH_SEUL, sources: ["RG-REC-114"], sensible: true, chemin: "onboarding", lien: ONB,
     plus: ["pourquoi je ne peux pas cliquer sur DPAE effectuée", "quand les justificatifs sont supprimés", "déclaration préalable à l'embauche dans l'application", "dossier transmis et DPAE"],
-    texte: "La déclaration se fait hors de l'application : tu consultes les pièces, tu fais la démarche, puis tu cliques sur DPAE effectuée. Le bouton n'est actif que si le dossier est transmis. Dans la même opération, tous les justificatifs sont supprimés, tout ou rien, et seule une trace sans contenu reste.",
+    texte: "La déclaration se fait hors de l'application : tu consultes les pièces, tu fais la démarche, puis tu cliques sur DPAE effectuée. Le bouton n'est actif que si le dossier est transmis et si toutes les pièces sont validées par le service RH. Dans la même opération, tous les justificatifs sont supprimés, tout ou rien, et seule une trace sans contenu reste.",
   }),
   definir({
     id: "J-ONB-11", exemple: "Comment choisir le parrain d'une recrue ?", droits: RH_SEUL, sources: ["RG-ONB-PAR-01", "RG-ONB-PAR-03"], sensible: true, chemin: "onboarding", lien: ONB,
@@ -81,6 +81,21 @@ export const SUJETS_ONB: Sujet[] = [
     texte: "Depuis la fiche d'onboarding, le service RH génère la lettre d'accueil pour tous les dossiers, et l'avenant de mobilité interne seulement pour une candidature interne. Le contrat de travail reste l'offre de contrat au format PDF, déjà envoyée au candidat. Ces documents ne sont pas conservés par l'application.",
   }),
   // ---- Offboarding : départs ----
+  definir({
+    id: "J-ONB-15", exemple: "Où est-ce que je dépose mon RIB et ma pièce d'identité pour mon arrivée ?", droits: VUE_C, sources: ["RG-REC-112"], sensible: true,
+    plus: ["où déposer mon contrat signé", "comment envoyer mes documents avant mon arrivée", "dépôt de mes pièces administratives", "ma pièce d'identité pour mon arrivée", "mon RIB pour la paie du nouvel arrivant", "il me reste des pièces à fournir"],
+    texte: "Tu déposes tes pièces dans Mon arrivée, avec le lien personnel reçu par courriel à ton adresse personnelle : contrat de travail signé, pièce d'identité, justificatif de sécurité sociale et RIB, en PDF, JPG ou PNG. Chaque pièce porte son état : en attente de vérification, validée ou refusée avec la raison, et tu peux redéposer une pièce refusée. Les pièces sont attendues sept jours avant ton arrivée, avec un rappel par courriel s'il en manque. Je ne vois pas le contenu de tes pièces et je ne décide jamais de leur validité : c'est le service RH qui vérifie.",
+  }),
+  definir({
+    id: "J-ONB-16", exemple: "Comment valider ou refuser une pièce déposée par une recrue ?", droits: RH_SEUL, sources: ["RG-ONB-PIE-02", "RG-ONB-PIE-03"], sensible: true, chemin: "onboarding", lien: ONB,
+    plus: ["vérifier le contrat signé d'un nouvel arrivant", "refuser un RIB illisible", "pièce déposée par la recrue à contrôler", "que voit la recrue quand je refuse une pièce", "compteur de pièces du dossier d'arrivée"],
+    texte: "Ouvre la fiche d'onboarding, onglet Dossier d'arrivée : chaque pièce déposée a les boutons Valider et Refuser. Le refus demande une raison courte, que la personne voit tout de suite pour redéposer ; si son dossier était transmis, il est rouvert. Une pièce validée ne se modifie plus. Le compteur indique les pièces déposées et validées sur le total demandé, et la DPAE ne s'enregistre que lorsque toutes les pièces sont validées. La décision reste la tienne : aucune pièce n'est analysée automatiquement.",
+  }),
+  definir({
+    id: "J-ONB-17", exemple: "Quand les pièces manquantes sont-elles relancées ?", droits: RH_SEUL, sources: ["RG-ONB-REL-01"], sensible: true, chemin: "onboarding", lien: ONB,
+    plus: ["relance automatique des pièces", "rappel au nouvel arrivant pour ses documents", "combien de relances de pièces", "la recrue n'a pas déposé ses pièces"],
+    texte: "Une relance part par courriel à l'adresse personnelle de la personne une semaine, trois jours puis la veille avant son arrivée, une seule fois par échéance, tant que son dossier n'est pas transmis. Elle liste ce qui manque, y compris les pièces refusées. Ce sont des règles fixes : aucune intelligence artificielle n'intervient dans les relances.",
+  }),
   definir({
     id: "J-OFF-01", exemple: "Comment ouvrir un dossier de départ ?", droits: RH_SEUL, sources: ["RG-OFF-01", "RG-OFF-02"], sensible: true, chemin: "onboarding", lien: DEPARTS,
     plus: ["comment ouvrir le départ d'un salarié", "départ d'un salarié", "enregistrer le départ d'un collaborateur", "démarrer un offboarding", "déclarer une sortie", "qui voit la raison du départ"],

@@ -14,7 +14,7 @@ import { clientServeur } from "@/lib/supabase/serveur";
 import { charger } from "./onboarding";
 import { admin, echec, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import {
-  alerteDpae, accuses, estDocumentAccueil, type AccuseVue, controlerFichier, controlerInfos, estTypeJustificatif, etatDossier, finValiditeLien, libelleJustificatif, piecesObligatoires, ESSAIS_CODE_MAX, TYPE_MIME, TYPES_JUSTIFICATIF,
+  type StatutPiece, alerteDpae, accuses, estDocumentAccueil, type AccuseVue, controlerFichier, controlerInfos, estTypeJustificatif, etatDossier, finValiditeLien, libelleJustificatif, piecesObligatoires, ESSAIS_CODE_MAX, TYPE_MIME, TYPES_JUSTIFICATIF,
   VALIDITE_LIEN_JOURS, type NiveauAlerteDpae, type StatutDossier, type TypeJustificatif,
 } from "./arrivee-regles";
 import { courrielCode, courrielLien } from "./arrivee-courriels";
@@ -63,8 +63,9 @@ export async function estFuturCollaborateur(authId: string): Promise<boolean> {
   }
 }
 
-export interface PieceVue { type: TypeJustificatif; libelle: string; present: boolean }
+export interface PieceVue { type: TypeJustificatif; libelle: string; present: boolean; statut: StatutPiece | null; motifRefus: string | null; verifieLe: string | null }
 export interface DossierPersonne {
+  /** D-683 : jours avant l'arrivée (négatif ou nul : arrivée atteinte). */ joursAvant: number;
   prenom: string; nom: string; naissance: string;
   entreprise: { poste: string; service: string; contrat: string; arrivee: string; manager: string | null; email: string };
   statut: StatutDossier; infosConfirmees: boolean; sejour: boolean; infosModifiees: string | null; motifReouverture: string | null;
@@ -90,17 +91,18 @@ async function lignesDossier(onboardingId: string) {
   const a = admin();
   const ob = await a.from("onboardings").select("id, date_arrivee, id_collaborateur, dossier_statut, acces_envoye_le, infos_confirmees_le, infos_modifiees, sejour_concerne, transmis_le, rouvert_motif, dpae_le").eq("id", onboardingId).single();
   if (ob.error || !ob.data) throw new Error("dossier");
-  const j = await a.from("onboarding_justificatifs").select("type").eq("onboarding_id", onboardingId).limit(10);
+  const j = await a.from("onboarding_justificatifs").select("type, statut, motif_refus, verifie_le").eq("onboarding_id", onboardingId).limit(10);
   if (j.error) throw new Error("justificatifs");
-  return { ob: ob.data, presents: new Set((j.data ?? []).map((x) => x.type as TypeJustificatif)) };
+  const detail = new Map((j.data ?? []).map((x) => [x.type as TypeJustificatif, { statut: x.statut as StatutPiece, motif: (x.motif_refus as string | null) ?? null, le: (x.verifie_le as string | null) ?? null }]));
+  return { ob: ob.data, presents: new Set((j.data ?? []).map((x) => x.type as TypeJustificatif)), detail };
 }
-const pieces = (sejour: boolean, presents: Set<TypeJustificatif>): PieceVue[] =>
-  TYPES_JUSTIFICATIF.filter((t) => t.type !== "sejour" || sejour || presents.has("sejour")).map((t) => ({ type: t.type, libelle: t.libelle, present: presents.has(t.type) }));
+const pieces = (sejour: boolean, presents: Set<TypeJustificatif>, detail: Map<TypeJustificatif, { statut: StatutPiece; motif: string | null; le: string | null }>): PieceVue[] =>
+  TYPES_JUSTIFICATIF.filter((t) => t.type !== "sejour" || sejour || presents.has("sejour")).map((t) => ({ type: t.type, libelle: t.libelle, present: presents.has(t.type), statut: detail.get(t.type)?.statut ?? null, motifRefus: detail.get(t.type)?.motif ?? null, verifieLe: detail.get(t.type)?.le ?? null }));
 
 /** RG-REC-111 : la personne voit SES informations ; jamais le salaire, ni le lieu de travail, ni les autres dossiers. */
 export async function monDossier(f: FuturCtx): Promise<DossierPersonne> {
   const a = admin();
-  const { ob, presents } = await lignesDossier(f.onboardingId);
+  const { ob, presents, detail } = await lignesDossier(f.onboardingId);
   const c = await a.from("collaborateurs").select("nom, prenom, date_naissance, intitule_poste, code_service, type_contrat, email, id_manager").eq("id_collaborateur", f.idCollaborateur).single();
   if (c.error || !c.data) throw new Error("collaborateur");
   let manager: string | null = null;
@@ -134,11 +136,11 @@ export async function monDossier(f: FuturCtx): Promise<DossierPersonne> {
   }
   const lus = await lireAccuses(f.onboardingId);
   return {
-    semaine, accuses: lus,
+    semaine, accuses: lus, joursAvant: Math.round((Date.parse(`${ob.date_arrivee}T00:00:00Z`) - Date.parse(`${f.dateRef}T00:00:00Z`)) / 86400000),
     prenom: c.data.prenom, nom: c.data.nom, naissance: c.data.date_naissance ?? "", /* D-569 : peut être absente, la personne la saisit */
     entreprise: { poste: c.data.intitule_poste, service: c.data.code_service, contrat: c.data.type_contrat, arrivee: ob.date_arrivee, manager, email: c.data.email },
     statut: ob.dossier_statut as StatutDossier, infosConfirmees: ob.infos_confirmees_le !== null, sejour: ob.sejour_concerne, infosModifiees: ob.infos_modifiees, motifReouverture: ob.rouvert_motif,
-    pieces: pieces(ob.sejour_concerne, presents), obligatoires: piecesObligatoires(ob.sejour_concerne),
+    pieces: pieces(ob.sejour_concerne, presents, detail), obligatoires: piecesObligatoires(ob.sejour_concerne),
   };
 }
 
@@ -254,7 +256,7 @@ async function chargerRh(ctx: CtxRec, onboardingId: unknown, action: string) {
 export async function dossierRh(ctx: CtxRec, onboardingId: unknown): Promise<{ statut: "ok"; dossier: DossierRhVue } | Refus> {
   const l = await chargerRh(ctx, onboardingId, "dossier_arrivee_lecture");
   if (!l) return refuse;
-  const { ob, presents } = await lignesDossier(l.ob.id);
+  const { ob, presents, detail } = await lignesDossier(l.ob.id);
   const mode = modeEnvoi();
   let courriels: DossierRhVue["courriels"] = [];
   if (mode === "demo") {
@@ -268,7 +270,7 @@ export async function dossierRh(ctx: CtxRec, onboardingId: unknown): Promise<{ s
     statut: "ok",
     dossier: {
       collaborateurCree: cree, arriveeFuture: ob.date_arrivee > ctx.dateRef, etat: etatDossier({ accesEnvoye: ob.acces_envoye_le !== null, statut }), statut, accesEnvoyeLe: ob.acces_envoye_le,
-      infosConfirmees: ob.infos_confirmees_le !== null, infosModifiees: ob.infos_modifiees, pieces: pieces(ob.sejour_concerne, presents), motifReouverture: ob.rouvert_motif,
+      infosConfirmees: ob.infos_confirmees_le !== null, infosModifiees: ob.infos_modifiees, pieces: pieces(ob.sejour_concerne, presents, detail), motifReouverture: ob.rouvert_motif,
       transmisLe: ob.transmis_le, dpaeLe: ob.dpae_le, alerte: cree ? alerteDpae(ob.date_arrivee, ctx.dateRef, statut) : null, mode, courriels, accuses: await lireAccuses(l.ob.id),
     },
   };
@@ -329,6 +331,17 @@ export async function enregistrerDpae(ctx: CtxRec, onboardingId: unknown): Promi
   }
   const r = await rpc("rec_arrivee_dpae", { p_onboarding: l.ob.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
   return r.ok ? { statut: "ok", supprimes: chemins.length } : echec(r.code);
+}
+
+/** D-680 (RG-ONB-PIE-02, 03) : le RH valide ou refuse (motif obligatoire) une pièce déposée. La décision reste humaine ; jamais d'analyse automatique du contenu. */
+export async function verifierPiece(ctx: CtxRec, onboardingId: unknown, type: unknown, decision: unknown, motif?: unknown): Promise<{ statut: "ok" } | Refus | Echec> {
+  const l = await chargerRh(ctx, onboardingId, "justificatif_verification");
+  if (!l) return refuse;
+  if (!estTypeJustificatif(type) || (decision !== "valider" && decision !== "refuser")) return echec("ONB_INTROUVABLE");
+  const r = decision === "valider"
+    ? await rpc("rec_piece_valider", { p_onboarding: l.ob.id, p_type: type, p_auteur: ctx.moi.id, p_libelle: ctx.libelle })
+    : await rpc("rec_piece_refuser", { p_onboarding: l.ob.id, p_type: type, p_motif: typeof motif === "string" ? motif : "", p_auteur: ctx.moi.id, p_libelle: ctx.libelle });
+  return r.ok ? { statut: "ok" } : echec(r.code);
 }
 
 /** Lecture d'une pièce par le RH : adresse de 60 s, lecture tracée (événement sans contenu). */

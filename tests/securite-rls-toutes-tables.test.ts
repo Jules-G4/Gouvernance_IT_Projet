@@ -53,6 +53,7 @@ describe("RLS sur toutes les tables (SEC-02)", () => {
  * après contrôle du rôle (P-06). Toute NOUVELLE table sans policy fait échouer le test : l'ajouter ici est un choix explicite, à justifier dans la PR.
  */
 const SERVEUR_SEULEMENT = new Set<string>([
+  "onboarding_taches_ajoutees", // D-683 : écrite par fonctions SQL service_role seulement
   "compteurs_numero",
   "accords_suggestions",
   "agenda_jetons",

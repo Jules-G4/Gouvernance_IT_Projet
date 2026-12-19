@@ -98,7 +98,7 @@ const sourceOnboardings = (ordre: number) => proteger(async () => {
 const sourceArrivees = (ordre: number) => proteger(async () => {
   const c = await contexteRec();
   if (c.etat !== "actif") return sourcePanne;
-  return sourceOk(lignesArrivees((await mesArriveesAPreparer(c.ctx)).map((a) => ({ offreId: a.offreId, texte: texteArrivee(a) })), ordre));
+  return sourceOk(lignesArrivees((await mesArriveesAPreparer(c.ctx)).map((a) => ({ offreId: a.offreId, onboardingId: a.onboardingId, texte: texteArrivee(a) })), ordre));
 });
 /** D-322 : recommandations à contacter (RH en vue RH). */
 const sourceCooptations = (ordre: number) => proteger(async () => {

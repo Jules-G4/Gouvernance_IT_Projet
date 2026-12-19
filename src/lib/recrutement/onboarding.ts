@@ -11,7 +11,9 @@ import { DOMAINE_EMAIL_AUTO, genererEmailAuto, racineEmailAuto } from "./creatio
 import { estDateIso } from "@/lib/absences/calendrier";
 import { estActifLe } from "@/lib/absences/valideur";
 import { adminServeur, motDePasseDemo } from "@/lib/supabase/admin";
-import { echeanceTache, etatEcheance, PHASE_TACHE, tachesEnRetard, type EtatEcheance, type PhaseOnboarding } from "./onboarding-echeances";
+import type { PiecesCockpit, TacheCockpit } from "./onboarding-cockpit-regles";
+import { compteurPieces, piecesObligatoires, type StatutPiece, type TypeJustificatif } from "./arrivee-regles";
+import { bloqueePar as dependance, echeanceTache, etatEcheance, PHASE_TACHE, tachesEnRetard, type EtatEcheance, type PhaseOnboarding } from "./onboarding-echeances";
 import { admin, droitSurOffre, echec, idOpaque, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
 import { controlerCreation, lireSaisieCreation } from "./creation";
 import {
@@ -21,7 +23,8 @@ import {
 export const ID_FREELANCE_RH = 1015;
 
 export interface TacheVue { numero: number; libelle: string; cochee: boolean; quand: string | null; par: string | null; responsable: string; etat: "normal" | "a_venir" | "sans_objet"; peutBasculer: boolean;
-  /** RG-REC-121 (D-283) : phase et échéance calculées depuis l'arrivée. */ phase: PhaseOnboarding; echeance: string | null; etatEcheance: EtatEcheance }
+  /** RG-REC-121 (D-283) : phase et échéance calculées depuis l'arrivée. */ phase: PhaseOnboarding; echeance: string | null; etatEcheance: EtatEcheance;
+  /** D-681 : dépendance (ex. « contrat signé à valider par le RH »), null si aucune. */ bloqueePar: string | null }
 export interface OnboardingVue {
   id: string; nom: string; prenom: string; poste: string; service: string; contrat: string; niveau: string; categorie: string | null;
   manager: string | null; arrivee: string; integreLe: string;
@@ -30,7 +33,7 @@ export interface OnboardingVue {
     /** Candidat interne (RG-INT-13) : aucune création ; identifiant et lien de fiche réservés au RH (NC-2) ; « À faire par le RH » (valeurs de l'offre) pour le RH seulement. */
     | { cree: false; interne: true; id: number | null; inactif: boolean; aFaire: { intitule: string; service: string; contrat: string; niveau: string; manager: string | null } | null };
   /** RH seulement, et seulement tant que c'est possible (RG-REC-28 pt 4). */ peutCorrigerArrivee: boolean;
-  nomPdf: string; offreId: string;
+  nomPdf: string; offreId: string; /** D-681 : date du jour (Paris) relue par le serveur, pour la frise. */ dateRef: string;
   /** D-291 (RG-REC-124) : suivi 30-60-90 (jalons, réponses au questionnaire) ; RH seulement (D-248). */ suivi: SuiviIntegrationVue;
 }
 
@@ -70,12 +73,15 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
   const cat = categorieDuNiveau(niveauEffectif(l));
   const essai = periodeEssai(l.ob.date_arrivee, cat, l.offre.type_contrat);
   // Tâches et manager lus ensemble (indépendants l'un de l'autre)
-  const [t, m, suivi] = await Promise.all([
+  const [t, m, suivi, dos, cj] = await Promise.all([
     a.from("taches_onboarding").select("numero, cochee, coche_le, coche_par_libelle").eq("onboarding_id", l.ob.id).order("numero", { ascending: true }),
     l.offre.id_manager !== null ? a.from("collaborateurs").select("nom, prenom").eq("id_collaborateur", l.offre.id_manager).maybeSingle() : Promise.resolve(null),
     lireSuiviIntegration(l.ob.id, l.ob.date_arrivee, ctx.dateRef, { finEssai: essai.genre === "date" ? essai.fin : null, interne: l.carte.source === "Interne" }),
+    a.from("onboardings").select("dossier_statut").eq("id", l.ob.id).maybeSingle(),
+    a.from("onboarding_justificatifs").select("statut").eq("onboarding_id", l.ob.id).eq("type", "contrat").maybeSingle(),
   ]);
   if (t.error) throw new Error("taches");
+  const dossierDep = { cree: l.ob.id_collaborateur !== null && !dos.error, dpaeFaite: !dos.error && dos.data?.dossier_statut === "dpae_faite", contrat: (cj.error || !cj.data ? "absent" : cj.data.statut) as "absent" | "deposee" | "validee" | "refusee" };
   let manager: string | null = null;
   if (m) {
     if (m.error) throw new Error("manager");
@@ -92,6 +98,7 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
       etat: sansObjet ? "sans_objet" : aVenir ? "a_venir" : "normal",
       peutBasculer: !sansObjet && !aVenir && (rh || !def.rh),
       phase: PHASE_TACHE[def.numero], echeance: sansObjet ? null : echeanceTache(def.numero, l.ob.date_arrivee, essai),
+      bloqueePar: sansObjet ? null : dependance(def.numero, dossierDep),
       etatEcheance: sansObjet ? "sans_echeance" : etatEcheance(echeanceTache(def.numero, l.ob.date_arrivee, essai), !!x?.cochee, ctx.dateRef),
     };
   });
@@ -115,7 +122,7 @@ export async function ficheOnboarding(ctx: CtxRec, onboardingId: unknown): Promi
         ? { cree: true, id: rh ? l.ob.id_collaborateur : null, le: l.ob.collaborateur_cree_le ?? "", par: rh ? l.ob.collaborateur_cree_par_libelle : null }
         : { cree: false, peutCreer: rh && ctx.moi.id !== ID_FREELANCE_RH },
       peutCorrigerArrivee: rh && (!cree || !aujourdhuiAtteint(l.ob.date_arrivee, ctx.dateRef)) && l.ob.date_arrivee >= ctx.dateRef,
-      nomPdf: nomFichierOnboarding(l.carte.nom, l.carte.prenom, l.ob.date_arrivee), offreId: l.offre.id, suivi,
+      nomPdf: nomFichierOnboarding(l.carte.nom, l.carte.prenom, l.ob.date_arrivee), offreId: l.offre.id, suivi, dateRef: ctx.dateRef,
     },
   };
 }
@@ -131,6 +138,8 @@ export interface LigneOnboarding {
   enRetard: number; prochaine: { libelle: string; echeance: string } | null;
   /** RG-REC-127 (D-294) : raisons de vigilance d'intégration ; vide = rien à signaler. */
   vigilance: string[];
+  /** D-681 : données du cockpit (tâches avec responsable et échéance, pièces à collecter). */
+  taches: TacheCockpit[]; pieces: PiecesCockpit | null; collaborateurCree: boolean; sejour: boolean;
 }
 /** D-371 : liste triée par date d'arrivée (la plus proche d'abord) ; les dossiers dont le collaborateur est créé passent après. */
 export function trierOnboardings<T extends { statut: string; arrivee: string }>(l: T[]): T[] {
@@ -146,7 +155,7 @@ export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false):
   // D-248 : l'onboarding est réservé au RH (RH_ADMIN en vue RH) ; le manager n'y a plus accès
   if (!ctx.estRh) { await tracerRefus(ctx, "onboarding_liste", null, null); return refuse; }
   const a = admin();
-  const ob = await a.from("onboardings").select("id, candidature_id, date_arrivee, integre_le, niveau_retenu, id_collaborateur").order("integre_le", { ascending: false }).limit(500);
+  const ob = await a.from("onboardings").select("id, candidature_id, date_arrivee, integre_le, niveau_retenu, id_collaborateur, dossier_statut").order("integre_le", { ascending: false }).limit(500);
   if (ob.error) throw new Error("onboardings");
   const obs = ob.data ?? [];
   if (obs.length === 0) return { statut: "ok", lignes: [] };
@@ -154,11 +163,12 @@ export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false):
   if (cs.error) throw new Error("candidatures");
   const offreIds = [...new Set((cs.data ?? []).map((c) => c.offre_id))];
   const obIds = obs.map((x) => x.id);
-  const [of, ts, qs, ps] = await Promise.all([
+  const [of, ts, qs, ps, js] = await Promise.all([
     a.from("offres_emploi").select("id, intitule, type_contrat, niveau_classification, id_manager, statut, cree_par").in("id", offreIds).limit(1000),
     a.from("taches_onboarding").select("onboarding_id, numero, cochee").in("onboarding_id", obIds).limit(5000),
     a.from("onboarding_questionnaires").select("onboarding_id, reponses").in("onboarding_id", obIds).limit(1000),
     a.from("onboarding_points").select("onboarding_id, jalon").eq("jalon", "j60").in("onboarding_id", obIds).limit(1000),
+    a.from("onboarding_justificatifs").select("onboarding_id, type, statut").in("onboarding_id", obIds).limit(5000),
   ]);
   if (of.error || ts.error || qs.error || ps.error) throw new Error("liste onboarding");
   const lignes: LigneOnboarding[] = [];
@@ -177,7 +187,14 @@ export async function listeOnboardings(ctx: CtxRec, seulementMesOffres = false):
       etat: def.numero === 6 && (!tacheSixApplicable(essai) || c.source === "Interne") ? "sans_objet" : "normal", echeance: echeanceTache(def.numero, x.date_arrivee, essai),
     }));
     const prochaine = echeances.filter((t) => !t.cochee && t.etat !== "sans_objet" && t.echeance).sort((p, q) => p.echeance!.localeCompare(q.echeance!))[0];
+    const sejour = ((js.data ?? []) as { onboarding_id: string; type: string }[]).some((y) => y.onboarding_id === x.id && y.type === "sejour");
+    const oblig = piecesObligatoires(sejour);
+    const dep = ((js.error ? [] : js.data ?? []) as { onboarding_id: string; type: TypeJustificatif; statut: StatutPiece }[]).filter((y) => y.onboarding_id === x.id);
+    const pc = compteurPieces(oblig, dep.map((y) => ({ type: y.type, statut: y.statut })));
+    const taches: TacheCockpit[] = TACHES.map((def, i) => ({ libelle: def.libelle, responsable: def.rh ? "Service RH" : "Manager", echeance: echeances[i].echeance, cochee: echeances[i].cochee, sansObjet: echeances[i].etat === "sans_objet" }));
     lignes.push({
+      taches, collaborateurCree: x.id_collaborateur !== null, sejour,
+      pieces: x.id_collaborateur !== null && !js.error && x.dossier_statut !== "dpae_faite" ? { ...pc, aVerifier: dep.filter((y) => y.statut === "deposee").length } : null,
       id: x.id, prenom: c.prenom, nom: c.nom, poste: o.intitule, arrivee: x.date_arrivee, ...av, statut, statutLibelle: LIBELLE_STATUT_ONBOARDING[statut],
       enRetard: statut === "collaborateur_cree" && av.pourcent === 100 ? 0 : tachesEnRetard(echeances, ctx.dateRef),
       prochaine: prochaine ? { libelle: prochaine.libelle, echeance: prochaine.echeance! } : null,
