@@ -30,7 +30,7 @@ export default async function PageOnboarding({ params, searchParams }: { params:
     return (
       <OnboardingClient
         fiche={r.fiche} ongletInitial={ongletInitial}
-        dossier={dossier && dossier.statut === "ok" ? <DossierArriveeRh onboardingId={r.fiche.id} dossier={dossier.dossier} /> : undefined}
+        dossier={dossier && dossier.statut === "ok" ? <DossierArriveeRh onboardingId={r.fiche.id} dossier={dossier.dossier} arrivee={r.fiche.arrivee} /> : undefined}
         parrainage={parrain ? <ParrainDossier onboardingId={r.fiche.id} actuel={parrain.actuel} options={parrain.options} taches={parrain.taches} /> : undefined}
         materiel={materiel ? <MaterielDossier onboardingId={r.fiche.id} taches={materiel.taches} /> : undefined}
       />

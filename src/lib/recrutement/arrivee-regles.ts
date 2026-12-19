@@ -9,10 +9,14 @@ export const TAILLE_MAX_JUSTIFICATIF = 5 * 1024 * 1024;
 export const VALIDITE_LIEN_JOURS = 7;
 export const ESSAIS_CODE_MAX = 5;
 
-export type TypeJustificatif = "identite" | "secu" | "rib" | "sejour";
+export type TypeJustificatif = "contrat" | "identite" | "secu" | "rib" | "sejour";
+/** D-680 : état d'une pièce déposée (le RH valide ou refuse ; seul un humain décide). */
+export type StatutPiece = "deposee" | "validee" | "refusee";
+export const LIBELLE_STATUT_PIECE: Record<StatutPiece, string> = { deposee: "Déposée, en attente de vérification", validee: "Validée", refusee: "Refusée" };
 export type StatutDossier = "non_transmis" | "transmis" | "dpae_faite";
 
 export const TYPES_JUSTIFICATIF: { type: TypeJustificatif; libelle: string }[] = [
+  { type: "contrat", libelle: "Contrat de travail signé" },
   { type: "identite", libelle: "Pièce d'identité" },
   { type: "secu", libelle: "Justificatif de sécurité sociale" },
   { type: "rib", libelle: "RIB" },
@@ -22,7 +26,7 @@ export const estTypeJustificatif = (v: unknown): v is TypeJustificatif => TYPES_
 export const libelleJustificatif = (t: TypeJustificatif) => TYPES_JUSTIFICATIF.find((x) => x.type === t)!.libelle;
 
 /** Pièces obligatoires : identité, sécurité sociale, RIB ; le titre de séjour seulement si la personne coche la case (RG-REC-112). */
-export const piecesObligatoires = (sejourConcerne: boolean): TypeJustificatif[] => (sejourConcerne ? ["identite", "secu", "rib", "sejour"] : ["identite", "secu", "rib"]);
+export const piecesObligatoires = (sejourConcerne: boolean): TypeJustificatif[] => (sejourConcerne ? ["contrat", "identite", "secu", "rib", "sejour"] : ["contrat", "identite", "secu", "rib"]);
 
 /** Type réel du fichier d'après son CONTENU (jamais son nom ni le type annoncé par le navigateur). */
 export function typeDuFichier(o: Uint8Array): "pdf" | "jpg" | "png" | null {
@@ -96,3 +100,12 @@ export function accuses(lus: { document: string; lu_le: string }[]): AccuseVue[]
   return DOCUMENTS_ACCUEIL.map((d) => ({ id: d.id, libelle: d.libelle, luLe: lus.find((l) => l.document === d.id)?.lu_le ?? null }));
 }
 export const resumeAccuses = (a: AccuseVue[]) => `${a.filter((x) => x.luLe).length} / ${a.length}`;
+
+/** D-680 (RG-ONB-PIE-04) : compteur « n pièces sur m » (déposées non refusées / validées) ; une pièce refusée compte comme manquante. */
+export function compteurPieces(obligatoires: TypeJustificatif[], pieces: { type: TypeJustificatif; statut: StatutPiece | null }[]): { deposees: number; validees: number; total: number; refusees: number } {
+  const d = obligatoires.map((t) => pieces.find((p) => p.type === t)?.statut ?? null);
+  return { total: obligatoires.length, deposees: d.filter((x) => x === "deposee" || x === "validee").length, validees: d.filter((x) => x === "validee").length, refusees: d.filter((x) => x === "refusee").length };
+}
+/** Échéance par défaut des pièces : J-7 avant l'arrivée (jamais avant aujourd'hui pour l'affichage). */
+export const echeancePieces = (arrivee: string): string => ajouterJours(arrivee, -7);
+export const MOTIF_REFUS_MAX = 200;

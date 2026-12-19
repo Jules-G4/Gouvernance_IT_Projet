@@ -1,0 +1,38 @@
+/* D-681 : cockpit Onboarding/Offboarding (maquette v2 du 19/12). Réutilise les variables de la D.A existante, aucune couleur nouvelle. */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--jules-esp-3); margin: 0; padding: 0; list-style: none; }
+.kpi { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); display: grid; gap: var(--jules-esp-1); }
+.kpiTitre { font-size: var(--jules-t-sm); color: var(--jules-feuille-texte-2); }
+.kpiValeur { font-family: var(--jules-font-titre); font-size: var(--jules-t-2xl); font-weight: var(--jules-poids-chiffre); line-height: 1.1; }
+.kpiValeurErreur { color: var(--jules-erreur-texte); }
+.kpiValeurSucces { color: var(--jules-succes-texte); }
+.kpiNote { font-size: var(--jules-t-xs); color: var(--jules-feuille-texte-2); }
+.deuxColonnes { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--jules-esp-4); align-items: start; }
+.carte { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); padding: var(--jules-pad-carte); display: grid; gap: var(--jules-esp-3); }
+.carte h2 { margin: 0; }
+.ligne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--jules-esp-3); align-items: center; padding: var(--jules-esp-3) 0; border-top: 1px solid var(--jules-bordure-douce); }
+.ligne:first-of-type { border-top: 0; }
+.ligne strong { display: block; }
+.detail { display: block; font-size: var(--jules-t-sm); color: var(--jules-feuille-texte-2); }
+.liste { margin: 0; padding: 0; list-style: none; }
+.note { font-size: var(--jules-t-xs); color: var(--jules-feuille-texte-2); margin: 0; }
+.charge { display: grid; gap: var(--jules-esp-2); }
+.chargeLigne { display: grid; gap: var(--jules-esp-1); }
+.chargeEntete { display: flex; justify-content: space-between; gap: var(--jules-esp-2); font-size: var(--jules-t-sm); }
+.barre { height: 8px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); overflow: hidden; }
+.barreRemplie { display: block; height: 100%; border-radius: var(--jules-radius-pilule); background: var(--jules-action); }
+.barreRetard { background: var(--jules-erreur-texte); }
+.barreOk { background: var(--jules-succes-texte); }
+.frise { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--jules-t-xs); }
+.frise th, .frise td { padding: var(--jules-esp-1); text-align: center; border-left: 1px dashed var(--jules-bordure-douce); }
+.frise th:first-child, .frise td:first-child { width: 30%; text-align: left; border-left: 0; font-size: var(--jules-t-sm); }
+.frise thead th { font-weight: var(--jules-poids-texte); color: var(--jules-feuille-texte-2); }
+.pastille { display: inline-block; padding: 2px var(--jules-esp-2); border-radius: var(--jules-radius-petit); font-size: var(--jules-t-xs); white-space: nowrap; }
+.pArrivee { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
+.pDepart { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); }
+.pEtape { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.legende { display: flex; gap: var(--jules-esp-3); flex-wrap: wrap; font-size: var(--jules-t-xs); color: var(--jules-feuille-texte-2); margin: 0; }
+.bandeau { background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); border-radius: var(--jules-radius-champ); padding: var(--jules-esp-3); font-size: var(--jules-t-sm); }
+.defile { overflow-x: auto; }
+.nowrap { white-space: nowrap; }
+@media (max-width: 1100px) { .deuxColonnes { grid-template-columns: minmax(0, 1fr); } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .kpis { grid-template-columns: minmax(0, 1fr); } .ligne { grid-template-columns: minmax(0, 1fr); } }

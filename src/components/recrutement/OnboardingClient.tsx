@@ -5,6 +5,7 @@ import { Icone } from "@/components/ui/Icone";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { frisePersonnelle } from "@/lib/recrutement/onboarding-echeances";
 import { OngletsEtat } from "@/components/ui/interactifs";
 import { actionCocherTache, actionCorrigerArrivee, actionMarquerPointIntegration } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Champ, Choix, Definitions, EnTetePage, LienBouton } from "@/components/ui/base";
@@ -76,6 +77,7 @@ export default function OnboardingClient({ fiche: f, dossier, parrainage, materi
     setOccupe(false);
   }
 
+  const dateRefFiche = f.dateRef;
   const tachesDes = (ids: readonly string[]) => (
     <>
         {PHASES_ONBOARDING.filter((ph) => ids.includes(ph.id)).map((ph) => {
@@ -93,7 +95,9 @@ export default function OnboardingClient({ fiche: f, dossier, parrainage, materi
                       <Choix checked={coche} disabled={!t.peutBasculer} aria-busy={attente.includes(t.numero) || undefined} onChange={(e) => basculer(t.numero, e.target.checked)}>{t.libelle}</Choix>
                       {attente.includes(t.numero) && <span className={s.meta} role="status">Enregistrement…</span>}
                       {t.echeance && !coche && <span className={s.meta}>Pour le {dateFr(t.echeance)}</span>}
-                      {etat === "en_retard" && <Badge statut="erreur">En retard</Badge>}
+                      {t.bloqueePar && !coche && <Badge statut="attention">Bloquée : {t.bloqueePar}</Badge>}
+                      {etat === "en_retard" && !t.bloqueePar && <Badge statut="erreur">En retard</Badge>}
+                      {(t.numero === 2 || t.numero === 3) && materiel && <button type="button" className={s.meta} onClick={() => setOnglet("materiel")}>Voir le détail dans « Matériel »</button>}
                       {etat === "aujourdhui" && <Badge statut="attention">Aujourd&apos;hui</Badge>}
                       <span className={s.meta}>Responsable : {t.responsable}</span>
                       {t.etat === "a_venir" && <Badge statut="neutre">À venir</Badge>}
@@ -133,6 +137,14 @@ export default function OnboardingClient({ fiche: f, dossier, parrainage, materi
         <Carte aria-labelledby="titre-checklist">
           <div role="tabpanel" id="onb-panneau-checklist" aria-labelledby="onb-onglet-checklist" className={s.pile}>
             <h2 id="titre-checklist">Checklist d&apos;intégration</h2>
+            <ol className={s.friseFiche} aria-label="Frise de l'intégration, de J-30 à J+90">
+              {frisePersonnelle(f.arrivee, dateRefFiche).map((e) => (
+                <li key={e.libelle} className={`${s.etapeFrise} ${e.etat === "fait" ? s.etapeFaite : e.etat === "en_cours" ? s.etapeCours : ""}`} aria-current={e.etat === "en_cours" ? "step" : undefined}>
+                  <strong>{e.libelle}</strong><span>{e.sous}</span><span>{dateFr(e.date)}</span>
+                  <span className="sr-only">{e.etat === "fait" ? " : fait" : e.etat === "en_cours" ? " : étape en cours" : " : à venir"}</span>
+                </li>
+              ))}
+            </ol>
             <p className="legende">Étape 1 : avant</p>
             <p role="status">Avancement : {faites} tâche{faites > 1 ? "s" : ""} sur {f.avancement.total} · {pourcent} %</p>
             {enRetard > 0 && <p><Badge statut="erreur">{enRetard === 1 ? "1 tâche en retard" : `${enRetard} tâches en retard`}</Badge></p>}

@@ -42,10 +42,10 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
   }
   const infosChangees = nom !== d.nom || prenom !== d.prenom || naissance !== d.naissance;
   // D-355 : progression et reste à faire (calculés sur l'état déjà relu par le serveur, rien de nouveau côté données)
-  const manquantsDossier = [...(d.infosConfirmees ? [] : ["Confirmer mes informations"]), ...d.obligatoires.filter((t) => !d.pieces.find((p) => p.type === t)?.present).map((t) => d.pieces.find((p) => p.type === t)?.libelle ?? String(t))];
+  const manquantsDossier = [...(d.infosConfirmees ? [] : ["Confirmer mes informations"]), ...d.obligatoires.filter((t) => { const x = d.pieces.find((p) => p.type === t); return !x?.present || x.statut === "refusee"; }).map((t) => d.pieces.find((p) => p.type === t)?.libelle ?? String(t))];
   const etapesTotal = d.obligatoires.length + 1;
   const etapesFaites = etapesTotal - manquantsDossier.length;
-  const toutPret = d.obligatoires.every((t) => d.pieces.find((p) => p.type === t)?.present) && d.infosConfirmees;
+  const toutPret = d.obligatoires.every((t) => { const x = d.pieces.find((p) => p.type === t); return x?.present && x.statut !== "refusee"; }) && d.infosConfirmees;
 
   return (
     <main className={s.page}>
@@ -139,10 +139,11 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
             {d.pieces.filter((p) => p.type !== "sejour" || sejour || p.present).map((p) => (
               <li key={p.type} className={s.piece}>
                 <span><strong>{p.libelle}</strong> {d.obligatoires.includes(p.type) && <span className="legende">({ARRIVEE.pieces.obligatoire})</span>}</span>
-                <Badge statut={p.present ? "succes" : "attention"} icone={p.present ? "coche" : null}>{p.present ? ARRIVEE.pieces.present : ARRIVEE.pieces.manquant}</Badge>
+                <Badge statut={p.statut === "validee" ? "succes" : p.statut === "refusee" ? "erreur" : p.present ? "information" : "attention"} icone={p.statut === "validee" ? "coche" : null}>{p.statut === "validee" ? ARRIVEE.pieces.validee : p.statut === "refusee" ? ARRIVEE.pieces.refusee : p.present ? ARRIVEE.pieces.present : ARRIVEE.pieces.manquant}</Badge>
+                {p.statut === "refusee" && p.motifRefus && <span role="alert" className="legende">{ARRIVEE.pieces.motif(p.motifRefus)}</span>}
                 <span className={s.actions}>
                   {p.present && <Bouton variante="secondaire" compact onClick={async () => { const r = (await actionOuvrirMonJustificatif(p.type)) as Retour; if (r.url) window.open(r.url, "_blank", "noopener"); }}>{ARRIVEE.pieces.ouvrir}</Bouton>}
-                  {!verrouille && (
+                  {!verrouille && p.statut !== "validee" && (
                     <ChampFichier id={`f-${p.type}`} libelle={p.present ? ARRIVEE.pieces.remplacer : ARRIVEE.pieces.deposer} accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" disabled={occupe || d.infosConfirmees}
                       onChange={(e) => {
                         const fichier = e.target.files?.[0]; e.target.value = "";
@@ -151,7 +152,7 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
                         void appeler(() => actionDeposerJustificatif(fd), ARRIVEE.pieces.depose);
                       }} />
                   )}
-                  {!verrouille && p.present && <Bouton variante="secondaire" compact disabled={occupe || d.infosConfirmees} onClick={() => appeler(() => actionRetirerJustificatif(p.type), ARRIVEE.pieces.retire)}>{ARRIVEE.pieces.retirer}</Bouton>}
+                  {!verrouille && p.present && p.statut !== "validee" && <Bouton variante="secondaire" compact disabled={occupe || d.infosConfirmees} onClick={() => appeler(() => actionRetirerJustificatif(p.type), ARRIVEE.pieces.retire)}>{ARRIVEE.pieces.retirer}</Bouton>}
                 </span>
               </li>
             ))}
