@@ -11,6 +11,7 @@ import { POSES } from "@/components/jules/Jules";
 import { abonnerEtatOffre, lireEtatOffre } from "@/lib/assistant/etat-offre";
 import { CHAMPS_CREER_OFFRE, MOTS_CHAMP_OFFRE, PAGE_CHAMP_OFFRE } from "@/lib/assistant/guides-formulaires";
 import { JULES_AIDE_OFFRE as A, JULES_TIROIR as T } from "@/lib/libelles-jules";
+import GuideDeplacable from "./GuideDeplacable";
 import s from "./accompagnement.module.css";
 
 const normaliser = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -77,7 +78,7 @@ export default function AideOffre({ fermer }: { fermer: () => void }) {
           <span className={s.etiquette}>{T.ici} <span aria-hidden="true">↓</span></span>
         </div>
       )}
-      <div className={s.guide} data-halo-bulle role="status" aria-live="polite">
+      <GuideDeplacable>
         <Image src={POSES.officiel.src} width={18} height={48} alt="" />
         <div className={s.guideCorps}>
           {message ? (
@@ -114,7 +115,7 @@ export default function AideOffre({ fermer }: { fermer: () => void }) {
             </>
           )}
         </div>
-      </div>
+      </GuideDeplacable>
     </>
   );
 }
