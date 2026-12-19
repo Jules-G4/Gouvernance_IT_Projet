@@ -1,5 +1,6 @@
 "use server";
 /** D-330, D-331 : actions du constructeur de rapports (RH, vue RH). Le rôle et la vue sont relus sur le serveur ; le navigateur n'envoie que des codes. */
+import { enregistrerObjectif } from "@/lib/tableau-de-bord-rh/objectifs";
 import { avecCtx } from "@/lib/recrutement/avec-ctx";
 import { pdfUnRapport, produirePack } from "@/lib/tableau-de-bord-rh/bibliotheque";
 import { enregistrerReference, enregistrerRapport, enregistrerSurMesure, executerRapport, executerSurMesure, supprimerRapport } from "@/lib/tableau-de-bord-rh/rapports";
@@ -31,4 +32,9 @@ export async function actionPdfRapport(jeu: string, dimension: string, mesure: s
 }
 export async function actionTelechargerPack(pack: string, format: string, service?: string) {
   return avecCtx((ctx) => produirePack(ctx, { pack, format, service }));
+}
+
+/** D-672 : objectif d'un indicateur (RH, vue RH) ; valeur vide = objectif retiré. */
+export async function actionEnregistrerObjectif(code: string, valeur: string) {
+  return avecCtx((ctx) => enregistrerObjectif(ctx, code, valeur));
 }

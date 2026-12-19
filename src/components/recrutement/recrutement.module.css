@@ -698,3 +698,24 @@ form.barreFiltresOffres > ul button { min-height: var(--jules-cible-tactile); ma
   .ficheDeuxColonnes:has(> .colEvaluation) { grid-template-columns: 260px minmax(0, 1fr) 280px; }
   .colEvaluation { display: flex; position: sticky; top: var(--jules-esp-3); }
 }
+
+/* D-672 : grille d'évaluation en étoiles, étiquettes libres */
+.grilleCriteres { display: flex; flex-direction: column; gap: var(--jules-esp-2); align-self: stretch; }
+.grilleCriteres p { margin: 0; }
+.lignesCriteres { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.lignesCriteres li { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-2); font-size: var(--jules-t-md); }
+.etoilesFixes { color: var(--jules-attention-texte); letter-spacing: 1px; white-space: nowrap; }
+.etoilesSaisie { display: inline-flex; gap: 2px; }
+.etoileBouton { min-width: 28px; min-height: 28px; border: 0; background: transparent; font-size: 1.25rem; line-height: 1; color: var(--jules-bordure-champ); cursor: pointer; }
+.etoileBouton[data-on="oui"] { color: var(--jules-attention-texte); }
+.etoileBouton:focus-visible { outline: 2px solid var(--jules-action); border-radius: 4px; }
+.avisAutre { padding-top: var(--jules-esp-2); border-top: 1px solid var(--jules-bordure-douce); display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.grilleEtroit { display: block; }
+@media (min-width: 1500px) { .grilleEtroit { display: none; } }
+.etiquettesFiche { display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.pastillesEtiquettes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); }
+.etiquetteLibre { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: var(--jules-radius-pilule); border: 1px solid var(--jules-bordure); font-size: var(--jules-t-sm); }
+.etiquetteLibre button { border: 0; background: transparent; padding: 0; cursor: pointer; color: inherit; display: inline-flex; }
+.champEtiquette { min-height: 32px; width: 100%; border: 1px dashed var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); padding: 0 var(--jules-esp-2); background: transparent; }
+.bascule { display: inline-flex; gap: var(--jules-esp-1); }
+.kanban[hidden] { display: none; }

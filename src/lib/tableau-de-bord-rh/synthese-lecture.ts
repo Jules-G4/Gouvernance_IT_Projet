@@ -9,7 +9,9 @@ import type { StatistiquesVue } from "@/lib/recrutement/statistiques";
 const fr1 = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
 type Vue = Pick<StatistiquesVue, "cles" | "goulots" | "qualite" | "precedent" | "equite">;
 
-export interface PointATraiter { id: string; pastille: string; titre: string; detail: string; action: string; lien: "file" | "sources" }
+export interface PointATraiter { id: string; pastille: string; titre: string; detail: string; action: string; lien: "file" | "sources" | "onboarding" }
+/** Arrivées des 7 prochains jours dont des tâches d'onboarding sont en retard (lues par la même fonction que la page Onboarding). */
+export interface ArriveesEnRetard { nombre: number; taches: number; nom: string | null }
 export interface PhraseJules { id: string; texte: string; chiffre: string; lien?: "entonnoir" | "sources" }
 
 function ecartSources(st: Vue): { ecart: number; haut: { source: string; presel: number }; bas: { source: string; presel: number } } | null {
@@ -19,7 +21,7 @@ function ecartSources(st: Vue): { ecart: number; haut: { source: string; presel:
   return { ecart: st.equite.ecartPresel, haut: { source: tri[0].source, presel: tri[0].presel }, bas: { source: tri[tri.length - 1].source, presel: tri[tri.length - 1].presel } };
 }
 
-export function pointsATraiter(st: Vue): PointATraiter[] {
+export function pointsATraiter(st: Vue, onboarding: ArriveesEnRetard | null = null): PointATraiter[] {
   const p: PointATraiter[] = [];
   const nouveau = st.goulots.lignes.find((l) => l.etape === "Nouveau");
   if (nouveau && nouveau.enCours > 0) {
@@ -28,6 +30,7 @@ export function pointsATraiter(st: Vue): PointATraiter[] {
   }
   const e = ecartSources(st);
   if (e && e.ecart >= 10) p.push({ id: "sources", pastille: `${fr1(e.ecart)} pts`, titre: "d'écart de présélection entre sources", detail: `${e.haut.source} ${fr1(e.haut.presel)} % · ${e.bas.source} ${fr1(e.bas.presel)} % : à relire avec les critères de tri`, action: "Voir les sources", lien: "sources" });
+  if (onboarding && onboarding.nombre > 0) p.push({ id: "onboarding", pastille: String(onboarding.nombre), titre: `arrivée${onboarding.nombre > 1 ? "s" : ""} cette semaine avec ${onboarding.taches} tâche${onboarding.taches > 1 ? "s" : ""} en retard`, detail: onboarding.nom ? `${onboarding.nom} : voir la fiche d'onboarding` : "Voir les fiches d'onboarding concernées", action: "Ouvrir", lien: "onboarding" });
   return p.slice(0, 3);
 }
 

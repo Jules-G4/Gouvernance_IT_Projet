@@ -234,13 +234,15 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [rapideSansAction, setRapideSansAction] = useState(param("sans") === "1");
   const [rapideScore, setRapideScore] = useState(param("score") === "1");
   const [rapideSource, setRapideSource] = useState<string | null>(param("src") || null);
+  const [rapideDoublons, setRapideDoublons] = useState(param("dbl") === "1");
+  const [affichageListe, setAffichageListe] = useState(param("affichage") === "liste");
   const [ordre, setOrdre] = useState<"" | "anciennete" | "date" | "score">((["anciennete", "date", "score"] as const).find((x) => x === param("tri")) ?? "");
   useEffect(() => {
     const url = new URL(window.location.href);
     const poser = (k: string, v: string | null) => { if (v) url.searchParams.set(k, v); else url.searchParams.delete(k); };
-    poser("sans", rapideSansAction ? "1" : null); poser("score", rapideScore ? "1" : null); poser("src", rapideSource); poser("tri", ordre || null);
+    poser("sans", rapideSansAction ? "1" : null); poser("score", rapideScore ? "1" : null); poser("src", rapideSource); poser("tri", ordre || null); poser("dbl", rapideDoublons ? "1" : null); poser("affichage", affichageListe ? "liste" : null);
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [rapideSansAction, rapideScore, rapideSource, ordre]);
+  }, [rapideSansAction, rapideScore, rapideSource, ordre, rapideDoublons, affichageListe]);
   /** D-671 : tri choisi par la personne (jamais automatique) ; sans choix, l'ordre du serveur est conservé. */
   const classer = (l: CarteVue[]) => (ordre === "" ? l : [...l].sort((a, b) => ordre === "anciennete" ? (b.joursEtape ?? -1) - (a.joursEtape ?? -1) : ordre === "date" ? b.dateCandidature.localeCompare(a.dateCandidature) : (b.correspondance ?? -1) - (a.correspondance ?? -1)));
   const SEUIL_SANS_ACTION = 7;
@@ -248,7 +250,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const sansAction = (x: CarteVue) => enEtapeActive(x) && (x.joursEtape ?? 0) >= SEUIL_SANS_ACTION;
   const sourcesPresentes = [...new Set(kanban.cartes.map((x) => x.source))].slice(0, 4);
   const visible = (x: CarteVue) => (retenus === null || retenus.has(x.id) || epinglees.has(x.id)) && (!seulementFavoris || estFavori(x))
-    && (!rapideSansAction || sansAction(x)) && (!rapideScore || (typeof x.correspondance === "number" && x.correspondance >= 70)) && (rapideSource === null || x.source === rapideSource);
+    && (!rapideSansAction || sansAction(x)) && (!rapideScore || (typeof x.correspondance === "number" && x.correspondance >= 70)) && (rapideSource === null || x.source === rapideSource) && (!rapideDoublons || !!x.doublon);
+  const nbDoublons = kanban.cartes.filter((x) => x.doublon).length;
   const nbSansAction = kanban.cartes.filter(sansAction).length;
   const nbStagnantes = kanban.cartes.filter((x) => enEtapeActive(x) && (x.joursEtape ?? 0) >= 5).length;
   /** D-670 : temps moyen dans l'étape et nombre de candidatures en retard (au-delà du seuil indicatif RG-REC-116), par colonne. */
@@ -471,6 +474,11 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         <div className={s.filtresRapides} role="group" aria-label="Filtres rapides">
           <button type="button" className={s.pastilleFiltre} aria-pressed={rapideSansAction} onClick={() => setRapideSansAction((v) => !v)}>Sans action depuis {SEUIL_SANS_ACTION} j<span className={s.pastilleNb}>{nbSansAction}</span></button>
           <button type="button" className={s.pastilleFiltre} aria-pressed={rapideScore} onClick={() => setRapideScore((v) => !v)}>Correspondance ≥ 70 %</button>
+          {nbDoublons > 0 && <button type="button" className={s.pastilleFiltre} aria-pressed={rapideDoublons} onClick={() => setRapideDoublons((v) => !v)}>Doublons possibles<span className={s.pastilleNb}>{nbDoublons}</span></button>}
+          <span className={s.bascule} role="group" aria-label="Affichage">
+            <button type="button" className={s.pastilleFiltre} aria-pressed={!affichageListe} onClick={() => setAffichageListe(false)}>Kanban</button>
+            <button type="button" className={s.pastilleFiltre} aria-pressed={affichageListe} onClick={() => setAffichageListe(true)}>Liste</button>
+          </span>
           <label className={s.triRapide}>Trier par
             <select value={ordre} onChange={(e) => setOrdre(e.target.value as typeof ordre)}>
               <option value="">Ordre d&apos;arrivée</option><option value="anciennete">Ancienneté dans l&apos;étape ↓</option><option value="date">Date de réception ↓</option><option value="score">Correspondance ↓ (aide, ne décide pas)</option>
@@ -513,7 +521,22 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
         </Selecteur>
       </div>
-      <div ref={zoneKanban} className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures">
+      {affichageListe && (
+        <Tableau
+          legende="Candidatures de l'offre, en liste"
+          colonnes={[{ cle: "nom", titre: "Candidat", sansTri: true }, { cle: "etape", titre: "Étape", sansTri: true }, { cle: "source", titre: "Source", sansTri: true }, { cle: "date", titre: "Reçue le", sansTri: true }, { cle: "jours", titre: "Jours dans l'étape", nombre: true, sansTri: true }, { cle: "corr", titre: "Correspondance", nombre: true, sansTri: true }]}
+          lignes={classer(kanban.cartes.filter(visible)).map((c) => ({
+            cle: c.id,
+            cellules: {
+              nom: <Bouton variante="discret" compact onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}{c.doublon ? " (doublon possible)" : ""}</Bouton>,
+              etape: c.colonne, source: c.source, date: dateFr(c.dateCandidature),
+              jours: typeof c.joursEtape === "number" ? <span className={s.pastilleJours} data-ton={c.joursEtape <= 3 ? "vert" : c.joursEtape <= 7 ? "ambre" : "rouge"}>{c.joursEtape} j</span> : "—",
+              corr: typeof c.correspondance === "number" ? `${c.correspondance} %` : "—",
+            },
+          }))}
+        />
+      )}
+      <div ref={zoneKanban} className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures" hidden={affichageListe}>
         {colonnesVisuelles.map((d) => {
           const col = d.col;
           const cartes = classer(kanban.cartes.filter((x) => dansColonne(x, d) && visible(x)));
@@ -580,6 +603,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                             {estFavori(c) ? "★ Favori" : "☆ Marquer comme favori"}
                           </Bouton>
                         )}
+                        {c.doublon && <Badge statut="attention" icone="info">Doublon possible</Badge>}
                         {c.motifAPreciser && <Badge statut="attention" icone="info">Motif à préciser</Badge>}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}

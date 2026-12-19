@@ -11,6 +11,10 @@ import { Barres } from "./Barres";
 import { Entonnoir } from "@/components/recrutement/GraphiquesStatistiques";
 import { BoutonCopier, BoutonExportRapport } from "./ActionsLecture";
 import { lectureJules, pointsATraiter, texteCodir } from "@/lib/tableau-de-bord-rh/synthese-lecture";
+import ObjectifIndicateur from "./ObjectifIndicateur";
+import { lireObjectifs } from "@/lib/tableau-de-bord-rh/objectifs";
+import { libelleObjectif, statutObjectif, type CodeObjectif } from "@/lib/tableau-de-bord-rh/objectifs-regles";
+import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { alertesPeopleAnalytics } from "@/lib/recrutement/alertes-pa-regles";
 import { BarresEntreesSorties, CourbeEffectifs } from "./GraphiquesSynthese";
 import { contexteEffectifs } from "@/lib/tableau-de-bord-rh/adaptateurs";
@@ -73,7 +77,18 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
   const lienRec = (suite = "") => `/people-analytics?onglet=talent${suite}`;
   const suiteFiltre = (f.service ? `&service=${f.service}` : "") + (f.periode !== 12 ? `&periode=${f.periode}` : "");
   // D-671 : « À traiter cette semaine » et « Lecture de Jules » : mêmes statistiques que les onglets (une seule source de vérité)
-  const aTraiter = stats ? pointsATraiter(stats) : [];
+  // point onboarding : arrivées des 7 jours avec tâches en retard (même fonction que la page Onboarding ; absent si la lecture échoue)
+  const onb = await listeOnboardings(ctx).catch(() => null);
+  const lim = new Date(Date.parse(`${jour}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10);
+  const arrivees = onb && onb.statut === "ok" ? onb.lignes.filter((l) => l.statut !== "collaborateur_cree" && l.arrivee >= jour && l.arrivee <= lim && l.enRetard > 0) : [];
+  const enRetardOnb = arrivees.length ? { nombre: arrivees.length, taches: arrivees.reduce((n, l) => n + l.enRetard, 0), nom: arrivees.length === 1 ? `${arrivees[0].prenom} ${arrivees[0].nom}` : null, id: arrivees.length === 1 ? arrivees[0].id : null } : null;
+  // D-672 : objectifs saisis par la RH (aucun par défaut) ; le statut se recalcule à chaque chargement
+  const objectifs = await lireObjectifs();
+  const objectif = (code: CodeObjectif, mesure: number | null) => {
+    const o = objectifs.find((x) => x.code === code);
+    return <ObjectifIndicateur code={code} libelle={o ? libelleObjectif(o) : null} statut={o ? statutObjectif(o, mesure, f.periode === 12) : null} valeur={o ? String(o.valeur).replace(".", ",") : ""} />;
+  };
+  const aTraiter = stats ? pointsATraiter(stats, enRetardOnb) : [];
   const phrases = stats ? lectureJules(stats, evo.statut === "ok" && premier && dernier ? { debut: premier.effectif, fin: dernier.effectif, depuis: libMois(premier.mois) } : null) : [];
   const calculeLe = new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", " à");
   const contexte = `${nomService}, du ${du.slice(8)}/${du.slice(5, 7)}/${du.slice(0, 4)} au ${au.slice(8)}/${au.slice(5, 7)}/${au.slice(0, 4)}`;
@@ -109,6 +124,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
           <BoutonExportRapport lignes={lignesRapport} nomFichier={`rapport-people-analytics-${au}.csv`} />
         </span>
       </form>
+      {stats?.precedent && <p className="legende"><span className={st.chipComparaison}>Comparé à la période précédente · du {stats.precedent.du.slice(8)}/{stats.precedent.du.slice(5, 7)}/{stats.precedent.du.slice(0, 4)} au {stats.precedent.au.slice(8)}/{stats.precedent.au.slice(5, 7)}/{stats.precedent.au.slice(0, 4)}</span> : écarts et tendances ci-dessous ; « — » quand l&apos;historique ne suffit pas.</p>}
       <p className="legende">{nomService} · du {du.slice(8)}/{du.slice(5, 7)}/{du.slice(0, 4)} au {au.slice(8)}/{au.slice(5, 7)}/{au.slice(0, 4)}. Chiffres agrégés : un groupe de moins de 5 personnes n&apos;est jamais détaillé.</p>
 
       {aTraiter.length > 0 && (
@@ -119,7 +135,7 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
               <li key={x.id}>
                 <span className={st.pastilleChiffre}>{x.pastille}</span>
                 <div><strong>{x.titre}</strong><p className="legende">{x.detail}</p></div>
-                <Link className={classeBouton({ variante: x.lien === "file" ? "principal" : "secondaire", compact: true })} href={x.lien === "file" ? "/recrutement/pipeline" : `${lienRec(suiteFiltre)}#t-sources`}>{x.action}</Link>
+                <Link className={classeBouton({ variante: x.lien === "file" ? "principal" : "secondaire", compact: true })} href={x.lien === "file" ? "/recrutement/pipeline" : x.lien === "onboarding" ? (enRetardOnb?.id ? `/onboarding/${enRetardOnb.id}` : "/onboarding") : `${lienRec(suiteFiltre)}#t-sources`}>{x.action}</Link>
               </li>
             ))}
           </ul>
@@ -144,24 +160,29 @@ export default async function SyntheseDashboard({ ctx, q }: { ctx: CtxRec; q: Re
           <h3 className={st.tuileTitre}>Recrutements<Info nom="Recrutements">Personnes passées en « Intégré » sur la période, comptées à la date de la décision.</Info></h3>
           <p className={st.tuileValeur}>{cles ? cles.recrutements : "—"}</p>
           <Variation v={prec?.recrutements ?? null} suffixe="vs période précédente" />
+          {stats && stats.mois.valeurs.length >= 2 && stats.mois.total >= 5 ? <Tendance valeurs={stats.mois.valeurs.map((m) => m.valeur)} /> : null}
+          {objectif("recrutements", cles ? cles.recrutements : null)}
           <Link className={st.tuileLien} href={lienRec(suiteFiltre)}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
           <h3 className={st.tuileTitre}>Candidatures reçues<Info nom="Candidatures reçues">Candidatures reçues sur la période, y compris refusées. Le parcours étape par étape est dans l&apos;onglet Recrutement.</Info></h3>
           <p className={st.tuileValeur}>{cles ? cles.candidatures : "—"}</p>
           <Variation v={prec?.candidatures ?? null} suffixe="vs période précédente" />
+          {objectif("candidatures", cles ? cles.candidatures : null)}
           <Link className={st.tuileLien} href={lienRec(suiteFiltre)}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
           <h3 className={st.tuileTitre}>Délai de recrutement<Info nom="Délai de recrutement">Jours entre la publication de l&apos;offre et le passage en « Intégré ». Offres pourvues seulement.</Info></h3>
           <p className={st.tuileValeur}>{cles?.delaiMoyen != null ? <>{fr1(cles.delaiMoyen)} <small>j</small></> : "—"}</p>
           <Variation v={prec?.delaiMoyen ?? null} suffixe="vs période précédente" />
+          {objectif("delai", cles?.delaiMoyen ?? null)}
           <Link className={st.tuileLien} href={lienRec(suiteFiltre)}>Voir le détail</Link>
         </li>
         <li className={st.tuile}>
           <h3 className={st.tuileTitre}>Taux de conversion<Info nom="Taux de conversion">Part des candidatures reçues qui arrivent à « Intégré ».</Info></h3>
           <p className={st.tuileValeur}>{cles?.tauxGlobal != null ? <>{fr1(cles.tauxGlobal)} <small>%</small></> : "—"}</p>
           <Variation v={prec?.tauxGlobal ?? null} suffixe="vs période précédente" />
+          {objectif("conversion", cles?.tauxGlobal ?? null)}
           <Link className={st.tuileLien} href={lienRec(suiteFiltre)}>Voir le détail</Link>
         </li>
       </ul>

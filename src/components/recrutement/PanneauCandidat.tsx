@@ -25,6 +25,8 @@ import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import HistoriqueMails from "./HistoriqueMails";
 
+import GrilleCriteres from "./GrilleCriteres";
+import EtiquettesCandidat from "./EtiquettesCandidat";
 import ApercuCv from "./ApercuCv";
 import AnalyseIaCv from "./AnalyseIaCv";
 import { prechargerFiche, prendreFichePrechargee } from "./prechargement-fiche";
@@ -150,6 +152,7 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
               onglets={[{ id: "candidature", libelle: "Dossier" }, { id: "entretiens", libelle: fiche?.avis ? "Entretiens et avis" : "Entretiens" }, { id: "suivi", libelle: "Échanges et historique" }]}
             />
             {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} versionMails={versionMails} poste={poste} onRefuser={onRefuser} rh={estRh === true} grille={grille} onGrille={setGrille} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
+            {fiche && onglet === "entretiens" && <div className={s.grilleEtroit}><h3 className={s.titreSection}>Grille d&apos;évaluation</h3><GrilleCriteres carteId={fiche.id} modifiable={!fiche.lectureSeule} /></div>}
             {fiche && onglet === "entretiens" && <OngletEntretiens fiche={fiche} ouverte={ouverte} recharger={charger} grille={grille} onGrille={setGrille} />}
             {fiche && onglet === "suivi" && <><OngletNotes fiche={fiche} /><h3 className={s.titreSection}>Historique</h3><OngletHistorique fiche={fiche} /></>}
           </div>
@@ -508,6 +511,7 @@ export function ColonneIdentite({ fiche, ouverte, rh }: { fiche: FicheVue; ouver
         {fiche.telephone && <><br /><a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></>}
         <br />{fiche.source} · reçue le {dateFr(fiche.dateCandidature)}
       </p>
+      <EtiquettesCandidat carteId={fiche.id} modifiable={!fiche.lectureSeule} />
     </aside>
   );
 }
@@ -523,15 +527,7 @@ export function ColonneEvaluation({ fiche, onNotes, onEntretiens }: { fiche: Fic
     <aside className={s.colEvaluation} aria-label="Évaluation et activité">
       <section className={s.carteLaterale}>
         <h3>Grille d&apos;évaluation</h3>
-        {!avis ? <p className="legende">Aucune grille terminée pour le moment.</p> : (
-          <>
-            <p className={s.avisResume}>
-              <span>{avis.grillesTerminees === 1 ? "1 avis reçu" : `${avis.grillesTerminees} avis reçus`}{avis.grillesEnCours > 0 ? ` · ${avis.grillesEnCours} en cours` : ""}</span>
-              {(["tres_satisfaisant", "satisfaisant", "a_approfondir"] as const).filter((a) => avis.comptes[a] > 0).map((a) => <Badge key={a} statut={a === "a_approfondir" ? "attention" : "succes"} icone={null}>{APPRECIATION_LIBELLE[a]} · {avis.comptes[a]}</Badge>)}
-            </p>
-            <p className="legende">Avis indépendants : chaque évaluateur note avant de voir les autres.</p>
-          </>
-        )}
+        <GrilleCriteres carteId={fiche.id} modifiable={!fiche.lectureSeule} />
         <Bouton variante="discret" compact onClick={onEntretiens}>Voir les entretiens</Bouton>
       </section>
       <section className={s.carteLaterale}>
