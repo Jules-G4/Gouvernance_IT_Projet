@@ -154,7 +154,7 @@ describe("RG-CAR-06 + QRC-10 : CV PDF seulement, 2 Mo au plus, contenu réel", (
     expect(messageCv("illisible", 0)).toBe(MSG_CAR.CV_ILLISIBLE);
   });
   it("QRC-10 A : un PDF avec une action (JavaScript, Launch, OpenAction, fichier joint) est refusé ; un nom proche ne l'est pas", () => {
-    for (const m of ["/JavaScript", "/JS (x)", "/Launch", "/OpenAction", "/EmbeddedFile", "/RichMedia"]) expect(controlerPdfPublic("cv.pdf", "", pdf(100, m))).toBe("actif");
+    for (const m of ["/JavaScript", "/JS (x)", "/Launch", "/OpenAction", "/OpenAction << /S /JavaScript >>", "/OpenAction 5 0 R", "/EmbeddedFile", "/RichMedia"]) expect(controlerPdfPublic("cv.pdf", "", pdf(100, m))).toBe("actif");
     expect(controlerPdfPublic("cv.pdf", "", pdf(100, "/JSON /Jsx"))).toBe("ok");
     expect(messageCv("actif", 0)).toBe(MSG_CAR.CV_ACTIF);
   });
