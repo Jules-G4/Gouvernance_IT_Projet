@@ -9,7 +9,7 @@ import s from "@/app/mon-arrivee/arrivee.module.css";
 import { JulesAvatar } from "@/components/jules/Jules";
 import { Badge, Banniere, Bouton, Carte, Champ, ChampFichier, Choix, Definitions } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
-import { ARRIVEE } from "@/lib/libelles-arrivee";
+import { ARRIVEE, ARRIVEE_V2 } from "@/lib/libelles-arrivee";
 import type { DossierPersonne } from "@/lib/recrutement/arrivee";
 import { dateFr } from "@/lib/recrutement/regles";
 
@@ -57,14 +57,16 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
         <JulesAvatar alt={ARRIVEE.altJules} taille={56} />
         <p>{ARRIVEE.jules}</p>
       </div>
-      <h1>{ARRIVEE.titre}</h1>
+      <p className="legende">{ARRIVEE_V2.bonjour(d.prenom)}</p>
+      <h1>{ARRIVEE_V2.compte(d.joursAvant)}</h1>
       <p>{ARRIVEE.introDate(dateFr(d.entreprise.arrivee))}</p>
-      {!verrouille && (
-        <p role="status" className="legende">
-          <progress value={etapesFaites} max={etapesTotal} aria-label="Avancement de mon dossier" /> {etapesFaites} étape{etapesFaites > 1 ? "s" : ""} sur {etapesTotal}
-          {manquantsDossier.length > 0 ? <> · il reste : {manquantsDossier.join(", ")}.</> : <> · tout est prêt, tu peux transmettre ton dossier.</>}
-        </p>
-      )}
+      <Carte>
+        <section className={s.carte} aria-labelledby="t-parcours">
+          <div className={s.actions} style={{ justifyContent: "space-between", alignItems: "center" }}><h2 id="t-parcours">{ARRIVEE_V2.parcours}</h2><Badge statut={manquantsDossier.length === 0 ? "succes" : "neutre"}>{etapesFaites} sur {etapesTotal}</Badge></div>
+          <progress className={s.barre} value={etapesFaites} max={etapesTotal} aria-label="Avancement de mon dossier" />
+          <p role="status" className="legende">{verrouille ? "Ton dossier est transmis." : manquantsDossier.length > 0 ? <>{ARRIVEE_V2.parcoursReste(manquantsDossier.length)} Il reste : {manquantsDossier.join(", ")}.</> : "Tout est prêt, tu peux transmettre ton dossier."}</p>
+        </section>
+      </Carte>
       <Banniere statut="info">{ARRIVEE.bandeauFictif}</Banniere>
       {message && <Banniere statut={message.type === "succes" ? "succes" : "erreur"} role={message.type === "erreur" ? "alert" : "status"}>{message.texte}</Banniere>}
       {d.motifReouverture && !verrouille && <Banniere statut="attention">{ARRIVEE.transmettre.rouvert(d.motifReouverture)}</Banniere>}
@@ -88,6 +90,14 @@ export default function MonArrivee({ dossier: d, seDeconnecter }: { dossier: Dos
           </section>
         </Carte>
       )}
+
+      <Carte>
+        <section className={s.carte} aria-labelledby="t-mois">
+          <h2 id="t-mois">{ARRIVEE_V2.troisMois}</h2>
+          <p className="legende">{ARRIVEE_V2.troisMoisAide}</p>
+          <ul className={s.puces}>{ARRIVEE_V2.jalons.map((j) => <li key={j}>{j}</li>)}</ul>
+        </section>
+      </Carte>
 
       <Carte>
         <section className={s.carte} aria-labelledby="t-docs">

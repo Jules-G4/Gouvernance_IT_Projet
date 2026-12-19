@@ -18,7 +18,7 @@ import { PHASES_ONBOARDING } from "@/lib/recrutement/onboarding-echeances";
 import { ECHELLE_INTEGRATION, QUESTIONS_INTEGRATION } from "@/lib/recrutement/suivi-integration-regles";
 import s from "./recrutement.module.css";
 
-export default function OnboardingClient({ fiche: f, dossier, parrainage, materiel, ongletInitial }: { fiche: OnboardingVue; /** Onglet ouvert d'emblée (?onglet=). */ ongletInitial?: "checklist" | "suivi" | "collab" | "dossier" | "parrainage" | "materiel" | "documents"; /** D-387 : blocs RH rendus côté serveur, un onglet chacun (absents = pas d'onglet). */ dossier?: ReactNode; parrainage?: ReactNode; materiel?: ReactNode }) {
+export default function OnboardingClient({ fiche: f, dossier, parrainage, materiel, propositions, ongletInitial }: { fiche: OnboardingVue; /** Onglet ouvert d'emblée (?onglet=). */ ongletInitial?: "checklist" | "suivi" | "collab" | "dossier" | "parrainage" | "materiel" | "documents"; /** D-387 : blocs RH rendus côté serveur, un onglet chacun (absents = pas d'onglet). */ dossier?: ReactNode; parrainage?: ReactNode; materiel?: ReactNode; /** D-683 : parcours appliqué et tâches proposées (RH). */ propositions?: ReactNode }) {
   const routeur = useRouter();
   const [toast, setToast] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const [nouvelle, setNouvelle] = useState("");
@@ -152,6 +152,7 @@ export default function OnboardingClient({ fiche: f, dossier, parrainage, materi
           </div>
         </Carte>
       )}
+      {onglet === "checklist" && propositions}
       {onglet === "suivi" && (
         <Carte aria-labelledby="titre-suivi">
           <div role="tabpanel" id="onb-panneau-suivi" aria-labelledby="onb-onglet-suivi" className={s.pile}>

@@ -11,6 +11,7 @@ import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
 import { enregistrerFourchetteOffre } from "@/lib/recrutement/fourchette-offre";
 import { changerEtapeEntretien, enregistrerParcoursOffre } from "@/lib/recrutement/parcours-offre";
 import { enregistrerCanauxOffre } from "@/lib/recrutement/canaux-offre";
+import { ajouterTacheProposee, cocherTacheAjoutee } from "@/lib/recrutement/parcours-onboarding";
 import { cocherDepart, designerRepreneur, cocherMateriel, clore as cloreDepart, envoyerDocumentsSortie, ouvrirDepart } from "@/lib/recrutement/cycle";
 import { demanderSignature } from "@/lib/recrutement/signature";
 import { genererLienAgenda, revoquerLienAgenda } from "@/lib/recrutement/agenda";
@@ -409,4 +410,12 @@ export async function actionReessayerLinkedin(offreId: string) {
 /** D-570 : déconnecte le compte LinkedIn de Jules (supprime le jeton). */
 export async function actionDeconnecterLinkedin() {
   return avecCtx((ctx) => deconnecterLinkedin(ctx));
+}
+
+// D-683 : tâches proposées par le parcours (RH seulement, le serveur recalcule la proposition à partir de son code)
+export async function actionAjouterTacheProposee(onboardingId: string, code: string) {
+  return avecCtx((ctx) => ajouterTacheProposee(ctx, onboardingId, code));
+}
+export async function actionCocherTacheAjoutee(onboardingId: string, code: string, cochee: boolean) {
+  return avecCtx((ctx) => cocherTacheAjoutee(ctx, onboardingId, code, cochee));
 }

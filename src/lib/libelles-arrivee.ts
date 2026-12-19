@@ -55,6 +55,16 @@ export const ACTIVATION = {
   seConnecter: "Aller à la connexion",
 } as const;
 
+/** D-683 : en-tête et « Tes 3 premiers mois » de « Mon arrivée » (maquette mobile v2). */
+export const ARRIVEE_V2 = {
+  bonjour: (prenom: string) => `Bonjour ${prenom},`,
+  compte: (j: number) => (j <= 0 ? "C'est ton premier jour" : j === 1 ? "Plus qu'un jour avant ton arrivée" : `Plus que ${j} jours avant ton arrivée`),
+  parcours: "Ton parcours",
+  parcoursReste: (n: number) => (n === 0 ? "Tout est prêt pour ton premier jour." : n === 1 ? "Il te reste 1 étape avant ton premier jour." : `Il te reste ${n} étapes avant ton premier jour.`),
+  troisMois: "Tes 3 premiers mois", troisMoisAide: "Ce qu'on attend de toi, étape par étape.",
+  jalons: ["J+30 · comprendre", "J+60 · contribuer", "J+90 · autonome"],
+} as const;
+
 export const DOSSIER_RH = {
   titre: "Dossier d'arrivée",
   accesNonDonne: "Accès non donné à la personne.",

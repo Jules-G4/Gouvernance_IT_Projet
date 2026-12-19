@@ -65,6 +65,7 @@ export async function estFuturCollaborateur(authId: string): Promise<boolean> {
 
 export interface PieceVue { type: TypeJustificatif; libelle: string; present: boolean; statut: StatutPiece | null; motifRefus: string | null; verifieLe: string | null }
 export interface DossierPersonne {
+  /** D-683 : jours avant l'arrivée (négatif ou nul : arrivée atteinte). */ joursAvant: number;
   prenom: string; nom: string; naissance: string;
   entreprise: { poste: string; service: string; contrat: string; arrivee: string; manager: string | null; email: string };
   statut: StatutDossier; infosConfirmees: boolean; sejour: boolean; infosModifiees: string | null; motifReouverture: string | null;
@@ -135,7 +136,7 @@ export async function monDossier(f: FuturCtx): Promise<DossierPersonne> {
   }
   const lus = await lireAccuses(f.onboardingId);
   return {
-    semaine, accuses: lus,
+    semaine, accuses: lus, joursAvant: Math.round((Date.parse(`${ob.date_arrivee}T00:00:00Z`) - Date.parse(`${f.dateRef}T00:00:00Z`)) / 86400000),
     prenom: c.data.prenom, nom: c.data.nom, naissance: c.data.date_naissance ?? "", /* D-569 : peut être absente, la personne la saisit */
     entreprise: { poste: c.data.intitule_poste, service: c.data.code_service, contrat: c.data.type_contrat, arrivee: ob.date_arrivee, manager, email: c.data.email },
     statut: ob.dossier_statut as StatutDossier, infosConfirmees: ob.infos_confirmees_le !== null, sejour: ob.sejour_concerne, infosModifiees: ob.infos_modifiees, motifReouverture: ob.rouvert_motif,

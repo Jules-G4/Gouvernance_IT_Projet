@@ -190,8 +190,8 @@ export function ligneMaterielEnRetard(n: number, ordre: number): LigneFaire | nu
 }
 
 /** D-315 (RG-ONB-MGR-02) : une ligne par arrivée à préparer (3 au plus), pour le manager de l'offre. */
-export function lignesArrivees(a: { offreId: string; texte: string }[], ordre: number): LigneFaire[] {
-  return a.slice(0, 3).map((x) => ({ id: `arrivee-${x.offreId}-${x.texte.length}`, ordre, texte: x.texte, lien: { href: `/recrutement/offres/${x.offreId}`, libelle: "Voir l'offre" } }));
+export function lignesArrivees(a: { offreId: string; texte: string; onboardingId?: string }[], ordre: number): LigneFaire[] {
+  return a.slice(0, 3).map((x) => ({ id: `arrivee-${x.offreId}-${x.texte.length}`, ordre, texte: x.texte, lien: x.onboardingId ? { href: `/arrivees/${x.onboardingId}`, libelle: "Voir l'arrivée" } : { href: `/recrutement/offres/${x.offreId}`, libelle: "Voir l'offre" } }));
 }
 
 /** D-141 : l'ancienne ligne « Où tu en es » du collaborateur (étape de son entretien) passe dans « En cours ». */

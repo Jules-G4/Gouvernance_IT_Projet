@@ -1643,3 +1643,8 @@ Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille termin�
 - **RG-ONB-COK-06** Bandeau d'alerte : trois messages au plus, issus des lignes les plus graves.
 - **RG-OFF-09** Passation bloquante : « Dossiers et missions transmis » ne se coche qu'après désignation d'un repreneur (collègue actif du même service).
 - **RG-OFF-10** Coupure des accès affichée au jour du départ à 18h00 avec la liste des applications ; la coupure réelle reste manuelle (RG-OFF-05).
+- **RG-ONB-PAR-10** Parcours par famille de métier (bibliothèque de modèles, sans IA) : finance et gestion, ressources humaines et formation, commercial, numérique et données, général. La famille se déduit de l'intitulé et du service.
+- **RG-ONB-PAR-11** Jusqu'à trois tâches sont proposées par le parcours, chacune avec l'extrait de la fiche de poste (ou l'intitulé) qui la justifie, son responsable et son échéance calculée depuis l'arrivée. Rien n'est ajouté sans le clic « Ajouter » du RH ; le serveur recalcule la proposition à partir de son code.
+- **RG-ONB-PAR-12** Les tâches ajoutées se cochent dans la fiche (RH seulement) et sont tracées sans contenu.
+- **RG-ONB-PAR-13** Un modèle généré par IA à partir de la fiche de poste reste une évolution possible : le LLM propose, l'humain valide.
+- **RG-ONB-MGR-10** Vue du manager sur l'arrivée de sa recrue, en lecture seule, réservée au manager de l'offre de l'arrivant : semaine 1 (suggestions fixes), équipe à rencontrer (prénom, nom, poste), objectifs J+30, J+60, J+90, ses propres tâches. Aucune donnée administrative (pièces, salaire, dossier).

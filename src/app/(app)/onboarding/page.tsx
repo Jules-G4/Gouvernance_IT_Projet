@@ -12,6 +12,7 @@ import s from "@/components/recrutement/recrutement.module.css";
 import ListeATraiter from "@/components/ui/ListeATraiter";
 import CycleVie from "@/components/recrutement/CycleVie";
 import { Badge, Carte, EnTetePage, EtatVide, LienBouton, Tableau } from "@/components/ui/base";
+import { familleDuPoste } from "@/lib/recrutement/parcours-onboarding-regles";
 import CockpitOnboarding from "@/components/recrutement/CockpitOnboarding";
 import { aTraiter, bandeauAlertes, chargeParResponsable, friseMultiPersonnes, indicateurs, LIBELLE_RISQUE, risqueArrivee, type ArriveeCockpit } from "@/lib/recrutement/onboarding-cockpit-regles";
 import { listeDeparts } from "@/lib/recrutement/cycle";
@@ -81,13 +82,14 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
       ) : (
         <Tableau
           legende="Candidats intégrés et avancement de leur checklist"
-          colonnes={[{ cle: "nom", titre: "Candidat intégré" }, { cle: "poste", titre: "Poste" }, { cle: "arrivee", titre: "Arrivée" }, { cle: "avancement", titre: "Checklist" }, { cle: "prochaine", titre: "Prochaine tâche" }, { cle: "risque", titre: "Risque" }, { cle: "statut", titre: "Statut" }]}
+          colonnes={[{ cle: "nom", titre: "Candidat intégré" }, { cle: "poste", titre: "Poste" }, { cle: "arrivee", titre: "Arrivée" }, { cle: "parcours", titre: "Parcours" }, { cle: "avancement", titre: "Checklist" }, { cle: "prochaine", titre: "Prochaine tâche" }, { cle: "risque", titre: "Risque" }, { cle: "statut", titre: "Statut" }]}
           lignes={lignes.map((l) => ({
             cle: l.id,
             cellules: {
               nom: <Link href={`/onboarding/${l.id}`}>{l.prenom} {l.nom}</Link>,
               poste: l.poste,
               arrivee: dateFr(l.arrivee),
+              parcours: <Badge statut="neutre">{familleDuPoste(l.poste).libelle}</Badge>,
               avancement: <span style={{ whiteSpace: "nowrap" }}><progress value={l.faites} max={l.total} aria-label={`Checklist de ${l.prenom} ${l.nom}`} /> {l.faites}/{l.total} · {l.pourcent} %{l.enRetard > 0 && <> <Badge statut="erreur">{l.enRetard} en retard</Badge></>}</span>,
               prochaine: l.prochaine ? <span>{l.prochaine.libelle}<br /><span className={s.meta}>pour le {dateFr(l.prochaine.echeance)}</span></span> : <span className="vide">{l.faites === l.total ? "Checklist terminée" : "Aucune échéance"}</span>,
               risque: <Badge statut={risques.get(l.id) === "eleve" ? "erreur" : risques.get(l.id) === "moyen" ? "attention" : "succes"}>{LIBELLE_RISQUE[risques.get(l.id) ?? "maitrise"]}</Badge>,

@@ -24,7 +24,7 @@ export async function mesArriveesAPreparer(ctx: CtxRec): Promise<ArriveeAPrepare
     const o = c ? (of.data ?? []).find((y) => y.id === c.offre_id) : undefined;
     if (!c || !o) continue;
     if (!accesCandidats({ id: ctx.moi.id, profil: ctx.moi.profil }, ctx.vue, { idManager: o.id_manager, statut: o.statut })) continue;
-    brutes.push({ offreId: o.id, prenom: c.prenom, nom: c.nom, arrivee: x.date_arrivee, collaborateurCree: x.id_collaborateur !== null,
+    brutes.push({ onboardingId: x.id, offreId: o.id, prenom: c.prenom, nom: c.nom, arrivee: x.date_arrivee, collaborateurCree: x.id_collaborateur !== null,
       faites: (ts.data ?? []).filter((t) => t.onboarding_id === x.id && t.cochee).map((t) => t.numero) });
   }
   return arriveesAPreparer(brutes, ctx.dateRef);
