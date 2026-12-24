@@ -36,6 +36,7 @@ export default function ChoixCompetences({ id, valeur, onChange, erreur, libelle
   const [ouverte, setOuverte] = useState(false);
   const [active, setActive] = useState(-1);
   const [message, setMessage] = useState<string | null>(null);
+  const [referentielOuvert, setReferentielOuvert] = useState(false);
   const idListe = useId();
   const propos = propositions(texte, choisies);
   const saisie = texte.trim();
@@ -78,6 +79,20 @@ export default function ChoixCompetences({ id, valeur, onChange, erreur, libelle
                 {i < propos.length && <span className={f.suggestionGroupe}>Référentiel</span>}
               </li>
             ))}
+          </ul>
+        )}
+      </div>
+      {/* D-671 (Elsa, 19/12) : « Pas d'idée de compétence ? » : le référentiel se parcourt en entier ; un clic ajoute la compétence à l'offre */}
+      <div>
+        <button type="button" className="lien-autonome" aria-expanded={referentielOuvert} aria-controls={`${id}-referentiel`} onClick={() => setReferentielOuvert((v) => !v)}>
+          Pas d&apos;idée de compétence ? {referentielOuvert ? "Masquer le référentiel" : "Voir le référentiel"}
+        </button>
+        {referentielOuvert && (
+          <ul id={`${id}-referentiel`} className={f.pastilles} aria-label="Référentiel de compétences" style={{ marginTop: "var(--jules-esp-2)" }}>
+            {REFERENTIEL_COMPETENCES.map((c) => {
+              const prise = choisies.some((x) => normaliserTexte(x) === normaliserTexte(c));
+              return <li key={c}><button type="button" className={f.pastille} disabled={prise} aria-pressed={prise} onClick={() => ajouter(c)}>{prise ? "✓ " : "+ "}{c}</button></li>;
+            })}
           </ul>
         )}
       </div>

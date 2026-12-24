@@ -25,7 +25,10 @@ import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import HistoriqueMails from "./HistoriqueMails";
 
+import GrilleCriteres from "./GrilleCriteres";
+import EtiquettesCandidat from "./EtiquettesCandidat";
 import ApercuCv from "./ApercuCv";
+import AnalyseIaCv from "./AnalyseIaCv";
 import { prechargerFiche, prendreFichePrechargee } from "./prechargement-fiche";
 import PreciserMotif from "./PreciserMotif";
 import RetirerRefus from "./RetirerRefus";
@@ -149,9 +152,11 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
               onglets={[{ id: "candidature", libelle: "Dossier" }, { id: "entretiens", libelle: fiche?.avis ? "Entretiens et avis" : "Entretiens" }, { id: "suivi", libelle: "Échanges et historique" }]}
             />
             {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} versionMails={versionMails} poste={poste} onRefuser={onRefuser} rh={estRh === true} grille={grille} onGrille={setGrille} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
+            {fiche && onglet === "entretiens" && <div className={s.grilleEtroit}><h3 className={s.titreSection}>Grille d&apos;évaluation</h3><GrilleCriteres carteId={fiche.id} modifiable={!fiche.lectureSeule} /></div>}
             {fiche && onglet === "entretiens" && <OngletEntretiens fiche={fiche} ouverte={ouverte} recharger={charger} grille={grille} onGrille={setGrille} />}
             {fiche && onglet === "suivi" && <><OngletNotes fiche={fiche} /><h3 className={s.titreSection}>Historique</h3><OngletHistorique fiche={fiche} /></>}
           </div>
+          {fiche && grille === null && <ColonneEvaluation fiche={fiche} onNotes={() => setOnglet("suivi")} onEntretiens={() => setOnglet("entretiens")} />}
         </div>
       </div>
       )}
@@ -171,6 +176,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
   const [fenetreVivier, setFenetreVivier] = useState(false);
   const [messageVivier, setMessageVivier] = useState<string | null>(null);
   const [apercuCv, setApercuCv] = useState(false);
+  const [pageCv, setPageCv] = useState<number | null>(null);
   const [effacement, setEffacement] = useState(false);
   const [messageEffacement, setMessageEffacement] = useState<string | null>(null);
   // D-124 : suppression du CV seul à la demande du candidat
@@ -254,7 +260,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
           {fiche.correspondance.pourcentage !== null && (
             <div className={s.lignesMatch}>
               <div data-ton="vert"><strong>Couvertes</strong>{pastilles(fiche.correspondance.couvertes, "succes")}</div>
-              <div data-ton="rouge"><strong>Manquantes</strong>{pastilles(fiche.correspondance.manquantes, "erreur")}</div>
+              <div data-ton="rouge"><strong>Non repérées, à vérifier</strong>{pastilles(fiche.correspondance.manquantes, "erreur")}</div>
               <div data-ton="bleu"><strong>En plus</strong>{pastilles(fiche.correspondance.enPlus, "information")}</div>
             </div>
           )}
@@ -264,8 +270,12 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       <div aria-labelledby="h-comp" role="group">
         <h4 id="h-comp">{fiche.competencesCv?.length ? "Compétences repérées dans le CV" : "Compétences déclarées"}</h4>
         {fiche.competencesCv?.length ? <ul className={s.pastilles}>{fiche.competencesCv.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : fiche.competences.length ? <ul className={s.pastilles}>{fiche.competences.map((x) => <li key={x}><Badge statut="neutre">{x}</Badge></li>)}</ul> : <p className="vide">Aucune compétence déclarée.</p>}
-        {(() => { const m = messageAnalyseCv(fiche.analyseCv); return m ? <p className="legende" data-analyse-cv={fiche.analyseCv}>{m.texte}{!fiche.lectureSeule && m.relancer && <> <Bouton variante="discret" type="button" onClick={async () => { await actionAnalyserCv(fiche.id); await recharger(); }}>Analyser le CV</Bouton></>}</p> : null; })()}
+        {(() => { const m = messageAnalyseCv(fiche.analyseCv); return m ? <p className="legende" data-analyse-cv={fiche.analyseCv}>{m.texte}{!fiche.lectureSeule && m.relancer && !fiche.analyseIa && <> <Bouton variante="discret" type="button" onClick={async () => { await actionAnalyserCv(fiche.id); await recharger(); }}>Analyser le CV</Bouton></>}</p> : null; })()}
       </div>
+      {/* D-662 : analyse du CV par IA (aide à la lecture, extraits vérifiés, jamais une décision) */}
+      {fiche.analyseIa && (
+        <AnalyseIaCv analyse={fiche.analyseIa} lectureSeule={fiche.lectureSeule} relancer={async () => { await actionAnalyserCv(fiche.id); await recharger(); }} voirPage={(n) => { setPageCv(n); setTimeout(() => document.getElementById("cv-integre")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50); }} />
+      )}
       </section>
       {fiche.criteres && fiche.criteres.length > 0 && (
         <Banniere statut="attention" role="status">
@@ -283,7 +293,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
         {/* D-420 : le CV se télécharge sans l'ouvrir (lien direct, sans dépendre du lecteur PDF du navigateur) */}
         {fiche.cv?.type === "pdf" && <p className={s.actions}><LienBouton variante="secondaire" compact href={`/recrutement/cv/${fiche.id}?telecharger=1`}>Télécharger le CV</LienBouton><Bouton variante="secondaire" compact onClick={() => setApercuCv(true)}>Agrandir</Bouton></p>}
         {/* D-196 : le CV s affiche directement dans la fiche (aperçu intégré) ; le bouton à côté l agrandit en sur-couche */}
-        {fiche.cv?.type === "pdf" && <iframe className={s.cvIntegre} title={`CV : ${fiche.cv.nom ?? "PDF"}`} src={`/recrutement/cv/${fiche.id}#view=FitH`} />}
+        {fiche.cv?.type === "pdf" && <iframe className={s.cvIntegre} title={`CV : ${fiche.cv.nom ?? "PDF"}`} key={pageCv ?? 0} id="cv-integre" src={`/recrutement/cv/${fiche.id}#${pageCv ? `page=${pageCv}&` : ""}view=FitH`} />}
         {apercuCv && fiche.cv?.type === "pdf" && <ApercuCv carteId={fiche.id} nom={fiche.cv.nom ?? "CV"} onFermer={() => setApercuCv(false)} />}
         {fiche.cv?.type === "lien" && fiche.cv.lien && <p><a className="lien-autonome" href={fiche.cv.lien} target="_blank" rel="noopener noreferrer">Ouvrir le CV ({new URL(fiche.cv.lien).hostname})</a></p>}
                 {/* M-CAR-75 : carte du site sans CV (effacé à la demande du candidat) : état « Aucun CV », la carte n'est pas bloquée */}
@@ -483,14 +493,55 @@ export function ColonneIdentite({ fiche, ouverte, rh }: { fiche: FicheVue; ouver
   const t = ouverte ? prochaineEtape(fiche.colonne, { rh, entretienAVenir: fiche.entretiens.some((x) => x.statut === "planifie"), entretienRealiseSansGrille: fiche.entretiens.some((x) => x.statut === "realise") && !fiche.avis }) : null;
   return (
     <aside className={s.colIdentite} aria-label="Identité et décision">
-      <p><span className={s.etiquette} data-ton={e.ton}>{e.texte}</span></p>
-      {pct !== null && <p className={s.correspondance}><strong className={s.pourcentage} data-niveau={niveauCorrespondance(pct)}>{pct} %</strong><span className={s.niveauMatch} data-niveau={niveauCorrespondance(pct)}>{LIBELLE_NIVEAU[niveauCorrespondance(pct)]}</span></p>}
+      <div className={s.identiteTete}>
+        <span className={s.avatarFiche} aria-hidden="true">{`${fiche.prenom?.[0] ?? ""}${fiche.nom?.[0] ?? ""}`.toUpperCase()}</span>
+        <div><strong>{fiche.prenom} {fiche.nom}</strong><br /><span className={s.etiquette} data-ton={e.ton}>{e.texte}</span></div>
+      </div>
+      {/* D-670 (maquette v2) : bloc « Correspondance » avec barre ; aide à la lecture, elle ne décide de rien */}
+      {pct !== null && (
+        <div className={s.carteMatch}>
+          <p className={s.correspondance}><strong className={s.pourcentage} data-niveau={niveauCorrespondance(pct)}>{pct} %</strong><span className={s.niveauMatch} data-niveau={niveauCorrespondance(pct)}>{LIBELLE_NIVEAU[niveauCorrespondance(pct)]}</span></p>
+          <span className={s.barreMatch} aria-hidden="true"><span data-niveau={niveauCorrespondance(pct)} style={{ width: `${Math.min(100, pct)}%` }} /></span>
+          {fiche.correspondance && <p className="legende">{fiche.correspondance.couvertes.length} compétence{fiche.correspondance.couvertes.length > 1 ? "s" : ""} sur {fiche.correspondance.demandees} demandée{fiche.correspondance.demandees > 1 ? "s" : ""}. Aide à la lecture : elle ne décide de rien.</p>}
+        </div>
+      )}
       {t && <p className={s.prochaineEtape}><strong>Prochaine étape :</strong> {t}</p>}
       <p className={s.contactLigne}>
         <a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>
         {fiche.telephone && <><br /><a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></>}
         <br />{fiche.source} · reçue le {dateFr(fiche.dateCandidature)}
       </p>
+      <EtiquettesCandidat carteId={fiche.id} modifiable={!fiche.lectureSeule} />
+    </aside>
+  );
+}
+
+/**
+ * D-671 (spec UX 19/12, §2.4) : colonne de droite de la fiche (grand écran) : ce qu'on pense de la candidature. Résumé en LECTURE : les avis restent
+ * indépendants (chaque grille se remplit avant de voir les autres, RG-REC-118), les notes et les échanges sont dans leur onglet. Aucun score ne décide.
+ */
+export function ColonneEvaluation({ fiche, onNotes, onEntretiens }: { fiche: FicheVue; onNotes: () => void; onEntretiens: () => void }) {
+  const avis = fiche.avis;
+  const dernieres = fiche.historique.slice(0, 6);
+  return (
+    <aside className={s.colEvaluation} aria-label="Évaluation et activité">
+      <section className={s.carteLaterale}>
+        <h3>Grille d&apos;évaluation</h3>
+        <GrilleCriteres carteId={fiche.id} modifiable={!fiche.lectureSeule} />
+        <Bouton variante="discret" compact onClick={onEntretiens}>Voir les entretiens</Bouton>
+      </section>
+      <section className={s.carteLaterale}>
+        <h3>Notes</h3>
+        <p className="legende">Note uniquement des éléments objectifs en lien avec le poste.</p>
+        <Bouton variante="discret" compact onClick={onNotes}>Lire et ajouter des notes</Bouton>
+      </section>
+      <section className={s.carteLaterale}>
+        <h3>Activité</h3>
+        <ol className={s.activiteListe}>
+          {dernieres.map((l, i) => <li key={i}><span className={s.meta}>{dateHeure(l.quand)}</span> {LIBELLE_EVENEMENT[l.evenement] ?? l.evenement}</li>)}
+        </ol>
+        {fiche.historique.length > dernieres.length && <Bouton variante="discret" compact onClick={onNotes}>Tout l&apos;historique</Bouton>}
+      </section>
     </aside>
   );
 }

@@ -17,7 +17,8 @@ describe("D-236 sélection multiple du Kanban", () => {
 
 describe("D-243 comparateur de candidatures (M1)", () => {
   it("propose « Comparer » pour 2 ou 3 candidatures sélectionnées, sans donnée personnelle de plus", () => {
-    expect(src).toContain("selection.size >= 2 && selection.size <= 3");
+    // D-671 (spec UX 19/12, critère 15) : Comparer de 2 à 4 candidats
+    expect(src).toContain("selection.size >= 2 && selection.size <= 4");
     expect(src).toContain("Comparer les candidatures");
     expect(src).not.toMatch(/Comparaison[\s\S]{0,400}(email|telephone)/);
   });

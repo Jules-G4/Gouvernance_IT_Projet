@@ -4,6 +4,7 @@
  * le statut ni une date calculée : tout est relu ou recalculé sur le serveur (contexteRec, droitSurOffre, droitSurCarte).
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
+import { ajouterEtiquette, lireAvis, listerEtiquettes, retirerEtiquette, soumettreAvis } from "@/lib/recrutement/evaluation";
 import { apercuPost, deconnecterLinkedin, reessayerPost } from "@/lib/recrutement/linkedin";
 import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCreneaux } from "@/lib/recrutement/liens-creneaux";
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
@@ -39,6 +40,7 @@ import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-reg
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre, reanalyserCv } from "@/lib/recrutement/analyse-cv";
+import { relancerAnalyseIa, reglerAnalyseIa } from "@/lib/recrutement/analyse-cv-llm";
 import { ajouterPosteReference, supprimerPosteReference, preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
@@ -105,6 +107,12 @@ export async function actionFiche(carteId: string, apercu = false) {
 export async function actionNotes(carteId: string) {
   return avecCtx((ctx) => notesCandidat(ctx, carteId));
 }
+/** D-672 : avis indépendants par critère et étiquettes libres (droit relu sur le serveur depuis la candidature). */
+export async function actionLireAvis(carteId: string) { return avecCtx((ctx) => lireAvis(ctx, carteId)); }
+export async function actionSoumettreAvis(carteId: string, notes: Record<string, number>) { return avecCtx((ctx) => soumettreAvis(ctx, carteId, notes)); }
+export async function actionListerEtiquettes(carteId: string) { return avecCtx((ctx) => listerEtiquettes(ctx, carteId)); }
+export async function actionAjouterEtiquette(carteId: string, etiquette: string) { return avecCtx((ctx) => ajouterEtiquette(ctx, carteId, etiquette)); }
+export async function actionRetirerEtiquette(carteId: string, etiquette: string) { return avecCtx((ctx) => retirerEtiquette(ctx, carteId, etiquette)); }
 export async function actionAjouterNote(carteId: string, texte: string, entretienId: string | null) {
   return avecCtx((ctx) => ajouterNote(ctx, carteId, texte, entretienId));
 }
@@ -319,7 +327,15 @@ export async function actionCocherTacheParrain(onboardingId: string, numero: num
   return avecCtx((ctx) => cocherTacheParrain(ctx, onboardingId, numero, fait));
 }
 export async function actionAnalyserCv(carteId: string) {
-  return avecCtx((ctx) => reanalyserCv(ctx, carteId));
+  // D-662 : le bouton unique « Analyser le CV » relance la lecture par mots-clés puis l'analyse par IA (si active et configurée)
+  return avecCtx(async (ctx) => {
+    const r = await reanalyserCv(ctx, carteId);
+    if (r.statut === "ok") await relancerAnalyseIa(ctx, carteId);
+    return r;
+  });
+}
+export async function actionReglerAnalyseIa(active: boolean, plafond: number | null) {
+  return avecCtx((ctx) => reglerAnalyseIa(ctx, active, plafond));
 }
 export async function actionEnregistrerFourchetteOffre(offreId: string, min: string, max: string) {
   return avecCtx((ctx) => enregistrerFourchetteOffre(ctx, offreId, min, max));
