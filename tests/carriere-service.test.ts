@@ -16,6 +16,7 @@ import { actionDeposer } from "@/app/carrieres/actions";
 import { deposer, offrePublique, offresPubliques, type EntreeDepot } from "@/lib/carriere/service";
 import { fabriquerJeton } from "@/lib/carriere/jeton";
 import { VERSION_TEXTE_COURANTE } from "@/lib/carriere/texte-information";
+import { MSG_CAR } from "@/lib/carriere/messages";
 import { effacerALaDemande, purgerCarriere } from "@/lib/carriere/purge";
 import { cartesNonConsultees, doublonsEcartes, marquerConsultee, nouvellesParOffre, signauxNouvellesCandidatures } from "@/lib/carriere/signaux";
 import { kanbanDe } from "@/lib/recrutement/candidats";
@@ -198,7 +199,7 @@ describe("D-123 : CV obligatoire côté serveur (RG-CAR-06 point 1 ; CT-CAR-21, 
     expect(await m({ nom: "cv.docx", type: "application/vnd.openxmlformats", octets: PDF })).toBe("Seuls les fichiers PDF sont acceptés (2 Mo au plus).");
     expect(await m({ nom: "cv.pdf", type: "application/pdf", octets: new Uint8Array(0), taille: Math.round(2.5 * MO) })).toBe("Ce fichier fait 2,5 Mo : c'est trop lourd. Choisissez un PDF de 2 Mo au plus.");
     expect(await m({ nom: "cv.pdf", type: "application/pdf", octets: new TextEncoder().encode("%PDF-1.4\n/Encrypt 1 0 R") })).toBe("Ce fichier ne peut pas être lu. Choisissez un autre PDF, sans mot de passe.");
-    expect(await m({ nom: "cv.pdf", type: "application/pdf", octets: new TextEncoder().encode("%PDF-1.4\n/JavaScript") })).toBe("Ce fichier ne peut pas être accepté. Enregistrez votre CV à nouveau en PDF simple, puis réessayez.");
+    expect(await m({ nom: "cv.pdf", type: "application/pdf", octets: new TextEncoder().encode("%PDF-1.4\n/JavaScript") })).toBe(MSG_CAR.CV_ACTIF);
     // un PDF dont le contenu est vide de page lisible (mais de plus de 0 octet) garde « Ce fichier ne peut pas être lu. »
     expect(await m({ nom: "cv.pdf", type: "application/pdf", octets: new TextEncoder().encode("%PDF-/Encrypt") })).toContain("Ce fichier ne peut pas être lu.");
   });

@@ -131,6 +131,7 @@ export default function FormulaireCandidature({ jeton, intitule, reference, emai
         <ZoneDepot id="cv" libelle="Votre CV" obligatoire fichier={fichier} erreur={err("cv")}
           aide="Obligatoire. Un seul fichier PDF, 2 Mo au plus. N'y joignez ni photo ni pièce d'identité."
           onChoisir={(f) => { setFichier(f); setFichierRetire(false); }} />
+        <p className="legende" data-analyse-auto>{MSG_CAR.ANALYSE_AUTO}</p>
         {!fichier && fichierRetire && <p role="status" className="legende">{MSG_CAR.CV_RETIRE}</p>}
         <CompetencesDetectees fichier={fichier} competencesOffre={competencesOffre} onChange={setCompetences} />
         {/* M-CAR-80 : contact RH sous le message « CV manquant » (variante a seulement), absent du résumé ; aucune voie de candidature alternative */}

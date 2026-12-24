@@ -447,3 +447,10 @@ Le texte version 3 affirmait « pas de score, pas de tri automatique ». Un pour
 
 ## Amendement D-188 (02/12/2026) : texte d'information, version 5
 La lecture automatique du texte du CV pour repérer des compétences est annoncée au candidat (version 5, paragraphe « Qui les voit »). Minimisation : seules les compétences du référentiel ou de l'offre trouvées dans le texte sont conservées ; le texte lu n'est ni enregistré ni journalisé ; les compétences repérées sont supprimées avec la candidature. Décision toujours humaine ; aucun classement. Versions 1 à 4 conservées (immuables).
+
+## Analyse du CV par IA (D-662, RG-REC-IA-01 à 14)
+
+- **Sous-traitant** : Anthropic (API), appelée depuis le serveur uniquement. Données envoyées : le texte du CV, **sans** prénom, nom, courriel, téléphone, lien, adresse, état civil ni photo ; l'intitulé du poste et les compétences de l'offre. Rien n'est envoyé du navigateur.
+- **Conservation** : résultat, modèle, version du prompt, hash du PDF, jetons et coût dans `cv_analyses` (supprimés avec la candidature, `on delete cascade`). Le texte du CV n'est pas stocké.
+- **Droits** : lecture du résultat = droit de lecture du CV (RH, manager de l'offre), relu côté serveur. Réglage d'activation et plafond : RH seulement.
+- **AI Act** : annexe III, 4 a (haut risque, obligations au 02/12/2027) ; supervision humaine, pas de décision automatique, journalisation, désactivation, information du candidat au dépôt. Texte d'information versionné (v6) à mettre à jour (nouvelle version) pour citer l'analyse automatisée : à valider par l'équipe.

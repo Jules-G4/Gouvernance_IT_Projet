@@ -6,6 +6,7 @@ import { signatureDeCarte } from "./signature";
 import { syntheseAvis, type SyntheseAvis } from "./avis-regles";
 import type { EtatAnalyseCv } from "./analyse-cv-regles";
 import { analyserCvCarte, competencesPourMatching } from "./analyse-cv";
+import { analyseIaDeCarte, planifierAnalyseIa, type AnalyseIaVue } from "./analyse-cv-llm";
 import { correspondance, type Correspondance } from "./correspondance";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { questionsDeOffre, reponsesDeCarte } from "./questions-offre-serveur";
@@ -38,6 +39,7 @@ export interface FicheVue {
   /** D-188 : refus enregistré sans motif : le motif est à préciser. */ motifAPreciser: boolean;
   /** D-185 : compétences repérées dans le CV (vide : CV non lu automatiquement ou pas de CV PDF). */ competencesCv: string[];
   /** D-406 : état de l'analyse du CV PDF (sans_pdf : pas de PDF ; attente : pas encore analysé ; illisible : extraction impossible ; aucune : texte lu, aucune compétence reconnue). */ analyseCv?: EtatAnalyseCv;
+  /** D-662 : analyse du CV par IA (aide à la lecture, jamais une décision). */ analyseIa?: AnalyseIaVue;
   /** D-179 : correspondance des compétences déclarées avec celles de l'offre (aide à la lecture, aucune décision). */ correspondance: Correspondance;
   /** D-208 : documents complémentaires joints (lettre de motivation, de recommandation). */ documents?: DocumentVue[];
   /** D-204 : réponses aux questions du recruteur (aide à la lecture ; jamais utilisées pour classer). */ reponses?: ReponseVue[];
@@ -114,6 +116,7 @@ export async function ficheCandidat(ctx: CtxRec, carteId: unknown, apercu = fals
       motifAPreciser: colonne === "Refusé" && c.data.motif_refus === MOTIF_A_PRECISER,
       competencesCv,
       analyseCv,
+      analyseIa: await analyseIaDeCarte(d.carte.id, c.data.cv_type as string | null, ctx.estRh).catch(() => undefined),
       reponses,
       criteres: criteresNonRemplis(await questionsDeOffre(d.carte.offre_id).catch(() => []), reponses),
       documents,
@@ -224,6 +227,7 @@ export async function definirCvFichier(ctx: CtxRec, carteId: unknown, nom: strin
   }
   if (!r.ok) { await a.storage.from(BUCKET).remove([chemin]); return echec(r.code); }
   if (typeof r.ancien_chemin === "string" && r.ancien_chemin) await a.storage.from(BUCKET).remove([r.ancien_chemin]); // l'ancien fichier est supprimé (rgpd §7)
+  planifierAnalyseIa(d.carte.id, ctx.libelle); // D-662 : nouveau CV = nouveau hash, l'analyse par IA est relancée en tâche de fond
   await analyserCvCarte(d.carte.id, ctx.moi.id, ctx.libelle); // D-185 : compétences repérées dans le nouveau CV (sans effet si illisible)
   return { statut: "ok" };
 }
