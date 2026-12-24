@@ -135,3 +135,16 @@ export async function analyseIaDeCarte(carteId: string, cvType: string | null, e
     genereLe: (l.termine_le as string | null) ?? (l.cree_le as string), modele: (l.modele as string | null) ?? null, versionPrompt: (l.version_prompt as string | null) ?? null,
   });
 }
+
+/** Données de l'export PDF : droit de lecture du CV relu côté serveur ; refus neutre sinon ou si aucune analyse terminée. */
+export async function donneesExportAnalyse(ctx: CtxRec, carteId: unknown): Promise<{ statut: "ok"; donnees: import("./analyse-cv-pdf").DonneesAnalysePdf } | Refus> {
+  const d = await droitSurCarte(ctx, carteId, "cv_lecture");
+  if (!d) return refuse;
+  const a = admin();
+  const l = await a.from("cv_analyses").select("resultat, modele, version_prompt, cree_le, termine_le").eq("candidature_id", d.carte.id).eq("statut", "terminee").order("cree_le", { ascending: false }).limit(1).maybeSingle();
+  if (l.error || !l.data?.resultat) return refuse;
+  const c = await a.from("candidatures").select("nom, prenom, numero, offre_id").eq("id", d.carte.id).single();
+  const o = await a.from("offres_emploi").select("intitule").eq("id", d.carte.offre_id).maybeSingle();
+  if (c.error || !c.data) return refuse;
+  return { statut: "ok", donnees: { nomComplet: `${c.data.prenom} ${c.data.nom}`, numero: (c.data.numero as string | null) ?? null, offre: String(o.data?.intitule ?? ""), genereLe: String(l.data.termine_le ?? l.data.cree_le), modele: (l.data.modele as string | null) ?? null, versionPrompt: (l.data.version_prompt as string | null) ?? null, resultat: l.data.resultat as ResultatIa } };
+}

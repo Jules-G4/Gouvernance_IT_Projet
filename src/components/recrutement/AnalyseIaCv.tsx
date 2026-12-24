@@ -6,7 +6,7 @@
  */
 import { useState } from "react";
 import { actionReglerAnalyseIa } from "@/app/(app)/recrutement/actions";
-import { Badge, Bouton, Tableau, type Statut } from "@/components/ui/base";
+import { Badge, Bouton, LienBouton, Tableau, type Statut } from "@/components/ui/base";
 import { LIBELLE_CATEGORIE, LIBELLE_STATUT, type StatutCritere } from "@/lib/cv/analyse-llm-regles";
 import type { AnalyseIaVue } from "@/lib/recrutement/analyse-cv-llm";
 import { dateHeure } from "@/lib/format";
@@ -14,7 +14,7 @@ import s from "./recrutement.module.css";
 
 const TON: Record<StatutCritere, Statut> = { couvert: "succes", partiel: "attention", non_repere: "neutre" };
 
-export default function AnalyseIaCv({ analyse, lectureSeule, relancer, voirPage }: { analyse: AnalyseIaVue; lectureSeule: boolean; relancer: () => Promise<void>; voirPage: (page: number) => void }) {
+export default function AnalyseIaCv({ carteId, analyse, lectureSeule, relancer, voirPage }: { carteId: string; analyse: AnalyseIaVue; lectureSeule: boolean; relancer: () => Promise<void>; voirPage: (page: number) => void }) {
   const [occupe, setOccupe] = useState(false);
   const r = analyse.resultat;
   const enCours = analyse.etat === "en_cours" || analyse.etat === "en_attente";
@@ -36,6 +36,7 @@ export default function AnalyseIaCv({ analyse, lectureSeule, relancer, voirPage 
       {r && (
         <div className={s.pile}>
           {r.summary && <p>{r.summary}</p>}
+          <p><LienBouton variante="secondaire" compact href={`/recrutement/cv/${carteId}/analyse-pdf`}>Exporter l&apos;analyse en PDF</LienBouton></p>
           <h5>Compétences repérées</h5>
           {r.skills.length === 0 ? <p className="vide">Aucune compétence appuyée par un extrait du CV.</p> : (
             <ul className={s.pile}>
@@ -62,6 +63,20 @@ export default function AnalyseIaCv({ analyse, lectureSeule, relancer, voirPage 
                   },
                 }))}
               />
+            </>
+          )}
+          {(r.experiences?.length ?? 0) > 0 && (
+            <>
+              <h5>Frise d&apos;expériences</h5>
+              <p className="legende">Dates telles qu&apos;écrites dans le CV, sans calcul d&apos;ancienneté.</p>
+              <ol className={s.pile} data-frise-experiences>
+                {r.experiences!.map((e, i) => (
+                  <li key={`${e.title}-${i}`}>
+                    <strong>{[e.start, e.end].filter(Boolean).join(" – ") || "Dates non précisées"}</strong> · {e.title}{e.organisation ? `, ${e.organisation}` : ""} {lien(e.page)}
+                    <br /><span className="legende">« {e.evidence} »</span>
+                  </li>
+                ))}
+              </ol>
             </>
           )}
           {r.interview_questions.length > 0 && (

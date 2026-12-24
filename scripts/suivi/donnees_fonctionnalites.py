@@ -49,7 +49,7 @@ F["Recrutement"] = [
 ("Kanban : cartes, déplacement, ancienneté dans l'étape, motif de refus", "En prod", "-", "RH, Manager", "RG-REC-09 à 16, 55, 116", ""),
 ("Fiche candidat épurée, avis des entretiens en tête, volets repliables", "En prod", "-", "RH, Manager", "D-163, D-280, D-427, RG-REC-118", ""),
 ("CV : analyse, compétences détectées, zone de dépôt", "En prod", "-", "RH", "D-185, D-417 (carrière), RG-REC-18", "Comparatif automatique de compétences retiré (D-198)"),
-("Analyse du CV par IA (extraits vérifiés, statuts Couvert / Partiel / Non repéré, questions d'entretien)", "En cours", "P1", "RH, Manager", "D-662, RG-REC-IA-01 à 14", "Code livré 19/12 ; clé ANTHROPIC_API_KEY à poser dans Vercel par Elsa ; bouton « Ajouter aux compétences » et texte d'information v7 à valider"),
+("Analyse du CV par IA (extraits vérifiés, statuts Couvert / Partiel / Non repéré, questions d'entretien)", "En cours", "P1", "RH, Manager", "D-662, RG-REC-IA-01 à 14", "Code livré 19/12 ; frise d'expériences sourcées et export PDF ajoutés 24/12 ; clé ANTHROPIC_API_KEY à poser dans Vercel par Elsa ; bouton « Ajouter aux compétences » et texte d'information v7 à valider"),
 ("Tri et recherche fiables : parsing de CV propre, filtres/mots-clés, décision côté recruteur", "En cours", "P1", "RH, Manager", "Demande Elsa 15/12 ; RG-FIL-01 à 17, RG-REC-27", "Base faite (filtres, mots entiers, jamais de score). Reste : qualité du parsing CV et filtres utiles sur gros volumes ; aucun matching automatique (RG-FIL-13)"),
 ("Tri à l'aveugle", "En prod", "-", "RH", "RG-REC-128", ""),
 ("Salaire : fourchette, négociation, pré-remplissage ; CDD motif + salarié remplacé", "En prod", "-", "RH, Manager", "D-428, RG-REC-139 bis", ""),

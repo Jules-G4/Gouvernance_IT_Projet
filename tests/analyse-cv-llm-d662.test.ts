@@ -18,7 +18,7 @@ const brut = (o: Record<string, unknown> = {}) => ({
     { criterion: "DSN", status: "partiel", evidence: "Suivi des DSN avec le service paie.", reason: "Suivi, pas production." },
     { criterion: "Paie", status: "couvert", evidence: "Gestion complète de la paie de 300 salariés", reason: "inventé" },
   ],
-  summary: "Profil data orienté RH, 6 ans d'expérience. Expérience SIRH.", interview_questions: ["Étiez-vous en charge du dépôt des DSN ?"], ...o,
+  experiences: [], summary: "Profil data orienté RH, 6 ans d'expérience. Expérience SIRH.", interview_questions: ["Étiez-vous en charge du dépôt des DSN ?"], ...o,
 });
 
 describe("minimisation (RG-REC-IA-04)", () => {
@@ -59,7 +59,7 @@ describe("vérification des extraits (RG-REC-IA-02, 05)", () => {
     expect(r.summary).toContain("6 ans");
   });
   it("aucun champ de score, de classement ou de recommandation dans le résultat (RG-REC-IA-06)", () => {
-    expect(Object.keys(r).sort()).toEqual(["criteria", "interview_questions", "meta", "skills", "summary"]);
+    expect(Object.keys(r).sort()).toEqual(["criteria", "experiences", "interview_questions", "meta", "skills", "summary"]);
     expect(JSON.stringify(SCHEMA_SORTIE)).not.toMatch(/score|rank|classement|recommend/i);
   });
 });
@@ -130,5 +130,38 @@ describe("contrôle du PDF au dépôt (RG-CAR-06, D-662)", () => {
   });
   it("un vrai script ou lancement reste refusé", () => {
     for (const m of ["/JavaScript", "/Launch", "/JS (x)", "/EmbeddedFile"]) expect(controlerPdfPublic("cv.pdf", "application/pdf", new TextEncoder().encode(`%PDF-1.4\n<< /S ${m} >>`))).toBe("actif");
+  });
+});
+
+// D-662, RG-REC-IA-15 : frise d'expériences sourcées et export PDF
+import { genererPdfAnalyseCv } from "@/lib/recrutement/analyse-cv-pdf";
+
+describe("frise d'expériences sourcées (RG-REC-IA-15)", () => {
+  const CVX = "Parcours\nAnalyste RH, Groupe Alpha, 2019 - 2022\nResponsable SIRH, Beta SA, mars 2022 - présent\nStagiaire, Gamma, 2017";
+  const exp = (o: Record<string, unknown>) => ({ title: "Analyste RH", organisation: "Groupe Alpha", start: "2019", end: "2022", evidence: "Analyste RH, Groupe Alpha, 2019 - 2022", ...o });
+  const r = (e: unknown[]) => verifierSortie({ ...(brut() as never as object), experiences: e } as never, [], CVX, [CVX], META);
+  it("garde l'étape avec extrait vérifié, trie par année de début, expose la page", () => {
+    const x = r([exp({ title: "Responsable SIRH", organisation: "Beta SA", start: "mars 2022", end: "présent", evidence: "Responsable SIRH, Beta SA, mars 2022 - présent" }), exp({})]);
+    expect(x.experiences!.map((e) => e.title)).toEqual(["Analyste RH", "Responsable SIRH"]);
+    expect(x.experiences![1]).toMatchObject({ start: "mars 2022", end: "présent", page: 1 });
+  });
+  it("extrait inventé : étape supprimée ; date absente de l'extrait : retirée (jamais déduite)", () => {
+    expect(r([exp({ evidence: "Directeur général, Delta, 2010 - 2015" })]).experiences).toEqual([]);
+    expect(r([exp({ start: "2015" })]).experiences![0].start).toBeNull();
+  });
+  it("une ancienne analyse (prompt v1, sans frise) reste lisible", () => { expect(validerSortie(brut()).ok).toBe(true); });
+});
+
+describe("export PDF de l'analyse (RG-REC-IA-15)", () => {
+  const resultat = verifierSortie(brut({ experiences: [{ title: "Analyste RH", organisation: "Groupe Alpha", start: "2019", end: "2022", evidence: "Requêtes SQL sur la base SIRH SAP SuccessFactors" }] }) as never, ["SIRH", "DSN", "Excel"], minimiserCv(CV, "Sarah", "BENALI"), [CV], META);
+  const pdfOctets = genererPdfAnalyseCv({ nomComplet: "Sarah BENALI", numero: "CAN-2026-0001", offre: "Data Analyst RH", genereLe: "2026-12-19T09:00:00.000Z", modele: "claude-sonnet-5-5", versionPrompt: VERSION_PROMPT, resultat });
+  it("produit un PDF lisible avec mention « à vérifier », extraits et statuts, sans score", async () => {
+    expect(new TextDecoder("latin1").decode(pdfOctets.slice(0, 5))).toBe("%PDF-");
+    const t = (await extraireTexteCv(pdfOctets)).texte;
+    expect(t).toContain("à vérifier");
+    expect(t).toContain("Non repéré");
+    expect(t).toContain("Frise d'expériences");
+    expect(t).toContain("SuccessFactors");
+    expect(t).not.toMatch(/score|manquant|@/i);
   });
 });

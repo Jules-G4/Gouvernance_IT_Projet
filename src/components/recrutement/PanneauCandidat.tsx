@@ -270,7 +270,7 @@ export function OngletCandidature({ fiche, ouverte, recharger, poste, onRectifie
       </div>
       {/* D-662 : analyse du CV par IA (aide à la lecture, extraits vérifiés, jamais une décision) */}
       {fiche.analyseIa && (
-        <AnalyseIaCv analyse={fiche.analyseIa} lectureSeule={fiche.lectureSeule} relancer={async () => { await actionAnalyserCv(fiche.id); await recharger(); }} voirPage={(n) => { setPageCv(n); setTimeout(() => document.getElementById("cv-integre")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50); }} />
+        <AnalyseIaCv carteId={fiche.id} analyse={fiche.analyseIa} lectureSeule={fiche.lectureSeule} relancer={async () => { await actionAnalyserCv(fiche.id); await recharger(); }} voirPage={(n) => { setPageCv(n); setTimeout(() => document.getElementById("cv-integre")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50); }} />
       )}
       </section>
       {fiche.criteres && fiche.criteres.length > 0 && (
