@@ -2,7 +2,7 @@
 /** D-402 : documents de sortie pré-remplis à télécharger et signer, préavis calculé, bouton « Ouvrir une offre » ; la checklist ne garde que le suivi (envoi des documents, matériel, accès). D-333 (RG-OFF-02 à 04) : checklist d'un départ, clôture (toutes les étapes obligatoires faites) ou annulation. */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionCloreDepart, actionCocherDepart, actionEnvoyerDocumentsSortie } from "@/app/(app)/recrutement/actions";
+import { actionCloreDepart, actionCocherDepart, actionDesignerRepreneur, actionEnvoyerDocumentsSortie } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, Definitions, LienBouton, Repliable } from "@/components/ui/base";
 import { texteDuree } from "@/lib/recrutement/preavis-regles";
 import { dateFr } from "@/lib/recrutement/regles";
@@ -45,6 +45,26 @@ export default function DepartDossier({ depart }: { depart: Dossier }) {
         { cle: "preavis", terme: "Préavis", valeur: <>{depart.preavis.libelle}{depart.preavis.aConfirmer && <> <Badge statut="attention" icone={null}>À confirmer</Badge></>}{depart.preavis.debutAuPlusTard && depart.preavis.duree && <span className={s.meta} style={{ display: "block" }}>{texteDuree(depart.preavis.duree)} · à notifier au plus tard le {dateFr(depart.preavis.debutAuPlusTard)}{depart.preavis.reference ? ` · ${depart.preavis.reference}` : ""}</span>}</> },
         { cle: "statut", terme: "Statut", valeur: <Badge statut={depart.statut === "en_cours" ? "attention" : depart.statut === "termine" ? "succes" : "neutre"} icone={null}>{depart.statut === "en_cours" ? "En cours" : depart.statut === "termine" ? "Terminé" : "Annulé"}</Badge> },
       ]} />
+      {/* D-682 : passation bloquante et coupure des accès */}
+      <Repliable ouvert id="t-passation" resume={<h3 style={{ display: "inline", margin: 0 }}>Passation et accès</h3>}>
+        <div className={s.pile}>
+          {depart.repreneur ? <p><Badge statut="succes" icone="coche">Repreneur désigné</Badge> <strong>{depart.repreneur.nom}</strong></p> : <Banniere statut="attention"><p>Aucun repreneur désigné : la tâche « Dossiers et missions transmis » est bloquée tant que la passation n&apos;a pas de repreneur.</p></Banniere>}
+          {depart.statut === "en_cours" && (
+            <div className={s.actions}>
+              <label htmlFor="repreneur">Repreneur du portefeuille</label>
+              <select id="repreneur" defaultValue={depart.repreneur?.id ?? ""} disabled={occupe} onChange={async (e) => {
+                if (!e.target.value) return; setOccupe(true); setMessage(null);
+                try { const r = await actionDesignerRepreneur(depart.id, Number(e.target.value)); if (r.statut === "ok") routeur.refresh(); else setMessage("message" in r && typeof r.message === "string" ? r.message : "Oups, ça n'a pas marché. Réessaie."); } catch { setMessage("Oups, ça n'a pas marché : vérifie ta connexion, puis réessaie."); } finally { setOccupe(false); }
+              }}>
+                <option value="">Choisir un collègue du service</option>
+                {depart.repreneursPossibles.map((r) => <option key={r.id} value={r.id}>{r.nom}</option>)}
+              </select>
+            </div>
+          )}
+          <p><strong>Coupure des accès programmée le {dateFr(depart.coupureAcces.le)} à {depart.coupureAcces.heure}</strong> : {depart.coupureAcces.applications.join(", ")}.</p>
+          <p className="legende">Le RH désigne le repreneur ; le manager garde la décision sur le choix de la personne.</p>
+        </div>
+      </Repliable>
       <Repliable ouvert id="t-docs" resume={<h3 style={{ display: "inline", margin: 0 }}>Documents de sortie</h3>}>
         <div className={s.pile}>
         {depart.documents.length === 0 ? <p className="legende">Aucun document de salarié pour ce type de contrat ({depart.contrat ?? "non renseigné"}).</p> : (

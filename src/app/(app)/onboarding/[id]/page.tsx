@@ -8,6 +8,8 @@ import MaterielDossier from "@/components/recrutement/MaterielDossier";
 import { materielDuDossier } from "@/lib/recrutement/cycle";
 import ParrainDossier from "@/components/recrutement/ParrainDossier";
 import { parrainDuDossier } from "@/lib/recrutement/parrain";
+import PropositionsTaches from "@/components/recrutement/PropositionsTaches";
+import { propositionsOnboarding } from "@/lib/recrutement/parcours-onboarding";
 import { ouvrirRec, pageErreurRec } from "@/app/(app)/recrutement/garde";
 
 export const metadata: Metadata = { title: "Onboarding" };
@@ -27,10 +29,12 @@ export default async function PageOnboarding({ params, searchParams }: { params:
     const dossier = g.ctx.estRh && r.fiche.collaborateur.cree ? await dossierRh(g.ctx, id) : null;
     const parrain = await parrainDuDossier(g.ctx, id).catch(() => null); // D-303 (RG-ONB-PAR-01) : RH seulement (null sinon)
     const materiel = await materielDuDossier(g.ctx, id).catch(() => null); // D-332 : RH seulement (null sinon)
+    const props = await propositionsOnboarding(g.ctx, id).catch(() => null); // D-683 : RH seulement (null sinon)
     return (
       <OnboardingClient
+        propositions={props ? <PropositionsTaches onboardingId={r.fiche.id} vue={props} /> : undefined}
         fiche={r.fiche} ongletInitial={ongletInitial}
-        dossier={dossier && dossier.statut === "ok" ? <DossierArriveeRh onboardingId={r.fiche.id} dossier={dossier.dossier} /> : undefined}
+        dossier={dossier && dossier.statut === "ok" ? <DossierArriveeRh onboardingId={r.fiche.id} dossier={dossier.dossier} arrivee={r.fiche.arrivee} /> : undefined}
         parrainage={parrain ? <ParrainDossier onboardingId={r.fiche.id} actuel={parrain.actuel} options={parrain.options} taches={parrain.taches} /> : undefined}
         materiel={materiel ? <MaterielDossier onboardingId={r.fiche.id} taches={materiel.taches} /> : undefined}
       />

@@ -17,7 +17,7 @@ describe("fichiers (RG-REC-112)", () => {
     expect(controlerFichier(pdf)).toEqual({ ok: true, genre: "pdf" });
   });
   it("pièces obligatoires : titre de séjour seulement si la case est cochée", () => {
-    expect(piecesObligatoires(false)).toEqual(["identite", "secu", "rib"]);
+    expect(piecesObligatoires(false)).toEqual(["contrat", "identite", "secu", "rib"]);
     expect(piecesObligatoires(true)).toContain("sejour");
   });
 });

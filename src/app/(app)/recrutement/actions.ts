@@ -11,7 +11,9 @@ import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
 import { enregistrerFourchetteOffre } from "@/lib/recrutement/fourchette-offre";
 import { changerEtapeEntretien, enregistrerParcoursOffre } from "@/lib/recrutement/parcours-offre";
 import { enregistrerCanauxOffre } from "@/lib/recrutement/canaux-offre";
-import { cocherDepart, cocherMateriel, clore as cloreDepart, envoyerDocumentsSortie, ouvrirDepart } from "@/lib/recrutement/cycle";
+import { saisirMotManager, validerMotManager } from "@/lib/recrutement/accueil";
+import { ajouterTacheProposee, cocherTacheAjoutee } from "@/lib/recrutement/parcours-onboarding";
+import { cocherDepart, designerRepreneur, cocherMateriel, clore as cloreDepart, envoyerDocumentsSortie, ouvrirDepart } from "@/lib/recrutement/cycle";
 import { demanderSignature } from "@/lib/recrutement/signature";
 import { genererLienAgenda, revoquerLienAgenda } from "@/lib/recrutement/agenda";
 import { enregistrerCddOffre } from "@/lib/recrutement/cdd-offre";
@@ -26,7 +28,7 @@ import { preciserMotif, retirerRefus, ajouterNote, ajouterEchange, suivreOffre, 
 import { avertissementsEntretien, changerStatutEntretien, definirLienVisio, candidatsPlanifiables, enregistrerGrille, interlocuteursPossibles, lireGrille, planifierEntretien, type SaisieEntretien } from "@/lib/recrutement/entretiens";
 import { etatPourOffre, mesCandidatures, postuler, preparerFormulaire, retirer, type DemandePostuler } from "@/lib/recrutement/interne";
 import { cocherTache, corrigerArrivee, creerCollaborateur } from "@/lib/recrutement/onboarding";
-import { enregistrerDpae, envoyerAcces, justificatifRh, rouvrirDossier } from "@/lib/recrutement/arrivee";
+import { enregistrerDpae, envoyerAcces, justificatifRh, rouvrirDossier, verifierPiece } from "@/lib/recrutement/arrivee";
 import {
   ajouterAuVivier, ficheVivier, listeVivier, modifierEtiquettes, offresPubliees, reactiverVersOffre, renouvelerConsentement, retirerDuVivier,
   type FiltresVivier, type SaisieConsentement, type SaisieReactivation,
@@ -168,6 +170,9 @@ export async function actionRouvrirDossier(onboardingId: string, motif: string) 
 }
 export async function actionEnregistrerDpae(onboardingId: string) {
   return avecCtx((ctx) => enregistrerDpae(ctx, onboardingId));
+}
+export async function actionVerifierPiece(onboardingId: string, type: string, decision: string, motif?: string) {
+  return avecCtx((ctx) => verifierPiece(ctx, onboardingId, type, decision, motif));
 }
 export async function actionLireJustificatifRh(onboardingId: string, type: string) {
   return avecCtx((ctx) => justificatifRh(ctx, onboardingId, type));
@@ -377,6 +382,9 @@ export async function actionCocherMateriel(onboardingId: string, code: string, f
 export async function actionOuvrirDepart(saisie: Record<string, unknown>) {
   return avecCtx((ctx) => ouvrirDepart(ctx, saisie));
 }
+export async function actionDesignerRepreneur(id: number, repreneur: number) {
+  return avecCtx((ctx) => designerRepreneur(ctx, id, repreneur));
+}
 export async function actionCocherDepart(id: number, code: string, fait: boolean) {
   return avecCtx((ctx) => cocherDepart(ctx, id, code, fait));
 }
@@ -403,4 +411,20 @@ export async function actionReessayerLinkedin(offreId: string) {
 /** D-570 : déconnecte le compte LinkedIn de Jules (supprime le jeton). */
 export async function actionDeconnecterLinkedin() {
   return avecCtx((ctx) => deconnecterLinkedin(ctx));
+}
+
+// D-683 : tâches proposées par le parcours (RH seulement, le serveur recalcule la proposition à partir de son code)
+export async function actionAjouterTacheProposee(onboardingId: string, code: string) {
+  return avecCtx((ctx) => ajouterTacheProposee(ctx, onboardingId, code));
+}
+export async function actionCocherTacheAjoutee(onboardingId: string, code: string, cochee: boolean) {
+  return avecCtx((ctx) => cocherTacheAjoutee(ctx, onboardingId, code, cochee));
+}
+
+// D-684 : mot du manager (saisie par le manager de l'offre, validation par le RH)
+export async function actionSaisirMotManager(onboardingId: string, texte: string) {
+  return avecCtx((ctx) => saisirMotManager(ctx, onboardingId, texte));
+}
+export async function actionValiderMotManager(onboardingId: string) {
+  return avecCtx((ctx) => validerMotManager(ctx, onboardingId));
 }

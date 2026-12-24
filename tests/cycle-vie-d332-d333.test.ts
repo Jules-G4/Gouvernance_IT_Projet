@@ -60,6 +60,10 @@ describe("D-332, D-333 : fonctions SQL", () => {
   it("RG-OFF-03 : terminer exige toutes les étapes obligatoires ; un dossier clos ne se modifie plus", async () => {
     const obl = obligatoiresDepart();
     expect((await fn("select rec_depart_clore(2001, 'termine', $1::text[], 1091, 'RH') as r", [obl])).code).toBe("REC_DEPART_INCOMPLET");
+    // D-682 (RG-OFF-09) : passation bloquante tant qu'aucun repreneur n'est désigné
+    expect((await fn("select rec_depart_cocher(2001, 'transmission', true, 1091, 'RH') as r")).code).toBe("REC_REPRENEUR");
+    expect((await fn("select rec_depart_repreneur(2001, 2001, 1091, 'RH') as r")).code).toBe("REC_REPRENEUR_INVALIDE");
+    expect((await fn("select rec_depart_repreneur(2001, 2002, 1091, 'RH') as r")).ok).toBe(true);
     for (const c of obl) expect((await fn("select rec_depart_cocher(2001, $1, true, 1091, 'RH') as r", [c])).ok).toBe(true);
     expect((await fn("select rec_depart_clore(2001, 'termine', $1::text[], 1091, 'RH') as r", [obl])).ok).toBe(true);
     expect((await fn("select rec_depart_cocher(2001, 'entretien', true, 1091, 'RH') as r")).code).toBe("REC_DEPART_CLOS");

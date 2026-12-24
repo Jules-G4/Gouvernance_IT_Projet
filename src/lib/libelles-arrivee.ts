@@ -21,7 +21,7 @@ export const ARRIVEE = {
     titre: "Mes justificatifs",
     aide: "Formats acceptés : PDF, JPG ou PNG, 5 Mo au plus. Ils ne servent qu'à la déclaration préalable à l'embauche (DPAE) et sont supprimés une fois celle-ci faite.",
     sejour: "Je suis concerné(e) par un titre de séjour",
-    present: "Déposé", manquant: "À déposer", obligatoire: "obligatoire",
+    present: "Déposé, en attente de vérification", validee: "Validé par le service RH", refusee: "Refusé", motif: (m: string) => `Motif : ${m}. Dépose un nouveau fichier.`, manquant: "À déposer", obligatoire: "obligatoire",
     deposer: "Déposer", remplacer: "Remplacer", retirer: "Retirer", ouvrir: "Ouvrir",
     depose: "Justificatif enregistré.", retire: "Justificatif retiré.",
   },
@@ -55,6 +55,16 @@ export const ACTIVATION = {
   seConnecter: "Aller à la connexion",
 } as const;
 
+/** D-683 : en-tête et « Tes 3 premiers mois » de « Mon arrivée » (maquette mobile v2). */
+export const ARRIVEE_V2 = {
+  bonjour: (prenom: string) => `Bonjour ${prenom},`,
+  compte: (j: number) => (j <= 0 ? "C'est ton premier jour" : j === 1 ? "Plus qu'un jour avant ton arrivée" : `Plus que ${j} jours avant ton arrivée`),
+  parcours: "Ton parcours",
+  parcoursReste: (n: number) => (n === 0 ? "Tout est prêt pour ton premier jour." : n === 1 ? "Il te reste 1 étape avant ton premier jour." : `Il te reste ${n} étapes avant ton premier jour.`),
+  troisMois: "Tes 3 premiers mois", troisMoisAide: "Ce qu'on attend de toi, étape par étape.",
+  jalons: ["J+30 · comprendre", "J+60 · contribuer", "J+90 · autonome"],
+} as const;
+
 export const DOSSIER_RH = {
   titre: "Dossier d'arrivée",
   accesNonDonne: "Accès non donné à la personne.",
@@ -69,7 +79,13 @@ export const DOSSIER_RH = {
   infosConfirmees: "Informations confirmées par la personne.",
   infosNonConfirmees: "Informations pas encore confirmées.",
   infosModifiees: (champs: string) => `Informations modifiées par la personne : ${champs}.`,
-  pieces: "Justificatifs",
+  pieces: "Pièces à collecter",
+  compteur: (v: number, d: number, t: number) => `${d} pièce${d > 1 ? "s" : ""} déposée${d > 1 ? "s" : ""} sur ${t} · ${v} validée${v > 1 ? "s" : ""}`,
+  echeance: (date: string) => `à fournir avant le ${date}`,
+  valider: "Valider", refuser: "Refuser", refuserTitre: "Refuser cette pièce ?", refuserMotif: "Motif (la personne le verra, 200 caractères au plus)", refuserConfirmer: "Refuser la pièce",
+  validerOk: "Pièce validée.", refuserOk: "Pièce refusée : la personne voit ton motif et peut redéposer.",
+  statut: { deposee: "En attente de vérification", validee: "Validée", refusee: "Refusée" },
+  dpaeSiValidees: "La DPAE s'enregistre quand toutes les pièces sont validées.",
   ouvrir: "Ouvrir",
   ouvrirAide: "Le lien s'ouvre pendant 60 secondes.",
   rouvrir: "Redemander à la personne",
@@ -79,7 +95,7 @@ export const DOSSIER_RH = {
   rouvrirOk: "La personne voit ta demande.",
   dpae: "DPAE effectuée",
   dpaeTitre: "Confirmer que la DPAE est faite ?",
-  dpaeTexte: "Les justificatifs de la personne seront supprimés définitivement : pièce d'identité, justificatif de sécurité sociale, RIB. Fais la DPAE avant de confirmer.",
+  dpaeTexte: "Les justificatifs de la personne seront supprimés définitivement : contrat signé, pièce d'identité, justificatif de sécurité sociale, RIB. Fais la DPAE avant de confirmer.",
   dpaeConfirmer: "Confirmer la DPAE", dpaePasEncore: "Pas encore",
   dpaeOk: (date: string, n: number) => `DPAE enregistrée le ${date}. ${n} justificatif${n > 1 ? "s" : ""} supprimé${n > 1 ? "s" : ""}.`,
   dpaeFaite: (date: string) => `DPAE faite le ${date}. Les justificatifs ont été supprimés.`,

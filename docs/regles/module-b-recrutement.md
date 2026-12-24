@@ -1623,3 +1623,36 @@ Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille termin�
 **Règle** : (1) Chaque collaborateur peut avoir un **RH référent** (`collaborateurs.id_rh_referent`). (2) Une demande déposée par un manager n'est visible et traitable (liste, compteur « Demandes », cloche « À faire », décision, lien à une offre) que par le RH référent de ce manager. (3) **Repli** : manager sans référent, ou référent inactif / plus RH_ADMIN → tous les RH voient la demande (jamais orpheline). (4) Une demande déjà décidée reste visible de la personne qui l'a décidée. (5) Le contrôle est fait côté serveur (lecture et écriture) ; le manager garde la vue de ses propres demandes.
 **Rôles concernés** : RH_ADMIN (référent ou repli), MANAGER (inchangé)
 **Critères d'acceptation** : Étant donné un manager dont le référent est RH-A, quand RH-B ouvre « Demandes », alors la demande n'apparaît pas, le compteur ne la compte pas et une décision par appel direct est refusée ; RH-A la voit et la traite. Étant donné un manager sans référent, alors tous les RH la voient.
+
+## 19/12/2026 — Dépôt des pièces, cockpit et passation (D-680 à D-682)
+
+À valider par l'équipe (modifie RG-REC-112 à 114 et D-325).
+
+- **RG-ONB-PIE-01** Pièces du dossier d'arrivée : contrat de travail signé, pièce d'identité, justificatif de sécurité sociale, RIB (titre de séjour si la personne coche la case). PDF, JPG ou PNG, type contrôlé sur le contenu du fichier côté serveur, espace privé, adresse temporaire de 60 secondes, jamais d'URL publique. Échéance par défaut : 7 jours avant l'arrivée.
+- **RG-ONB-PIE-02** Chaque pièce déposée est « en attente de vérification » ; le RH la **valide** ou la **refuse** (motif obligatoire, 200 caractères au plus). Le RH décide seul : aucune pièce n'est analysée automatiquement.
+- **RG-ONB-PIE-03** Un refus est visible tout de suite de la personne avec son motif ; elle redépose (la pièce repasse « déposée »). Si le dossier était transmis, il est rouvert. Une pièce validée ne peut plus être remplacée ni retirée. Une pièce refusée compte comme manquante (transmission, relances, compteur).
+- **RG-ONB-PIE-04** Compteur « n pièces déposées sur m · v validées » dans le dossier d'arrivée ; la DPAE exige le dossier transmis et toutes les pièces validées. Chaque dépôt, validation, refus et lecture RH est tracé sans contenu.
+- **RG-ONB-REL-01** Relances des pièces manquantes ou refusées à J-7, J-3 et J-1 (remplace J-10 et J-5 de D-325), une seule par échéance, tant que le dossier n'est pas transmis. Règles fixes, sans IA.
+- **RG-ONB-DEP-01** Dépendance : « Accès informatiques » attend le contrat signé validé ; sinon la tâche est « bloquée par le contrat » et le retard est imputé à la pièce.
+- **RG-ONB-FRI-01** Frise personnelle de la fiche : J-30, J-15, J-7, J0, J+30, J+90 (fait, en cours, à venir).
+- **RG-ONB-COK-01** Risque du dossier (jamais d'une personne) : Élevé = tâche en retard à moins de 7 jours de l'arrivée ou pièce obligatoire non déposée à J-3 ; Moyen = une tâche en retard ou une pièce refusée ; sinon Sous contrôle.
+- **RG-ONB-COK-02** Quatre indicateurs : arrivées sous 30 jours, tâches en retard, checklists à l'heure (objectif 90 %), départs à venir.
+- **RG-ONB-COK-03** « À faire aujourd'hui » triée par risque : retard bloquant, pièce à vérifier, pièces manquantes à moins de 7 jours, départ sans passation.
+- **RG-ONB-COK-04** Charge par responsable : tâches en retard sur tâches planifiées, recalculée à chaque lecture.
+- **RG-ONB-COK-05** Frise de 7 semaines avec plusieurs personnes : arrivées, départs, étapes J+30, J+60, J+90.
+- **RG-ONB-COK-06** Bandeau d'alerte : trois messages au plus, issus des lignes les plus graves.
+- **RG-OFF-09** Passation bloquante : « Dossiers et missions transmis » ne se coche qu'après désignation d'un repreneur (collègue actif du même service).
+- **RG-OFF-10** Coupure des accès affichée au jour du départ à 18h00 avec la liste des applications ; la coupure réelle reste manuelle (RG-OFF-05).
+- **RG-ONB-PAR-10** Parcours par famille de métier (bibliothèque de modèles, sans IA) : finance et gestion, ressources humaines et formation, commercial, numérique et données, général. La famille se déduit de l'intitulé et du service.
+- **RG-ONB-PAR-11** Jusqu'à trois tâches sont proposées par le parcours, chacune avec l'extrait de la fiche de poste (ou l'intitulé) qui la justifie, son responsable et son échéance calculée depuis l'arrivée. Rien n'est ajouté sans le clic « Ajouter » du RH ; le serveur recalcule la proposition à partir de son code.
+- **RG-ONB-PAR-12** Les tâches ajoutées se cochent dans la fiche (RH seulement) et sont tracées sans contenu.
+- **RG-ONB-PAR-13** Un modèle généré par IA à partir de la fiche de poste reste une évolution possible : le LLM propose, l'humain valide.
+- **RG-ONB-MGR-10** Vue du manager sur l'arrivée de sa recrue, en lecture seule, réservée au manager de l'offre de l'arrivant : semaine 1 (suggestions fixes), équipe à rencontrer (prénom, nom, poste), objectifs J+30, J+60, J+90, ses propres tâches. Aucune donnée administrative (pièces, salaire, dossier).
+
+## 24/12/2026 : accueil de la recrue (D-684)
+- **RG-ONB-ACC-01** : seul le MANAGER de l'offre de l'arrivant (relu en base) écrit le mot de bienvenue, 1 à 500 caractères ; toute modification repasse en brouillon.
+- **RG-ONB-ACC-02** : le RH_ADMIN valide le mot ; la personne ne voit que le mot validé ; le manager et le RH voient aussi le brouillon.
+- **RG-ONB-ACC-03** : le matériel se choisit dans une liste fermée (windows, mac, indifferent) ; le choix est modifiable jusqu'à la DPAE.
+- **RG-ONB-ACC-04** : la photo est facultative, JPEG ou PNG (contrôle des premiers octets), 5 Mo, stockage privé, lien signé 60 s ; l'ancienne photo est supprimée au remplacement ; la personne peut la retirer.
+- **RG-ONB-ACC-05** : le journal ne contient ni le texte du mot ni le chemin de la photo (détails `mot_manager:saisi|valide`, `materiel:<choix>`, `photo:deposee|retiree`).
+- **RG-ONB-ACC-06** : écritures par fonctions SQL réservées à service_role ; table sans policy (« serveur seulement »).
