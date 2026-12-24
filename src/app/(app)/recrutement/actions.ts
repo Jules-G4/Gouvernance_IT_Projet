@@ -11,6 +11,7 @@ import { enregistrerCoutOffre } from "@/lib/recrutement/cout-offre";
 import { enregistrerFourchetteOffre } from "@/lib/recrutement/fourchette-offre";
 import { changerEtapeEntretien, enregistrerParcoursOffre } from "@/lib/recrutement/parcours-offre";
 import { enregistrerCanauxOffre } from "@/lib/recrutement/canaux-offre";
+import { saisirMotManager, validerMotManager } from "@/lib/recrutement/accueil";
 import { ajouterTacheProposee, cocherTacheAjoutee } from "@/lib/recrutement/parcours-onboarding";
 import { cocherDepart, designerRepreneur, cocherMateriel, clore as cloreDepart, envoyerDocumentsSortie, ouvrirDepart } from "@/lib/recrutement/cycle";
 import { demanderSignature } from "@/lib/recrutement/signature";
@@ -418,4 +419,12 @@ export async function actionAjouterTacheProposee(onboardingId: string, code: str
 }
 export async function actionCocherTacheAjoutee(onboardingId: string, code: string, cochee: boolean) {
   return avecCtx((ctx) => cocherTacheAjoutee(ctx, onboardingId, code, cochee));
+}
+
+// D-684 : mot du manager (saisie par le manager de l'offre, validation par le RH)
+export async function actionSaisirMotManager(onboardingId: string, texte: string) {
+  return avecCtx((ctx) => saisirMotManager(ctx, onboardingId, texte));
+}
+export async function actionValiderMotManager(onboardingId: string) {
+  return avecCtx((ctx) => validerMotManager(ctx, onboardingId));
 }

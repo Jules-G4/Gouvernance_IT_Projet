@@ -1648,3 +1648,11 @@ Critères : Étant donné un entretien fini le 08/12 à 11 h sans grille termin�
 - **RG-ONB-PAR-12** Les tâches ajoutées se cochent dans la fiche (RH seulement) et sont tracées sans contenu.
 - **RG-ONB-PAR-13** Un modèle généré par IA à partir de la fiche de poste reste une évolution possible : le LLM propose, l'humain valide.
 - **RG-ONB-MGR-10** Vue du manager sur l'arrivée de sa recrue, en lecture seule, réservée au manager de l'offre de l'arrivant : semaine 1 (suggestions fixes), équipe à rencontrer (prénom, nom, poste), objectifs J+30, J+60, J+90, ses propres tâches. Aucune donnée administrative (pièces, salaire, dossier).
+
+## 24/12/2026 : accueil de la recrue (D-684)
+- **RG-ONB-ACC-01** : seul le MANAGER de l'offre de l'arrivant (relu en base) écrit le mot de bienvenue, 1 à 500 caractères ; toute modification repasse en brouillon.
+- **RG-ONB-ACC-02** : le RH_ADMIN valide le mot ; la personne ne voit que le mot validé ; le manager et le RH voient aussi le brouillon.
+- **RG-ONB-ACC-03** : le matériel se choisit dans une liste fermée (windows, mac, indifferent) ; le choix est modifiable jusqu'à la DPAE.
+- **RG-ONB-ACC-04** : la photo est facultative, JPEG ou PNG (contrôle des premiers octets), 5 Mo, stockage privé, lien signé 60 s ; l'ancienne photo est supprimée au remplacement ; la personne peut la retirer.
+- **RG-ONB-ACC-05** : le journal ne contient ni le texte du mot ni le chemin de la photo (détails `mot_manager:saisi|valide`, `materiel:<choix>`, `photo:deposee|retiree`).
+- **RG-ONB-ACC-06** : écritures par fonctions SQL réservées à service_role ; table sans policy (« serveur seulement »).

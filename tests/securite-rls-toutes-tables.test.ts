@@ -54,6 +54,7 @@ describe("RLS sur toutes les tables (SEC-02)", () => {
  */
 const SERVEUR_SEULEMENT = new Set<string>([
   "onboarding_taches_ajoutees", // D-683 : écrite par fonctions SQL service_role seulement
+  "onboarding_accueil", // D-684 : écrite par fonctions SQL service_role seulement
   "compteurs_numero",
   "accords_suggestions",
   "agenda_jetons",

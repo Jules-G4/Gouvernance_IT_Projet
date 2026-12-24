@@ -13,6 +13,7 @@ import { adminServeur } from "@/lib/supabase/admin";
 import { clientServeur } from "@/lib/supabase/serveur";
 import { charger } from "./onboarding";
 import { admin, echec, refuse, rpc, tracerRefus, type CtxRec, type Echec, type Refus } from "./contexte";
+import { accueilArrivant, accueilPourEquipe, type AccueilVue } from "./accueil";
 import {
   type StatutPiece, alerteDpae, accuses, estDocumentAccueil, type AccuseVue, controlerFichier, controlerInfos, estTypeJustificatif, etatDossier, finValiditeLien, libelleJustificatif, piecesObligatoires, ESSAIS_CODE_MAX, TYPE_MIME, TYPES_JUSTIFICATIF,
   VALIDITE_LIEN_JOURS, type NiveauAlerteDpae, type StatutDossier, type TypeJustificatif,
@@ -70,6 +71,7 @@ export interface DossierPersonne {
   entreprise: { poste: string; service: string; contrat: string; arrivee: string; manager: string | null; email: string };
   statut: StatutDossier; infosConfirmees: boolean; sejour: boolean; infosModifiees: string | null; motifReouverture: string | null;
   pieces: PieceVue[]; obligatoires: TypeJustificatif[];
+  /** D-684 : mot du manager (validé), matériel, photo. */ accueil: AccueilVue;
   /** D-303 (RG-ONB-SEM-01, 02) : « Ma première semaine », à partir de J-7 ; null avant. */
   /** D-316 : accusés de lecture des documents d'accueil. */ accuses: AccuseVue[];
   semaine: { programme: string[]; manager: Collegue | null; parrain: Collegue | null; equipe: Collegue[] } | null;
@@ -140,7 +142,7 @@ export async function monDossier(f: FuturCtx): Promise<DossierPersonne> {
     prenom: c.data.prenom, nom: c.data.nom, naissance: c.data.date_naissance ?? "", /* D-569 : peut être absente, la personne la saisit */
     entreprise: { poste: c.data.intitule_poste, service: c.data.code_service, contrat: c.data.type_contrat, arrivee: ob.date_arrivee, manager, email: c.data.email },
     statut: ob.dossier_statut as StatutDossier, infosConfirmees: ob.infos_confirmees_le !== null, sejour: ob.sejour_concerne, infosModifiees: ob.infos_modifiees, motifReouverture: ob.rouvert_motif,
-    pieces: pieces(ob.sejour_concerne, presents, detail), obligatoires: piecesObligatoires(ob.sejour_concerne),
+    pieces: pieces(ob.sejour_concerne, presents, detail), obligatoires: piecesObligatoires(ob.sejour_concerne), accueil: await accueilArrivant(f),
   };
 }
 
@@ -244,6 +246,7 @@ export interface DossierRhVue {
   alerte: { niveau: NiveauAlerteDpae; jours: number } | null; mode: ModeEnvoi;
   /** D-316 : accusés de lecture (RH). */ accuses: AccuseVue[];
   courriels: { id: string; destinataire: string; objet: string; corps: string; creeLe: string }[];
+  /** D-684 : mot du manager (brouillon compris, à valider), matériel choisi, photo. */ accueil: AccueilVue;
 }
 
 /** RH_ADMIN seul : `charger` contrôle le droit sur l'offre, puis on exige l'accès « rh ». */
@@ -271,7 +274,7 @@ export async function dossierRh(ctx: CtxRec, onboardingId: unknown): Promise<{ s
     dossier: {
       collaborateurCree: cree, arriveeFuture: ob.date_arrivee > ctx.dateRef, etat: etatDossier({ accesEnvoye: ob.acces_envoye_le !== null, statut }), statut, accesEnvoyeLe: ob.acces_envoye_le,
       infosConfirmees: ob.infos_confirmees_le !== null, infosModifiees: ob.infos_modifiees, pieces: pieces(ob.sejour_concerne, presents, detail), motifReouverture: ob.rouvert_motif,
-      transmisLe: ob.transmis_le, dpaeLe: ob.dpae_le, alerte: cree ? alerteDpae(ob.date_arrivee, ctx.dateRef, statut) : null, mode, courriels, accuses: await lireAccuses(l.ob.id),
+      transmisLe: ob.transmis_le, dpaeLe: ob.dpae_le, alerte: cree ? alerteDpae(ob.date_arrivee, ctx.dateRef, statut) : null, mode, courriels, accuses: await lireAccuses(l.ob.id), accueil: (await accueilPourEquipe(ctx, l.ob.id)) ?? { mot: null, motStatut: null, materiel: null, photo: false },
     },
   };
 }

@@ -2,7 +2,7 @@
 /** ONB-05 : bloc « Dossier d'arrivée » de la fiche d'onboarding (RH_ADMIN seul, D-265, RG-REC-110 à 114). Le serveur revérifie chaque action. */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { actionEnregistrerDpae, actionEnvoyerAcces, actionLireJustificatifRh, actionRouvrirDossier, actionVerifierPiece } from "@/app/(app)/recrutement/actions";
+import { actionEnregistrerDpae, actionEnvoyerAcces, actionLireJustificatifRh, actionRouvrirDossier, actionValiderMotManager, actionVerifierPiece } from "@/app/(app)/recrutement/actions";
 import { Badge, Banniere, Bouton, Carte, ZoneTexte } from "@/components/ui/base";
 import { FenetreConfirmation } from "@/components/ui/interactifs";
 import { dateHeure } from "@/lib/format";
@@ -10,6 +10,7 @@ import { DOSSIER_RH } from "@/lib/libelles-arrivee";
 import type { DossierRhVue } from "@/lib/recrutement/arrivee";
 import { compteurPieces, echeancePieces, resumeAccuses } from "@/lib/recrutement/arrivee-regles";
 import { LIBELLE_ETAT_DOSSIER } from "@/lib/recrutement/arrivee-regles";
+import { libelleMateriel } from "@/lib/recrutement/accueil-regles";
 import { resteAFaireDossier } from "@/lib/recrutement/reste-a-faire-dossier";
 import { dateFr } from "@/lib/recrutement/regles";
 
@@ -57,6 +58,15 @@ export default function DossierArriveeRh({ onboardingId, dossier: d, arrivee }: 
         <p>{d.infosConfirmees ? DOSSIER_RH.infosConfirmees : DOSSIER_RH.infosNonConfirmees}{d.infosModifiees ? ` ${DOSSIER_RH.infosModifiees(d.infosModifiees)}` : ""}</p>
         {d.motifReouverture && d.statut === "non_transmis" && <p className="legende">« {d.motifReouverture} »</p>}
         <p>Documents d&apos;accueil lus : {resumeAccuses(d.accuses)}{d.accuses.some((x) => x.luLe) ? ` (${d.accuses.filter((x) => x.luLe).map((x) => x.libelle).join(", ")})` : ""}</p>
+        {/* D-684 : accueil de la personne (matériel, photo) et mot du manager à valider */}
+        <p>Matériel choisi : {libelleMateriel(d.accueil.materiel) ?? "pas encore choisi"} · Photo : {d.accueil.photo ? "déposée" : "non déposée"}</p>
+        {d.accueil.mot && (
+          <div>
+            <p><strong>Mot du manager</strong> <Badge statut={d.accueil.motStatut === "valide" ? "succes" : "attention"}>{d.accueil.motStatut === "valide" ? "Validé, visible par la personne" : "À valider"}</Badge></p>
+            <blockquote className="legende" style={{ margin: 0 }}>{d.accueil.mot}</blockquote>
+            {d.accueil.motStatut !== "valide" && <div><Bouton compact disabled={occupe} onClick={() => lancer(() => actionValiderMotManager(onboardingId), () => "Le mot du manager est validé.")}>Valider le mot du manager</Bouton></div>}
+          </div>
+        )}
         <h3>{DOSSIER_RH.pieces}</h3>
         {(() => { const c = compteurPieces(d.pieces.filter((p) => p.type !== "sejour" || p.present).map((p) => p.type), d.pieces); return <p role="status"><strong>{DOSSIER_RH.compteur(c.validees, c.deposees, c.total)}</strong>{arrivee ? ` · ${DOSSIER_RH.echeance(dateFr(echeancePieces(arrivee)))}` : ""}</p>; })()}
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--jules-esp-2)" }}>
