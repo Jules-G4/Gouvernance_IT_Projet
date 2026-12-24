@@ -114,6 +114,7 @@ export default function ImportClient() {
               </div>
             </Banniere>
           ) : (
+            <div id="import-depot">
             <ZoneDepot
               libelleZone={IMPORT.zoneDepot}
               libelleOu={IMPORT.ou}
@@ -123,6 +124,7 @@ export default function ImportClient() {
               onFichier={choisir}
               idAide={aide ? "aide-fichier" : undefined}
             />
+            </div>
           )}
           {refus && <Banniere statut="erreur">{refus}</Banniere>}
           {aide && !fichier && <p id="aide-fichier" className="texte-2" role="status">{IMPORT.aideAucunFichier}</p>}

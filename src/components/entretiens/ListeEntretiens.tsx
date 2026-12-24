@@ -35,10 +35,10 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
       )}
       {filtre && visibles.length === 0 ? (
         <EtatVide titre="Aucun résultat." action={<Bouton variante="secondaire" compact onClick={() => setRecherche("")}>Effacer la recherche</Bouton>}>Essaie le début d&apos;un nom, d&apos;un prénom ou d&apos;un service.</EtatVide>
-      ) : <div className={s.defilant}><Tableau
+      ) : <div className={s.defilant} id="liste-entretiens"><Tableau
         legende="Entretiens"
         colonnes={colonnes}
-        lignes={visibles.map((l) => ({
+        lignes={visibles.map((l, rang) => ({
           cle: l.id,
           cellules: {
             evalue: l.service ? <>{l.evalue} <span className={s.meta}>({l.service})</span></> : l.evalue,
@@ -51,7 +51,7 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
                 {l.notification && <p className="legende">{l.notification}</p>}
               </>
             ),
-            ouvrir: <Bouton variante="secondaire" compact onClick={() => setOuvert(l.id)} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton>,
+            ouvrir: <Bouton id={rang === 0 ? "ouvrir-entretien-1" : undefined} variante="secondaire" compact onClick={() => setOuvert(l.id)} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton>,
           },
         }))}
       /></div>}

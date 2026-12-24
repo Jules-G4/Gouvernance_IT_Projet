@@ -127,7 +127,7 @@ export default function OffresClient({ offres, rh, moiId = null, filtreManager =
   }
 
   const rendreCarte = (o: OffreVue) => (
-    <li key={o.id}>
+    <li key={o.id} id={o.id === offres.find((x) => passe(x))?.id ? "offre-premiere" : undefined}>
                 <Carte as="article" className={s.offre}>
                   <div className={s.offreCorps}>
                     <div className={s.offreTitre}>

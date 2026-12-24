@@ -136,17 +136,17 @@ export const SUJETS_REC: Sujet[] = [
   }),
   // ---- D-270 : accompagner jusqu'au bout (demande de recrutement, onboarding, candidatures). Texte FIXE, aucun nom, aucun chiffre. ----
   definir({
-    id: "J-REC-25", exemple: "Comment faire une demande de recrutement ?", droits: MANAGER_SEUL, sources: ["RG-REC-DEM-01"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    id: "J-REC-25", exemple: "Comment faire une demande de recrutement ?", droits: MANAGER_SEUL, sources: ["RG-REC-DEM-01"], sensible: true, chemin: "demande-recrutement", lien: LIEN_REC,
     plus: ["j'ai besoin d'un nouveau poste dans mon équipe", "demander un recrutement", "déposer une demande de poste", "ouvrir un besoin de recrutement"],
     texte: "Ouvre Mes offres puis l'onglet Demandes, et clique sur la création d'une demande : indique le poste, le service, le contrat, le nombre de postes et explique ton besoin. C'est le service RH qui accepte ou refuse, et qui crée ensuite l'offre à partir de ta demande. Tu peux annuler ta demande tant qu'elle n'est pas traitée.",
   }),
   definir({
-    id: "J-REC-26", exemple: "Où en est ma demande de recrutement ?", droits: MANAGER_SEUL, sources: ["RG-REC-DEM-01"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    id: "J-REC-26", exemple: "Où en est ma demande de recrutement ?", droits: MANAGER_SEUL, sources: ["RG-REC-DEM-01"], sensible: true, chemin: "suivre-demande", lien: LIEN_REC,
     plus: ["ma demande a-t-elle été acceptée", "statut de ma demande de poste", "demande de recrutement refusée pourquoi", "suivre ma demande de recrutement"],
     texte: "Ouvre l'onglet Demandes de Mes offres : chaque demande y a son statut, En attente, Acceptée ou Refusée, et un refus affiche la raison donnée par le service RH. Une demande acceptée donne une offre que le service RH complète puis publie. Tant que l'offre n'est pas publiée, tu ne la vois pas encore dans Mes offres.",
   }),
   definir({
-    id: "J-REC-27", exemple: "Comment répondre au besoin de recrutement d'un manager ?", droits: RH_SEUL, sources: ["RG-REC-DEM-01"], sensible: true, chemin: "recrutement", lien: LIEN_REC,
+    id: "J-REC-27", exemple: "Comment répondre au besoin de recrutement d'un manager ?", droits: RH_SEUL, sources: ["RG-REC-DEM-01"], sensible: true, chemin: "repondre-demande", lien: LIEN_REC,
     plus: ["accepter le besoin de poste d'un manager", "donner suite au besoin de recrutement d'un manager", "décider d'un besoin de recrutement", "répondre au besoin de poste d'un manager"],
     texte: "Ouvre l'onglet Demandes de Recrutement : tu y vois les demandes à traiter et celles que tu as déjà décidées. Accepter crée une offre en brouillon avec les informations du manager, que tu complètes ensuite ; refuser demande une raison, que le manager lira. Une demande décidée par une autre personne du service RH n'apparaît plus dans ta liste.",
   }),

@@ -71,7 +71,7 @@ export default function DemandeFormulaire({ salaries }: { /** D-428 : équipe du
             <EditeurQuestions questions={qs} onChange={setQs} erreur={erreurs.questions} sansReponseAttendue />
           </section>
           <div className={s.actions}>
-            <Bouton type="submit" enCours={occupe}>Envoyer la demande</Bouton>
+            <Bouton type="submit" id="demande-envoyer" enCours={occupe}>Envoyer la demande</Bouton>
             <Bouton variante="secondaire" enCours={occupe} onClick={() => routeur.push("/recrutement/demandes")}>Annuler</Bouton>
           </div>
         </form>

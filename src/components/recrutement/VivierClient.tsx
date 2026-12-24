@@ -120,7 +120,7 @@ export default function VivierClient({ initial, filtresInitiaux = {}, moi = 0, v
                 noteEtiquette="Une personne doit correspondre à toutes les cases cochées." suggestions sansTextesAide
               />
               <div className={s.tableau} aria-busy={chargement}>
-                {lignes.length > 0 && <TableauInteractif legende="Fiches du vivier" colonnes={colonnes} lignes={lignes} masqueesParDefaut={["etape"]} parPage={25} />}
+                {lignes.length > 0 && <div id="vivier-liste"><TableauInteractif legende="Fiches du vivier" colonnes={colonnes} lignes={lignes} masqueesParDefaut={["etape"]} parPage={25} /></div>}
               </div>
             </>
           )}
