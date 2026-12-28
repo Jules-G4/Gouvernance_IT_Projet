@@ -24,6 +24,8 @@ import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { rappelsCollaborateur, resumeAccueil } from "@/lib/absences/services";
 import { listeEntretiens } from "@/lib/entretiens/entretien";
 import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
+import { entretiensADebloquer } from "@/lib/entretiens/piloter";
+import { vuePilotage } from "@/lib/entretiens/pilotage-service";
 import { lignesRappels } from "@/lib/entretiens/rappels";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { nbNouvellesCandidatures, offresAvecNouveaux } from "@/lib/recrutement/entretiens";
@@ -37,7 +39,7 @@ import { dateDuJourParis } from "@/lib/import/outils";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
 import {
   aCloturer, appliquerMasques, composerCarte, ligneCandidatures, ligneEtapeEntretien, ligneDecisionDemande, ligneOnboardings, lignesArrivees, ligneAlertesPa, ligneMaterielEnRetard, ligneCooptations, ligneDemandesJules, ligneQuestionnaireIntegration, ligneParrainage, ligneLiensExpires, ligneGrillesEnRetard, ligneVigilance, ligneRappel,
-  lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
+  lignesEntretiensCollaborateur, lignesImport, lignesEntretiensGestion, lignesPilotageEntretiensRh, sourceDemandesManager, sourceDemandesRh, sourceOk, sourcePanne,
   type CarteFaire, type LigneFaire, type SourceFaire,
 } from "@/lib/accueil-faire-maintenant";
 
@@ -69,6 +71,12 @@ const sourceEntretiensGestion = (ordre: number) => proteger(async () => {
   // RG-ENT-74 : rappels J-7 à J (entretien planifié, clôture de campagne) ; s'ils ne peuvent pas être lus, les lignes habituelles s'affichent seules
   const [e, aConduire] = await Promise.all([resumeAccueilEntretiens(ctx), listeEntretiens(ctx, "a_realiser").catch(() => null)]);
   return sourceOk([...lignesEntretiensGestion(e, ordre), ...(aConduire?.statut === "ok" ? lignesRappels(aConduire.lignes, ctx.dateRef, true) : [])]);
+});
+/** D-672 (RG-ENT-94) : RH seulement, vue RH ; les droits sont relus par les services (entretiensADebloquer, vuePilotage). */
+const sourcePilotageEntretiensRh = (ordre: number) => proteger(async () => {
+  const ctx = await ctxRec();
+  const [debloquer, pil] = await Promise.all([entretiensADebloquer(ctx).catch(() => []), vuePilotage(ctx).catch(() => null)]);
+  return sourceOk(lignesPilotageEntretiensRh({ aDebloquer: debloquer.length, evaluateursEnRetard: pil && pil.statut === "ok" ? pil.vue.kpi.managersEnRetard : 0 }, ordre));
 });
 /** Candidatures « Nouveau » : le service ne répond que pour le RH et le manager rattaché à l'offre. */
 const sourceCandidatures = (ordre: number) => proteger(async () => {
@@ -211,7 +219,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourceCandidatures(3), sourceRecrutementRh(3), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard(), sourceFavorisManager()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourcePilotageEntretiensRh(2), sourceCandidatures(3), sourceRecrutementRh(3), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard(), sourceFavorisManager()]) };
   }
   return { etat: "aucune" };
 }

@@ -1858,6 +1858,22 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 - **Étant donné** un entretien Soumis, **quand** l'appel d'enregistrement automatique arrive, **alors** le serveur refuse.
 **Simplification assumée** : pas de fusion de versions (la version la plus récente gagne).
 
+### RG-ENT-94 — Alertes de pilotage dans l'accueil de la RH et compteurs du Pilotage cliquables
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-672, Éloïse SCHMIT : « les deux, compteurs cliquables et alertes dans l'accueil RH »)
+**Source** : CDC §11 (alertes visibles dès la connexion) ; RG-ENT-73, 89 ; D-141 (la RH n'a pas de ligne d'entretien annuel à conduire : ces lignes sont des alertes de pilotage, pas des entretiens à conduire).
+**Règle** :
+1. Dans la carte « À faire maintenant » de la **vue RH** (RH_ADMIN seulement), deux lignes d'attention : « N entretiens à débloquer : l'évaluateur n'est plus en poste » (lien « Changer d'évaluateur » vers le bloc « À débloquer » du Pilotage) et « N évaluateurs en retard sur une campagne dont la clôture est dépassée » (lien « Relancer » vers « À relancer en premier »). Une ligne n'existe que si son nombre est supérieur à 0.
+2. Ces lignes ne contiennent que des nombres : aucun nom, aucun contenu d'entretien. Jamais en vue Manager ni Collaborateur.
+3. Chaque compteur du Pilotage (RG-ENT-73) porte un lien qui mène à la section qui le détaille (campagnes, ou évaluateurs à relancer).
+4. Le nouvel évaluateur désigné (RG-ENT-89) est prévenu : la ligne « Nouvel entretien à réaliser » de son accueil (RG-ENT-74) l'inclut dès que l'entretien lui est affecté.
+**Rôles concernés** : RH_ADMIN (alertes, compteurs) ; MANAGER ou RH évaluateur (nouvel entretien).
+**Cas limites** : zéro entretien à débloquer et zéro évaluateur en retard → aucune ligne ; lecture du pilotage en panne → la ligne concernée est omise, l'accueil ne casse pas.
+**Critères d'acceptation** :
+- **Étant donné** 1 entretien de 1002 dont l'évaluateur a quitté l'entreprise, **quand** la RH ouvre son accueil, **alors** « 1 entretien à débloquer » apparaît avec « Changer d'évaluateur ».
+- **Étant donné** un manager en vue Manager, **quand** il ouvre son accueil, **alors** aucune de ces deux lignes n'apparaît.
+**Simplification assumée** : aucune.
+
 ### Questions fermées restantes (compte rendu rh-metier du 28/12/2026)
 - **Q-PIL-06** — Quel nouvel évaluateur proposer par défaut à la RH ? A : le manager du manager (1094 pour 1007) · B : liste libre des managers et RH actifs · **Recommandation : A en tête de liste, puis B** (rapide, cohérent avec la ligne hiérarchique D-006).
 - **Q-PIL-07** — Le rappel de signature compte-t-il dans l'indicateur « relances » du Pilotage (RG-ENT-73) ? A : non, simple message · B : oui. **Recommandation : A.**

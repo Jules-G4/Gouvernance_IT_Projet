@@ -51,11 +51,11 @@ export default function PilotageEntretiens({ vue, aDebloquer = [] }: { vue: VueP
       <div className={c.enteteCampagnes}><h2>Pilotage des entretiens</h2></div>
       <p className={c.aidePilotage}>Où en sont les campagnes ouvertes, qui bloque, et quoi relancer en premier. Aucun contenu d&apos;entretien n&apos;apparaît ici.</p>
       <div className={c.statsSuccession}>
-        <CarteCompteur titre="Campagnes ouvertes" chiffre={k.campagnesOuvertes} />
-        <CarteCompteur titre="Entretiens signés" chiffre={`${k.pourcent} %`} statut={k.pourcent >= 80 ? "succes" : undefined} />
-        <CarteCompteur titre="En retard" chiffre={k.retardataires} statut={k.retardataires > 0 ? "erreur" : "succes"} />
-        <CarteCompteur titre="Sans date" chiffre={k.nonPlanifies} note="À planifier, pas de créneau accepté" statut={k.nonPlanifies > 0 ? "attention" : "succes"} />
-        <CarteCompteur titre="Évaluateurs à relancer" chiffre={k.managersEnRetard} statut={k.managersEnRetard > 0 ? "attention" : "succes"} />
+        <CarteCompteur titre="Campagnes ouvertes" chiffre={k.campagnesOuvertes} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir les campagnes</a>} />
+        <CarteCompteur titre="Entretiens signés" chiffre={`${k.pourcent} %`} statut={k.pourcent >= 80 ? "succes" : undefined} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir l'avancement</a>} />
+        <CarteCompteur titre="En retard" chiffre={k.retardataires} statut={k.retardataires > 0 ? "erreur" : "succes"} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir par campagne</a>} />
+        <CarteCompteur titre="Sans date" chiffre={k.nonPlanifies} note="À planifier, pas de créneau accepté" statut={k.nonPlanifies > 0 ? "attention" : "succes"} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir par campagne</a>} />
+        <CarteCompteur titre="Évaluateurs à relancer" chiffre={k.managersEnRetard} statut={k.managersEnRetard > 0 ? "attention" : "succes"} lien={<a href="#pilotage-managers" data-testid="compteur-lien-pilotage-managers">Voir qui relancer</a>} />
       </div>
       {aDebloquer.length > 0 && (
         <section aria-labelledby="pilotage-debloquer" className={c.blocDebloquer} data-testid="bloc-a-debloquer">

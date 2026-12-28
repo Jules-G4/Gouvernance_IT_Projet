@@ -1027,6 +1027,11 @@ export const FAIRE = {
     `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter (annuels, mi-année et parcours de ton équipe)${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
   relanceEntretiens: (n: number) => `Le service RH te relance : ${n} ${pluriel(n, "entretien", "entretiens")} en retard.`,
   lienEntretiens: "Voir les entretiens",
+  /** D-672 (RG-ENT-94) : alertes de pilotage du RH dans l'accueil, sans nom ni contenu d'entretien. */
+  entretiensADebloquer: (n: number) => `${n} ${pluriel(n, "entretien", "entretiens")} à débloquer : l'évaluateur n'est plus en poste.`,
+  lienADebloquer: "Changer d'évaluateur",
+  evaluateursEnRetard: (n: number) => `${n} ${pluriel(n, "évaluateur", "évaluateurs")} en retard sur une campagne dont la clôture est dépassée.`,
+  lienRelancerEvaluateurs: "Relancer",
   arretsAVerifier: (n: number) => (n > 1 ? `${n} arrêts à vérifier : justificatif non reçu ou non vérifié après 48 h.` : "1 arrêt à vérifier : justificatif non reçu ou non vérifié après 48 h."), // RG-GTA-166
   arretsAnomalie: (n: number) => (n > 1 ? `${n} arrêts maladie dépassent 184 jours continus : anomalie à traiter.` : "1 arrêt maladie dépasse 184 jours continus : anomalie à traiter."), // D-153
   paternitesNonAccolees: (n: number) => (n > 1 ? `${n} congés de paternité ne sont pas accolés au congé de naissance : anomalie à traiter.` : "1 congé de paternité n'est pas accolé au congé de naissance : anomalie à traiter."), // RG-GTA-175

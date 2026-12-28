@@ -158,6 +158,15 @@ export function lignesEntretiensGestion(e: ChiffresEntretiens, ordreATraiter: nu
 }
 
 
+/** D-672 (RG-ENT-94) : le RH est prévenu dans l'accueil des entretiens à débloquer et des évaluateurs en retard ; des nombres, jamais un nom ni un contenu. */
+export function lignesPilotageEntretiensRh(p: { aDebloquer: number; evaluateursEnRetard: number }, ordre: number): LigneFaire[] {
+  const lignes: (LigneFaire | null)[] = [
+    p.aDebloquer > 0 ? { id: "entretiens-a-debloquer", ordre, nombre: p.aDebloquer, attention: true, texte: FAIRE.entretiensADebloquer(p.aDebloquer), lien: { href: "/entretiens?onglet=pilotage#pilotage-debloquer", libelle: FAIRE.lienADebloquer } } : null,
+    p.evaluateursEnRetard > 0 ? { id: "evaluateurs-en-retard", ordre: ordre + 0.5, nombre: p.evaluateursEnRetard, attention: true, texte: FAIRE.evaluateursEnRetard(p.evaluateursEnRetard), lien: { href: "/entretiens?onglet=pilotage#pilotage-managers", libelle: FAIRE.lienRelancerEvaluateurs } } : null,
+  ];
+  return lignes.filter((l): l is LigneFaire => l !== null);
+}
+
 /**
  * D-141, RG-GTA-152 : onboarding à clôturer = jour d'arrivée atteint ET (fiche collaborateur pas encore créée OU checklist incomplète).
  * Pour le RH (tous) et le manager (ses offres) : la liste est déjà filtrée par les droits de `listeOnboardings`.
