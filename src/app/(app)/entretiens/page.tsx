@@ -10,6 +10,7 @@ import CampagnesClient from "@/components/entretiens/CampagnesClient";
 import FormulaireEditeur from "@/components/entretiens/FormulaireEditeur";
 import FormulairesClient from "@/components/entretiens/FormulairesClient";
 import ExportEquipe from "@/components/entretiens/ExportEquipe";
+import ExportObjectifs from "@/components/entretiens/ExportObjectifs";
 import ListeEntretiens from "@/components/entretiens/ListeEntretiens";
 import ObjectifsBloc from "@/components/entretiens/ObjectifsBloc";
 import ObjectifsEquipe from "@/components/entretiens/ObjectifsEquipe";
@@ -93,7 +94,8 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
     } else if (onglet === "pilotage") {
       const r = await vuePilotage(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
-      contenu = <PilotageEntretiens vue={r.vue} aDebloquer={await entretiensADebloquer(ctx).catch(() => [])} />;
+      const objectifsRh = await syntheseObjectifs(ctx, "tous").catch(() => null);
+      contenu = <PilotageEntretiens vue={r.vue} aDebloquer={await entretiensADebloquer(ctx).catch(() => [])} nbObjectifs={objectifsRh?.total ?? 0} />;
     } else if (onglet === "succession") {
       const r = await vueSuccession(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
@@ -156,6 +158,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
             : <ListeEntretiens lignes={r.lignes} vide="Aucun entretien dans ton équipe pour l'instant." montrerEvaluateur />}
           {n.aTraiter > 0 && <LienBouton href="/entretiens/preparation" variante="secondaire" compact download>Préparer mes entretiens (PDF)</LienBouton>}
           <ExportEquipe lignes={r.lignes} />
+          <ExportObjectifs nb={syn?.total ?? 0} />
           <ObjectifsEquipe syn={syn} />
         </div>
       );

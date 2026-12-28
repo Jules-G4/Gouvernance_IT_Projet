@@ -1880,8 +1880,8 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 **Simplification assumée** : aucune.
 
 ### RG-ENT-95 — Rapport exportable du suivi des objectifs de l'équipe (manager)
-**Statut** : Proposée
-**Validation** : non validée (questions Q-RAP-01 à 03) ; Éloïse SCHMIT retient le principe le 28/12/2026 (« le 3 est à faire »)
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-673, Éloïse SCHMIT : « Valider, coder ») avec les réponses recommandées Q-RAP-01 A, 02 A (Excel et CSV, pas de PDF), 03 A, Q-RGPD-C-13 A, 14 A (filtre dans le fichier), Q-UX-RAP-01 A
 **Source** : CDC §8.4 (suivi des objectifs en cours d'année) et §11 (au moins un export PDF lié au module) ; RG-EXP-05 à 08 ; idée n° 5 de `docs/produit/inspirations-process-performance-2026-12-18.md` (inspiration seulement).
 **Règle** :
 1. Le MANAGER exporte, depuis « Mon équipe » (onglet existant, aucun onglet de plus) ; le RH_ADMIN, depuis l'onglet « Pilotage » existant, le **suivi des objectifs de sa ligne hiérarchique** (D-006) : une ligne par objectif du dernier entretien annuel signé de chaque personne. Le RH_ADMIN l'exporte pour toute l'entreprise, avec les filtres existants (service, manager, campagne).

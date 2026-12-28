@@ -118,7 +118,7 @@ F["Entretiens et performance"] = [
 ("Bouton « Changer d'évaluateur » sur les lignes du suivi de campagne", "En cours", "P2", "RH", "RG-ENT-89, D-672", "Codé le 28/12/2026 ; recette des écritures à faire"),
 ("Refonte épurée de Programmer l'entretien, Mes entretiens, carte d'objectif, Pilotage", "À confirmer", "P2", "Tous", "D-672", "Maquette HTML docs/maquettes/module-c-programmer-entretien.html à valider avant tout code"),
 ("Onglet « Dispositifs et pistes » (fiches, Mes pistes), catalogue RH, tutorat", "Abandonné", "-", "Tous", "RG-ENT-57, 76 à 79, D-673", "Relève du module A (hors périmètre) ; limite connue"),
-("Rapport exportable du suivi des objectifs de l'équipe (manager, Excel/PDF)", "À confirmer", "P2", "Manager, RH", "RG-ENT-95, D-673", "Écart à RG-EXP-08 : validation Q-RAP-01 à 03"),
+("Rapport exportable du suivi des objectifs de l'équipe (manager et RH, Excel/CSV)", "En cours", "P2", "Manager, RH", "RG-ENT-95, D-673", "Codé le 28/12 (RG-ENT-95, Excel et CSV, sans PDF) ; à déployer et recetter"),
 ("Reprendre un objectif non terminé dans l'annuel suivant", "En cours", "P2", "Manager", "RG-ENT-97, D-673", "Codé et testé en Vitest le 28/12/2026 ; marquage « Repris de… » non conservé ; non déployé"),
 ("Aide sur les dates de campagne (indicatives, non bloquantes)", "En cours", "P3", "RH", "RG-ENT-98, D-673", "Codé le 28/12/2026 (texte d'aide, création et modification) ; non déployé"),
 ("Avis interne d'une tierce personne (commentaire seul)", "En cours", "P2", "Manager", "RG-ENT-99, D-673", "Codé et migration appliquée le 28/12 ; à déployer puis à recetter (écritures non rejouables en E2E faute de base de test)"),

@@ -922,6 +922,12 @@ export const EXPORT = {
   accessibleAbsences: "Exporter les demandes d'absence",
   accessibleCandidats: "Exporter les candidats de l'offre",
   accessibleEntretiens: "Exporter les entretiens de la campagne",
+  // RG-ENT-95 (D-673) : rapport du suivi des objectifs
+  objectifs: "Le fichier contient l'intitulé, le poids, l'échéance et l'avancement des objectifs. Il ne contient jamais de commentaire, d'évaluation, de potentiel ni de souhait.",
+  videObjectifs: "Aucun objectif signé dans ton équipe pour l'instant.",
+  videObjectifsRh: "Aucun objectif signé dans l'entreprise pour l'instant.",
+  accessibleObjectifs: "Exporter le suivi des objectifs de ton équipe (Excel ou CSV)",
+  accessibleObjectifsRh: "Exporter le suivi des objectifs de l'entreprise (Excel ou CSV)",
   compteur: "Ce compteur compte tous tes exports, pas seulement cette liste.", // M-EXP-24
   session: "Ta session a expiré. Reconnecte-toi pour continuer.", // M-CNX-07
   erreur: "L'export n'a pas pu aboutir (connexion interrompue). Rien n'a été téléchargé. Vérifie ta connexion, puis réessaie.", // M-EXP-06

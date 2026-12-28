@@ -705,14 +705,14 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 | AVI-10 | Information de la personne évaluée | — | — | **Ligne fixe** dans l'entretien, sans nom ni date | Texte unique, jamais le nom du sollicité (Q-RGPD-C-12 A) | RG-ENT-99 | 1004 consulte son entretien : aucune trace d'une demande précise | Majeure | Validée (D-673) / À coder |
 
 
-### 11.16 Module C : rapport exportable du suivi des objectifs du 28/12/2026 (D-673, RG-ENT-95) — Proposée, avant code
+### 11.16 Module C : rapport exportable du suivi des objectifs du 28/12/2026 (D-673, RG-ENT-95) — Validée, codée (`tests/export-objectifs.test.ts`)
 
 | N° | Ressource / action | RH_ADMIN (vue RH) | MANAGER (vue manager) | COLLABORATEUR | Contrôle serveur attendu | Règle | Cas de contournement à tester | Gravité | Statut |
 |---|---|---|---|---|---|---|---|---|---|
-| RAP-01 | Exporter le suivi des objectifs | Toute l'entreprise, filtres du moteur | Sa ligne hiérarchique (D-006), **sans lui-même** | **Non** | Vue et rôle relus en base ; périmètre recalculé ; refus neutre et tracé | RG-ENT-95 | 1004 appelle l'export ; RH en vue manager ; manager 1002 hors sa ligne | Bloquante | Proposée |
-| RAP-02 | Colonnes du fichier | Liste fermée : Nom, Prénom, Service, Campagne, Intitulé, Poids, Échéance, Avancement, Statut, En retard | idem | — | Colonnes figées dans le code ; aucune lecture de commentaire, évaluation, potentiel, souhait, salaire | RG-ENT-95, RG-EXP-08 (écart à valider) | Comparer les colonnes du fichier à la liste ; chercher un commentaire dans le fichier | Bloquante | Proposée |
-| RAP-03 | Objectifs retenus | Dernier annuel **signé** de chaque personne active | idem | — | Annuels non signés exclus ; personnes inactives exclues | RG-ENT-15, 95 | Personne dont l'annuel est En cours : absente du fichier | Majeure | Proposée |
-| RAP-04 | Trace | Qui, quand, nombre de lignes, sans contenu | idem | — | Trace du moteur d'export | RG-EXP | Chercher un nom ou un intitulé dans le journal | Majeure | Proposée |
+| RAP-01 | Exporter le suivi des objectifs | Toute l'entreprise, filtres du moteur | Sa ligne hiérarchique (D-006), **sans lui-même** | **Non** | Vue et rôle relus en base ; périmètre recalculé ; refus neutre et tracé | RG-ENT-95 | 1004 appelle l'export ; RH en vue manager ; manager 1002 hors sa ligne | Bloquante | Validée (D-673), codée |
+| RAP-02 | Colonnes du fichier | Liste fermée : Nom, Prénom, Service, Campagne, Intitulé, Poids, Échéance, Avancement, Statut, En retard | idem | — | Colonnes figées dans le code ; aucune lecture de commentaire, évaluation, potentiel, souhait, salaire | RG-ENT-95, RG-EXP-08 (écart à valider) | Comparer les colonnes du fichier à la liste ; chercher un commentaire dans le fichier | Bloquante | Validée (D-673), codée |
+| RAP-03 | Objectifs retenus | Dernier annuel **signé** de chaque personne active | idem | — | Annuels non signés exclus ; personnes inactives exclues | RG-ENT-15, 95 | Personne dont l'annuel est En cours : absente du fichier | Majeure | Validée (D-673), codée |
+| RAP-04 | Trace | Qui, quand, nombre de lignes, sans contenu | idem | — | Trace du moteur d'export | RG-EXP | Chercher un nom ou un intitulé dans le journal | Majeure | Validée (D-673), codée |
 
 Détail, risques R-RAP-01 à 06 et questions Q-RGPD-C-13, 14 : `docs/rgpd/module-c-et-assistant.md`, section « Audit du 28/12/2026 : rapport exportable des objectifs ».
 

@@ -10,6 +10,7 @@ import type { LigneCampagnePil, VuePilotage } from "@/lib/entretiens/pilotage";
 import type { LigneADebloquer } from "@/lib/entretiens/piloter";
 import ChangerEvaluateur from "./ChangerEvaluateur";
 import RelancerUnEvaluateur from "./RelancerUnEvaluateur";
+import ExportObjectifs from "./ExportObjectifs";
 import c from "./entretiens.module.css";
 
 const phraseDelai = (l: LigneCampagnePil) =>
@@ -44,7 +45,7 @@ function Barre({ pourcent, urgence }: { pourcent: number; urgence?: LigneCampagn
   );
 }
 
-export default function PilotageEntretiens({ vue, aDebloquer = [] }: { vue: VuePilotage; aDebloquer?: LigneADebloquer[] }) {
+export default function PilotageEntretiens({ vue, aDebloquer = [], nbObjectifs = 0 }: { vue: VuePilotage; aDebloquer?: LigneADebloquer[]; nbObjectifs?: number }) {
   const k = vue.kpi;
   return (
     <div className={c.pilePilotage}>
@@ -139,6 +140,7 @@ export default function PilotageEntretiens({ vue, aDebloquer = [] }: { vue: VueP
               </Carte>
             </section>
           </div>
+          <ExportObjectifs nb={nbObjectifs} rh />
         </>
       )}
     </div>
