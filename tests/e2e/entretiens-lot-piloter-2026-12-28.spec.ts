@@ -38,16 +38,18 @@ test.describe("Accueil : alertes de pilotage réservées au RH en vue RH (RG-ENT
 test.describe("Suivi d'une campagne : statistiques filtrables (D-672)", () => {
   test("rh : le bouton « Filtres » ouvre le périmètre (service, évaluateur) et les compteurs restent affichés", async ({ page }) => {
     await seConnecter(page, "rh");
-    await page.goto("/entretiens?onglet=campagnes");
+    await page.goto("/entretiens?onglet=pilotage");
     const lien = page.locator('a[href^="/entretiens/campagnes/"]').first();
     test.skip((await lien.count()) === 0, "Aucune campagne à ouvrir sur cette cible");
     await lien.click();
+    await page.waitForURL(/\/entretiens\/campagnes\//);
+    await page.waitForLoadState("networkidle");
     const stats = page.getByTestId("stats-suivi");
     test.skip((await stats.count()) === 0, "Campagne de moins de 2 entretiens : pas de statistiques");
     await expect(stats.getByText("Délai moyen")).toBeVisible();
     await page.getByTestId("bouton-filtres").click();
-    await expect(page.getByLabel("Service")).toBeVisible();
-    await expect(page.getByLabel("Évaluateur")).toBeVisible();
+    await expect(stats.getByLabel("Service")).toBeVisible();
+    await expect(stats.getByLabel("Évaluateur")).toBeVisible();
   });
 });
 
