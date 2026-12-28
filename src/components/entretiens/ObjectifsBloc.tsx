@@ -129,7 +129,7 @@ function Objectif({ o, modifiable, role }: { o: ObjectifSuivi; modifiable: boole
     <li className={s.carteObjectif} data-testid="objectif">
       <header className={s.enteteObjectif}>
         <h4 className={s.titreObjectif}>{o.intitule}</h4>
-        <span className={s.pastilles}>
+        <span className={s.badgesObjectif}>
           <Badge statut="neutre" icone={null}>Poids {o.poids} %</Badge>
           {o.enRetard ? <Badge statut="erreur">En retard · {dateFr(o.echeance)}</Badge> : <Badge statut="neutre" icone={null}>Échéance {dateFr(o.echeance)}</Badge>}
         </span>
@@ -162,7 +162,7 @@ function Objectif({ o, modifiable, role }: { o: ObjectifSuivi; modifiable: boole
         {o.majLe ? <span className="legende">Mis à jour le <time className={s.dateInsecable}>{dateHeure(o.majLe)}</time></span> : <span className="legende">Pas encore de mise à jour</span>}
         {historique.length > 0 && (
           <details className={s.historiqueObjectif}>
-            <summary className={s.boutonHistorique}>Voir l&apos;historique ({historique.length})</summary>
+            <summary className={s.boutonHistorique}>Historique <span className={s.compteHistorique} aria-label={`${historique.length} mise${historique.length > 1 ? "s" : ""} à jour`}>{historique.length}</span></summary>
             <ol className={s.chrono} aria-label={`Historique de l'objectif ${o.intitule}`}>
               {historique.map((h, i) => (
                 <li key={i} className={s.chronoLigne}>

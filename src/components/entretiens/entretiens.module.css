@@ -792,3 +792,25 @@
   .casePlateau:nth-child(3)::after { display: none; }
   .pionCase { position: static; transform: none; margin-left: auto; flex: none; }
 }
+
+/* Statistiques filtrables du suivi de campagne (D-672, maquette validée) */
+.statsSuivi { display: grid; gap: var(--jules-esp-4); }
+.barreFiltres { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: center; }
+.boutonFiltres { min-height: 44px; display: inline-flex; gap: var(--jules-esp-2); align-items: center; padding: 0 var(--jules-esp-4); border-radius: 999px; border: 1px solid var(--jules-action); background: var(--jules-blanc); color: var(--jules-action-doux-texte); font-weight: 700; cursor: pointer; }
+.nombreFiltres { background: var(--jules-action); color: var(--jules-papier); border-radius: 999px; min-width: 22px; height: 22px; display: grid; place-items: center; font-size: var(--jules-t-xs); }
+.etiquetteFiltre { min-height: 36px; display: inline-flex; gap: var(--jules-esp-2); align-items: center; border: 0; border-radius: 999px; background: var(--jules-action-doux); color: var(--jules-action-doux-texte); padding: 0 var(--jules-esp-3); cursor: pointer; }
+.panneauFiltres { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: 14px; padding: var(--jules-esp-4); box-shadow: var(--jules-ombre-flottante); }
+.groupeFiltres { display: flex; gap: var(--jules-esp-2); align-items: center; margin: 0 0 var(--jules-esp-3); font-size: var(--jules-t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--jules-texte-2); font-weight: 700; }
+.groupeFiltres::after { content: ""; flex: 1; height: 1px; background: var(--jules-bordure); }
+.champsFiltres { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--jules-esp-3); }
+.compteursSuivi { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--jules-esp-3); }
+.compteursSuivi > * { flex: 1 1 140px; max-width: 240px; }
+.tableEvaluateurs { width: 100%; border-collapse: collapse; }
+.tableEvaluateurs th, .tableEvaluateurs td { text-align: left; padding: var(--jules-esp-2) var(--jules-esp-3); border-bottom: 1px solid var(--jules-bordure); }
+.tableEvaluateurs td:nth-child(3) { min-width: 140px; }
+@media (max-width: 640px) { .tableEvaluateurs th:nth-child(2), .tableEvaluateurs td:nth-child(2) { display: none; } }
+
+/* Carte d'objectif alignée (D-672, maquette validée) : titre puis badges poids / échéance, toujours à gauche ; « Historique » + pastille ronde du nombre. */
+.carteObjectif .enteteObjectif { flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+.badgesObjectif { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); justify-content: flex-start; }
+.compteHistorique { min-width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--jules-action); color: var(--jules-papier); font-size: var(--jules-t-xs); font-weight: 700; }
