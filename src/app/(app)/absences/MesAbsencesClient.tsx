@@ -16,6 +16,7 @@ import { circuitRh } from "@/lib/absences/regles";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
 import { ALT_JULES, BASE_PAS_A_JOUR } from "@/lib/libelles";
 import BlocSolde from "@/components/absences/BlocSolde";
+import { codeAffiche } from "@/lib/absences/vues";
 import CalendrierMesAbsences, { type MarqueAbsence } from "@/components/absences/CalendrierMesAbsences";
 import SectionRepliable from "./SectionRepliable";
 import { actionAnnuler, actionSupprimerBrouillon } from "./actions";
@@ -131,7 +132,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   // Mes propres absences seulement (déjà dans `donnees`, lues pour la personne connectée) ; les refusées et annulées ne bloquent aucun jour
   const marques: MarqueAbsence[] = [...d.aVenir, ...d.brouillons, ...d.historique]
     .filter((l) => l.statut === "validee" || l.statut === "en_attente" || l.statut === "brouillon")
-    .map((l) => ({ debut: l.debut, fin: l.fin, statut: l.statut as MarqueAbsence["statut"], teletravail: l.type === "TELETRAVAIL", code: l.type === "CP" || l.type === "RTT" ? l.type : undefined }));
+    .map((l) => ({ debut: l.debut, fin: l.fin, statut: l.statut as MarqueAbsence["statut"], teletravail: l.type === "TELETRAVAIL", code: codeAffiche(l.type), id: l.id, libelle: libelleType(l.type), duree: l.duree }));
   // RG-GTA-196 : « Faire une demande d'absence » ouvre le panneau à droite du calendrier (plus de seconde page)
   const ouvrirDemande = () => { setDemandeOuverte(true); document.getElementById("calendrier")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   // RG-GTA-197 (retour du 15/12) : « Absences et congés », « Mes soldes » et « Faire une demande d'absence » forment UN seul panneau, en haut de la page

@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icone } from "@/components/ui/Icone";
 import { ajouterJours, DATE_MAX, DATE_MIN, estFerie, estWeekEnd, jourSemaineIso, JOURS_FERIES, type DateIso } from "@/lib/absences/calendrier";
 import { ECRAN, ENTETES_JOURS, jourEnToutesLettres, nomMois } from "@/lib/absences/ecrans";
-import { codeDuJour, teletravailLeJour } from "@/lib/absences/vues";
+import { codeDuJour, marqueComplete, teletravailLeJour, type MarqueAbsence } from "@/lib/absences/vues";
 import s from "./absences.module.css";
 import ui from "@/components/ui/ui.module.css";
 
@@ -28,7 +28,9 @@ interface Props {
   aujourdhui: DateIso;
   onChange: (debut: DateIso | "", fin: DateIso | "") => void;
   /** « Mes absences » : mes propres absences à afficher (jamais celles d'une autre personne). Ces jours ne sont pas sélectionnables. */
-  marques?: { debut: DateIso; fin: DateIso; statut: "validee" | "en_attente" | "brouillon"; teletravail?: boolean; code?: "CP" | "RTT" }[];
+  marques?: MarqueAbsence[];
+  /** RG-GTA-200 : toucher une absence déjà posée ouvre son détail (au lieu d'être inerte). */
+  onAbsence?: (m: MarqueAbsence) => void;
   /** Jour qui fixe le mois affiché au départ (vue Année → Mois) ; par défaut la sélection ou aujourd'hui. */
   moisDepart?: DateIso;
   /** « Mes absences » (maquette de Marie-Lou, RG-GTA-198) : un seul mois, flèches de part et d'autre du titre. */
@@ -49,7 +51,7 @@ function libelleAccessible(jour: DateIso, o: { passe: boolean; borne: "debut" | 
 
 const MARQUE = { validee: ["marqueValidee", "legendeValidee", "jourValidee"], en_attente: ["marqueAttente", "legendeAttente", "jourAttente"], brouillon: ["marqueBrouillon", "legendeBrouillon", "jourBrouillon"] } as const;
 
-export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChange, marques, moisDepart, unSeulMois = false }: Props) {
+export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChange, marques, onAbsence, moisDepart, unSeulMois = false }: Props) {
   const marqueDe = (j: DateIso) => (estWeekEnd(j) || estFerie(j) ? undefined : marques?.find((m) => j >= m.debut && j <= m.fin)?.statut);
   const depart = moisDepart || debut || (premierJour > aujourdhui ? premierJour : aujourdhui);
   const [mois, setMois] = useState(() => moisDe(depart < DATE_MIN ? DATE_MIN : depart > DATE_MAX ? DATE_MAX : depart));
@@ -125,11 +127,11 @@ export default function Calendrier({ debut, fin, premierJour, aujourdhui, onChan
                 type="button"
                 ref={(el) => { if (el) refs.current.set(j, el); else refs.current.delete(j); }}
                 className={classes}
-                disabled={passe || hors || marque !== undefined}
+                disabled={hors || (marque !== undefined ? !onAbsence : passe)}
                 tabIndex={j === actif ? 0 : -1}
                 aria-pressed={borne !== null || inclus}
                 aria-label={libelleAccessible(j, { passe, borne, inclus, hors }) + (marque ? `, ${tt ? ECRAN.marqueTeletravail + ", " : ""}${ECRAN[MARQUE[marque][1]].toLowerCase()}` : "")}
-                onClick={() => { setActif(j); choisir(j); }}
+                onClick={() => { setActif(j); const m = marque ? marqueComplete(j, marques) : undefined; if (m && onAbsence) onAbsence(m); else choisir(j); }}
                 onFocus={() => setActif(j)}
                 onKeyDown={(e) => deplacer(e, j)}
               >
