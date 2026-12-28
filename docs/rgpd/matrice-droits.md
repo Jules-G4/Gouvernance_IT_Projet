@@ -687,7 +687,7 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 | PIL-11 | Enregistrement automatique | Oui si évaluateur | **Oui** (ses sections) | Oui (ses sections et auto-évaluation) | **Mêmes contrôles qu'un enregistrement manuel à chaque appel** ; refus si Soumis, Signé, Annulé ; aucun changement de statut ; version la plus récente gagne ; aucune trace de journal par passage | RG-ENT-93 | Appel direct sur Soumis ; ancien évaluateur après réaffectation ; 1010 envoie une section du manager ; deux onglets | Bloquante | Validée (D-672) / À coder |
 | PIL-12 | Aucune fuite vers la personne concernée | — | — | **Aucune** note, évaluation globale, potentiel, 9-box ni motif de réaffectation | Réponses de la cloche, de la fiche et du PDF relues ; masque RG-ENT-06 recalculé à la réouverture | RG-ENT-26, 90 | 1010 lit l'entretien rouvert : sections du manager masquées de nouveau | Bloquante | Validée (D-672) / À coder |
 
-### 11.15 Module C : avis interne d'une tierce personne du 28/12/2026 (D-673, RG-ENT-99) — Validée, à coder
+### 11.15 Module C : avis interne d'une tierce personne du 28/12/2026 (D-673, RG-ENT-99) — Validée, codée (migration 20261228000200 appliquée le 28/12/2026, tests `entretiens-avis-*`)
 
 **Code relu en lecture seule** : `entretien.ts` (`droitEntretien`, masque RG-ENT-06), `actions.ts`, `contexte.ts`. Détail, risques R-AVI-01 à 12 et questions Q-RGPD-C-09 à 12 : `docs/rgpd/module-c-et-assistant.md`, section « Audit du 28/12/2026 : avis interne ». « Sollicité » = MANAGER ou RH_ADMIN actif désigné par l'évaluateur.
 

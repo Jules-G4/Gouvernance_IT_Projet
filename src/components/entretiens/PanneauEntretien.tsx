@@ -5,6 +5,9 @@
  * chaque action est recontrôlée côté serveur. Textes affichés comme du texte (aucun HTML interprété).
  */
 import ReprendreLaMain from "./ReprendreLaMain";
+import AvisInterne from "./AvisInterne";
+import { Icone } from "@/components/ui/Icone";
+import { AVIS_INFO_EVALUE } from "@/lib/entretiens/avis-libelles";
 import PlateauEntretien from "./PlateauEntretien";
 import { plateauEntretien } from "@/lib/entretiens/plateau";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -430,6 +433,13 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                 </>
               )}
             </section>
+
+            {e.role === "evaluateur" && (e.avis || e.droits.demanderAvis) && (
+              <AvisInterne id={id} avis={e.avis} peutDemander={e.droits.demanderAvis === true} peutAnnuler={e.vuLe === null && e.statut !== "signe"} apres={async () => { await charger(); routeur.refresh(); }} />
+            )}
+            {e.role === "evalue" && (e.statut === "brouillon" || e.statut === "en_cours" || e.statut === "soumis") && e.vuLe === null && (
+              <p className="legende" data-testid="info-avis"><Icone nom="info" taille={16} /> {AVIS_INFO_EVALUE}</p>
+            )}
 
             {parcoursType && !e.masque && (
               <section aria-labelledby="s5p" className={s.pile}><h3 id="s5p">3 — Actions de formation envisagées</h3>

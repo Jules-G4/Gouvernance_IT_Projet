@@ -27,6 +27,7 @@ import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { entretiensADebloquer } from "@/lib/entretiens/piloter";
 import { vuePilotage } from "@/lib/entretiens/pilotage-service";
 import { lignesRappels } from "@/lib/entretiens/rappels";
+import { avisEnAttente } from "@/lib/entretiens/avis";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { nbNouvellesCandidatures, offresAvecNouveaux } from "@/lib/recrutement/entretiens";
 import { listeOnboardings } from "@/lib/recrutement/onboarding";
@@ -70,7 +71,10 @@ const sourceEntretiensGestion = (ordre: number) => proteger(async () => {
   const ctx = await ctxRec();
   // RG-ENT-74 : rappels J-7 à J (entretien planifié, clôture de campagne) ; s'ils ne peuvent pas être lus, les lignes habituelles s'affichent seules
   const [e, aConduire] = await Promise.all([resumeAccueilEntretiens(ctx), listeEntretiens(ctx, "a_realiser").catch(() => null)]);
-  return sourceOk([...lignesEntretiensGestion(e, ordre), ...(aConduire?.statut === "ok" ? lignesRappels(aConduire.lignes, ctx.dateRef, true) : [])]);
+  // RG-ENT-99 : avis demandés à cette personne (nom du demandeur seulement) ; illisibles, ils n'empêchent pas le reste de s'afficher
+  const avis = await avisEnAttente(ctx).catch(() => []);
+  const lignesAvis = avis.map((x) => ({ id: `avis-${x.id}`, ordre: 0.35, attention: true, nombre: 1, texte: `Avis demandé : ${x.demandeur} te demande ton avis sur un entretien.`, lien: { href: `/entretiens/avis/${x.id}`, libelle: "Donner mon avis" } }));
+  return sourceOk([...lignesEntretiensGestion(e, ordre), ...(aConduire?.statut === "ok" ? lignesRappels(aConduire.lignes, ctx.dateRef, true) : []), ...lignesAvis]);
 });
 /** D-672 (RG-ENT-94) : RH seulement, vue RH ; les droits sont relus par les services (entretiensADebloquer, vuePilotage). */
 const sourcePilotageEntretiensRh = (ordre: number) => proteger(async () => {

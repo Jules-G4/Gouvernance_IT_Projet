@@ -20,6 +20,8 @@ const MIGRATION_REDUIRE = readFileSync(path.join(RACINE, "supabase", "migrations
 const MIGRATIONS_JOURNAL = ["20261218000100_potentiel_corrections.sql", "20261218000200_journal_departs_consultes.sql"].map((f) => readFileSync(path.join(RACINE, "supabase", "migrations", f), "utf8"));
 // Le lot « Piloter » (RG-ENT-89 à 93, D-672) redéfinit le déclencheur de protection et la contrainte du journal : on le rejoue aussi après, dans l'ordre des noms
 const MIGRATION_PILOTER = readFileSync(path.join(RACINE, "supabase", "migrations", "20261228000100_piloter_entretiens.sql"), "utf8");
+// L'avis interne (RG-ENT-99, D-673) reprend aussi la contrainte du journal : rejoué après, dans l'ordre des noms
+const MIGRATION_AVIS = readFileSync(path.join(RACINE, "supabase", "migrations", "20261228000200_avis_interne.sql"), "utf8");
 const MIGRATION = readFileSync(path.join(RACINE, "supabase", "migrations", "20261124000001_campagnes_modifiables_lots.sql"), "utf8");
 
 async function empreinte() {
@@ -51,6 +53,7 @@ describe("Migration 20261124000001 : double application (ANO-D097-01)", () => {
     await db.exec(MIGRATION_MODELES);
     for (const m of MIGRATIONS_JOURNAL) await db.exec(m);
     await db.exec(MIGRATION_PILOTER);   // idem : rejouable (RG-ENT-89 à 93)
+    await db.exec(MIGRATION_AVIS);      // idem : rejouable (RG-ENT-99)
     await db.exec(MIGRATION_REDUIRE);   // rejouée après les modèles (elle redéfinit ent_modele_dupliquer) : 110 est aussi rejouable
 
     expect(await empreinte()).toEqual(avant);

@@ -3,6 +3,7 @@
  * Actions serveur du module Entretiens. AUCUNE ne reçoit le rôle, la vue, l'auteur, l'évaluateur, le statut ou une date calculée :
  * tout est relu ou recalculé sur le serveur (contexteRec, droitEntretien). Le navigateur n'envoie que ses choix.
  */
+import { annulerAvis, choixAvis, demanderAvis, repondreAvis } from "@/lib/entretiens/avis";
 import { choixReaffectation, reaffecterEvaluateur, reprendreMain, rappelerSignature } from "@/lib/entretiens/piloter";
 import { proposerCreneaux, choisirCreneau, refuserCreneaux, occupationsAgenda } from "@/lib/entretiens/creneaux-service";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
@@ -44,6 +45,10 @@ export async function actionCorrigerPotentiel(collab: number, valeur: number, mo
 export async function actionEnregistrerAuto(id: string, saisie: Record<string, unknown>, attendu: string) { return avecCtx((ctx) => enregistrerEntretien(ctx, id, obj(saisie), { attendu })); }
 export async function actionChoixReaffectation(id: string) { return avecCtx((ctx) => choixReaffectation(ctx, id)); }
 export async function actionReaffecterEvaluateur(id: string, nouveau: number, motif: string, commentaire: string, attendu: number) { return avecCtx((ctx) => reaffecterEvaluateur(ctx, id, nouveau, motif, commentaire, attendu)); }
+export async function actionChoixAvis(id: string) { return avecCtx((ctx) => choixAvis(ctx, id)); }
+export async function actionDemanderAvis(id: string, sollicite: number) { return avecCtx((ctx) => demanderAvis(ctx, id, sollicite)); }
+export async function actionAnnulerAvis(id: string) { return avecCtx((ctx) => annulerAvis(ctx, id)); }
+export async function actionRepondreAvis(id: string, commentaire: string) { return avecCtx((ctx) => repondreAvis(ctx, id, commentaire)); }
 export async function actionReprendreMain(id: string, motif: string, commentaire: string) { return avecCtx((ctx) => reprendreMain(ctx, id, motif, commentaire)); }
 export async function actionRappelerSignature(id: string) { return avecCtx((ctx) => rappelerSignature(ctx, id)); }
 export async function actionPreparerLot(lignes: unknown) { return avecCtx((ctx) => preparerLotPotentiel(ctx, lignes)); }

@@ -57,6 +57,8 @@ const SERVEUR_SEULEMENT = new Set<string>([
   // Module C (D-672, RG-ENT-89 à 91) : réaffectations et signaux (reprise, rappel de signature), écrits par fonctions SQL security definer, aucun droit pour anon ni authenticated.
   "entretien_reaffectations",
   "entretien_signaux",
+  // Module C (D-673, RG-ENT-99) : avis interne d'une tierce personne, écrit par fonctions SQL security definer, aucun droit pour anon ni authenticated.
+  "entretien_avis",
   "postes_cles",
   "succession_decisions",
   "succession_historique",

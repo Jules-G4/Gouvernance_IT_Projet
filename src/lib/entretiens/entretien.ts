@@ -9,6 +9,8 @@ import { familleDe } from "./familles";
 import { dispositifPar, SUIVIS } from "./dispositifs";
 import { statutPlanification, type CreneauVue, type Planification } from "./creneaux";
 import { annuelsSignes, objectifsDes } from "./signes";
+import { avisPourEvaluateur } from "./avis";
+import type { AvisEvaluateur } from "./avis-libelles";
 import { objectifsAReprendre as reprenables } from "./reprise-objectifs";
 import {
   estRetardataire, joursSansAction, LIBELLE_OBJECTIF, QUESTIONS_PREPARATION, LIBELLE_STATUT, prochaineEtape, LIBELLE_TYPE, libelleNiveau, LIMITES, validerMesure, validerSouhaits, type MesureSaisie, type ModeMesure, type SensMesure, type SouhaitsStructures, type StatutEntretien, type StatutObjectif, type TypeCampagne,
@@ -121,8 +123,10 @@ export interface EntretienVue {
   soumisLe: string | null; vuLe: string | null; finaliseLe: string | null;
   /** RG-ENT-93 : date de dernière modification, renvoyée telle quelle au serveur par l'enregistrement automatique (garde « modifié ailleurs »). */
   modifieLe?: string | null;
+  /** RG-ENT-99 : avis demandé à une tierce personne ; lu par l'ÉVALUATEUR seulement (jamais la personne évaluée, jamais la RH hors évaluateur, jamais le PDF). */
+  avis?: AvisEvaluateur;
   /** RG-ENT-90 : l'évaluateur peut reprendre la main (Soumis sans « Vu »). */
-  droits: { reprendre: boolean; rappeler: boolean; editerEvaluateur: boolean; editerEvalue: boolean; commenter: boolean; soumettre: boolean; vu: boolean; finaliser: boolean; pdf: boolean };
+  droits: { reprendre: boolean; rappeler: boolean; editerEvaluateur: boolean; editerEvalue: boolean; commenter: boolean; soumettre: boolean; vu: boolean; finaliser: boolean; pdf: boolean; demanderAvis?: boolean };
 }
 
 export async function creneauxDe(entretienId: string): Promise<CreneauVue[] | undefined> {
@@ -247,6 +251,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
   const mp = m === null ? undefined : o.personnes.get(m);
   const managerInactif = mp && !(mp.dateEmbauche <= ctx.dateRef && (mp.dateFin === null || mp.dateFin >= ctx.dateRef)) ? nomDe(o, m) : null;
   const i = o.identites.get(e.id_evalue);
+  const avis = eval_ ? await avisPourEvaluateur(e.id, o) : null;
   return {
     statut: "ok",
     entretien: {
@@ -256,11 +261,11 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
       souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
       evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
-      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(objectifsAReprendre ? { objectifsAReprendre } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(autoEval ? { autoEval } : {}), ...(ecartPoste && ecartPoste.length ? { ecartPoste } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), ...(motifRefus ? { motifRefus } : {}), soumisLe: e.soumis_le, modifieLe: e.modifie_le ?? null, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      competences, objectifs, ...(avis ? { avis } : {}), ...(objectifsTypes ? { objectifsTypes } : {}), ...(objectifsAReprendre ? { objectifsAReprendre } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(autoEval ? { autoEval } : {}), ...(ecartPoste && ecartPoste.length ? { ecartPoste } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), ...(motifRefus ? { motifRefus } : {}), soumisLe: e.soumis_le, modifieLe: e.modifie_le ?? null, vuLe: e.vu_le, finaliseLe: e.finalise_le,
       droits: {
         reprendre: eval_ && e.statut === "soumis" && e.vu_le === null, rappeler: eval_ && e.statut === "soumis" && e.vu_le === null, editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
         commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",
-        vu: evalue && e.statut === "soumis" && e.vu_le === null, finaliser: eval_ && e.statut === "soumis" && e.vu_le !== null, pdf: e.statut === "signe",
+        vu: evalue && e.statut === "soumis" && e.vu_le === null, finaliser: eval_ && e.statut === "soumis" && e.vu_le !== null, pdf: e.statut === "signe", demanderAvis: eval_ && ouvert && e.vu_le === null,
       },
     },
   };

@@ -121,7 +121,7 @@ F["Entretiens et performance"] = [
 ("Rapport exportable du suivi des objectifs de l'équipe (manager, Excel/PDF)", "À confirmer", "P2", "Manager, RH", "RG-ENT-95, D-673", "Écart à RG-EXP-08 : validation Q-RAP-01 à 03"),
 ("Reprendre un objectif non terminé dans l'annuel suivant", "En cours", "P2", "Manager", "RG-ENT-97, D-673", "Codé et testé en Vitest le 28/12/2026 ; marquage « Repris de… » non conservé ; non déployé"),
 ("Aide sur les dates de campagne (indicatives, non bloquantes)", "En cours", "P3", "RH", "RG-ENT-98, D-673", "Codé le 28/12/2026 (texte d'aide, création et modification) ; non déployé"),
-("Avis interne d'une tierce personne (commentaire seul)", "À développer", "P2", "Manager", "RG-ENT-99, D-673", "Nouvel écran : maquette à valider"),
+("Avis interne d'une tierce personne (commentaire seul)", "En cours", "P2", "Manager", "RG-ENT-99, D-673", "Codé et migration appliquée le 28/12 ; à déployer puis à recetter (écritures non rejouables en E2E faute de base de test)"),
 ("Fiche de fin de mission des stagiaires et alternants (lien vivier)", "À confirmer", "P3", "Manager, RH", "RG-ENT-100, D-673", "Gros chantier, gardé en tête ; limite connue sinon"),
 ("Sujets Jules du module C (9 questions guidées, texte fixe)", "À confirmer", "P2", "Tous", "RG-ENT-96, D-673", "Validation Q-JUL-C-01 à 03"),
 ("Suivi de campagne en barre empilée et aide sur « Soumis »", "En cours", "P1", "RH, Tous", "RG-ENT-87, RG-ENT-88, D-671", "Codé, non déployé"),
