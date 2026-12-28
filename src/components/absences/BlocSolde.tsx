@@ -12,7 +12,7 @@ import { dateParDefaut, soldeALaDate, type DemandeEnAttente } from "@/lib/absenc
 import type { DateIso } from "@/lib/absences/calendrier";
 import s from "./absences.module.css";
 
-export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integre = false }: { /** Rangé dans le panneau « Absences et congés » : pas de carte propre (RG-GTA-197). */ integre?: boolean; cp: number; rtt: number; cpN1: number; enAttente: DemandeEnAttente[]; /** Date du jour (serveur) : sans elle, pas de « Voir le détail ». */ aujourdhui?: DateIso }) {
+export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integre = false, mouvements }: { /** RG-GTA-201 : jours validés (pris) et en attente (réservés) par type, pour « Voir le détail ». Affichage seulement. */ mouvements?: { cp: { pris: number; reserve: number }; rtt: { pris: number; reserve: number } }; /** Rangé dans le panneau « Absences et congés » : pas de carte propre (RG-GTA-197). */ integre?: boolean; cp: number; rtt: number; cpN1: number; enAttente: DemandeEnAttente[]; /** Date du jour (serveur) : sans elle, pas de « Voir le détail ». */ aujourdhui?: DateIso }) {
   const [detail, setDetail] = useState(false);
   const [date, setDate] = useState<DateIso>(dateParDefaut(aujourdhui ?? "2026-01-01" as DateIso));
   const [inclure, setInclure] = useState(false);
@@ -41,6 +41,16 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integr
         </div>}
         {aujourdhui && detail && (
           <div id="solde-detail" className={s.pileSerree}>
+            {mouvements && (
+              <dl className={s.feuilleDetail} aria-label={ECRAN.mouvementsTitre}>
+                {([["CP", LIBELLES_TYPES.CP, cp, mouvements.cp], ["RTT", "RTT", rtt, mouvements.rtt]] as const).map(([k, nom, solde, m]) => (
+                  <div key={k} className={s.feuilleLigne}>
+                    <dt>{nom}</dt>
+                    <dd>{ECRAN.mouvementsLigne(soldeTexte(solde), soldeTexte(m.pris), soldeTexte(m.reserve))}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <Champ id="solde-date" type="date" libelle={ECRAN.soldeAuDate} aide={null as never} value={date} min={aujourdhui} onChange={(e) => setDate(e.target.value as DateIso)} />
             <Choix checked={inclure} onChange={(e) => setInclure(e.target.checked)}>{ECRAN.soldeInclureDemandes}</Choix>
             {valide ? (
