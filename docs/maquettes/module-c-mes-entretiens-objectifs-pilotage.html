@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes (non codées) : Mes entretiens, objectifs, Pilotage</title>
+<!-- Maquette statique v2 du 28/12/2026 (skill ux-ui), après retours d'Éloïse SCHMIT. Données fictives. Le script ne sert qu'à afficher chaque écran en format ordinateur ET téléphone. RG-ENT-62, 71, 72. À valider avant tout code. -->
+<style>
+:root{--papier:#FAF7F0;--surface:#fff;--doux:#F1ECE2;--action:#3F4C8C;--action-fonce:#27305C;--action-doux:#E4E8F5;--encre:#2A2622;--texte2:#62594F;--bord:#E2D7D0;--ok:#1F5F3A;--ok-fond:#E3F1E8;--att:#7A4A00;--att-fond:#FBEBCB;--err:#8A2B1D;--err-fond:#FBE6E1}
+*{box-sizing:border-box}
+body{margin:0;background:#ECE7DC;color:var(--encre);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+.page{max-width:1240px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 4px}
+h2.ecran{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--texte2);margin:40px 0 10px}
+.note{color:var(--texte2);margin:0 0 16px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;align-items:start}
+@media (max-width:1000px){.duo{grid-template-columns:1fr}}
+.cadre{container-type:inline-size;background:var(--papier);border:1px solid var(--bord);border-radius:14px;overflow:hidden}
+.cadre .etiquette{background:var(--doux);font-size:12px;color:var(--texte2);padding:4px 12px;border-bottom:1px solid var(--bord)}
+.cadre .contenu{padding:20px}
+.phone{max-width:390px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* éléments communs */
+.fil{display:flex;gap:8px;align-items:center;color:var(--texte2);font-size:14px;margin-bottom:12px}
+.lien{color:var(--action);text-decoration:underline;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border-radius:10px;border:1px solid var(--action);background:#fff;color:var(--action-fonce);font:inherit;font-weight:600;cursor:pointer}
+.btn.p{background:var(--action);color:#fff}
+.badge{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.badge.todo{background:var(--doux);border:1px solid var(--bord)}.badge.att{background:var(--att-fond);color:var(--att)}.badge.ok{background:var(--ok-fond);color:var(--ok)}
+.carte{background:var(--surface);border:1px solid var(--bord);border-radius:14px;padding:18px}
+/* en-tête de page */
+.tete{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--action-doux);color:var(--action-fonce);display:grid;place-items:center;font-weight:700;flex:none}
+.tete h3{margin:0;font-size:20px;line-height:1.2}.tete small{color:var(--texte2)}
+.tete .etat{margin-left:auto}
+@container (max-width:600px){.tete .etat{margin-left:0;width:100%}.contenu{padding:14px!important}}
+/* mise en page planification */
+.plan{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:16px}
+@container (max-width:760px){.plan{grid-template-columns:1fr}}
+.consigne{font-size:18px;font-weight:600;margin:0 0 10px}
+.durees{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.durees span{min-height:40px;padding:0 14px;border:1px solid var(--bord);border-radius:999px;display:inline-flex;align-items:center;background:#fff}
+.durees .on{background:var(--action-doux);border-color:var(--action);font-weight:700;color:var(--action-fonce)}
+.sem{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.sem .fl{width:44px;height:44px;border:1px solid var(--bord);border-radius:10px;background:#fff;display:grid;place-items:center;color:var(--action)}
+.jours{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.jour{text-align:center}.jour b{display:block;font-size:13px;color:var(--texte2);margin-bottom:6px}
+.cr{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;margin-bottom:6px;border-radius:10px;border:1px solid var(--bord);background:#fff;font:inherit;font-size:14px}
+.cr.on{background:var(--action);color:#fff;border-color:var(--action);font-weight:700}
+.cr.vide{background:transparent;border-color:transparent;color:#B9AFA3}
+@container (max-width:600px){.jours{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.cr{font-size:12px;padding:0}}
+/* propositions */
+.prop h4{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.compteur{background:var(--action-doux);color:var(--action-fonce);border-radius:999px;padding:1px 10px;font-size:13px}
+.ligne{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--bord);border-radius:12px;background:#fff;margin-bottom:8px}
+.tuile{width:52px;border-radius:10px;overflow:hidden;text-align:center;border:1px solid var(--bord);flex:none;background:#fff}
+.tuile i{display:block;background:var(--action);color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:1px 0;letter-spacing:.05em}
+.tuile b{display:block;font-size:20px;line-height:1.3}
+.ligne .txt{flex:1;min-width:0}.ligne .txt strong{display:block}.ligne .txt span{color:var(--texte2);font-size:14px}
+.ligne .x{width:36px;height:36px;border-radius:50%;border:1px solid var(--bord);background:#fff;display:grid;place-items:center;color:var(--texte2)}
+.libre{border:2px dashed var(--bord);border-radius:12px;padding:14px;text-align:center;color:var(--texte2);font-size:14px;margin-bottom:8px}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:14px;align-items:stretch}
+.actions .lien{text-align:center;min-height:36px}
+/* attente et planifié */
+.centre{text-align:center;padding:26px 12px}
+.rond{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px}
+.rond svg{width:42px;height:42px}
+.rond.att{background:var(--att-fond);color:var(--att)}.rond.ok{background:var(--ok-fond);color:var(--ok)}.rond.err{background:var(--err-fond);color:var(--err)}.rond.vide{background:var(--doux);color:var(--texte2)}
+.centre h4{margin:0 0 4px;font-size:20px}.centre p{margin:0 0 10px;color:var(--texte2)}
+.choix-att{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.puce{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--bord);border-radius:12px;padding:8px 14px}
+.grand{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+.grand .tuile{width:84px}.grand .tuile i{font-size:13px;padding:3px 0}.grand .tuile b{font-size:34px;line-height:1.2}
+.grand .heure{text-align:left}.grand .heure strong{font-size:26px;display:block;line-height:1.1}.grand .heure span{color:var(--texte2)}
+/* accès */
+.liste .rang{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--bord);flex-wrap:wrap}
+.liste .rang:first-child{border-top:0}.liste .rang .txt{flex:1;min-width:160px}
+.panneau-ent{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:14px;margin-top:14px}
+.panneau-ent .barre{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* notification */
+.cloche{background:#fff;border:1px solid var(--bord);border-radius:14px;box-shadow:0 12px 32px rgba(42,38,34,.16);padding:6px 0;max-width:420px}
+.cloche .tit{padding:8px 16px;font-weight:700;display:flex;justify-content:space-between}
+.notif{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--bord);background:var(--action-doux)}
+.notif .ic{width:36px;height:36px;border-radius:50%;background:var(--action);color:#fff;display:grid;place-items:center;flex:none}
+.notif small{color:var(--texte2)}
+/* choix côté personne évaluée */
+.choisir{display:flex;gap:14px;align-items:center;border:2px solid var(--bord);border-radius:14px;padding:14px;background:#fff;margin-bottom:10px;min-height:76px}
+.choisir.on{border-color:var(--action);background:var(--action-doux)}
+.choisir .rad{width:22px;height:22px;border-radius:50%;border:2px solid var(--action);flex:none}
+.choisir.on .rad{background:radial-gradient(var(--action) 45%,transparent 50%)}
+.choisir strong{display:block;font-size:18px}
+.erreurs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@container (max-width:600px){.erreurs{grid-template-columns:1fr}}
+</style><style>
+.etapes{display:flex;gap:0;list-style:none;padding:0;margin:0;flex-wrap:wrap}
+.etapes li{flex:1;min-width:120px;text-align:center;padding:10px 6px;position:relative;color:var(--texte2);font-size:14px}
+.etapes li .pt{width:28px;height:28px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:var(--doux);border:2px solid var(--bord);font-weight:700;font-size:13px}
+.etapes li.fait .pt{background:var(--ok-fond);border-color:var(--ok);color:var(--ok)}
+.etapes li.en .pt{background:var(--action);border-color:var(--action);color:#fff}
+.etapes li.en{color:var(--action-fonce);font-weight:700}
+.etapes li small{display:block;font-weight:400}
+.hero{background:var(--action-doux);border:1px solid var(--action);border-radius:16px;padding:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hero h3{margin:0 0 2px;font-size:22px}.hero p{margin:0;color:var(--texte2)}.hero .txt{flex:1;min-width:200px}
+.ico-gros{width:56px;height:56px;border-radius:14px;background:var(--action);color:#fff;display:grid;place-items:center}
+.ico-gros svg{width:28px;height:28px}
+.dern{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--bord)}
+.dern:first-of-type{border-top:0}.dern .txt{flex:1;min-width:150px}
+.bar{height:12px;border-radius:999px;background:var(--doux);overflow:hidden;border:1px solid var(--bord)}
+.bar i{display:block;height:100%;background:var(--action)}
+.bar.retard i{background:var(--att)}
+.obj{display:flex;flex-direction:column;gap:12px}
+.obj .hd{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.obj h4{margin:0;font-size:18px}.obj .badges{display:flex;gap:8px;flex-wrap:wrap}
+.pc{font-size:28px;font-weight:700}
+.acc{border:1px solid var(--bord);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;background:#fff}
+.compteurs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@container (max-width:700px){.compteurs{grid-template-columns:repeat(2,1fr)}}
+.cpt{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:12px;text-align:center}.cpt b{display:block;font-size:28px;line-height:1.1}.cpt span{font-size:13px;color:var(--texte2)}
+.debloquer{background:var(--att-fond);border:1px solid #E7C98A;border-radius:14px;padding:16px}
+.debloquer h3{margin:0 0 4px;display:flex;gap:8px;align-items:center;color:var(--att)}
+.ldeb{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:12px;padding:12px;margin-top:10px}
+.ldeb .txt{flex:1;min-width:200px}
+.pile{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--bord)}
+.pile span{display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.s1{background:#8C7C72}.s2{background:var(--att)}.s3{background:var(--action)}.s4{background:var(--ok)}
+.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:8px}.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.modale{background:#fff;border:1px solid var(--bord);border-radius:16px;box-shadow:0 12px 32px rgba(42,38,34,.16);padding:20px;max-width:520px}
+.modale h3{margin:0 0 4px}.champ{margin:12px 0}.champ label{display:block;font-weight:600;margin-bottom:4px}.champ .sel{min-height:44px;border:1px solid #8C7C72;border-radius:8px;padding:10px 12px;background:#fff}
+.vide{text-align:center;padding:26px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-att" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-g" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-d" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M8 13h8M8 17h6"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-pers" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol></svg>
+<div class="page">
+<h1>Module C : « Mes entretiens », carte d'objectif et Pilotage : maquettes</h1>
+<p class="note">Maquettes statiques (rien n'est codé). Chaque écran est montré sur ordinateur (à gauche) et sur téléphone (à droite). Données fictives. Décrites en détail dans docs/maquettes/module-c-piloter-entretiens-2026-12-28.md (sections C, D, E).</p>
+
+<h2 class="ecran">A · Mes entretiens (collaborateur) : la prochaine étape en premier</h2>
+<div class="duo" data-ecran="a1"></div>
+<h2 class="ecran">A · Mes entretiens : variante « à signer » et état vide</h2>
+<div class="duo" data-ecran="a2"></div>
+
+<h2 class="ecran">B · Carte d'objectif (poids, retard avec texte, un seul « Historique »)</h2>
+<div class="duo" data-ecran="b1"></div>
+
+<h2 class="ecran">C · Pilotage RH : compteurs, « À débloquer », avancement</h2>
+<div class="duo" data-ecran="c1"></div>
+<h2 class="ecran">C · Pilotage RH : changer d'évaluateur (fenêtre)</h2>
+<div class="duo" data-ecran="c2"></div>
+
+<h2 class="ecran">Questions pour toi</h2>
+<ol>
+<li><strong>Mes entretiens :</strong> la grande carte « Prochaine étape » en premier, puis la frise à 4 étapes, puis les entretiens passés : ça te va ?</li>
+<li><strong>Carte d'objectif :</strong> le poids (« Poids 40 % ») et l'avancement (grand pourcentage) bien séparés, le retard écrit en toutes lettres : OK ?</li>
+<li><strong>Pilotage :</strong> le bloc « À débloquer » en jaune sous les compteurs, uniquement quand il y a des cas : OK ?</li>
+<li>Autre chose que tu trouves « pas joli » dans ces trois écrans actuels ?</li>
+</ol>
+</div>
+
+<template id="t-a1"><div class="contenu">
+  <h3 style="margin:0 0 12px;font-size:22px">Mes entretiens</h3>
+  <div class="hero"><span class="ico-gros"><svg class="i"><use href="#i-cal"/></svg></span><div class="txt"><h3>Prépare ton entretien du 05/01/2027</h3><p>Il a lieu dans 3 jours avec ROUSSEAU. Dis où tu te sens à l'aise et ce que tu veux développer.</p></div><button class="btn p">Préparer mon entretien</button></div>
+  <div class="carte" style="margin-top:16px"><ol class="etapes">
+    <li class="fait"><span class="pt">✓</span>Préparation<small>faite</small></li>
+    <li class="en" aria-current="step"><span class="pt">2</span>Entretien<small>étape en cours</small></li>
+    <li><span class="pt">3</span>Relecture</li>
+    <li><span class="pt">4</span>Signature</li></ol></div>
+  <div class="carte" style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><svg class="i"><use href="#i-doc"/></svg><div style="flex:1;min-width:160px"><strong>Mon entretien 2026</strong><br><span class="note">Enregistré à 10 h 42</span></div><button class="btn">Ouvrir le formulaire</button></div>
+  <div class="carte" style="margin-top:16px"><strong>Mes derniers entretiens</strong>
+    <div class="dern"><div class="txt"><strong>Entretien annuel 2025</strong><br><span class="note">Signé le 14/01/2026</span></div><span class="badge ok"><svg class="i"><use href="#i-ok"/></svg>Atteint</span><button class="btn"><svg class="i"><use href="#i-dl"/></svg>PDF de l'entretien 2025</button></div>
+    <div class="dern"><div class="txt"><strong>Entretien de parcours 2024</strong><br><span class="note">Signé le 09/02/2025</span></div><button class="btn"><svg class="i"><use href="#i-dl"/></svg>PDF de l'entretien 2024</button></div></div>
+</div></template>
+
+<template id="t-a2"><div class="contenu">
+  <div class="hero" style="background:var(--att-fond);border-color:#E7C98A"><span class="ico-gros" style="background:var(--att)"><svg class="i"><use href="#i-doc"/></svg></span><div class="txt"><h3>Ton manager a soumis l'entretien</h3><p>Lis-le, ajoute un commentaire si tu veux, puis coche « Vu et pris connaissance ».</p></div><button class="btn p">Lire et signer</button></div>
+  <div class="carte vide" style="margin-top:16px"><div class="rond vide"><svg class="i"><use href="#i-cal"/></svg></div><strong>Aucun entretien prévu pour l'instant</strong><p class="note">Ton manager te préviendra dès qu'une campagne est lancée.</p></div>
+</div></template>
+
+<template id="t-b1"><div class="contenu"><div style="display:grid;gap:14px">
+  <div class="carte obj"><div class="hd"><h4>Réduire le délai de traitement des demandes</h4><div class="badges"><span class="badge todo">Poids 40 %</span><span class="badge todo"><svg class="i"><use href="#i-cal"/></svg>Échéance 30/06/2027</span></div></div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="pc">65 %</span><div class="bar" style="flex:1"><i style="width:65%"></i></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn p">Mettre à jour l'avancement</button><button class="btn">Ajouter un commentaire</button></div>
+    <div class="acc"><span>Historique (3)</span><svg class="i"><use href="#i-chev"/></svg></div></div>
+  <div class="carte obj"><div class="hd"><h4>Former deux nouveaux collègues</h4><div class="badges"><span class="badge todo">Poids 30 %</span><span class="badge att"><svg class="i"><use href="#i-alert"/></svg>En retard de 5 jours</span></div></div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="pc">20 %</span><div class="bar retard" style="flex:1"><i style="width:20%"></i></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn p">Mettre à jour l'avancement</button><button class="btn">Ajouter un commentaire</button></div>
+    <div class="acc"><span>Historique (1)</span><svg class="i"><use href="#i-chev"/></svg></div></div>
+</div></div></template>
+
+<template id="t-c1"><div class="contenu">
+  <h3 style="margin:0 0 12px;font-size:22px">Pilotage des entretiens</h3>
+  <div class="compteurs"><div class="cpt"><b>2</b><span>Campagnes ouvertes</span></div><div class="cpt"><b>38</b><span>Entretiens signés</span></div><div class="cpt"><b>6</b><span>En retard</span></div><div class="cpt"><b>9</b><span>Sans date</span></div><div class="cpt"><b>4</b><span>Évaluateurs à relancer</span></div></div>
+  <div class="debloquer" style="margin-top:16px"><h3><svg class="i"><use href="#i-alert"/></svg>À débloquer <span class="badge att" style="background:#fff">1</span></h3><p class="note" style="margin:0">L'évaluateur n'est plus en poste : change-le pour que l'entretien avance. Les saisies sont conservées.</p>
+    <div class="ldeb"><div class="txt"><strong>BARON</strong> · Annuel 2026 · En cours depuis 41 jours<br><span class="note">Évaluateur : ROUSSEAU (contrat terminé le 28/05/2025)</span></div><button class="btn p"><svg class="i"><use href="#i-pers"/></svg>Changer d'évaluateur</button></div></div>
+  <div class="carte" style="margin-top:16px"><strong>Avancement par campagne</strong><p class="note" style="margin:2px 0 10px">Annuel 2026 · 100 entretiens</p>
+    <div class="pile" role="img" aria-label="Non commencé 18, En cours 31, Soumis 13, Signé 38"><span class="s1" style="flex:18">18</span><span class="s2" style="flex:31">31</span><span class="s3" style="flex:13">13</span><span class="s4" style="flex:38">38</span></div>
+    <div class="legende"><span><i class="s1"></i>Non commencé : 18</span><span><i class="s2"></i>En cours : 31</span><span><i class="s3"></i>Soumis : 13</span><span><i class="s4"></i>Signé : 38</span></div></div>
+  <div class="carte" style="margin-top:16px"><strong>À relancer en premier</strong>
+    <div class="dern"><div class="txt"><strong>LEFEBVRE</strong><br><span class="note">12 entretiens sans action depuis 20 jours</span></div><button class="btn">Relancer</button></div>
+    <div class="dern"><div class="txt"><strong>MOREAU</strong><br><span class="note">5 entretiens sans date</span></div><span class="badge todo">Rappelé aujourd'hui</span></div></div>
+</div></template>
+
+<template id="t-c2"><div class="contenu"><div class="modale">
+  <h3>Changer l'évaluateur de BARON</h3><p class="note" style="margin:0">Les saisies sont conservées. L'ancien évaluateur perd l'accès à cet entretien.</p>
+  <div class="champ"><label>Nouvel évaluateur</label><div class="sel">VASSEUR, manager de ROUSSEAU (proposé)</div></div>
+  <div class="champ"><label>Motif</label><div class="sel">Manager parti</div></div>
+  <div class="champ"><label>Commentaire (facultatif)</label><div class="sel" style="min-height:64px;color:#62594F">Départ au 28/05/2025.</div><div class="note" style="text-align:right;font-size:13px">22 / 200</div></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn">Annuler</button><button class="btn p">Confirmer le changement</button></div>
+</div></div></template>
+
+<script>
+document.querySelectorAll('[data-ecran]').forEach(function(zone){
+  var m=document.getElementById('t-'+zone.dataset.ecran).innerHTML;
+  zone.innerHTML='<div class="cadre"><div class="etiquette">Ordinateur</div>'+m+'</div><div class="cadre phone"><div class="etiquette">Téléphone</div>'+m+'</div>';
+});
+</script>
+</body>
+</html>
