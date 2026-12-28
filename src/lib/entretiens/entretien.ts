@@ -433,6 +433,8 @@ export interface LigneListe {
   dateEntretien?: string | null;
   /** RG-ENT-92 : seulement en mode « mes » ; `annuel` = campagne annuelle (la préparation par compétence n'existe que là), `preparationFaite` = au moins une compétence avec un ressenti enregistré. Jamais le contenu. */
   annuel?: boolean; preparationFaite?: boolean;
+  /** Plateau (D-672) : « Vu et pris connaissance » fait. Un booléen, jamais de contenu. */
+  vu?: boolean;
   /** RG-ENT-90 et 91 : à la personne évaluée (mode « mes »), message de réouverture ou rappel de signature (texte fixe côté cloche) ; à l'évaluateur, état du rappel du jour et « en attente de Vu ». Jamais de motif ni de contenu. */
   signal?: "reprise" | "rappel_signature"; attenteVu?: boolean; rappeleAujourdhui?: boolean;
   /** E-05 (RG-ENT-71) : statut de planification (À proposer, Proposé, Planifié, Refusé, Reprogrammé) ; la RH le lit, jamais le motif du refus. */
@@ -495,7 +497,7 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
         id: x.id, evalue: nomDe(o, x.id_evalue), evalueId: x.id_evalue, service: o.identites.get(x.id_evalue)?.service ?? "", evaluateur: nomDe(o, x.id_evaluateur), campagne: c.nom, campagneId: x.campagne_id as string, type: LIBELLE_TYPE[c.type_campagne as TypeCampagne],
         statut: x.statut, statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, c.date_cloture, ctx.dateRef), notification,
         prochaineEtape: prochaineEtape(x.statut, !!x.vu_le, o.personnes.get(x.id_evaluateur)?.profil === "MANAGER"),
-        joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef), dateEntretien: dateDe.get(x.id) ?? null, evaluateurEstMoi: x.id_evaluateur === ctx.moi.id, ...(tousCreneaux.error ? {} : { planification: statutPlanification(planifDe.get(x.id) ?? []) }), dateCloture: c.date_cloture as string,
+        joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef), dateEntretien: dateDe.get(x.id) ?? null, evaluateurEstMoi: x.id_evaluateur === ctx.moi.id, ...(tousCreneaux.error ? {} : { planification: statutPlanification(planifDe.get(x.id) ?? []) }), dateCloture: c.date_cloture as string, vu: !!x.vu_le,
         ...(mode === "mes"
           ? (() => { const k = signauxDe.get(x.id); return x.statut === "soumis" && !x.vu_le && k?.rappel ? { signal: "rappel_signature" as const } : x.statut === "en_cours" && k?.reprise ? { signal: "reprise" as const } : {}; })()
           : { attenteVu: x.statut === "soumis" && !x.vu_le, rappeleAujourdhui: signauxDe.get(x.id)?.rappelJour === true }),
