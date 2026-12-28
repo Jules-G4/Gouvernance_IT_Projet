@@ -8,17 +8,22 @@ import { PLUS_ANCIENNES_ENT, SUJETS_ENT } from "./sujets-ent";
 import { PLUS_ANCIENNES_REC, SUJETS_REC } from "./sujets-rec";
 import { PLUS_ANCIENNES_ONB, SUJETS_ONB } from "./sujets-onb";
 import { PLUS_ANCIENNES_PA, SUJETS_PA } from "./sujets-pa";
+import { PLUS_EXPERT, SUJETS_EXPERT } from "./sujets-expert";
+import { RENFORT } from "./formulations-renfort";
+import { RENFORT_2 } from "./formulations-renfort-2";
 
 const PLUS: Record<string, string[]> = { ...PLUS_ANCIENNES, ...PLUS_ANCIENNES_REC, ...PLUS_ANCIENNES_ENT, ...PLUS_ANCIENNES_ONB, ...PLUS_ANCIENNES_PA };
 
 /** Les fiches du lot D-091 reçoivent leurs formulations supplémentaires (leur texte, leurs droits et leur code ne changent pas). */
 const ANCIENNES: Fiche[] = FICHES.map((f) => (PLUS[f.code] ? Object.assign(f, { plus: PLUS[f.code] }) : f));
 
-export const SUJETS: Fiche[] = [...SUJETS_GTA, ...SUJETS_REC, ...SUJETS_ENT, ...SUJETS_ONB, ...SUJETS_PA];
+export const SUJETS: Fiche[] = [...SUJETS_GTA, ...SUJETS_REC, ...SUJETS_ENT, ...SUJETS_ONB, ...SUJETS_PA, ...SUJETS_EXPERT];
 /** Toutes les fiches qu'un code ou une question peut atteindre. */
 export const TOUTES_FICHES: Fiche[] = [...ANCIENNES, ...SUJETS];
 /** Formulations d'une fiche pour le moteur de compréhension. */
 export const formulationsDe = (f: Fiche): string[] => [...f.questions, ...(f.plus ?? [])];
+/** D-660 : formulations du moteur = celles de la fiche + les formulations de renfort (audit du 18/12 ; tournures libres, testées à part dans tests/jules-expert-couverture.test.ts). */
+export const formulationsMoteur = (f: Fiche): string[] => [...formulationsDe(f), ...(PLUS_EXPERT[f.code] ?? []), ...(RENFORT[f.code] ?? []), ...(RENFORT_2[f.code] ?? [])];
 
 /** Sujets du chantier D-099 portés par une fiche du lot D-091 (même texte, formulations supplémentaires). */
 export const SUJETS_PORTES_PAR_ANCIENNES: Readonly<Record<string, string>> = {

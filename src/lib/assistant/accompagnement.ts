@@ -6,7 +6,7 @@
  */
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { URL_IMPORTS } from "@/lib/liens";
-import { GUIDE_CREER_OFFRE, GUIDE_ONBOARDING, GUIDE_STATS_RECRUTEMENT } from "./guides-formulaires";
+import { GUIDE_ONBOARDING, GUIDE_STATS_RECRUTEMENT } from "./guides-formulaires";
 import type { CodeChemin } from "./types";
 
 export const PARAMETRE = "jules";
@@ -15,7 +15,7 @@ export interface Etape {
   /** Adresse (href) exacte de l'élément visé : menu ou bouton/onglet de la page. Jamais une donnée de personne. */
   cible: string;
   /** « champ » : élément d'un formulaire, cible = identifiant exact ; Jules explique et donne des idées (guides-formulaires.ts). */
-  zone: "menu" | "page" | "champ";
+  zone: "menu" | "page" | "champ" | "formulaire";
   nom: string;
   consigne: string;
   /** Zone « champ » : à quoi sert le champ et comment le remplir. */
@@ -34,7 +34,8 @@ export const CHEMINS: Readonly<Record<CodeChemin, readonly Etape[]>> = {
   "creer-offre": [
     { repere: "creer-offre-1", cible: "/recrutement", zone: "menu", nom: "Recrutement", consigne: "Clique sur « Recrutement »." },
     { repere: "creer-offre-2", cible: "/recrutement/offres/nouvelle", zone: "page", nom: "Nouvelle offre", consigne: "Clique sur « Nouvelle offre »." },
-    ...GUIDE_CREER_OFFRE,
+    // D-640 : plus de parcours champ par champ ; une seule étape, le panneau « Remplis les champs » (components/jules/AideOffre.tsx)
+    { repere: "creer-offre-3", cible: "/recrutement/offres/nouvelle", zone: "formulaire", nom: "Nouvelle offre", consigne: "Remplis les champs." },
   ],
   "poser-conge": [
     { repere: "poser-conge-1", cible: "/absences", zone: "menu", nom: "Absences", consigne: "Clique sur « Absences »." },

@@ -57,9 +57,9 @@ describe("Couverture : les sujets GTA, REC et ENT du document (moins les deux «
     const onb = IDENTIFIANTS_COUVERTS.filter((x) => x.startsWith("J-ONB")).length;
     const off = IDENTIFIANTS_COUVERTS.filter((x) => x.startsWith("J-OFF")).length;
     const pa = IDENTIFIANTS_COUVERTS.filter((x) => x.startsWith("J-PA")).length;
-    expect([gta, rec, ent, onb, off, pa]).toEqual([25, 47, 24, 14, 5, 16]);
-    expect(IDENTIFIANTS_COUVERTS).toHaveLength(131);
-    expect(new Set(IDENTIFIANTS_COUVERTS).size).toBe(131);
+    expect([gta, rec, ent, onb, off, pa]).toEqual([25, 55, 24, 14, 7, 16]);
+    expect(IDENTIFIANTS_COUVERTS).toHaveLength(141);
+    expect(new Set(IDENTIFIANTS_COUVERTS).size).toBe(141);
     for (const x of SUJETS_IGNORES) expect(IDENTIFIANTS_COUVERTS).not.toContain(x);
     expect(SUJETS_IDENTITE.map((s) => s.code)).toEqual(["J-ID-01", "J-ID-02", "J-ID-04", "J-ID-05", "J-ID-06", "J-ID-07", "J-ID-08"]);
     for (const code of Object.values(SUJETS_PORTES_PAR_ANCIENNES)) expect(FICHES.map((f) => f.code)).toContain(code);

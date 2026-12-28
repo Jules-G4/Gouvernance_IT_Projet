@@ -38,7 +38,7 @@ describe("D-205 : vue RH des offres", () => {
     expect(toutes).toContain("Ouvrir le tableau");
   });
   it("barre de filtres (D-258) : bouton « Filtres (1) » replié, menus non affichés au départ, recherche libre ; Publiée choisie au départ", () => {
-    for (const t of ["Filtres (1)", "Offre, manager ou RH", "Retirer le filtre Publiée"]) expect(h, t).toContain(t);
+    for (const t of ["Filtres (1)", "Offre, n° (OFF-…), manager ou RH", "Retirer le filtre Publiée"]) expect(h, t).toContain(t);
     for (const t of ["Statut (1)", "Contrat"]) expect(h, t).not.toContain(t);
   });
   it("une offre en brouillon est masquée au départ (filtre Publiée) mais comptée dans le total", () => {
@@ -55,7 +55,7 @@ describe("recherche sans accents ni majuscules (barres de recherche)", () => {
     expect(normaliser("Éléonore").includes(normaliser("ELEONORE"))).toBe(true);
     expect(normaliser("Chargé(e) de recrutement").includes(normaliser("charge"))).toBe(true);
     const src = (await import("node:fs")).readFileSync("src/components/recrutement/OffresClient.tsx", "utf8");
-    expect(src).toContain("normaliser(fr.recherche.trim())");
+    expect(src).toContain("correspondRecherche(");  // D-600 : début de mot, sans accents ni casse
     expect(src).not.toContain(".toLowerCase().includes(mot)");
   });
 });

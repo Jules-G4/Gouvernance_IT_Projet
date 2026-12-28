@@ -41,14 +41,39 @@ const ERREUR_RESEAU = "Je n'ai pas pu déplacer la candidature : elle est resté
 
 /** D-197 : un seul tableau, toutes les étapes visibles (fin des vues « Tri » / « Suivi » du D-175 : trop de clics). */
 export const COLONNES_KANBAN: readonly Colonne[] = ["Nouveau", "Présélectionné", "Entretien planifié", "Offre envoyée", "Refusé"];
-/** Défilement automatique pendant le glisser : près d'un bord du tableau (horizontal) ou de la fenêtre (vertical). */
-function defilerPendantGlisser(e: React.DragEvent<HTMLElement>) {
-  const zone = e.currentTarget.getBoundingClientRect();
-  const BORD = 90, PAS = 24;
-  if (e.clientX > zone.right - BORD) e.currentTarget.scrollLeft += PAS;
-  else if (e.clientX < zone.left + BORD) e.currentTarget.scrollLeft -= PAS;
-  if (e.clientY > window.innerHeight - BORD) window.scrollBy(0, PAS);
-  else if (e.clientY < BORD) window.scrollBy(0, -PAS);
+/** D-641 : défilement automatique en continu pendant le glisser. La vitesse croît à l'approche du bord (horizontal : bords du tableau ; vertical : fenêtre) et continue même si la souris ne bouge plus. */
+function useDefilementPendantGlisser(zoneRef: React.RefObject<HTMLElement | null>, actif: boolean) {
+  useEffect(() => {
+    if (!actif) return;
+    const pointeur = { x: -1, y: -1, glisse: false };
+    let image = 0;
+    const BORD = 140, VITESSE_MAX = 32;
+    const vitesse = (pos: number, debut: number, fin: number) => {
+      if (pos > fin - BORD) return Math.ceil(Math.min(1, (pos - (fin - BORD)) / BORD) * VITESSE_MAX);
+      if (pos < debut + BORD) return -Math.ceil(Math.min(1, (debut + BORD - pos) / BORD) * VITESSE_MAX);
+      return 0;
+    };
+    const boucle = () => {
+      if (!pointeur.glisse) { image = 0; return; }
+      const zone = zoneRef.current;
+      if (zone) {
+        const r = zone.getBoundingClientRect();
+        // le défilement horizontal ne joue que si le curseur est à la hauteur du tableau
+        if (pointeur.y >= r.top - 40 && pointeur.y <= r.bottom + 40) zone.scrollLeft += vitesse(pointeur.x, r.left, r.right);
+      }
+      const v = vitesse(pointeur.y, 0, window.innerHeight);
+      if (v) window.scrollBy(0, v);
+      image = requestAnimationFrame(boucle);
+    };
+    const debut = () => { pointeur.glisse = true; if (!image) image = requestAnimationFrame(boucle); };
+    const fin = () => { pointeur.glisse = false; };
+    const suivre = (e: DragEvent) => { pointeur.x = e.clientX; pointeur.y = e.clientY; };
+    document.addEventListener("dragstart", debut);
+    document.addEventListener("dragover", suivre);
+    document.addEventListener("dragend", fin);
+    document.addEventListener("drop", fin);
+    return () => { fin(); if (image) cancelAnimationFrame(image); document.removeEventListener("dragstart", debut); document.removeEventListener("dragover", suivre); document.removeEventListener("dragend", fin); document.removeEventListener("drop", fin); };
+  }, [zoneRef, actif]);
 }
 
 const SOURCES_FILTRE: OptionFiltre[] = SOURCES.map((x) => ({ valeur: x, libelle: x }));
@@ -63,6 +88,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
   const [favLocal, setFavLocal] = useState<Record<string, boolean>>({});
   const estFavori = (c: { id: string; favori?: boolean }) => favLocal[c.id] ?? !!c.favori;
   const [menu, setMenu] = useState<string | null>(null);
+  const zoneKanban = useRef<HTMLDivElement>(null);
+  useDefilementPendantGlisser(zoneKanban, true);
   // D-564 : les aides secondaires de l'offre s'ouvrent à la demande (plus de bandeaux dans la page)
   const [panneau, setPanneau] = useState<"vivier" | "offre" | null>(null);
   const [toast, setToast] = useState<{ type: "succes" | "erreur" | "info"; actualiser?: boolean; texte: string; lien?: { href: string; texte: string }; planifier?: CarteVue; modeles?: CarteVue } | null>(null);
@@ -417,7 +444,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
         </Selecteur>
       </div>
-      <div className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures" onDragOver={(e) => { if (ouverte) defilerPendantGlisser(e); }}>
+      <div ref={zoneKanban} className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures">
         {colonnesVisuelles.map((d) => {
           const col = d.col;
           const cartes = kanban.cartes.filter((x) => dansColonne(x, d) && visible(x));
@@ -456,7 +483,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           {ouverte && estRh && !kanban.autrui && mouvements.some((m) => m.vers === "Refusé") && (
                             <input type="checkbox" className={s.carteCase} checked={selection.has(c.id)} onChange={() => basculer(c.id)} aria-label={`Sélectionner ${c.prenom} ${c.nom}`} />
                           )}
-                          <Bouton variante="discret" compact className={s.carteNom} onMouseEnter={() => prechargerFiche(c.id)} onFocus={() => prechargerFiche(c.id)} onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}</Bouton>
+                          <Bouton variante="discret" compact className={s.carteNom} onMouseEnter={() => prechargerFiche(c.id)} onFocus={() => prechargerFiche(c.id)} title={`${c.prenom} ${c.nom}`} onClick={() => setFiche({ carte: c })}><span className={s.carteNomTexte}>{c.prenom} {c.nom}</span></Bouton>
                           {mouvements.length > 0 && (
                             <BoutonIcone
                               icone="deplacer" libelle={`Déplacer ${c.prenom} ${c.nom}`} data-deplacer="" className={s.carteDeplacer}
@@ -466,7 +493,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         </div>
                         {epinglees.has(c.id) && <Badge statut="information">{LIBELLES_FILTRES.noMatchFiltre}</Badge>}
                         {/* D-300 : date et source sur une seule ligne, pour une carte plus compacte */}
-                        <span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && <> · {c.source}</>}</span>
+                        <div className={s.metaLigne}><span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && <> · {c.source}</>}</span>
                         {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
                         {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}</span>; })()}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
@@ -474,6 +501,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"
                             aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`}>{c.correspondance} %</span>
                         )}
+                        </div>
                         {estRh && c.favori && <Badge statut="attention" icone="info">Favori du manager</Badge>}
                         {!estRh && (
                           <Bouton variante="discret" compact aria-pressed={estFavori(c)} onClick={async () => { const r = await actionBasculerFavori(c.id); if (r && "favori" in r) setFavLocal((f) => ({ ...f, [c.id]: r.favori })); }}>
@@ -490,16 +518,17 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                           const etapes = kanban.etapesEntretien ?? []; const n = c.etapeEntretien ?? 1; const aller = async (vers: number) => { const r = await actionChangerEtapeEntretien(c.id, vers).catch(() => null); if (r && "statut" in r && r.statut === "ok") routeur.refresh(); else setToast({ type: "erreur", texte: r && "statut" in r && r.statut === "echec" ? r.message : ERREUR_RESEAU }); };
                           return (
                             <>
-                              <Badge statut="information" icone={null}>{libelleEtapeEntretien(etapes, n)}</Badge>
-                              {ouverte && <span>
-                                {n > 1 && <Bouton variante="discret" compact enCours={occupe} onClick={() => aller(n - 1)}>Retour : {etapes[n - 2]}</Bouton>}
-                                {n < etapes.length && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => aller(n + 1)}>Passer à : {etapes[n]}</Bouton>}
-                              </span>}
+                              <span className={s.etapeBadge} title={libelleEtapeEntretien(etapes, n) ?? undefined}><Badge statut="information" icone={null}>{`Étape ${n}/${etapes.length}`}</Badge></span>
+                              {(ouverte || c.colonne === "Entretien planifié") && <div className={s.actionsCarte}>
+                                {ouverte && n > 1 && <Bouton variante="discret" compact enCours={occupe} aria-label={`Retour : ${etapes[n - 2]}`} title={`Retour : ${etapes[n - 2]}`} onClick={() => aller(n - 1)}>←</Bouton>}
+                                {ouverte && n < etapes.length && <Bouton variante="secondaire" compact enCours={occupe} className={s.boutonSuite} aria-label={`Passer à : ${etapes[n]}`} title={`Passer à : ${etapes[n]}`} onClick={() => aller(n + 1)}><span className={s.carteNomTexte}>→ {etapes[n]}</span></Bouton>}
+                                {estRh && ouverte && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Intégrer</Bouton>}
+                              </div>}
                             </>
                           );
                         })()}
-                        {/* D-565 : on intègre dès « Entretien planifié » (toutes les colonnes d'entretien) sans passer par « Offre envoyée » ; la base l'autorisait déjà (D-158) */}
-                        {(c.colonne === "Offre envoyée" || c.colonne === "Entretien planifié") && ouverte && estRh && (
+                        {/* D-565 : on intègre dès « Entretien planifié » ; D-641 : pour une colonne à plusieurs étapes, « Intégrer » est sur la même ligne que « Passer à » */}
+                        {(c.colonne === "Offre envoyée" || (c.colonne === "Entretien planifié" && (kanban.etapesEntretien?.length ?? 1) <= 1)) && ouverte && estRh && (
                           <Bouton variante="secondaire" compact enCours={occupe} onClick={() => demander(c, "Intégré")}>Intégrer</Bouton>
                         )}
                         {mouvements.length > 0 && (

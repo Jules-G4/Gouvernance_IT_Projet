@@ -17,7 +17,12 @@ export interface ReponseAssistant {
   actions?: ActionJules[];
   /** Phrase de relance (« Tu veux que je te montre ? ») : seulement quand un « Y aller » est proposé (tiroir). */
   relance?: string;
+  /** D-660 : choix proposés comme boutons (offre, candidat, deux sujets proches) ; `question` est une phrase complète, renvoyée telle quelle à Jules au clic (aucun état serveur). */
+  choix?: ChoixJules[];
 }
+
+/** D-660 : un choix cliquable de Jules. */
+export interface ChoixJules { libelle: string; question: string }
 
 /** D-342 : action confirmable (liste fermée) ; `id` = identifiant opaque de la demande, `recap` = ce qui sera fait, relu avant « Confirmer ». */
 export interface ActionJules {
@@ -40,9 +45,9 @@ export type CodeChemin =
 export type ReponseTiroir = ReponseAssistant & { memoire: MemoireReponse | null; chemin?: CodeChemin };
 
 /** L3 (D-467) : carte candidat telle que l'écran la montre (nombres et étape seulement ; jamais note, motif, coordonnées). */
-export interface CarteSuivi { id: string; prenom: string; nom: string; colonne: import("@/lib/recrutement/regles").Colonne; joursEtape: number | null; correspondance: number | null; nonConsultee: boolean; motifAPreciser: boolean }
+export interface CarteSuivi { id: string; /** D-660 : numéro automatique CAN-AAAA-NNNN (quand la source le fournit). */ numero?: string | null; prenom: string; nom: string; colonne: import("@/lib/recrutement/regles").Colonne; joursEtape: number | null; correspondance: number | null; nonConsultee: boolean; motifAPreciser: boolean }
 /** Offre et ses cartes, dans le périmètre de la personne (RH en vue RH ; manager de l'offre en vue Manager). */
-export interface OffreSuivi { id: string; intitule: string; statut: string; clotureDepassee: boolean; /** Offre publiée que la personne peut modifier (écritures possibles) ; faux = lecture seule. */ ouverte: boolean; cartes: CarteSuivi[] }
+export interface OffreSuivi { id: string; /** D-660 : numéro automatique OFF-AAAA-NNNN (quand la source le fournit). */ numero?: string | null; intitule: string; statut: string; clotureDepassee: boolean; /** Offre publiée que la personne peut modifier (écritures possibles) ; faux = lecture seule. */ ouverte: boolean; cartes: CarteSuivi[] }
 /** Comptes tirés de la fiche candidat (mêmes droits que la fiche) : aucun texte libre, aucune note, aucune coordonnée. */
 export interface FicheResume { cv: boolean; entretiensAVenir: number; entretiensRealises: number; grillesTerminees: number; grillesEnCours: number; criteresNonRemplis: number }
 

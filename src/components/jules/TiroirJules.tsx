@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import BulleJules from "@/components/jules/BulleJules";
 import { JulesAvatar, POSES } from "@/components/jules/Jules";
-import { Banniere, Bouton } from "@/components/ui/base";
+import { Banniere, Bouton, LienBouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
 import { useJules, type Echange } from "./ContexteJules";
@@ -104,7 +104,13 @@ function Reponse({ e, exemples, onExemple, onReessayer, onReposer, onYAller, onE
         <BulleJules taille={24}>
           {e.reponse && <CorpsReponse texte={e.reponse.texte} lignes={e.reponse.lignes} />}
           {e.reponse?.actions && <ActionsJules actions={e.reponse.actions} />}
-          {e.reponse?.lien && !e.chemin && <p><Link href={e.reponse.lien.href} className="lien-autonome">{e.reponse.lien.libelle}</Link></p>}
+          {/* D-660 : choix cliquables (offre, candidat, sujet) : un clic renvoie la question complète à Jules */}
+          {e.reponse?.choix && e.reponse.choix.length > 0 && (
+            <ul className={s.choix} aria-label={T.choisir}>
+              {e.reponse.choix.map((c) => <li key={c.question}><button type="button" className={s.choixBouton} onClick={() => onExemple(c.question)}>{c.libelle}</button></li>)}
+            </ul>
+          )}
+          {e.reponse?.lien && !e.chemin && <p><LienBouton href={e.reponse.lien.href} variante="secondaire" compact>{e.reponse.lien.libelle}</LienBouton></p>}
           {e.chemin && e.reponse?.relance && <p>{e.reponse.relance}</p>}
           {e.chemin && (
             <div className={s.actions}>

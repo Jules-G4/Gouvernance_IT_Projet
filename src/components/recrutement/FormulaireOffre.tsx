@@ -25,6 +25,7 @@ import EditeurQuestions, { type QuestionBrouillon } from "./EditeurQuestions";
 import type { QuestionOffre } from "@/lib/recrutement/questions-offre";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { ajouterJours } from "@/lib/absences/calendrier";
+import { publierEtatOffre } from "@/lib/assistant/etat-offre";
 import s from "./recrutement.module.css";
 
 interface Props {
@@ -201,6 +202,12 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
     routeur.refresh();
   }
 
+  // D-640 : Jules (panneau « Remplis les champs ») sait quand l'offre est complète ; trois indicateurs seulement, aucune valeur
+  const aIntitule = v.intitule.trim() !== "";
+  const aCompetences = v.competences.split(",").some((c) => c.trim() !== "");
+  useEffect(() => { publierEtatOffre({ page, intitule: aIntitule, competences: aCompetences, relu }); }, [page, aIntitule, aCompetences, relu]);
+  useEffect(() => () => publierEtatOffre(null), []);
+
   function suivant() {
     if (!v.intitule.trim()) { setErreurPage("Saisis l'intitulé du poste avant de passer à la page suivante."); document.getElementById("intitule")?.focus(); return; }
     setErreurPage(null); setPage(2); window.scrollTo(0, 0);
@@ -338,7 +345,7 @@ export default function FormulaireOffre({ offre, managers, postes, questions = [
       )}
         <div className={s.actions} hidden={false}>
           <Bouton type="button" variante="secondaire" onClick={() => { setPage(1); window.scrollTo(0, 0); }}>Précédent : l&apos;offre</Bouton>
-        {(!offre || offre.statut === "brouillon") && <Bouton enCours={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}
+        {(!offre || offre.statut === "brouillon") && <Bouton id="offre-publier" enCours={occupe} onClick={() => envoyer(true)}>Enregistrer et publier</Bouton>}
         <Bouton id="offre-enregistrer" type="submit" variante={!offre || offre.statut === "brouillon" ? "secondaire" : undefined} enCours={occupe}>Enregistrer{offre?.statut === "publiee" ? "" : " en brouillon"}</Bouton>
         <Bouton variante="secondaire" enCours={occupe} onClick={() => routeur.push(offre ? `/recrutement/offres/${offre.id}` : "/recrutement")}>Annuler</Bouton>
         </div>

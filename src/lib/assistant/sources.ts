@@ -169,8 +169,8 @@ export function sourcesDepuisServices(abs: ContexteAbs, rec: CtxRec, lecteurs?: 
           const k = await kanbanDe(rec, o.id);
           if (k.statut !== "ok") continue;
           sortie.push({
-            id: o.id, intitule: o.intitule, statut: o.statut, clotureDepassee: k.kanban.offre.clotureDepassee, ouverte: k.kanban.ouverte,
-            cartes: k.kanban.cartes.map((c) => ({ id: c.id, prenom: c.prenom, nom: c.nom, colonne: c.colonne, joursEtape: c.joursEtape ?? null, correspondance: c.correspondance ?? null, nonConsultee: !!c.nonConsultee, motifAPreciser: !!c.motifAPreciser })),
+            id: o.id, numero: o.numero ?? null, intitule: o.intitule, statut: o.statut, clotureDepassee: k.kanban.offre.clotureDepassee, ouverte: k.kanban.ouverte,
+            cartes: k.kanban.cartes.map((c) => ({ id: c.id, numero: c.numero ?? null, prenom: c.prenom, nom: c.nom, colonne: c.colonne, joursEtape: c.joursEtape ?? null, correspondance: c.correspondance ?? null, nonConsultee: !!c.nonConsultee, motifAPreciser: !!c.motifAPreciser })),
           });
         }
         return sortie;

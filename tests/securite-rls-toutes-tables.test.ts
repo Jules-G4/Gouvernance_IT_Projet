@@ -57,6 +57,7 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "postes_cles",
   "succession_decisions",
   "succession_historique",
+  "compteurs_numero",
   "accords_suggestions",
   "agenda_jetons",
   "candidature_favoris",

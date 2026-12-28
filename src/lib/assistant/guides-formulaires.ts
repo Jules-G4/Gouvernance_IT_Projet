@@ -1,5 +1,5 @@
 /**
- * Guides de formulaire de Jules (suite de « Y aller », D-100) : après avoir amené la personne jusqu'à l'écran, Jules la guide champ par champ :
+ * Guides de formulaire de Jules (suite de « Y aller », D-100) ; création d'offre : Jules dit « Remplis les champs » et répond sur demande (D-640). Avant, après avoir amené la personne jusqu'à l'écran, Jules la guide champ par champ :
  * à quoi sert le champ, comment le remplir, des idées. Liste FERMÉE, textes écrits à l'avance (aucune IA, aucune lecture de donnée).
  * `cible` = identifiant exact d'un élément de la page (comparaison de texte, jamais de sélecteur construit). Un champ absent (ex. motif CDD) est sauté.
  * Le guide ne donne aucun droit : il désigne ce que la page affiche déjà. Règles : RG-REC-01, 05, 06, 54, 151, 160, 161 ; décisions D-100, D-420, D-490, D-491.
@@ -9,8 +9,8 @@ import type { Etape } from "./accompagnement";
 const champ = (repere: string, cible: string, nom: string, consigne: string, explication: string, idees: string[], facultatif = false, prealable?: string): Etape =>
   ({ repere, cible, zone: "champ", nom, consigne, explication, idees, facultatif, ...(prealable ? { prealable } : {}) });
 
-/** Créer une offre (page /recrutement/offres/nouvelle) : de « Poste de référence » à l'enregistrement. */
-export const GUIDE_CREER_OFFRE: readonly Etape[] = [
+/** Créer une offre (page /recrutement/offres/nouvelle) : aide par champ, consultée à la demande (D-640, plus de parcours pas à pas). */
+export const CHAMPS_CREER_OFFRE: readonly Etape[] = [
   champ("creer-offre-3", "poste", "Poste de référence", "Tu peux partir d'un poste existant.",
     "Choisir un poste de référence pré-remplit l'offre (service, contrat, niveau, textes). Rien n'est enregistré tant que tu n'as pas validé.",
     ["Un poste proche existe ? Pars de lui, tu gagnes 10 minutes.", "Sinon laisse « Aucun » et remplis les champs suivants."], true),
@@ -43,6 +43,25 @@ export const GUIDE_CREER_OFFRE: readonly Etape[] = [
   champ("creer-offre-16", "offre-enregistrer", "Enregistrer", "Enregistre en brouillon, ou publie.",
     "L'enregistrement en brouillon ne publie rien : tu peux revenir compléter. « Enregistrer et publier » exige la case « J'ai relu » cochée.", ["Dans le doute : brouillon d'abord, relecture à froid, puis publication."]),
 ];
+
+/** Page du formulaire où se trouve chaque champ (D-561 : 1 = l'offre, 2 = Kanban, coûts et diffusion) et mots-clés de la saisie libre (comparaison de texte, aucune IA). */
+export const PAGE_CHAMP_OFFRE: Readonly<Record<string, 1 | 2>> = { "h-parcours": 2, "h-canaux": 2, "offre-enregistrer": 2 };
+export const MOTS_CHAMP_OFFRE: Readonly<Record<string, readonly string[]>> = {
+  poste: ["poste", "reference", "existant", "modele", "pre-rempli", "prerempli"],
+  intitule: ["intitule", "titre", "nom du poste"],
+  service: ["service", "departement", "rattachement"],
+  contrat: ["contrat", "cdd", "cdi", "alternance", "stage", "motif"],
+  niveau: ["niveau", "classification", "grille"],
+  cloture: ["cloture", "date", "echeance", "fin de l'offre"],
+  "salaire-min": ["salaire", "fourchette", "remuneration", "brut", "paie", "euro"],
+  manager: ["manager", "n+1", "responsable"],
+  description: ["description", "mission", "decrire"],
+  profil: ["profil", "experience", "formation", "qualite"],
+  competences: ["competence", "skill", "savoir"],
+  "h-parcours": ["kanban", "colonne", "etape", "entretien", "parcours"],
+  "h-canaux": ["diffusion", "canal", "canaux", "linkedin", "indeed", "publier ou", "site carriere"],
+  "offre-enregistrer": ["enregistrer", "brouillon", "publier", "publication", "relu"],
+};
 
 /** Onboarding/Offboarding (page /onboarding) : liste des arrivées. Les éléments absents (aucune arrivée, pas de filtre) sont sautés. */
 export const GUIDE_ONBOARDING: readonly Etape[] = [

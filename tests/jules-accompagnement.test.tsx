@@ -9,6 +9,7 @@ import { entreesLaterales } from "@/components/coquille/navigation";
 import { FournisseurJules } from "@/components/jules/ContexteJules";
 import TiroirJules from "@/components/jules/TiroirJules";
 import { CHEMINS, REPERES_AUTORISES, adresseAvecRepere, etapeDe, nombreEtapes, repereDepuisParametre, sansParametre } from "@/lib/assistant/accompagnement";
+import { CHAMPS_CREER_OFFRE } from "@/lib/assistant/guides-formulaires";
 import { FICHES, roleDuMenu } from "@/lib/assistant/fiches";
 import { cheminsAutorises, poserQuestionTiroir, rejouerParCode } from "@/lib/assistant/service";
 import { JULES_TIROIR as T } from "@/lib/libelles-jules";
@@ -66,8 +67,8 @@ describe("« Y aller » : proposé seulement si la matrice des droits l'autorise
 describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
   it("les 5 chemins d'origine : étapes, 2 pages pour créer une offre, poser un congé, onboarding et importer ; 1 pour valider ; plus les 12 du chantier D-099", () => {
     expect(Object.keys(CHEMINS).sort()).toEqual(["creer-offre", "importer", "onboarding", "poser-conge", "valider", ...Object.keys(ATTENDU_D099)].sort());
-    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([16, 2, 4, 1, 2]); // creer-offre : 2 étapes de navigation + 14 champs du guide de formulaire
-    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d+$/.test(r))).toHaveLength(25); // D-099 : « importer » passe de 1 à 2 étapes
+    expect([nombreEtapes("creer-offre"), nombreEtapes("poser-conge"), nombreEtapes("onboarding"), nombreEtapes("valider"), nombreEtapes("importer")]).toEqual([3, 2, 4, 1, 2]); // creer-offre : 2 étapes de navigation + 1 panneau « Remplis les champs » (D-640)
+    expect(REPERES_AUTORISES.filter((r) => /^(creer-offre|poser-conge|valider|onboarding|importer)-\d+$/.test(r))).toHaveLength(12); // D-099 : « importer » passe de 1 à 2 étapes
     expect(REPERES_AUTORISES).toHaveLength(new Set(REPERES_AUTORISES).size); // chaque repère est unique
   });
   it("un repère de la liste est reconnu ; toute autre valeur est ignorée de la même façon (null)", () => {
@@ -90,7 +91,7 @@ describe("Liste fermée de repères et adresse (CT-AST-26)", () => {
     expect(t).not.toContain("innerHTML");
   });
   it("tous les libellés sont écrits au tutoiement et sans donnée personnelle", () => {
-    for (const c of Object.values(CHEMINS)) for (const e of c) { if (e.zone !== "champ") expect(e.consigne).toMatch(/Clique|Ouvre|Voilà/); expect(e.consigne).not.toMatch(/\d/); }
+    for (const c of Object.values(CHEMINS)) for (const e of c) { if (e.zone !== "champ" && e.zone !== "formulaire") expect(e.consigne).toMatch(/Clique|Ouvre|Voilà/); expect(e.consigne).not.toMatch(/\d/); }
     expect(T.bandeau(1, 2, "Clique sur « Recrutement ».")).toBe("Jules : étape 1 sur 2. Clique sur « Recrutement »."); // M-JUL-24
     expect(T.absente).toBe("Je ne trouve pas ce bouton sur cet écran. Tu n'y as peut-être pas accès."); // M-JUL-33
   });
@@ -161,7 +162,7 @@ describe("ANO-QA-03 : un chemin d'un autre rôle ne produit aucun halo ni bandea
 });
 
 describe("Guide de formulaire « Créer une offre » (Jules mène jusqu'au bout)", () => {
-  const champs = CHEMINS["creer-offre"].filter((e) => e.zone === "champ");
+  const champs = CHAMPS_CREER_OFFRE; // D-640 : aide par champ, consultée à la demande dans le panneau « Remplis les champs »
   it("chaque étape du guide désigne un élément réel du formulaire, explique et donne des idées", () => {
     const src = readFileSync("src/components/recrutement/FormulaireOffre.tsx", "utf8");
     expect(champs.length).toBe(14);
@@ -183,11 +184,13 @@ describe("Guide de formulaire « Créer une offre » (Jules mène jusqu'au bout)
   });
   it("les étapes sont consécutives et le dernier champ est l'enregistrement", () => {
     CHEMINS["creer-offre"].forEach((e, i) => expect(e.repere).toBe(`creer-offre-${i + 1}`));
+    expect(CHEMINS["creer-offre"].at(-1)?.zone).toBe("formulaire");
+    expect(readFileSync("src/components/recrutement/FormulaireOffre.tsx", "utf8")).toContain('id="offre-publier"'); // halo « Publie ton offre ! »
     expect(champs.at(-1)?.cible).toBe("offre-enregistrer");
   });
   it("le guide est un lien de la chaîne « Y aller » : arriver par la page saute la navigation", () => {
     const t = readFileSync("src/components/jules/Accompagnement.tsx", "utf8");
-    expect(t).toContain('zone !== "champ"');
+    expect(t).toContain('"champ", "formulaire"');
   });
 });
 
@@ -205,5 +208,16 @@ describe("Repérage robuste des boutons visés (D-500)", () => {
       const chemin = e.cible.split("?")[0];
       expect(sources, e.repere).toContain(chemin.length > 1 ? chemin : "/");
     }
+  });
+});
+
+describe("Création d'offre : panneau « Remplis les champs » (D-640)", () => {
+  it("une question libre retrouve le bon champ, sans IA ; sinon null", async () => {
+    const { champPourQuestion } = await import("@/components/jules/AideOffre");
+    expect(champPourQuestion("Que mettre dans la fourchette de salaire ?", 1)).toBe("salaire-min");
+    expect(champPourQuestion("C'est quoi le Kanban", 2)).toBe("h-parcours");
+    expect(champPourQuestion("compétences ?", 1)).toBe("competences");
+    expect(champPourQuestion("blabla zzz", 1)).toBeNull();
+    expect(champPourQuestion("", 1)).toBeNull();
   });
 });

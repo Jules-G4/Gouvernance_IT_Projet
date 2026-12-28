@@ -42,8 +42,8 @@ export function lireMots(brut: unknown): LectureMots {
  * D-484 (RG-FIL-20) : zones de recherche d'une candidature = nom, prénom, compétences déclarées ET compétences repérées dans le CV.
  * Les compétences du CV sont des libellés d'un référentiel fermé (jamais le texte du CV, RG-FIL-04 inchangé sur ce point).
  */
-export const zonesCandidature = (l: { nom: string; prenom: string; competences?: string[] | null; competences_cv?: string[] | null }): string[] =>
-  [l.nom, l.prenom, ...(l.competences ?? []), ...(l.competences_cv ?? [])];
+export const zonesCandidature = (l: { numero?: string | null; nom: string; prenom: string; competences?: string[] | null; competences_cv?: string[] | null }): string[] =>
+  [...(l.numero ? [l.numero] : []), l.nom, l.prenom, ...(l.competences ?? []), ...(l.competences_cv ?? [])];
 
 /**
  * RG-FIL-03 : un mot est trouvé s'il est identique à un mot, ou le début d'un mot, des zones données (nom, prénom, compétences, jamais autre chose).
@@ -53,6 +53,46 @@ export function correspond(mots: string[], zones: string[]): boolean {
   if (mots.length === 0) return true;
   const tous = zones.flatMap(jetons);
   return mots.every((m) => tous.some((j) => j.startsWith(m)));
+}
+
+/**
+ * D-600 (RG-FIL-21) : classement prédictif de la barre « Rechercher un candidat » (fonction pure, navigateur ET serveur).
+ * 0 = le nom ou le prénom commence par la saisie entière ; 1 = chaque mot saisi commence un mot du nom ou du prénom ; 2 = tout autre cas
+ * (au moins un mot ne se trouve que dans une compétence). Ce n'est pas un score affiché : il ne sert qu'à ordonner et à séparer les groupes.
+ */
+export function rangNom(mots: string[], c: { nom: string; prenom: string }): 0 | 1 | 2 {
+  if (mots.length === 0) return 1;
+  const saisie = mots.join(" ");
+  const nom = normaliserTexte(c.nom), prenom = normaliserTexte(c.prenom);
+  if (nom.startsWith(saisie) || prenom.startsWith(saisie) || `${prenom} ${nom}`.startsWith(saisie) || `${nom} ${prenom}`.startsWith(saisie)) return 0;
+  const tous = [...jetons(c.nom), ...jetons(c.prenom)];
+  return mots.every((m) => tous.some((j) => j.startsWith(m))) ? 1 : 2;
+}
+
+/** D-600 : première compétence (déclarée ou repérée dans le CV) dont un mot commence par un des mots saisis, sinon null. */
+export function competenceTrouvee(mots: string[], competences: readonly string[]): string | null {
+  return competences.find((x) => jetons(x).some((j) => mots.some((m) => j.startsWith(m)))) ?? null;
+}
+
+/** D-600 : découpe un texte en morceaux {texte, trouve} pour surligner le début des mots saisis (insensible à la casse et aux accents). */
+export function surligner(texte: string, mots: string[]): { texte: string; trouve: boolean }[] {
+  const res: { texte: string; trouve: boolean }[] = [];
+  const re = /[\p{L}\p{N}]+/gu;
+  let dernier = 0;
+  for (const m of texte.matchAll(re)) {
+    const debut = m.index ?? 0;
+    const norm = normaliserTexte(m[0]);
+    const mot = mots.filter((x) => norm.startsWith(x)).sort((a, b) => b.length - a.length)[0];
+    if (!mot) continue;
+    // nombre de caractères d'origine couvrant `mot` (la normalisation NFD ne change pas le nombre de lettres de base)
+    let n = 0, vus = 0;
+    for (const ch of m[0]) { if (vus >= mot.length) break; n += ch.length; vus += normaliserTexte(ch).length || 0; }
+    if (debut > dernier) res.push({ texte: texte.slice(dernier, debut), trouve: false });
+    res.push({ texte: texte.slice(debut, debut + n), trouve: true });
+    dernier = debut + n;
+  }
+  if (dernier < texte.length) res.push({ texte: texte.slice(dernier), trouve: false });
+  return res.length ? res : [{ texte, trouve: false }];
 }
 
 // ---------------------------------------------------------------------------

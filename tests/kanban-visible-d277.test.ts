@@ -12,13 +12,13 @@ describe("D-277 : Kanban visible dès l'ouverture", () => {
     expect(ui).toMatch(/\.entetePageCompact\s*\{/);
   });
   it("propositions du vivier et bulle des candidatures internes sous le tableau", () => {
-    const tableau = kanban.indexOf("<div className={s.kanban}");
+    const tableau = kanban.indexOf("className={s.kanban}");
     expect(tableau).toBeGreaterThan(0);
     expect(kanban.indexOf("<PropositionsVivier")).toBeGreaterThan(tableau);
     expect(kanban.indexOf("<BulleInterne")).toBeGreaterThan(tableau);
   });
-  it("5 colonnes tiennent en 13 pouces : largeur minimale totale sous 960 px (5 × 176 + 4 espaces, D-300)", () => {
-    // D-630 : une seule ligne quelle que soit le nombre de colonnes (grille en flux horizontal, colonnes d'au moins 176 px)
-    expect(css).toContain("grid-auto-flow: column; grid-auto-columns: minmax(176px, 1fr)");
+  it("5 colonnes tiennent en 13 pouces : défilement horizontal au-delà (D-300, D-641)", () => {
+    // D-630 : une seule ligne quelle que soit le nombre de colonnes (grille en flux horizontal, colonnes d'au moins 232 px, D-641)
+    expect(css).toContain("grid-auto-flow: column; grid-auto-columns: minmax(232px, 1fr)");
   });
 });

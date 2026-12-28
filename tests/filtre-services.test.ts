@@ -193,7 +193,7 @@ describe("RG-FIL-02 à 06 : critères, tris, aucune pertinence", () => {
     const txt = JSON.stringify(await rechercherCandidatures(RH, {}));
     expect(txt).not.toMatch(/@|06 39|NOTE-SECRETE|COMMENTAIRE|insuffisantes|cv_|competences|SIRH|Excel/i);
     const r = await rechercherCandidatures(RH, {});
-    if (r.statut === "ok") expect(Object.keys(r.liste.lignes[0]).sort()).toEqual(["dateCandidature", "etape", "id", "nom", "offre", "offreId", "ouverte", "prenom", "source"]);
+    if (r.statut === "ok") expect(Object.keys(r.liste.lignes[0]).sort()).toEqual(["dateCandidature", "etape", "id", "nom", "numero", "offre", "offreId", "ouverte", "prenom", "source"]);
   });
 });
 

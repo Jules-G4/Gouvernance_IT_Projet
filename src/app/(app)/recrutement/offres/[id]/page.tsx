@@ -64,6 +64,7 @@ export default async function PageOffre({ params, searchParams }: { params: Prom
         <Carte className={s.offreHero}>
           <div className={s.offreHeroTexte}>
             <div className={s.entete}><h1>{o.intitule}</h1><Badge statut={o.statut === "publiee" ? "succes" : "neutre"}>{LIBELLE_STATUT[o.statut]}</Badge></div>
+            {o.numero && <p className={s.meta}>N° {o.numero}</p>}
             {infos.length > 0 && <ul className={s.tagsOffre} aria-label="Informations de l'offre">{infos.map((x) => <li key={x}>{x}</li>)}</ul>}
             <p className={s.meta}>{o.datePublication ? `Publiée le ${dateFr(o.datePublication)}` : ""}{o.dateCloture ? ` · Clôture le ${dateFr(o.dateCloture)}` : ""}</p>
             {o.clotureDepassee && <div><Badge statut="attention">Clôture dépassée</Badge></div>}

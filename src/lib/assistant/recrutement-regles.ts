@@ -5,11 +5,12 @@
  * automatique ; la recommandation s'appuie UNIQUEMENT sur la correspondance des compétences (D-179, RG-REC-27) et reste une aide au tri.
  * Règles reprises : RG-REC-09 (étapes), RG-REC-116 (jours dans l'étape, seuils SEUILS_ETAPE), RG-REC-118 (avis comptés, jamais agrégés), D-351 (prochaine étape).
  */
-import { jetons } from "./comprehension";
+import { jetons, memeMot } from "./comprehension";
+import { lireNumero } from "@/lib/recrutement/numeros";
 import { prochaineEtape } from "@/lib/recrutement/prochaine-etape";
 import { SEUILS_ETAPE, TYPES_ENTRETIEN, estActive, type Colonne } from "@/lib/recrutement/regles";
 import { datesDansLaPhrase } from "./prefill-regles";
-import type { ActionJules, CarteSuivi, FicheResume, OffreSuivi } from "./types";
+import type { ActionJules, CarteSuivi, ChoixJules, FicheResume, OffreSuivi } from "./types";
 
 /** Réponses au plus longues : cinq lignes de diagnostic, trois candidats recommandés (une aide, pas un classement complet). */
 export const MAX_DIAG = 5;
@@ -25,8 +26,19 @@ const EXPLICATION = /^\s*(comment|pourquoi je ne|ou voir|ou trouver)\b/i;
 
 /** « Où en est … » : « ou » et « en » sont des mots vides pour le moteur, la tournure est donc reconnue sur le texte. */
 const OU_EN_EST = /\bou\s+en\s+(est|sont)\b/;
+/** D-660 : numéros automatiques OFF-AAAA-NNNN et CAN-AAAA-NNNN (D-645) : la lecture vient de src/lib/recrutement/numeros.ts. */
+export const numeroDans = (texte: string): { genre: "OFF" | "CAN"; numero: string } | null => {
+  const n = lireNumero(texte);
+  return n ? { genre: n.type, numero: n.numero } : null;
+};
+/** D-660 : « J'ai recruté X, je veux l'intégrer » : l'intégration d'un candidat recruté, jamais l'ouverture d'une offre. */
+export function veutIntegrer(texte: string): boolean {
+  const b = texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return /\b(integr|embauch|j ai recrute|j'ai recrute|ai recrute|on a recrute|nous avons recrute|recrute\w* (?:sur|pour)|creer le collaborateur|creer son compte|creer sa fiche)/.test(b);
+}
 export function declencheRecrutement(texte: string): boolean {
   const brut = texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  if (numeroDans(texte)) return true;
   if (EXPLICATION.test(brut)) return false;
   if (OU_EN_EST.test(brut)) return true;
   const m = jetons(texte);
@@ -42,7 +54,7 @@ const tousPresents = (voulus: string[], presents: string[]) => voulus.length > 0
 export type Cible =
   | { genre: "candidat"; offre: OffreSuivi; carte: CarteSuivi }
   | { genre: "offre"; offre: OffreSuivi }
-  | { genre: "ambigu"; lignes: string[] };
+  | { genre: "ambigu"; lignes: string[]; choix: ChoixJules[] };
 
 /**
  * Choisit la cible dans le périmètre : une personne (prénom ET nom présents dans la question) l'emporte sur une offre (tous les mots de l'intitulé présents,
@@ -50,16 +62,46 @@ export type Cible =
  */
 export function choisirCible(texte: string, offres: readonly OffreSuivi[]): Cible | null {
   const q = jetons(texte);
-  const personnes: { offre: OffreSuivi; carte: CarteSuivi }[] = [];
+  // D-660 : un numéro automatique désigne une offre ou une candidature sans ambiguïté
+  const num = numeroDans(texte);
+  if (num) {
+    const cible = (n: string | null | undefined) => (n ?? "").toUpperCase() === num.numero;
+    if (num.genre === "OFF") { const o = offres.find((x) => cible(x.numero)); return o ? { genre: "offre", offre: o } : null; }
+    for (const o of offres) { const c = o.cartes.find((x) => cible(x.numero)); if (c) return { genre: "candidat", offre: o, carte: c }; }
+    return null;
+  }
+  let personnes: { offre: OffreSuivi; carte: CarteSuivi }[] = [];
   for (const o of offres) for (const c of o.cartes) if (tousPresents(motsCles(`${c.prenom} ${c.nom}`), q)) personnes.push({ offre: o, carte: c });
+  // D-660 : « Elsa Payan Juriste contrat » : l'intitulé (même partiel, un mot de plus de 3 lettres) départage les offres d'une même personne
+  if (personnes.length > 1) {
+    const avecOffre = personnes.filter((p) => { const m = motsCles(p.offre.intitule).filter((x) => x.length > 3); return m.length > 0 && m.some((x) => q.some((y) => memeMot(x, y))); });
+    if (avecOffre.length >= 1 && avecOffre.length < personnes.length) personnes = avecOffre;
+  }
   if (personnes.length === 1) return { genre: "candidat", ...personnes[0] };
-  if (personnes.length > 1) return { genre: "ambigu", lignes: personnes.slice(0, 3).map((p) => `${complet(p.carte)} : offre « ${p.offre.intitule} »`) };
+  if (personnes.length > 1) {
+    const p3 = personnes.slice(0, 4);
+    return { genre: "ambigu", lignes: p3.map((p) => `${complet(p.carte)} : offre « ${p.offre.intitule} »`),
+      choix: p3.map((p) => ({ libelle: `${complet(p.carte)} · ${p.offre.intitule}`, question: `Où en est ${complet(p.carte)} sur l'offre ${p.offre.intitule} ?` })) };
+  }
   const trouvees = offres.map((o) => ({ o, mots: motsCles(o.intitule) })).filter((x) => tousPresents(x.mots, q));
   if (trouvees.length === 0) return null;
   const max = Math.max(...trouvees.map((x) => x.mots.length));
   const meilleures = trouvees.filter((x) => x.mots.length === max);
   if (meilleures.length === 1) return { genre: "offre", offre: meilleures[0].o };
-  return { genre: "ambigu", lignes: meilleures.slice(0, 3).map((x) => `Offre « ${x.o.intitule} »`) };
+  const m4 = meilleures.slice(0, 4);
+  return { genre: "ambigu", lignes: m4.map((x) => `Offre « ${x.o.intitule} »`), choix: m4.map((x) => ({ libelle: x.o.intitule, question: `Où en est l'offre ${x.o.intitule} ?` })) };
+}
+
+/** D-660 : « cette offre », « mon candidat » sans nom : Jules doit demander de laquelle il s'agit. */
+export const parleSansNommer = (texte: string): "offre" | "candidat" | null => {
+  const b = texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  if (/\b(cette|mon|ma|l|la|notre|une)\s*(offre|annonce)\b/.test(b) && !/\b(creer|nouvelle|ouvrir|publier)\b/.test(b)) return "offre";
+  if (/\b(ce|cet|mon|le|un|notre)\s+(candidat)\b|\b(cette|ma|la)\s+candidature\b/.test(b)) return "candidat";
+  return null;
+};
+/** D-660 : les offres du périmètre proposées en choix (au plus six, les plus actives d'abord). */
+export function choixOffres(offres: readonly OffreSuivi[]): ChoixJules[] {
+  return [...offres].sort((a, b) => b.cartes.length - a.cartes.length).slice(0, 6).map((o) => ({ libelle: o.intitule, question: `Où en est l'offre ${o.intitule} ?` }));
 }
 
 /** Adresse de la fiche candidat sur l'écran de l'offre (le paramètre `fiche` est relu par le serveur : droit par offre et par carte). */
