@@ -54,6 +54,9 @@ describe("RLS sur toutes les tables (SEC-02)", () => {
  */
 const SERVEUR_SEULEMENT = new Set<string>([
   // Module C (migration 130, D-444, RG-ENT-50 à 54) : plan de succession réservé à la RH, accès par fonctions SQL security definer, aucun droit pour anon ni authenticated.
+  // Module C (D-672, RG-ENT-89 à 91) : réaffectations et signaux (reprise, rappel de signature), écrits par fonctions SQL security definer, aucun droit pour anon ni authenticated.
+  "entretien_reaffectations",
+  "entretien_signaux",
   "postes_cles",
   "succession_decisions",
   "succession_historique",
