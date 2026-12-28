@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette (non codée) : Programmer l'entretien, version épurée</title>
+<!-- Maquette statique du 28/12/2026 (skill ux-ui). Aucune logique, aucun appel serveur. Données fictives. À valider avant tout code (CLAUDE.md §7). RG-ENT-62, 71, 72. -->
+<style>
+:root{--papier:#FAF7F0;--surface:#fff;--doux:#F1ECE2;--action:#3F4C8C;--action-fonce:#27305C;--action-doux:#E4E8F5;--encre:#2A2622;--texte2:#62594F;--bord:#D9D2C4;--ok:#1F5F3A;--ok-fond:#E3F1E8;--att:#7A4A00;--att-fond:#FBEBCB}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+.page{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px}
+.note{color:var(--texte2);margin:0 0 20px}
+.legende-maquette{background:var(--doux);border-left:4px solid var(--action);padding:10px 14px;margin:0 0 24px;border-radius:6px}
+h2.ecran{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--texte2);margin:32px 0 8px}
+.panneau{background:var(--surface);border:1px solid var(--bord);border-radius:14px;padding:20px;max-width:760px}
+.entete{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.entete h3{margin:0;font-size:18px}
+.badge{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;border:1px solid transparent}
+.badge.todo{background:var(--doux);color:var(--encre);border-color:var(--bord)}
+.badge.att{background:var(--att-fond);color:var(--att)}
+.badge.ok{background:var(--ok-fond);color:var(--ok)}
+.etapes{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 16px;flex-wrap:wrap}
+.etapes li{padding:6px 12px;border-radius:8px;background:var(--doux);color:var(--texte2);font-size:14px}
+.etapes li[aria-current]{background:var(--action-doux);color:var(--action-fonce);font-weight:700;box-shadow:inset 0 -3px var(--action)}
+.etapes li.fait::before{content:"✓ "}
+p.aide{color:var(--texte2);margin:4px 0 12px}
+.duree{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.duree span,.btn,.creneau{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border-radius:10px;border:1px solid var(--bord);background:#fff;font:inherit}
+.duree .on{background:var(--action-doux);border-color:var(--action);color:var(--action-fonce);font-weight:700}
+.semaine{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+table{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed}
+th{font-size:13px;color:var(--texte2);font-weight:600}
+.creneau{width:100%;padding:0 4px;font-size:14px}
+.creneau.choisi{background:var(--action);color:#fff;border-color:var(--action);font-weight:700}
+.creneau.occupe{background:var(--doux);color:var(--texte2);border-style:dashed;text-decoration:line-through}
+.propositions{background:var(--doux);border-radius:10px;padding:12px 14px;margin:14px 0}
+.propositions ul{margin:6px 0 0;padding:0;list-style:none}
+.propositions li{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px}
+.lien{color:var(--action);text-decoration:underline;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+.btn.principal{background:var(--action);border-color:var(--action);color:#fff;font-weight:700}
+.btn.sec{background:#fff;color:var(--action-fonce)}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.radio{display:flex;gap:12px;align-items:center;border:1px solid var(--bord);border-radius:12px;padding:14px;margin:8px 0;min-height:56px;background:#fff}
+.radio.on{border-color:var(--action);background:var(--action-doux)}
+.radio .pastille{width:20px;height:20px;border-radius:50%;border:2px solid var(--action);display:inline-block;flex:none}
+.radio.on .pastille{background:radial-gradient(var(--action) 45%,transparent 50%)}
+.jules{background:var(--doux);border-radius:10px;padding:10px 14px;margin-top:14px;color:var(--texte2);font-size:14px}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media (max-width:900px){.grille2{grid-template-columns:1fr}.page{padding:12px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Programmer l'entretien : version épurée</h1>
+<p class="note">Maquette statique (rien n'est codé ni déployé). Données fictives : entretien annuel 2026, évaluateur ROUSSEAU, personne évaluée BARON.</p>
+<div class="legende-maquette"><strong>Ce qui change par rapport à aujourd'hui :</strong> un seul parcours en 3 étapes, <strong>un bouton principal par étape</strong>, une grille d'une seule semaine, saisie manuelle et agenda fusionnés dans un lien discret. Les règles RG-ENT-62, 71 et 72 ne changent pas.</div>
+
+<h2 class="ecran">Écran 1 · Évaluateur · étape 1 : proposer des créneaux (état « À planifier »)</h2>
+<section class="panneau" aria-label="Programmer l'entretien">
+  <div class="entete"><h3>Entretien de BARON</h3><span class="badge todo">À planifier</span></div>
+  <ol class="etapes"><li aria-current="step">1 · Proposer des créneaux <small>(étape en cours)</small></li><li>2 · BARON choisit</li><li>3 · Planifié</li></ol>
+  <p class="aide">Choisis jusqu'à 3 créneaux. BARON en retiendra un.</p>
+  <div class="duree" role="radiogroup" aria-label="Durée"><span>30 min</span><span class="on" aria-checked="true">45 min</span><span>60 min</span></div>
+  <div class="semaine"><button class="btn sec">← Semaine précédente</button><strong>Semaine du 04/01/2027</strong><button class="btn sec">Semaine suivante →</button></div>
+  <table>
+    <tr><th>Lun 04</th><th>Mar 05</th><th>Mer 06</th><th>Jeu 07</th><th>Ven 08</th></tr>
+    <tr><td><button class="creneau">9 h</button></td><td><button class="creneau choisi">✓ 10 h</button></td><td><button class="creneau occupe" title="Déjà occupé">9 h</button></td><td><button class="creneau">9 h</button></td><td><button class="creneau">9 h</button></td></tr>
+    <tr><td><button class="creneau occupe">10 h</button></td><td><button class="creneau">11 h</button></td><td><button class="creneau">10 h</button></td><td><button class="creneau choisi">✓ 10 h</button></td><td><button class="creneau">10 h</button></td></tr>
+    <tr><td><button class="creneau">14 h</button></td><td><button class="creneau">14 h</button></td><td><button class="creneau">14 h</button></td><td><button class="creneau">14 h</button></td><td><button class="creneau occupe">14 h</button></td></tr>
+  </table>
+  <p class="aide">Les créneaux barrés sont déjà pris dans l'agenda de l'un de vous deux.</p>
+  <div class="propositions"><strong>Tes propositions (2 sur 3)</strong>
+    <ul><li>Mardi 05/01/2027 · 10 h · 45 min <button class="lien">Retirer</button></li><li>Jeudi 07/01/2027 · 10 h · 45 min <button class="lien">Retirer</button></li></ul></div>
+  <div class="actions"><button class="btn principal">Envoyer les créneaux à BARON</button><button class="lien">Saisir une date à la main</button></div>
+</section>
+
+<h2 class="ecran">Écran 2 · Évaluateur · étape 2 : en attente (état « Créneaux proposés »)</h2>
+<section class="panneau" aria-label="En attente">
+  <div class="entete"><h3>Entretien de BARON</h3><span class="badge att">Créneaux proposés</span></div>
+  <ol class="etapes"><li class="fait">1 · Créneaux envoyés</li><li aria-current="step">2 · BARON choisit <small>(étape en cours)</small></li><li>3 · Planifié</li></ol>
+  <p>En attente de BARON : mardi 05/01/2027 à 10 h ou jeudi 07/01/2027 à 10 h.</p>
+  <div class="actions"><button class="btn sec">Modifier mes créneaux</button><button class="lien">Saisir une date à la main</button></div>
+</section>
+
+<h2 class="ecran">Écran 3 · Les deux · étape 3 : planifié (état « Planifié »)</h2>
+<section class="panneau" aria-label="Planifié">
+  <div class="entete"><h3>Entretien de BARON</h3><span class="badge ok">✔ Planifié</span></div>
+  <ol class="etapes"><li class="fait">1 · Créneaux envoyés</li><li class="fait">2 · BARON a choisi</li><li aria-current="step">3 · Planifié <small>(étape en cours)</small></li></ol>
+  <p><strong>Entretien le mardi 05/01/2027 à 10 h 00</strong> (45 min)</p>
+  <div class="actions"><button class="btn principal">Voir dans l'agenda</button><button class="lien">Changer la date</button></div>
+</section>
+
+<h2 class="ecran">Écran 4 · Personne évaluée : « Choisis ta date »</h2>
+<section class="panneau" aria-label="Choisis ta date">
+  <div class="entete"><h3>Choisis ta date</h3><span class="badge att">À choisir</span></div>
+  <p class="aide">ROUSSEAU te propose 2 créneaux pour ton entretien annuel.</p>
+  <div class="radio on"><span class="pastille"></span><span><strong>Mardi 05/01/2027 · 10 h</strong> · 45 min</span></div>
+  <div class="radio"><span class="pastille"></span><span><strong>Jeudi 07/01/2027 · 10 h</strong> · 45 min</span></div>
+  <div class="actions"><button class="btn principal">Confirmer ce créneau</button><button class="lien">Aucun ne me convient</button></div>
+  <div class="jules">Après confirmation, l'entretien apparaît dans ton agenda et ton manager est prévenu.</div>
+</section>
+
+<h2 class="ecran">États d'erreur et de vide (texte à valider)</h2>
+<div class="grille2">
+  <section class="panneau"><strong>Aucun créneau libre</strong><p class="aide">Aucun créneau libre cette semaine : passe à la semaine suivante.</p></section>
+  <section class="panneau"><strong>Créneau pris entre-temps</strong><p class="aide">Ce créneau vient d'être pris. Choisis-en un autre.</p></section>
+</div>
+
+<h2 class="ecran">Questions pour toi</h2>
+<ol>
+<li>La frise « 1 · 2 · 3 » en haut te plaît, ou tu préfères seulement le badge d'état ?</li>
+<li>Grille d'une seule semaine avec flèches : OK, ou tu veux voir deux semaines ?</li>
+<li>« Saisir une date à la main » en lien discret : OK, ou tu veux un vrai bouton ?</li>
+<li>Autre chose que tu trouvais « pas joli » dans l'écran actuel ?</li>
+</ol>
+</div>
+</body>
+</html>
