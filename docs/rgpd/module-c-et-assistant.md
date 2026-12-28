@@ -455,3 +455,22 @@ Lecture seule sur la production ; écritures (réaffectation, reprise, rappels, 
 
 ### Cas à transmettre à qa-e2e
 Écritures **seulement avec `E2E_ECRITURE=1` sur une base de test** (il n'en existe pas aujourd'hui : écritures non rejouables en ligne). **AVI-01** : 1004 (évalué) appelle directement la demande et le commentaire de 1010 : refus tracé. **AVI-02** : 1010 (sollicité) ouvre l'URL de l'entretien de 1004 : refus ; il ne lit que la vue limitée (aucune note, aucune évaluation). **AVI-03** : demande sur un entretien Vu, Signé ou Annulé : refus. **AVI-04** : 1002 se sollicite lui-même ou sollicite 1004, un COLLABORATEUR (1009) ou un compte inactif : refus. **AVI-05** : deuxième demande pendant qu'une est en attente : refus. **AVI-06** : commentaire après le Vu : refus ; le PDF signé n'en contient aucun. **AVI-07** : 1091 (RH, non évaluateur) appelle le commentaire : refus. **AVI-08** : double clic sur « Demander un avis » : une seule demande.
+
+## Audit du 28/12/2026 : rapport exportable des objectifs (D-673, RG-ENT-95) — Proposée, avant code
+
+**Périmètre** : export (Excel, CSV) du suivi des objectifs du dernier annuel signé : Nom, Prénom, Service, Campagne, Intitulé, Poids, Échéance, Avancement %, Statut, En retard. Écart à RG-EXP-08 point 2 (intitulé, poids, avancement), à valider (Q-RAP-01).
+
+| Risque | Gravité | Contrôle attendu |
+|---|---|---|
+| R-RAP-01 Fuite de contenu sensible dans le fichier (commentaires d'avancement, évaluation, potentiel, 9-box, souhaits, salaire, date de naissance) | Bloquante | Colonnes en **liste fermée** dans le code ; test qui compare les colonnes du fichier à la liste ; les commentaires ne sont jamais lus par la requête |
+| R-RAP-02 Un manager exporte hors de sa ligne ou ses propres objectifs | Bloquante | Périmètre recalculé côté serveur (`ligneDe`, sans lui-même, actifs seulement) ; le navigateur n'envoie qu'un choix de campagne éventuel |
+| R-RAP-03 Collaborateur ou vue collaborateur appelle l'export (URL, appel direct) | Bloquante | Refus neutre et tracé avant toute lecture ; même réponse qu'un identifiant inconnu |
+| R-RAP-04 RH_ADMIN en vue manager exporte toute l'entreprise | Majeure | « Toute l'entreprise » seulement en vue RH ; en vue manager, la ligne hiérarchique |
+| R-RAP-05 Volume et rejeu | Mineure | Plafond de lignes et limite de débit du moteur (5 exports / 10 min) |
+| R-RAP-06 Fichier conservé trop longtemps | Mineure | Mention de confidentialité du moteur dans le fichier et dans la fenêtre d'avertissement |
+
+**Journalisation** : qui, quand, nombre de lignes, tableau, vue ; jamais le contenu ni les noms (trace du moteur existante).
+
+**Questions fermées** : Q-RGPD-C-13 — l'export est-il disponible pour un objectif d'un annuel non signé ? A : non, signés seulement (les objectifs ne sont fixés qu'à la signature, RG-ENT-15) · B : oui. **Reco A.** Q-RGPD-C-14 — la RH peut-elle filtrer par manager ? A : oui, filtre existant du moteur (colonne Service seulement au départ) · B : non. **Reco A** (service).
+
+**Cas pour qa-e2e** : 1004 (COLLABORATEUR) appelle l'export → refus ; manager 1002 : fichier sans personne hors de sa ligne ni lui-même ; RH 1091 en vue manager : ligne seulement ; colonnes du fichier = liste fermée ; aucun commentaire.
