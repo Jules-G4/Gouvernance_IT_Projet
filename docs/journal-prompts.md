@@ -5045,3 +5045,21 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 126 : Analyse de CV par LLM sur la fiche candidat
+
+**Date, auteur et outil** : 19/12/2026 · Elsa PAYAN · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
+
+**Objectif** : Remplacer le scan de compétences par mots-clés par une analyse de CV par LLM, vérifiable, d'après la spécification jointe (spec-analyse-cv-llm-jules.md).
+
+**Prompt initial** : « Voici un nouveau projet. Dis moi si tu as des questions » (avec la spécification en pièce jointe) ; puis « Essaie de faire tout sans moi, et dis moi ce que je dois faire que tu n'as pas accès. Pour la clé, si on ne peut faire que comme ça alors ok ».
+
+**Résultat brut** : D-662, RG-REC-IA-01 à 14 ; refus au dépôt corrigé (/OpenAction bénin, flux binaires exclus), extraction PDF par pdf.js (unpdf) avec repli sur l'extracteur maison ; analyse par l'API Anthropic (SDK officiel, sortie JSON contrainte), minimisation des données, vérification mot pour mot des extraits, statuts « Couvert / Partiel / Non repéré, à vérifier » ; migration 20261219000067 (tables cv_analyses et reglages_ia) ; bloc « Analyse du CV par IA » dans la fiche, bouton « Analyser le CV » permanent, compteur de coût et réglage d'activation (RH) ; mention sur le site carrière ; tests tests/analyse-cv-llm-d662.test.ts (26) ; aucun appel réseau dans les tests.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

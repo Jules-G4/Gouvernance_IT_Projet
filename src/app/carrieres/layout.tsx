@@ -20,3 +20,6 @@ export function generateMetadata(): Metadata {
 export default function LayoutCarrieres({ children }: { children: React.ReactNode }) {
   return <Cadre>{children}</Cadre>;
 }
+
+// D-662 : l'analyse du CV par IA (tâche de fond après la réponse, ou relance manuelle) peut durer jusqu'à une minute.
+export const maxDuration = 60;
