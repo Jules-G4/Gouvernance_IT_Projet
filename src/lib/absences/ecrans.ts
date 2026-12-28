@@ -187,6 +187,14 @@ export const ECRAN = {
   panneauAutreMotif: "Autre motif",
   panneauAutreMotifAide: "Arrêt maladie, famille, demi-journée…", // RG-GTA-199 : sous-titre de la carte « Autre motif »
   panneauTitre: "Demande d'absence", // RG-GTA-199
+  mouvementsTitre: "Solde, jours pris et jours réservés", // RG-GTA-201 : « Voir le détail » du solde
+  mouvementsLigne: (solde: string, pris: string, reserve: string) => `solde ${solde} · pris ${pris} · réservé ${reserve}`,
+  detailTitre: "Ma demande", // RG-GTA-200 : détail d'une absence déjà posée, ouvert au clic
+  detailType: "Motif",
+  detailPeriode: "Période",
+  detailLaDuree: "Durée",
+  detailStatut: "Statut",
+  detailBrouillon: "Brouillon : tu peux l'envoyer depuis « Brouillons », plus bas.",
   panneauMotif: "Motif",
   panneauDuree: "Durée",
   panneauDuDebutAuFin: (debut: string, fin: string) => `Du ${debut} au ${fin}`,

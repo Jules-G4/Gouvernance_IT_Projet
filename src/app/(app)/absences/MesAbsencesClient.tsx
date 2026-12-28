@@ -16,6 +16,7 @@ import { circuitRh } from "@/lib/absences/regles";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
 import { ALT_JULES, BASE_PAS_A_JOUR } from "@/lib/libelles";
 import BlocSolde from "@/components/absences/BlocSolde";
+import { codeAffiche } from "@/lib/absences/vues";
 import CalendrierMesAbsences, { type MarqueAbsence } from "@/components/absences/CalendrierMesAbsences";
 import SectionRepliable from "./SectionRepliable";
 import { actionAnnuler, actionSupprimerBrouillon } from "./actions";
@@ -131,14 +132,17 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   // Mes propres absences seulement (déjà dans `donnees`, lues pour la personne connectée) ; les refusées et annulées ne bloquent aucun jour
   const marques: MarqueAbsence[] = [...d.aVenir, ...d.brouillons, ...d.historique]
     .filter((l) => l.statut === "validee" || l.statut === "en_attente" || l.statut === "brouillon")
-    .map((l) => ({ debut: l.debut, fin: l.fin, statut: l.statut as MarqueAbsence["statut"], teletravail: l.type === "TELETRAVAIL", code: l.type === "CP" || l.type === "RTT" ? l.type : undefined }));
+    .map((l) => ({ debut: l.debut, fin: l.fin, statut: l.statut as MarqueAbsence["statut"], teletravail: l.type === "TELETRAVAIL", code: codeAffiche(l.type), id: l.id, libelle: libelleType(l.type), duree: l.duree }));
+  // RG-GTA-201 : jours pris (validés) et réservés (en attente) par type, pour « Voir le détail » du solde (somme des durées déjà calculées par le serveur)
+  const somme = (type: "CP" | "RTT", statut: "validee" | "en_attente") => Math.round([...d.aVenir, ...d.historique].filter((l) => l.type === type && l.statut === statut).reduce((n, l) => n + (l.duree ?? 0), 0) * 10) / 10;
+  const mouvements = { cp: { pris: somme("CP", "validee"), reserve: somme("CP", "en_attente") }, rtt: { pris: somme("RTT", "validee"), reserve: somme("RTT", "en_attente") } };
   // RG-GTA-196 : « Faire une demande d'absence » ouvre le panneau à droite du calendrier (plus de seconde page)
   const ouvrirDemande = () => { setDemandeOuverte(true); document.getElementById("calendrier")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   // RG-GTA-197 (retour du 15/12) : « Absences et congés », « Mes soldes » et « Faire une demande d'absence » forment UN seul panneau, en haut de la page
   const blocSoldes = salarie ? (
     <div id="solde">
       <BlocSolde
-        integre cp={d.soldes.cp ?? 0} rtt={d.soldes.rtt ?? 0} cpN1={d.soldes.cpN1 ?? 0} aujourdhui={aujourdhui as never}
+        integre mouvements={mouvements} cp={d.soldes.cp ?? 0} rtt={d.soldes.rtt ?? 0} cpN1={d.soldes.cpN1 ?? 0} aujourdhui={aujourdhui as never}
         enAttente={d.aVenir.filter((l) => l.statut === "en_attente").map((l) => ({ type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi }))}
       />
     </div>
