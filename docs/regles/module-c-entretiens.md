@@ -1902,8 +1902,8 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 **Simplification assumée** : pas de graphique dans le fichier (RG-EXP, export des graphiques à cadrer) ; pas de planification d'envoi.
 
 ### RG-ENT-96 — « Poser une question à Jules » : sujets du module C pour le lot « Piloter » et les refontes
-**Statut** : Proposée
-**Validation** : non validée (questions Q-JUL-C-01 à 03) ; Éloïse SCHMIT : « le 4 est à faire » le 28/12/2026
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-673) : Éloïse SCHMIT « le 4 est à faire » puis délégation du soir (valider les points restants avec les skills) ; Q-JUL-C-01 A (les 9 sujets), Q-JUL-C-02 A (J-ENT-33 visible de la RH seule, sans citer le mot « potentiel » dans la réponse), Q-JUL-C-03 A (pas de sujet Talents de plus avant le gel). Codée le 28/12/2026 (`src/lib/assistant/sujets-ent.ts`, `tests/jules-sujets.test.ts`)
 **Source** : D-100 (assistant à questions guidées, sans IA générative, réponses calculées côté serveur) ; `docs/regles/jules-contenu-process.md` ; sujets J-ENT-02 à J-ENT-24 existants ; RG-ENT-24, 62, 71, 83 à 94.
 **Règle** :
 1. Jules répond aux questions **fixes** ci-dessous, par un **texte écrit à l'avance** qui reprend une règle validée ; aucune lecture de donnée, aucun nom, aucune note, aucun potentiel. Un sujet = une question + une réponse courte (3 phrases au plus) + un lien vers l'écran concerné. Les sujets sont **filtrés par rôle côté serveur** : un rôle qui n'a pas le droit ne reçoit ni la réponse ni l'existence du sujet.
@@ -1916,7 +1916,7 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
    - J-ENT-30 « Mon entretien s'enregistre-t-il tout seul ? » (évaluateur, personne évaluée ; RG-ENT-93) ;
    - J-ENT-31 « Où en est mon entretien (le parcours) ? » (personne évaluée, évaluateur ; plateau, D-672) ;
    - J-ENT-32 « Que signifie « à débloquer » dans le Pilotage ? » (RH_ADMIN seulement ; RG-ENT-89, 94) ;
-   - J-ENT-33 « Comment corriger le potentiel d'une personne ? » (RH_ADMIN seulement ; RG-ENT-83).
+   - J-ENT-33 « Comment corriger la position d'une personne dans la grille des talents ? » (formulé sans le mot « potentiel », mot interdit de Jules) (RH_ADMIN seulement ; RG-ENT-83).
 3. Les mots déjà interdits de Jules (salaire, motif, etc.) restent refusés ; aucun texte ne les contient.
 4. Chaque sujet figure dans le catalogue avec sa source (RG-ENT-xx) et son exemple de question ; un test vérifie que chaque source citée existe.
 **Rôles concernés** : tous, chacun pour ses sujets.
