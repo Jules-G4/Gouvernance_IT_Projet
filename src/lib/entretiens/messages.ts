@@ -49,6 +49,8 @@ export const MSG: Record<string, string | ((x: Extra) => string)> = {
   ENT_REAFF_EVALUATEUR: "Choisis un manager ou un RH en poste, différent de la personne évaluée et de l'évaluateur actuel.",
   ENT_REPRISE_APRES_VU: "La personne évaluée a déjà pris connaissance : l'entretien ne peut plus être rouvert.",
   ENT_DEJA_RAPPELE: "Tu as déjà rappelé cette personne aujourd'hui. Tu pourras le refaire demain.",
+  ENT_MODIFIE_AILLEURS: "Ce formulaire a été modifié ailleurs. Recharge la page pour ne rien perdre.",
+  ENT_AUTO_STATUT: "L'enregistrement automatique n'est actif que pendant la saisie.",
   ENT_PROPRE_POTENTIEL: "Tu ne peux pas saisir ton propre potentiel.",
   ENT_VALIDATION: "Certains champs sont à corriger.",
   ENT_ANNULEE: "Cette campagne est annulée : elle ne se modifie plus.",

@@ -19,12 +19,12 @@ export const postesDe = (o: Organisation): string[] => [...new Set([...o.identit
 export type RoleEntretien = "evalue" | "evaluateur" | "lecture";
 
 export interface LigneEntretien {
-  id: string; campagne_id: string; id_evalue: number; id_evaluateur: number; statut: StatutEntretien;
+  id: string; campagne_id: string; id_evalue: number; id_evaluateur: number; statut: StatutEntretien; modifie_le?: string | null;
   bilan_evaluateur: string | null; bilan_evalue: string | null; souhait_mobilite: string | null; souhait_formation: string | null; souhait_evolution: string | null;
   actions_formation: string | null; evaluation_globale: number | null; commentaire_evalue: string | null; accord_evalue: string | null;
   soumis_le: string | null; vu_le: string | null; finalise_le: string | null; statut_avant_annulation?: string | null;
 }
-const COLONNES = "id, campagne_id, id_evalue, id_evaluateur, statut, bilan_evaluateur, bilan_evalue, souhait_mobilite, souhait_formation, souhait_evolution, actions_formation, evaluation_globale, commentaire_evalue, accord_evalue, soumis_le, vu_le, finalise_le, statut_avant_annulation";
+const COLONNES = "id, campagne_id, id_evalue, id_evaluateur, statut, modifie_le, bilan_evaluateur, bilan_evalue, souhait_mobilite, souhait_formation, souhait_evolution, actions_formation, evaluation_globale, commentaire_evalue, accord_evalue, soumis_le, vu_le, finalise_le, statut_avant_annulation";
 
 /** Message du refus RG-ENT-28 : dit où trouver son propre entretien. Même refus neutre pour tout autre cas (rien n'est révélé sur l'existence d'un entretien). */
 export const MESSAGE_PROPRE_ENTRETIEN = "Ton propre entretien se consulte en vue Collaborateur. Change de vue avec le sélecteur en haut à gauche.";
@@ -116,7 +116,10 @@ export interface EntretienVue {
   /** E-05 (RG-ENT-71) : dernier motif de refus des créneaux, pour l'ÉVALUATEUR seulement. */
   motifRefus?: string;
   soumisLe: string | null; vuLe: string | null; finaliseLe: string | null;
-  droits: { editerEvaluateur: boolean; editerEvalue: boolean; commenter: boolean; soumettre: boolean; vu: boolean; finaliser: boolean; pdf: boolean };
+  /** RG-ENT-93 : date de dernière modification, renvoyée telle quelle au serveur par l'enregistrement automatique (garde « modifié ailleurs »). */
+  modifieLe?: string | null;
+  /** RG-ENT-90 : l'évaluateur peut reprendre la main (Soumis sans « Vu »). */
+  droits: { reprendre: boolean; rappeler: boolean; editerEvaluateur: boolean; editerEvalue: boolean; commenter: boolean; soumettre: boolean; vu: boolean; finaliser: boolean; pdf: boolean };
 }
 
 export async function creneauxDe(entretienId: string): Promise<CreneauVue[] | undefined> {
@@ -242,9 +245,9 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
       souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
       evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
-      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(autoEval ? { autoEval } : {}), ...(ecartPoste && ecartPoste.length ? { ecartPoste } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), ...(motifRefus ? { motifRefus } : {}), soumisLe: e.soumis_le, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      competences, objectifs, ...(objectifsTypes ? { objectifsTypes } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(autoEval ? { autoEval } : {}), ...(ecartPoste && ecartPoste.length ? { ecartPoste } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), ...(motifRefus ? { motifRefus } : {}), soumisLe: e.soumis_le, modifieLe: e.modifie_le ?? null, vuLe: e.vu_le, finaliseLe: e.finalise_le,
       droits: {
-        editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
+        reprendre: eval_ && e.statut === "soumis" && e.vu_le === null, rappeler: eval_ && e.statut === "soumis" && e.vu_le === null, editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
         commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",
         vu: evalue && e.statut === "soumis" && e.vu_le === null, finaliser: eval_ && e.statut === "soumis" && e.vu_le !== null, pdf: e.statut === "signe",
       },
@@ -340,7 +343,7 @@ export async function ajouterCompetence(ctx: CtxRec, id: unknown, competence: un
   return { statut: "ok" };
 }
 
-export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Record<string, unknown>): Promise<{ statut: "ok"; etat: string } | Refus | Echec> {
+export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Record<string, unknown>, auto?: { attendu: unknown }): Promise<{ statut: "ok"; etat: string; modifieLe?: string } | Refus | Echec> {
   const d = await droitEntretien(ctx, id, "entretien_ecriture");
   if (!d || (d.role !== "evaluateur" && d.role !== "evalue")) { if (d) await tracerRefus(ctx, "entretien_ecriture", d.e.id); return refuse; }
   if (d.e.statut === "annule") return echec("ENT_ANNULE");
@@ -371,7 +374,11 @@ export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Recor
       autoEval.push({ rang, ressenti, commentaire });
     }
   }
-  const r = await rpc("ent_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_v: v });
+  // RG-ENT-93 : enregistrement automatique = mêmes contrôles, sans changement de statut ni trace, et seulement si personne n'a modifié l'entretien entre-temps
+  if (auto && (typeof auto.attendu !== "string" || auto.attendu.length > 40)) return echec("ENT_MODIFIE_AILLEURS");
+  const r = auto
+    ? await rpc("ent_enregistrer_auto", { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_v: v, p_attendu: auto.attendu })
+    : await rpc("ent_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_v: v });
   if (!r.ok) return echec(r.code, { somme: r.somme as number, nombre: r.nombre as number, valeur: r.valeur });
   // E-02a (RG-ENT-40) : la mesure des objectifs se réapplique après chaque sauvegarde (la base recrée les objectifs). Tout « qualitatif » : rien à écrire.
   if (mesures && d.role === "evaluateur" && mesures.some((m) => m.mode !== "qualitatif")) {
@@ -385,6 +392,10 @@ export async function enregistrerEntretien(ctx: CtxRec, id: unknown, brut: Recor
   if (souhaits) {
     const s2 = await rpc("ent_souhaits_enregistrer", { p_id: d.e.id, p_auteur: ctx.moi.id, p_v: { type_souhait: souhaits.type, horizon: souhaits.horizon, poste_vise: souhaits.poste, competences: souhaits.competences, commentaire: souhaits.commentaire } });
     if (!s2.ok) return echec(s2.code);
+  }
+  if (auto) {
+    const m = await admin().from("entretiens").select("modifie_le").eq("id", d.e.id).maybeSingle();
+    return { statut: "ok", etat: String(r.statut ?? "en_cours"), ...(m.data?.modifie_le ? { modifieLe: String(m.data.modifie_le) } : {}) };
   }
   return { statut: "ok", etat: String(r.statut) };
 }

@@ -10,18 +10,8 @@ import { droitEntretien } from "./entretien";
 import { LIBELLE_STATUT, joursSansAction } from "./regles";
 import type { StatutEntretien } from "./regles";
 
-export const MOTIFS_REAFFECTATION = [
-  { code: "manager_parti", libelle: "Manager parti ou contrat terminé" },
-  { code: "manager_absent", libelle: "Manager absent durablement" },
-  { code: "reorganisation", libelle: "Réorganisation de l'équipe" },
-  { code: "erreur_affectation", libelle: "Erreur d'affectation corrigée" },
-] as const;
-export const MOTIFS_REPRISE = [
-  { code: "erreur_saisie", libelle: "Erreur de saisie" },
-  { code: "information_manquante", libelle: "Information manquante" },
-  { code: "demande_evalue", libelle: "Demande de la personne évaluée" },
-] as const;
-export const COMMENTAIRE_MAX = 200;
+import { COMMENTAIRE_MAX, MOTIFS_REAFFECTATION, MOTIFS_REPRISE, type ChoixReaffectation, type EvaluateurPossible } from "./piloter-libelles";
+export type { ChoixReaffectation, EvaluateurPossible };
 const OUVERT = new Set(["brouillon", "en_cours", "soumis"]);
 
 const texte = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -34,8 +24,6 @@ async function reserveRh(ctx: CtxRec, action: string): Promise<boolean> {
   return false;
 }
 
-export interface EvaluateurPossible { id: number; nom: string; propose: boolean }
-export interface ChoixReaffectation { actuel: { id: number; nom: string }; evalue: string; possibles: EvaluateurPossible[] }
 
 /** Liste des nouveaux évaluateurs : MANAGER ou RH_ADMIN actifs, ni la personne évaluée ni l'évaluateur actuel ; le manager de l'évaluateur actuel est proposé en tête (Q-PIL-06 A). */
 export async function choixReaffectation(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; choix: ChoixReaffectation } | Refus | Echec> {

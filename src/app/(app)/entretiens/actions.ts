@@ -41,6 +41,7 @@ export async function actionDeciderAvancement(id: string, decision: string, moti
 export async function actionGrille(service: string | null, options?: OptionsTableau) { return avecCtx((ctx) => grille9box(ctx, service, obj(options))); }
 export async function actionPotentiel(collab: number, valeur: number) { return avecCtx((ctx) => saisirPotentiel(ctx, collab, valeur)); }
 export async function actionCorrigerPotentiel(collab: number, valeur: number, motif: string, commentaire: string) { return avecCtx((ctx) => corrigerPotentiel(ctx, collab, valeur, motif, commentaire)); }
+export async function actionEnregistrerAuto(id: string, saisie: Record<string, unknown>, attendu: string) { return avecCtx((ctx) => enregistrerEntretien(ctx, id, obj(saisie), { attendu })); }
 export async function actionChoixReaffectation(id: string) { return avecCtx((ctx) => choixReaffectation(ctx, id)); }
 export async function actionReaffecterEvaluateur(id: string, nouveau: number, motif: string, commentaire: string, attendu: number) { return avecCtx((ctx) => reaffecterEvaluateur(ctx, id, nouveau, motif, commentaire, attendu)); }
 export async function actionReprendreMain(id: string, motif: string, commentaire: string) { return avecCtx((ctx) => reprendreMain(ctx, id, motif, commentaire)); }

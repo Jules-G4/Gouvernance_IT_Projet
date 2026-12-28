@@ -7,6 +7,8 @@ import { Badge, Carte, CarteCompteur, EtatVide } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { dateFr } from "@/lib/entretiens/regles";
 import type { LigneCampagnePil, VuePilotage } from "@/lib/entretiens/pilotage";
+import type { LigneADebloquer } from "@/lib/entretiens/piloter";
+import ChangerEvaluateur from "./ChangerEvaluateur";
 import RelancerUnEvaluateur from "./RelancerUnEvaluateur";
 import c from "./entretiens.module.css";
 
@@ -42,7 +44,7 @@ function Barre({ pourcent, urgence }: { pourcent: number; urgence?: LigneCampagn
   );
 }
 
-export default function PilotageEntretiens({ vue }: { vue: VuePilotage }) {
+export default function PilotageEntretiens({ vue, aDebloquer = [] }: { vue: VuePilotage; aDebloquer?: LigneADebloquer[] }) {
   const k = vue.kpi;
   return (
     <div className={c.pilePilotage}>
@@ -55,6 +57,23 @@ export default function PilotageEntretiens({ vue }: { vue: VuePilotage }) {
         <CarteCompteur titre="Sans date" chiffre={k.nonPlanifies} note="À planifier, pas de créneau accepté" statut={k.nonPlanifies > 0 ? "attention" : "succes"} />
         <CarteCompteur titre="Évaluateurs à relancer" chiffre={k.managersEnRetard} statut={k.managersEnRetard > 0 ? "attention" : "succes"} />
       </div>
+      {aDebloquer.length > 0 && (
+        <section aria-labelledby="pilotage-debloquer" className={c.blocDebloquer} data-testid="bloc-a-debloquer">
+          <h3 id="pilotage-debloquer" className={c.titreRelance}><Icone nom="attention" taille={20} />À débloquer <Badge statut="attention">{aDebloquer.length}</Badge></h3>
+          <p className="legende">L&apos;évaluateur n&apos;est plus en poste : change-le pour que l&apos;entretien puisse avancer. Les saisies sont conservées.</p>
+          {aDebloquer.map((l) => (
+            <Carte key={l.id}>
+              <div className={c.ligneDebloquer} data-testid="ligne-debloquer">
+                <div>
+                  <strong>{l.evalue}</strong> <span className={c.metaPilotage}>· {l.campagne} · {l.statutLibelle}{l.joursSansAction !== null ? ` depuis ${l.joursSansAction} jours` : ""}</span>
+                  <p className="legende">Évaluateur : {l.evaluateur} ({l.raison})</p>
+                </div>
+                <ChangerEvaluateur id={l.id} evalue={l.evalue} evaluateur={{ id: l.evaluateurId, nom: l.evaluateur }} />
+              </div>
+            </Carte>
+          ))}
+        </section>
+      )}
       {vue.campagnes.length === 0 ? (
         <EtatVide titre="Aucune campagne ouverte">Lance une campagne depuis l'onglet Campagnes : son avancement apparaîtra ici.</EtatVide>
       ) : (

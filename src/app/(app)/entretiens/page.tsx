@@ -33,6 +33,7 @@ import { grille9box } from "@/lib/entretiens/talents";
 import { vueDeparts } from "@/lib/entretiens/departs-service";
 import { vueSuccession } from "@/lib/entretiens/succession-service";
 import { vuePilotage } from "@/lib/entretiens/pilotage-service";
+import { entretiensADebloquer } from "@/lib/entretiens/piloter";
 import PilotageEntretiens from "@/components/entretiens/PilotageEntretiens";
 import SuccessionClient from "@/components/entretiens/SuccessionClient";
 import { ouvrirRec, pageErreurRec } from "../recrutement/garde";
@@ -92,7 +93,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
     } else if (onglet === "pilotage") {
       const r = await vuePilotage(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
-      contenu = <PilotageEntretiens vue={r.vue} />;
+      contenu = <PilotageEntretiens vue={r.vue} aDebloquer={await entretiensADebloquer(ctx).catch(() => [])} />;
     } else if (onglet === "succession") {
       const r = await vueSuccession(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;

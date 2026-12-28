@@ -1252,6 +1252,7 @@ with attendus(mig, genre, objet) as (
     ('20261228000100','fonction','ent_reaffecter'),
     ('20261228000100','fonction','ent_reprendre_main'),
     ('20261228000100','fonction','ent_rappeler'),
+    ('20261228000100','fonction','ent_enregistrer_auto'),
     ('20261214000053','colonne','cdd_informations.salarie_remplace'),
     ('20261214000054','colonne','collaborateurs.solde_cp_n1'),
     ('20261215000059','table','parcours_contrat'),
