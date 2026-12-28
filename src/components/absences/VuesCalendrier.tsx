@@ -8,15 +8,15 @@ import { Icone } from "@/components/ui/Icone";
 import ui from "@/components/ui/ui.module.css";
 import { estFerie, estWeekEnd, JOURS_FERIES, type DateIso } from "@/lib/absences/calendrier";
 import { ECRAN, dateFr, jourEnToutesLettres, nomMois } from "@/lib/absences/ecrans";
-import { cellulesDuMois, codeDuJour, decalerAnnee, joursDeLaSemaine, marqueDuJour, teletravailLeJour, type MarqueAbsence, type StatutMarque } from "@/lib/absences/vues";
+import { cellulesDuMois, codeDuJour, decalerAnnee, joursDeLaSemaine, marqueComplete, marqueDuJour, teletravailLeJour, type MarqueAbsence, type StatutMarque } from "@/lib/absences/vues";
 import s from "./absences.module.css";
 
 const CLASSE: Record<StatutMarque, string> = { validee: s.jourValidee, en_attente: s.jourAttente, brouillon: s.jourBrouillon };
 const MARQUE_TEXTE: Record<StatutMarque, "marqueValidee" | "marqueAttente" | "marqueBrouillon"> = { validee: "marqueValidee", en_attente: "marqueAttente", brouillon: "marqueBrouillon" };
 const LEGENDE: Record<StatutMarque, "legendeValidee" | "legendeAttente" | "legendeBrouillon"> = { validee: "legendeValidee", en_attente: "legendeAttente", brouillon: "legendeBrouillon" };
 
-export function VueSemaine({ jour, debut, fin, premierJour, marques, peutChoisir, onChoisir, onSemaine }: {
-  jour: DateIso; debut: DateIso | ""; fin: DateIso | ""; premierJour: DateIso; marques: MarqueAbsence[]; peutChoisir: boolean;
+export function VueSemaine({ jour, debut, fin, premierJour, marques, peutChoisir, onChoisir, onSemaine, onAbsence }: {
+  jour: DateIso; debut: DateIso | ""; fin: DateIso | ""; premierJour: DateIso; marques: MarqueAbsence[]; peutChoisir: boolean; onAbsence?: (m: MarqueAbsence) => void;
   onChoisir: (j: DateIso) => void; onSemaine: (n: number) => void;
 }) {
   const jours = joursDeLaSemaine(jour);
@@ -36,12 +36,12 @@ export function VueSemaine({ jour, debut, fin, premierJour, marques, peutChoisir
           const inclus = Boolean(debut && fin && j > debut && j < fin);
           const tt = Boolean(marque) && teletravailLeJour(j, marques);
           const classes = [s.jour, marque && CLASSE[marque], tt && s.jourTeletravail, tt && marque === "en_attente" && s.jourTeletravailAttente, we && s.jourWeekEnd, ferie && s.jourFerie, inclus && s.jourInclus, borne && s.jourBorne].filter(Boolean).join(" ");
-          const ouvrable = peutChoisir && j >= premierJour && !marque;
+          const ouvrable = marque ? Boolean(onAbsence) : peutChoisir && j >= premierJour;
           return (
             <button
               key={j} type="button" className={classes} disabled={!ouvrable} aria-pressed={borne || inclus}
               aria-label={`${jourEnToutesLettres(j)}${ferie ? `, férié, ${JOURS_FERIES[j]}` : ""}${marque ? `, ${tt ? ECRAN.marqueTeletravail + ", " : ""}${ECRAN[LEGENDE[marque]].toLowerCase()}` : ""}`}
-              onClick={() => onChoisir(j)}
+              onClick={() => { const m = marque ? marqueComplete(j, marques) : undefined; if (m && onAbsence) onAbsence(m); else onChoisir(j); }}
             >
               <span className={s.nomJour}>{jourEnToutesLettres(j).split(" ")[0]}</span>
               <span className={s.numero}>{Number(j.slice(8, 10))}</span>
@@ -55,7 +55,7 @@ export function VueSemaine({ jour, debut, fin, premierJour, marques, peutChoisir
   );
 }
 
-export function VueAnnee({ annee, marques, onAnnee, onMois }: { annee: number; marques: MarqueAbsence[]; onAnnee: (n: number) => void; onMois: (premierDuMois: DateIso) => void }) {
+export function VueAnnee({ annee, marques, onAnnee, onMois, debut = "", fin = "", premierJour = "2026-01-01" as DateIso, peutChoisir = false, onChoisir = () => {}, onAbsence }: { annee: number; marques: MarqueAbsence[]; onAnnee: (n: number) => void; onMois: (premierDuMois: DateIso) => void; debut?: DateIso | ""; fin?: DateIso | ""; premierJour?: DateIso; peutChoisir?: boolean; onChoisir?: (j: DateIso) => void; onAbsence?: (m: MarqueAbsence) => void }) {
   return (
     <div className={s.calendrier}>
       <div className={s.vueNav}>
@@ -77,8 +77,17 @@ export function VueAnnee({ annee, marques, onAnnee, onMois }: { annee: number; m
                   const we = estWeekEnd(j);
                   const marque = ferie || we ? undefined : marqueDuJour(j, marques);
                   const tt = Boolean(marque) && teletravailLeJour(j, marques);
-                  const classes = [s.miniJour, marque && CLASSE[marque], tt && s.jourTeletravail, tt && marque === "en_attente" && s.jourTeletravailAttente, ferie && s.miniFerie, we && s.miniWeekEnd].filter(Boolean).join(" ");
-                  return <span key={j} className={classes} aria-label={`${jourEnToutesLettres(j)}${ferie ? ", férié" : ""}${marque ? `, ${tt ? ECRAN.marqueTeletravail + ", " : ""}${ECRAN[LEGENDE[marque]].toLowerCase()}` : ""}`}>{Number(j.slice(8, 10))}</span>;
+                  const borne = j === debut || j === fin;
+                  const inclus = Boolean(debut && fin && j > debut && j < fin);
+                  const classes = [s.miniJour, marque && CLASSE[marque], tt && s.jourTeletravail, tt && marque === "en_attente" && s.jourTeletravailAttente, ferie && s.miniFerie, we && s.miniWeekEnd, inclus && s.jourInclus, borne && s.jourBorne].filter(Boolean).join(" ");
+                  const libelle = `${jourEnToutesLettres(j)}${ferie ? ", férié" : ""}${marque ? `, ${codeDuJour(j, marques) ?? ""} ${ECRAN[LEGENDE[marque]].toLowerCase()}` : ""}`;
+                  // RG-GTA-200 : en vue Année aussi, on touche un jour libre pour le choisir (comme en vue Mois) et une absence pour son détail
+                  const actif = marque ? Boolean(onAbsence) : peutChoisir && !ferie && !we && j >= premierJour;
+                  if (!actif) return <span key={j} className={classes} aria-label={libelle}>{Number(j.slice(8, 10))}</span>;
+                  return (
+                    <button key={j} type="button" className={`${classes} ${s.miniJourBouton}`} aria-label={libelle} aria-pressed={borne || inclus}
+                      onClick={() => { const m = marque ? marqueComplete(j, marques) : undefined; if (m && onAbsence) onAbsence(m); else onChoisir(j); }}>{Number(j.slice(8, 10))}</button>
+                  );
                 })}
               </div>
             </div>

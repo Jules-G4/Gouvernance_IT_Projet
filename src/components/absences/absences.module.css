@@ -294,3 +294,23 @@
 .titreSoldeInsuffisant { margin: 0; font-size: 16px; font-weight: 700; border-left: 5px solid var(--jules-feuille-indigo); border-radius: 3px; padding-left: 10px; }
 .pastillesBloquees { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; }
 .pastilleBloquee { width: 88px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--jules-feuille-texte-2); font: 600 13px inherit; font-family: inherit; }
+
+/* ===== RG-GTA-200 : vue Année cliquable ; panneau d'en-tête réduit (soldes en pastilles sur une ligne, capture du retour « Réduire le panneau ») ===== */
+.miniJourBouton { border: 0; font: inherit; cursor: pointer; min-height: 28px; }
+.miniJourBouton:hover { background: var(--jules-surface-2); }
+.miniJourBouton:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 1px; }
+.miniJour.jourBorne { background: var(--jules-action); color: var(--jules-blanc); }
+.miniJour.jourInclus { background: var(--jules-action-doux); }
+.enteteGta { gap: var(--jules-esp-3); padding: var(--jules-esp-5) var(--jules-esp-6); }
+.enteteGta h1 { font-size: 1.75rem; }
+.enteteGta .soldeGrille { gap: var(--jules-esp-3); }
+.enteteGta .soldeCompteur { flex-direction: row; align-items: center; gap: var(--jules-esp-2); max-width: none; padding: 4px 14px 4px 6px; background: var(--jules-blanc); border-radius: var(--jules-radius-pilule); }
+.enteteGta .soldeCompteurTitre { order: -1; padding-left: var(--jules-esp-2); font-size: var(--jules-t-md); }
+.enteteGta .soldeRond { width: auto; height: auto; flex-direction: row; gap: 4px; padding: 0; border: 0; background: transparent; }
+.enteteGta .soldeRond .soldeChiffre { font-size: 1.125rem; }
+.enteteGta .soldeUnite { font-size: var(--jules-t-md); }
+.enteteGta .soldeRondNegatif { color: var(--jules-erreur-texte); }
+.feuilleLigne { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.feuilleLigne dt { color: var(--jules-feuille-texte-2); }
+.feuilleLigne dd { margin: 0; font-weight: 700; text-align: right; }
+.feuilleDetail { display: flex; flex-direction: column; gap: 10px; margin: 0; }
