@@ -7,6 +7,7 @@ import { CLES_ENTRETIENS } from "@/lib/entretiens/export-colonnes";
 import type { LigneSuivi } from "@/lib/entretiens/campagnes";
 import { dateFr } from "@/lib/entretiens/regles";
 import { EXPORT } from "@/lib/libelles";
+import ChangerEvaluateur from "./ChangerEvaluateur";
 import PastilleStatut from "./PastilleStatut";
 import s from "./entretiens.module.css";
 
@@ -24,6 +25,7 @@ export default function TableauSuiviCampagne({
         { cle: "statut", titre: "Statut", choix: libelles },
         { cle: "etape", titre: "Prochaine étape" },
         { cle: "action", titre: "Dernière action" },
+        { cle: "changer", titre: "Évaluateur : changer" },
       ]}
       lignes={lignes.map((l) => ({
         cle: l.id,
@@ -56,8 +58,10 @@ export default function TableauSuiviCampagne({
             </div>
           ),
           action: l.derniereAction ? dateFr(l.derniereAction) : "—",
+          // RG-ENT-89 : jamais sur un entretien Signé ni annulé ; le droit (RH_ADMIN, vue RH) et le statut sont recontrôlés côté serveur
+          changer: ["brouillon", "en_cours", "soumis"].includes(l.statut) ? <ChangerEvaluateur id={l.id} evalue={l.evalue} evaluateur={{ id: l.evaluateurId, nom: l.evaluateur }} /> : <span className={s.meta}>—</span>,
         },
-        textes: { evalue: l.evalue, service: l.service, evaluateur: l.evaluateur, statut: l.statutLibelle, etape: l.prochaineEtape ?? "", action: l.derniereAction ?? "" },
+        textes: { evalue: l.evalue, service: l.service, evaluateur: l.evaluateur, statut: l.statutLibelle, etape: l.prochaineEtape ?? "", action: l.derniereAction ?? "", changer: "" },
         tris: { action: l.derniereAction ?? "" },
       }))}
       exporter={exportable ? (et) => (
