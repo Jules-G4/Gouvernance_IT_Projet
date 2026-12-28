@@ -5,20 +5,20 @@
  * événements du calendrier de recrutement) sont signalés sans détail. Affichage seulement : contrôles et droits côté serveur (creneaux-service.ts).
  */
 import { useEffect, useState } from "react";
-import { actionChoisirCreneau, actionOccupationsAgenda, actionProposerCreneaux, actionRefuserCreneaux } from "@/app/(app)/entretiens/actions";
-import { Badge, Bouton, Champ, Selecteur } from "@/components/ui/base";
-import { conflitsDe, DUREES_CRENEAU, LIBELLE_PLANIFICATION, MAX_CRENEAUX, MAX_MOTIF_REFUS, phraseConflit, statutPlanification, type CreneauSaisie, type CreneauVue, type Occupation, type Planification } from "@/lib/entretiens/creneaux";
+import { actionChoisirCreneau, actionOccupationsAgenda, actionRefuserCreneaux } from "@/app/(app)/entretiens/actions";
+import { Badge, Bouton, Champ } from "@/components/ui/base";
+import { conflitsDe, LIBELLE_PLANIFICATION, MAX_MOTIF_REFUS, phraseConflit, statutPlanification, type CreneauVue, type Occupation, type Planification } from "@/lib/entretiens/creneaux";
 import { dateFr } from "@/lib/entretiens/regles";
-import ProgrammerEntretien from "./ProgrammerEntretien";
+import { Icone } from "@/components/ui/Icone";
+import PagePlanification from "./PagePlanification";
 import c from "./entretiens.module.css";
 
 interface Props { entretienId: string; evalueNom?: string; creneaux: CreneauVue[]; role: "evalue" | "evaluateur" | "lecture"; ouvert: boolean; motifRefus?: string; apres: () => Promise<void> | void }
-const VIDE: CreneauSaisie = { jour: "", heure: "09:00", duree: 60 };
 const libelle = (x: { jour: string; heure: string }) => `${dateFr(x.jour)} à ${x.heure.replace(":", " h ")}`;
 const STYLE_PLANIF: Record<Planification, "succes" | "info" | "attention" | "neutre"> = { planifie: "succes", propose: "info", reprogramme: "info", refuse: "attention", a_proposer: "neutre" };
 
 export default function CreneauxEntretien({ entretienId, evalueNom = "la personne évaluée", creneaux, role, ouvert, motifRefus, apres }: Props) {
-  const [saisie, setSaisie] = useState<CreneauSaisie[]>([{ ...VIDE }]);
+  const [selection, setSelection] = useState("");
   const [message, setMessage] = useState("");
   const [refus, setRefus] = useState(false);
   const [agenda, setAgenda] = useState(false);
@@ -62,15 +62,20 @@ export default function CreneauxEntretien({ entretienId, evalueNom = "la personn
       )}
       {role === "evalue" && ouvert && proposes.length > 0 && (
         <>
-          <ul className={c.cartesPistes} aria-label="Créneaux proposés">
-            {proposes.map((x) => (
-              <li key={`${x.jour}${x.heure}`} className={c.cartePiste}>
-                <strong>{libelle(x)}</strong><span className="legende">{x.dureeMin} min</span>
-                <Alertes x={{ jour: x.jour, heure: x.heure, duree: x.dureeMin }} />
-                <Bouton variante="secondaire" compact onClick={() => agir(() => actionChoisirCreneau(entretienId, x.jour, x.heure))}>{choisi ? "Choisir celui-ci à la place" : "Accepter ce créneau"}</Bouton>
-              </li>
-            ))}
-          </ul>
+          <div className={c.blocDate} role="radiogroup" aria-label="Créneaux proposés" data-testid="choix-creneaux">
+            <p className={c.consigneDate}>Tu as {proposes.length > 1 ? `${proposes.length} créneaux possibles` : "un créneau possible"} avec ton manager pour ton entretien.</p>
+            {proposes.map((x) => {
+              const cle = `${x.jour}${x.heure}`;
+              return (
+                <label key={cle} className={c.choixDate}>
+                  <input type="radio" name="creneau" checked={selection === cle} onChange={() => setSelection(cle)} />
+                  <span className={c.tuileDate} aria-hidden="true"><i>{["JAN", "FÉV", "MAR", "AVR", "MAI", "JUN", "JUL", "AOÛ", "SEP", "OCT", "NOV", "DÉC"][Number(x.jour.slice(5, 7)) - 1]}</i><b>{x.jour.slice(8, 10)}</b></span>
+                  <span><strong>{libelle(x)}</strong><span className="legende">{x.dureeMin} min</span><Alertes x={{ jour: x.jour, heure: x.heure, duree: x.dureeMin }} /></span>
+                </label>
+              );
+            })}
+            <Bouton disabled={!selection} onClick={() => { const x = proposes.find((y) => `${y.jour}${y.heure}` === selection); if (x) void agir(() => actionChoisirCreneau(entretienId, x.jour, x.heure)); }}><Icone nom="coche" taille={18} />{choisi ? "Choisir celui-ci à la place" : "Confirmer ce créneau"}</Bouton>
+          </div>
           {!choisi && !refus && <Bouton variante="discret" compact onClick={() => setRefus(true)}>Aucun ne me convient</Bouton>}
           {!choisi && refus && (
             <div className={c.pile}>
@@ -92,26 +97,8 @@ export default function CreneauxEntretien({ entretienId, evalueNom = "la personn
       )}
       {peutProposer && (
         <div className={c.pile}>
-          <span className={c.actionsProposition}><Bouton compact onClick={() => setAgenda(true)}>Programmer avec l&apos;agenda</Bouton></span>
-          {agenda && <ProgrammerEntretien entretienId={entretienId} evalueNom={evalueNom} onFermer={() => setAgenda(false)} apres={apres} />}
-          <p className="legende">{choisi ? "Tu peux proposer de nouveaux créneaux : ils remplacent le créneau accepté (reprogrammation)." : "Propose jusqu'à 5 créneaux : la personne en acceptera un. Les conflits d'agenda sont signalés."}</p>
-          {saisie.map((x, i) => (
-            <div key={i}>
-              <div className={c.ligneCreneau}>
-                <Champ id={`cr-jour-${i}`} libelle={`Jour ${i + 1}`} type="date" aide="" value={x.jour} onChange={(e) => setSaisie((p) => p.map((y, k) => (k === i ? { ...y, jour: e.target.value } : y)))} />
-                <Champ id={`cr-heure-${i}`} libelle="Heure" type="time" value={x.heure} onChange={(e) => setSaisie((p) => p.map((y, k) => (k === i ? { ...y, heure: e.target.value } : y)))} />
-                <Selecteur id={`cr-duree-${i}`} libelle="Durée" value={String(x.duree)} onChange={(e) => setSaisie((p) => p.map((y, k) => (k === i ? { ...y, duree: Number(e.target.value) } : y)))}>
-                  {DUREES_CRENEAU.map((d) => <option key={d} value={d}>{d} min</option>)}
-                </Selecteur>
-                {saisie.length > 1 && <Bouton variante="discret" compact onClick={() => setSaisie((p) => p.filter((_, k) => k !== i))}>Retirer</Bouton>}
-              </div>
-              {x.jour && <Alertes x={x} />}
-            </div>
-          ))}
-          <span className={c.actionsProposition}>
-            {saisie.length < MAX_CRENEAUX && <Bouton variante="discret" compact onClick={() => setSaisie((p) => [...p, { ...VIDE }])}>Ajouter un créneau</Bouton>}
-            <Bouton compact disabled={saisie.some((x) => !x.jour || !x.heure)} onClick={() => agir(async () => { const r = await actionProposerCreneaux(entretienId, saisie); if (r.statut === "ok") setSaisie([{ ...VIDE }]); return r; })}>Proposer ces créneaux</Bouton>
-          </span>
+          <span className={c.actionsProposition}><Bouton compact onClick={() => setAgenda(true)} data-testid="bouton-programmer-entretien"><Icone nom="calendrier" taille={18} />{creneaux.length === 0 ? "Programmer l'entretien" : "Programmer / modifier"}</Bouton></span>
+          {agenda && <PagePlanification entretienId={entretienId} evalueNom={evalueNom} onFermer={() => setAgenda(false)} apres={apres} />}
         </div>
       )}
       {message && <p role="alert" className="erreur">{message}</p>}

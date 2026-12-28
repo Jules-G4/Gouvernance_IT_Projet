@@ -10,7 +10,7 @@ import { dateFr } from "@/lib/entretiens/regles";
 import { filtrerEntretiens, phraseResultats } from "@/lib/entretiens/filtre";
 import s from "./entretiens.module.css";
 import PanneauEntretien from "./PanneauEntretien";
-import ProgrammerEntretien from "./ProgrammerEntretien";
+import PagePlanification from "./PagePlanification";
 import PastilleStatut from "./PastilleStatut";
 import { LIBELLE_PLANIFICATION } from "@/lib/entretiens/creneaux";
 import { carteAction, carteCreneauEvalue, carteCreneauRefuse } from "@/lib/entretiens/carte-action";
@@ -122,7 +122,7 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
           },
         }))}
       /></div>}
-      {programme && <ProgrammerEntretien entretienId={programme.id} evalueNom={programme.nom} onFermer={() => setProgramme(null)} apres={() => router.refresh()} />}
+      {programme && <PagePlanification entretienId={programme.id} evalueNom={programme.nom} onFermer={() => setProgramme(null)} apres={() => router.refresh()} />}
       {ouvert && <PanneauEntretien id={ouvert} onFermer={() => setOuvert(null)} />}
     </>
   );

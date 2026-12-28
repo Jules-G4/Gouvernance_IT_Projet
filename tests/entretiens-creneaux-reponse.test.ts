@@ -45,9 +45,9 @@ describe("RG-ENT-71 : calcul pur", () => {
     expect(nettoyerMotif("x".repeat(201))).toEqual({ ok: false });
     expect(nettoyerMotif(12)).toEqual({ ok: false });
   });
-  it("cartes d'action : « Choisis ton créneau » (évalué) et « Créneau refusé » (évaluateur)", () => {
+  it("cartes d'action : « Choisis la date de ton entretien » (évalué) et « Créneau refusé » (évaluateur)", () => {
     const l = { id: "a", campagne: "C", statut: "en_cours", enRetard: false, prochaineEtape: null };
-    expect(carteCreneauEvalue([{ ...l, planification: "propose" }])?.titre).toBe("Choisis ton créneau");
+    expect(carteCreneauEvalue([{ ...l, planification: "propose" }])?.titre).toBe("Choisis la date de ton entretien");
     expect(carteCreneauEvalue([{ ...l, planification: "planifie" }])).toBeNull();
     expect(carteCreneauRefuse([{ ...l, planification: "refuse", evalue: "Alice" }])?.titre).toBe("Créneau refusé : propose d'autres dates");
     expect(carteCreneauRefuse([{ ...l, statut: "signe", planification: "refuse" }])).toBeNull();

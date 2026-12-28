@@ -18,7 +18,7 @@ export function carteAction(lignes: LigneCarte[]): CarteAction | null {
 export function carteCreneauEvalue(lignes: LigneCarte[]): { id: string; titre: string; phrase: string; bouton: string } | null {
   const l = lignes.find((x) => (x.statut === "brouillon" || x.statut === "en_cours") && (x.planification === "propose" || x.planification === "reprogramme"));
   if (!l) return null;
-  return { id: l.id, titre: "Choisis ton créneau", phrase: l.planification === "reprogramme" ? "Ton manager a reprogrammé ton entretien : accepte un des nouveaux créneaux." : "Ton manager te propose des créneaux pour ton entretien : accepte celui qui te convient.", bouton: "Voir les créneaux" };
+  return { id: l.id, titre: "Choisis la date de ton entretien", phrase: l.planification === "reprogramme" ? "Ton manager a reprogrammé ton entretien : choisis un des nouveaux créneaux." : "Tu as des créneaux possibles avec ton manager pour ton entretien.", bouton: "Choisir ma date" };
 }
 
 /** RG-ENT-71 : carte « Créneau refusé » (évaluateur) : les entretiens ouverts dont la personne évaluée a répondu « Aucun ne me convient ». */
