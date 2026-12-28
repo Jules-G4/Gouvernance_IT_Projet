@@ -1938,3 +1938,85 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 - **Q-JUL-C-01** — Quels sujets garder parmi J-ENT-25 à 33 ? A : les 9 · B : seulement les 5 les plus visibles (25, 26, 27, 28, 31). **Recommandation : A** (texte fixe, faible risque).
 - **Q-JUL-C-02** — Le sujet J-ENT-33 (corriger le potentiel) est-il visible de la RH seule ? A : oui · B : le retirer (sensible). **Recommandation : A.**
 - **Q-JUL-C-03** — Faut-il ajouter des sujets pour Talents (départs et compétences critiques) ? A : non, pas avant le gel · B : oui. **Recommandation : A.**
+
+---
+
+## Idées issues de documents de process d'un grand groupe (instruction rh-metier du 28/12/2026, D-673) — **statut Proposée, rien n'est codé**
+
+> Origine : Éloïse SCHMIT, 28/12/2026 : « les 4 points, c'est intéressant ». Les documents fournis servent d'inspiration seulement (aucun contenu recopié, aucun nom d'entreprise ni de logiciel). Le CDC prime : chaque règle dit ce qui est dans le CDC et ce qui est un ajout de l'équipe.
+
+### RG-ENT-97 — Reprendre un objectif non terminé dans l'annuel suivant
+**Statut** : Proposée
+**Validation** : non validée (Q-PRO-01)
+**Source** : CDC §8.2 (section 3, objectifs N+1), §8.3 (non-modifiabilité) ; RG-ENT-10, 15, 40, 41, 70. **Ajout de l'équipe** (le CDC ne parle pas de report).
+**Constat sur l'existant** : les objectifs d'une personne sont ceux de son **dernier annuel Signé** ; l'intitulé, l'indicateur, l'échéance, le poids et la cible sont **figés à la signature** (RG-ENT-10, 15, 40) ; seul l'avancement bouge, par « Mes objectifs » (RG-ENT-41). La mi-année (RG-ENT-58) **lit** cet avancement, elle ne modifie aucun objectif. **Il n'y a donc pas de report à mi-année à coder** : modifier un objectif signé violerait le CDC §8.3. Ce qui manque est seulement le **report d'un objectif non terminé vers le nouvel annuel**.
+**Règle** : en section 3 d'un entretien **annuel** (Brouillon ou En cours), l'évaluateur peut **reprendre** un objectif de l'annuel Signé précédent de la même personne dont le statut est **En cours** ou **Non atteint** (jamais Atteint ni Non démarré). La reprise **copie l'intitulé et l'indicateur** ; **cible, échéance et poids sont à ressaisir** (nouvelle année, somme = 100 %, RG-ENT-09). L'objectif repris est marqué « Repris de 2026 ». L'entretien précédent reste inchangé.
+**Rôles concernés** : MANAGER évaluateur, RH_ADMIN évaluateur désigné ; COLLABORATEUR : lecture.
+**Cas limites** :
+- Annuel précédent absent ou non signé : bouton absent.
+- Évaluateur différent de celui de l'an passé : autorisé (il lit l'annuel signé de la personne qu'il évalue, RG-ENT-28).
+- Objectif repris deux fois : refusé (une reprise par objectif).
+- Total des objectifs > 5 : refus habituel (3 à 5, RG-ENT-09).
+**Critères d'acceptation** :
+- **Étant donné** 1004 dont l'annuel 2026 signé a 4 objectifs (1 Atteint, 2 En cours, 1 Non atteint), **quand** 1002 prépare l'annuel 2027, **alors** 3 objectifs sont proposés à la reprise (pas l'Atteint) et l'annuel 2026 reste identique.
+- **Étant donné** un objectif repris sans poids, **quand** 1002 soumet, **alors** la soumission est refusée tant que la somme des poids n'est pas 100 %.
+**Simplification assumée** : pas de report automatique ; un objectif repris n'a aucun lien de suivi avec l'ancien.
+
+### RG-ENT-98 — Dates de campagne : indicatives pour la saisie
+**Statut** : Proposée
+**Validation** : non validée (Q-PRO-02)
+**Source** : CDC §8.1 ; RG-ENT-02, 12, 59 ; J-ENT-21 (la clôture ne bloque pas la saisie).
+**Constat sur l'existant** : la campagne a une **date de début** et une **date de clôture** (clôture > début, RG-ENT-02). La **clôture ne bloque pas la saisie** : après cette date, l'entretien reste modifiable et est seulement signalé « En retard » (RG-ENT-12). C'est déjà ce que fait le process de référence (« dates indicatives, sans effet bloquant »). La **date de début** sert à planifier le lancement ; l'entretien existe dès que la RH lance la campagne.
+**Règle** : **aucun changement de comportement**. On ajoute seulement **l'explication à l'écran** : sous les deux dates de la création, une ligne « Ces dates guident le suivi : elles ne bloquent pas la saisie. Après la clôture, les entretiens non signés passent « En retard ». » (libellé à valider par ux-ui).
+**Rôles concernés** : RH_ADMIN.
+**Cas limites** : campagne mi-année sans date de début atteinte : lancement possible (la RH décide) ; clôture dépassée de 90 jours : toujours modifiable (aucune clôture automatique, D-024 inchangée).
+**Critères d'acceptation** :
+- **Étant donné** la campagne « Entretien annuel 2026 » clôturée le 31/03/2026, **quand** 1002 saisit le 05/04/2026 l'entretien en cours de 1004, **alors** la saisie est acceptée **et** l'entretien est signalé « En retard ».
+**Simplification assumée** : aucune. **Conclusion : déjà conforme, seul un texte d'aide est à ajouter.**
+
+### RG-ENT-99 — Avis interne d'une tierce personne (commentaire seul)
+**Statut** : Proposée
+**Validation** : non validée (Q-PRO-03 à 05)
+**Source** : CDC §8.3 (« le collaborateur ne modifie pas les évaluations de son manager ») ; RG-ENT-26, 28 ; RGPD (minimisation). **Ajout de l'équipe**, hors CDC §8.
+**Règle** : l'évaluateur peut **demander un avis** à **une personne interne** (collaborateur actif, MANAGER ou RH_ADMIN), **différente de la personne évaluée et de lui-même**, **avant « Vu et pris connaissance »**. La personne sollicitée voit **le bilan de l'année et la section 4 uniquement** (pas les notes, pas l'évaluation globale, pas le potentiel), et laisse **un commentaire texte** (1 000 caractères au plus) **sans rien modifier**. Le commentaire est **visible de l'évaluateur seulement** ; il **n'est ni signé, ni dans le PDF signé, ni visible de la personne évaluée**, sauf si l'évaluateur choisit de le reprendre dans son propre bilan. **Aucun e-mail** : la demande arrive dans la cloche. **Aucune personne externe**. **Une seule demande en attente par entretien**.
+**Rôles concernés** : MANAGER évaluateur (demande, lit), RH_ADMIN évaluateur désigné (idem), collaborateur sollicité (écrit un commentaire), RH_ADMIN (lecture du fait qu'une demande existe, jamais du texte).
+**Cas limites** :
+- Sollicité = personne évaluée : refusé « Tu ne peux pas demander cet avis à la personne évaluée ».
+- Sollicité inactif ou devenu freelance : refusé.
+- Entretien Vu ou Signé, ou annulé : demande impossible ; une demande en attente disparaît (aucun commentaire stocké après coup).
+- Sollicité hors ligne hiérarchique de l'évaluateur : autorisé (c'est le but, par exemple un manager matriciel), mais il ne voit que la vue limitée ci-dessus.
+- Sollicité qui ne répond pas : la demande reste « En attente », l'entretien n'est pas bloqué.
+**Critères d'acceptation** :
+- **Étant donné** l'entretien En cours de 1004 évalué par 1002, **quand** 1002 sollicite 1010 (service voisin), **alors** 1010 reçoit une notification, voit le bilan et la section 4, n'a **aucun accès** aux notes ni à l'évaluation, et 1004 ne voit rien.
+- **Étant donné** 1010 qui a commenté, **quand** 1002 fait « Vu et pris connaissance », **alors** le commentaire n'apparaît pas dans le PDF signé.
+- **Étant donné** 1004 (personne évaluée), **quand** il appelle directement le commentaire de 1010, **alors** il est refusé et le refus est tracé.
+**Simplification assumée** : pas de co-notation (le CDC §8.3 interdit de modifier l'évaluation) ; pas d'avis d'un externe (RGPD).
+
+### RG-ENT-100 — Fiche de fin de mission des stagiaires, alternants, doctorants et VIE
+**Statut** : Proposée
+**Validation** : non validée (Q-PRO-06 à 09)
+**Source** : S-ENT-02 (stagiaires exclus des campagnes, alternants inclus), RG-ENT-02 ; D-004 (contrat échu = inactif) ; CSV `date_fin_contrat` ; RG-VIV-01 à 04 (vivier du module B). **Ajout de l'équipe**, hors CDC §8 ; lien avec le module B.
+**Constat** : les 15 lignes stage et alternance du CSV (1011, 1012, 1018, 1021, 1026, 1032, 1035, 1045, 1058, 1061, 1065, 1066, 1067, 1081, 1100) : les **7 stages ont tous une date de fin dépassée au 28/12/2026** (donc inactifs, D-004) et les **8 alternances n'ont pas de date de fin**. **Aucun stagiaire actif dans le jeu de démonstration** : la démonstration demanderait de créer un stagiaire fictif.
+**Règle proposée** : une **fiche de fin de mission** est déclenchée automatiquement pour un **stagiaire actif** **2 mois avant** sa date de fin de contrat si la mission dure **plus de 3 mois**, **1 mois avant** sinon (durée = date de fin − date d'embauche). Elle a trois parties : (a) **bilan de l'expérience**, rempli par le stagiaire ; (b) **capacités démontrées et perspectives**, remplies par le tuteur (= son manager direct) ; (c) **projet professionnel** du stagiaire. **Sans note, sans 9-box, sans potentiel.** Statuts du CDC : Brouillon, En cours, Soumis, Signé (par le tuteur et le stagiaire). Une case **« J'accepte d'être recontacté pour une offre future »** (consentement, RG-VIV-04) permet à la RH de proposer l'ajout au **vivier** ; **l'ajout au vivier reste un acte manuel du RH_ADMIN** et exige une extension de RG-VIV-03 (aujourd'hui limitée aux cartes Refusées) à faire décider par l'équipe du module B.
+**Rôles concernés** : MANAGER (tuteur), COLLABORATEUR stagiaire, RH_ADMIN (suivi, vivier).
+**Cas limites** :
+- Stage de 10 semaines (moins de 3 mois) : déclenchement 1 mois avant la fin ; stage de 6 mois : 2 mois avant.
+- Fin de contrat prolongée par réimport : le déclenchement est recalculé tant que la fiche est en Brouillon.
+- Stagiaire sans manager actif : la RH désigne le tuteur (comme RG-ENT-14).
+- Alternant : **non concerné** (il reste dans les campagnes annuelles) ; Q-PRO-07.
+**Critères d'acceptation** :
+- **Étant donné** un stagiaire fictif embauché le 01/09/2026, fin le 28/02/2027 (6 mois), **quand** on est le 28/12/2026, **alors** sa fiche est déclenchée (2 mois avant) et visible de son tuteur et de lui seul.
+- **Étant donné** un stage du 04/01/2027 au 26/02/2027 (moins de 3 mois), **quand** on est le 28/01/2027, **alors** la fiche est déclenchée (1 mois avant).
+- **Étant donné** la fiche signée avec la case de consentement cochée, **quand** 1091 ouvre la fiche, **alors** il voit « Proposer l'ajout au vivier » ; **sans** consentement, le bouton est absent.
+**Simplification assumée** : pas de campagne dédiée ni de formulaire personnalisable ; pas d'extraction centrale ; pas de lien automatique avec le vivier.
+
+### Questions fermées des idées de process (28/12/2026)
+- **Q-PRO-01** — Reprendre un objectif non terminé : A : oui, copie de l'intitulé et de l'indicateur seulement · B : non, ressaisie complète. **Recommandation : A** (petit, utile, respecte la non-modifiabilité).
+- **Q-PRO-02** — Dates de campagne : A : conforme, ajouter seulement l'aide à l'écran · B : rendre la date de début bloquante pour la mi-année. **Recommandation : A.**
+- **Q-PRO-03** — Avis d'une tierce personne : A : commentaire seul, visible de l'évaluateur seulement · B : le tiers peut aussi modifier les notes (co-évaluation). **Recommandation : A** (B contredit le CDC §8.3 ; il faudrait un écart validé).
+- **Q-PRO-04** — Qui peut être sollicité : A : tout collaborateur actif interne · B : managers et RH seulement. **Recommandation : B** (limite la diffusion de données de collègues).
+- **Q-PRO-05** — Le commentaire est-il repris dans le PDF signé : A : non, jamais · B : oui si l'évaluateur le recopie dans son bilan. **Recommandation : A.**
+- **Q-PRO-06** — Fiche de fin de mission : A : à développer · B : seulement écrite comme règle et classée limite connue. **Recommandation : B** (nouveau formulaire, déclencheur et jeu de démo fictif ; trop lourd avant le 10/01).
+- **Q-PRO-07** — Les alternants sont-ils concernés : A : non, annuelles seulement · B : oui, une fiche en fin d'alternance. **Recommandation : A.**
+- **Q-PRO-08** — Délais de déclenchement : A : 1 mois (mission < 3 mois), 2 mois (> 3 mois) · B : un seul délai de 1 mois. **Recommandation : A.**
+- **Q-PRO-09** — Vivier : A : consentement dans la fiche et ajout manuel par la RH (exige que l'équipe du module B étende RG-VIV-03) · B : aucun lien avec le vivier. **Recommandation : A si Q-PRO-06 = A, sinon B.**
