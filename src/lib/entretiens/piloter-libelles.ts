@@ -16,3 +16,14 @@ export const MOTIFS_REPRISE = [
 export const COMMENTAIRE_MAX = 200;
 export interface EvaluateurPossible { id: number; nom: string; propose: boolean }
 export interface ChoixReaffectation { actuel: { id: number; nom: string }; evalue: string; possibles: EvaluateurPossible[] }
+
+/**
+ * Recherche d'un nouvel évaluateur au fil de la frappe (D-672, maquette validée) : « va » → les noms dont un mot (prénom ou nom) commence par « va ».
+ * Casse et accents ignorés. Sans saisie : la personne proposée en tête puis les premiers noms. Filtre d'affichage seulement ; la liste vient du serveur et le choix est recontrôlé (RG-ENT-89).
+ */
+const sansAccents = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export function filtrerEvaluateurs(possibles: readonly EvaluateurPossible[], saisie: string, max = 8): EvaluateurPossible[] {
+  const q = sansAccents(saisie).trim();
+  const ok = q === "" ? [...possibles] : possibles.filter((p) => sansAccents(p.nom).split(/[\s-]+/).some((mot) => mot.startsWith(q)) || sansAccents(p.nom).startsWith(q));
+  return ok.sort((a, b) => Number(b.propose) - Number(a.propose)).slice(0, max);
+}

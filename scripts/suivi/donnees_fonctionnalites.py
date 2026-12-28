@@ -112,6 +112,7 @@ F["Entretiens et performance"] = [
 ("Enregistrement automatique toutes les 2 minutes + « Enregistré à hh:mm » + avertissement « modifié ailleurs »", "En cours", "P1", "Manager, Collaborateur", "RG-ENT-93, D-672", "Codé, non déployé"),
 ("Alertes de pilotage dans l'accueil RH (entretiens à débloquer, évaluateurs en retard) et compteurs du Pilotage cliquables", "En cours", "P2", "RH", "RG-ENT-94, D-672", "Codé le 28/12/2026 ; déploiement et recette à faire"),
 ("Carte d'objectif alignée (badges à gauche, Historique avec pastille) et statistiques de campagne filtrables (bouton Filtres, par évaluateur)", "En cours", "P2", "Tous", "RG-ENT-73, D-672", "Codé le 28/12/2026 ; déploiement et recette à faire"),
+("Recherche du nouvel évaluateur au fil de la frappe (changer d'évaluateur)", "En cours", "P2", "RH", "RG-ENT-89, D-672", "Codé le 28/12/2026 ; déploiement et recette à faire"),
 ("Refonte épurée de Programmer l'entretien, Mes entretiens, carte d'objectif, Pilotage", "À confirmer", "P2", "Tous", "D-672", "Maquette HTML docs/maquettes/module-c-programmer-entretien.html à valider avant tout code"),
 ("Suivi de campagne en barre empilée et aide sur « Soumis »", "En cours", "P1", "RH, Tous", "RG-ENT-87, RG-ENT-88, D-671", "Codé, non déployé"),
 ("Entretien de parcours professionnel (formulaire allégé)", "En prod", "-", "Tous", "RG-ENT-11", ""),

@@ -814,3 +814,9 @@
 .carteObjectif .enteteObjectif { flex-direction: column; align-items: flex-start; justify-content: flex-start; }
 .badgesObjectif { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); justify-content: flex-start; }
 .compteHistorique { min-width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--jules-action); color: var(--jules-papier); font-size: var(--jules-t-xs); font-weight: 700; }
+
+/* Recherche d'un nouvel évaluateur au fil de la frappe (D-672) */
+.rechercheEvaluateur { position: relative; display: grid; gap: var(--jules-esp-1); }
+.suggestionsEvaluateur { list-style: none; margin: 0; padding: var(--jules-esp-1); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-flottante); max-height: 15rem; overflow: auto; }
+.suggestionsEvaluateur li { padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ); cursor: pointer; min-height: var(--jules-cible-tactile); display: flex; align-items: center; gap: var(--jules-esp-2); }
+.suggestionsEvaluateur li[data-actif="true"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); }
