@@ -2,15 +2,18 @@
  * Rappels d'entretien dans la cloche et « À faire maintenant » (RG-ENT-74, D-478) : calculs PURS.
  * (1) un entretien PLANIFIÉ (créneau accepté) dans les 7 prochains jours, pour la personne évaluée comme pour l'évaluateur ;
  * (2) la clôture d'une campagne dans les 7 prochains jours, pour l'évaluateur qui a encore des entretiens à finaliser.
+ * (3) RG-ENT-92 : à J-3, la personne évaluée qui n'a pas préparé son entretien annuel lit « prépare-le avant » (cette ligne remplace celle des 7 jours).
  * Aucun contenu d'entretien : un prénom-nom, une date, un nombre. La lecture des lignes (droits de RG-ENT-26 et RG-ENT-28) est faite par le service.
  */
 import type { LigneFaire } from "@/lib/accueil-faire-maintenant";
 import { dateFr } from "./regles";
 
 export const HORIZON_RAPPEL_JOURS = 7;
+/** RG-ENT-92 : la préparation est rappelée à partir de J-3 (jours calendaires). */
+export const HORIZON_PREPARATION_JOURS = 3;
 /** Une ligne de liste d'entretiens, réduite à ce que le rappel lit. */
 export interface LigneRappel {
-  id: string; evalue: string; evaluateur: string; statut: string; campagne: string; dateEntretien?: string | null; dateCloture?: string; evaluateurEstMoi?: boolean;
+  id: string; evalue: string; evaluateur: string; statut: string; campagne: string; dateEntretien?: string | null; dateCloture?: string; evaluateurEstMoi?: boolean; annuel?: boolean; preparationFaite?: boolean;
 }
 
 const OUVERT = new Set(["brouillon", "en_cours", "soumis"]);
@@ -24,6 +27,14 @@ export function lignesRappels(lignes: readonly LigneRappel[], aujourdhui: string
     const [jour, heure = ""] = l.dateEntretien.split(" ");
     const n = jours(aujourdhui, jour);
     if (n < 0 || n > HORIZON_RAPPEL_JOURS) continue;
+    if (!gestion && l.annuel === true && l.preparationFaite === false && n <= HORIZON_PREPARATION_JOURS) {
+      sortie.push({
+        id: `rappel-preparation-${l.id}`, ordre: 0.4 + n / 100, attention: true, nombre: 1,
+        texte: `Ton entretien avec ${l.evaluateur} a lieu le ${dateFr(jour)} : prépare-le avant.`,
+        lien: { href: `/entretiens?onglet=mes&ouvrir=${encodeURIComponent(l.id)}`, libelle: "Préparer mon entretien" },
+      });
+      continue;
+    }
     const h = heure ? ` à ${heure.replace(":", " h ").trim()}` : "";
     const autre = gestion ? l.evalue : l.evaluateur;
     sortie.push({

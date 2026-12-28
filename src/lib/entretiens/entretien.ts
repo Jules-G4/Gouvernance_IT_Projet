@@ -420,6 +420,8 @@ export interface LigneListe {
   prochaineEtape: string | null; joursSansAction: number | null;
   /** E-05 (RG-ENT-62) : créneau choisi (« AAAA-MM-JJ HH:MM »), vide tant que l'entretien n'est pas planifié ; jamais de contenu d'entretien. */
   dateEntretien?: string | null;
+  /** RG-ENT-92 : seulement en mode « mes » ; `annuel` = campagne annuelle (la préparation par compétence n'existe que là), `preparationFaite` = au moins une compétence avec un ressenti enregistré. Jamais le contenu. */
+  annuel?: boolean; preparationFaite?: boolean;
   /** E-05 (RG-ENT-71) : statut de planification (À proposer, Proposé, Planifié, Refusé, Reprogrammé) ; la RH le lit, jamais le motif du refus. */
   planification?: Planification;
   /** Vrai si la personne connectée est l'évaluateur de cette ligne (carte « Créneau refusé » : jamais pour la RH qui ne conduit pas l'entretien). */
@@ -456,6 +458,12 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
   const pistesDe = new Map<string, string[]>();
   const px = await a.from("entretien_pistes").select("entretien_id, piste").limit(5000);
   if (!px.error) for (const x of px.data ?? []) { const d = dispositifPar(x.piste as string); if (d) pistesDe.set(x.entretien_id as string, [...(pistesDe.get(x.entretien_id as string) ?? []), d.nom]); }
+  // RG-ENT-92 : la préparation est « faite » dès qu'un ressenti est enregistré ; lue pour les SEULS entretiens de la personne (mode « mes »)
+  const prepares = new Set<string>();
+  if (mode === "mes") {
+    const pa = await a.from("entretien_auto_eval").select("entretien_id, ressenti").not("ressenti", "is", null).limit(5000);
+    if (!pa.error) for (const x of pa.data ?? []) prepares.add(x.entretien_id as string);
+  }
   const lignes = (r.data ?? [])
     .filter((x) => (ids === null || ids.includes(x.id_evalue)) && x.statut !== "non_realise_depart" && (mode === "mes" || x.id_evalue !== ctx.moi.id))  // RG-ENT-28
     .map((x): LigneListe => {
@@ -466,6 +474,7 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
         statut: x.statut, statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, c.date_cloture, ctx.dateRef), notification,
         prochaineEtape: prochaineEtape(x.statut, !!x.vu_le, o.personnes.get(x.id_evaluateur)?.profil === "MANAGER"),
         joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef), dateEntretien: dateDe.get(x.id) ?? null, evaluateurEstMoi: x.id_evaluateur === ctx.moi.id, ...(tousCreneaux.error ? {} : { planification: statutPlanification(planifDe.get(x.id) ?? []) }), dateCloture: c.date_cloture as string,
+        ...(mode === "mes" ? { annuel: c.type_campagne === "annuel", preparationFaite: prepares.has(x.id) } : {}),
         ...((x.id_evaluateur === ctx.moi.id || x.id_evalue === ctx.moi.id) && pistesDe.has(x.id) ? { pistes: pistesDe.get(x.id) } : {}),
       };
     })
