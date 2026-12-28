@@ -10,6 +10,8 @@ import { dateFr } from "@/lib/entretiens/regles";
 import { filtrerEntretiens, phraseResultats } from "@/lib/entretiens/filtre";
 import s from "./entretiens.module.css";
 import PanneauEntretien from "./PanneauEntretien";
+import PlateauEntretien from "./PlateauEntretien";
+import { plateauEntretien } from "@/lib/entretiens/plateau";
 import PagePlanification from "./PagePlanification";
 import PastilleStatut from "./PastilleStatut";
 import { LIBELLE_PLANIFICATION } from "@/lib/entretiens/creneaux";
@@ -43,8 +45,16 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
   const filtre = avecRecherche && recherche.trim() !== "";
   const carte = !montrerEvalue ? carteAction(lignes) : null;
   const carteCreneau = montrerEvalue ? carteCreneauRefuse(lignes.filter((l) => l.evaluateurEstMoi)) : carteCreneauEvalue(lignes);
+  // D-672 : plateau de l'entretien en cours de la personne évaluée (étapes existantes seulement ; jamais en vue gestion, RG-ENT-28)
+  const enCours = !montrerEvalue ? lignes.find((l) => !termine(l)) : undefined;
   return (
     <>
+      {enCours && (
+        <PlateauEntretien
+          titre="Mon parcours" sousTitre={enCours.campagne}
+          cases={plateauEntretien({ role: "evalue", annuel: enCours.annuel === true, statut: enCours.statut, dateEntretien: enCours.dateEntretien ?? null, preparationFaite: enCours.preparationFaite === true, vu: enCours.vu === true, autre: enCours.evaluateur, aujourdhui: new Date().toISOString().slice(0, 10) })}
+        />
+      )}
       {carte && (
         <Carte accent as="article" aria-label="À faire maintenant">
           <h3>{carte.titre}</h3>
