@@ -131,3 +131,26 @@ Code du travail L3142-89 : le réserviste a droit à **au moins 10 jours ouvrés
 | RTT grisé « Non applicable au forfait jours » et « Jours de repos du forfait » à part des CP | **Non fait, à décider** : le CDC §5.3 et le scénario 5.5 exigent la déduction du solde RTT ; D-149 met tout le monde au forfait jours, ce qui grisererait le RTT pour tous |
 | Bloc « Temps de travail » dans la fiche collaborateur (régime, cycle, plages, forfait annuel) ; signalement d'une surcharge, d'un repos ou d'une déconnexion ; suivi de la charge et de l'entretien annuel | **Non fait, à décider** : nouvelles données et nouvel écran hors CDC, à cadrer avec l'agent RH avant le gel du 10/01/2027 |
 
+
+
+## Dixième vague (28/12/2026) : lots sans question (prompt de Marie-Lou du 24/12)
+
+### RG-GTA-201 — « Voir le détail » du solde : solde, pris, réservé
+**Statut** : Proposée
+**Validation** : non validée (question DET-01 de la feuille de questions du 28/12)
+**Source** : prompt du 24/12 (« Voir le détail : droits acquis, pris, réservés et solde ») ; CDC §5.3 (solde CP et RTT)
+**Règle** : « Voir le détail » du solde affiche, pour CP et RTT, le solde du fichier, les jours pris (demandes validées) et les jours réservés (demandes en attente). Les droits acquis ne sont pas affichés : le fichier ne les contient pas. Affichage seulement, aucun calcul de solde modifié.
+**Rôles concernés** : COLLABORATEUR (ses propres jours)
+**Critères d'acceptation** :
+- **Étant donné** un COLLABORATEUR avec 2 jours de CP validés et 1 jour en attente, **quand** il ouvre « Voir le détail », **alors** la ligne CP indique « pris 2 · réservé 1 ».
+**Simplification assumée** : aucune.
+
+### RG-GTA-202 — « Voir l'agenda de l'équipe » ouvre le planning
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : prompt du 24/12 (« Voir l'agenda de l'équipe doit ouvrir le planning, même quand À faire est vide ») ; CDC §5.4 (vue hebdomadaire des absences de l'équipe)
+**Règle** : sur l'écran « À faire » du manager sans demande à traiter, le bouton « Voir l'agenda de l'équipe » ouvre `/absences/planning` (droits du tableau de bord manager, contrôlés côté serveur) et non l'accueil.
+**Rôles concernés** : MANAGER
+**Critères d'acceptation** :
+- **Étant donné** le manager 1002 sans demande en attente, **quand** il clique sur « Voir l'agenda de l'équipe », **alors** le planning de son équipe s'ouvre.
+**Simplification assumée** : aucune.
