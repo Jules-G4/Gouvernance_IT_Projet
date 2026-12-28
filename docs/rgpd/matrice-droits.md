@@ -668,7 +668,7 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 
 ---
 
-### 11.14 Module C : lot « Piloter les entretiens en cours » du 28/12/2026 (D-672, RG-ENT-89 à 93) — Validée, à coder
+### 11.14 Module C : lot « Piloter les entretiens en cours » du 28/12/2026 (D-672, RG-ENT-89 à 93) — Validée, codée (28/12/2026)
 
 **Code relu en lecture seule** : `entretien.ts` (`droitEntretien`, `enregistrerEntretien`, `changerEtat`, masque RG-ENT-06), `relances.ts`, `actions.ts`. Détail, risques R-PIL-01 à 10 et questions Q-RGPD-C-06 à 08 : `docs/rgpd/module-c-et-assistant.md`, section « Audit du 28/12/2026 : lot Piloter les entretiens ». « RH » = RH_ADMIN en vue RH ; « Évaluateur » = MANAGER ou RH_ADMIN évaluateur de CET entretien, en vue de gestion (RG-ENT-28).
 
