@@ -1946,8 +1946,8 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 > Origine : Éloïse SCHMIT, 28/12/2026 : « les 4 points, c'est intéressant ». Les documents fournis servent d'inspiration seulement (aucun contenu recopié, aucun nom d'entreprise ni de logiciel). Le CDC prime : chaque règle dit ce qui est dans le CDC et ce qui est un ajout de l'équipe.
 
 ### RG-ENT-97 — Reprendre un objectif non terminé dans l'annuel suivant
-**Statut** : Proposée
-**Validation** : non validée (Q-PRO-01)
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-673, Éloïse SCHMIT : « fais le 1, 2, 3, sans contredire le cahier des charges ») avec les réponses recommandées : Q-PRO-01 A.
 **Source** : CDC §8.2 (section 3, objectifs N+1), §8.3 (non-modifiabilité) ; RG-ENT-10, 15, 40, 41, 70. **Ajout de l'équipe** (le CDC ne parle pas de report).
 **Constat sur l'existant** : les objectifs d'une personne sont ceux de son **dernier annuel Signé** ; l'intitulé, l'indicateur, l'échéance, le poids et la cible sont **figés à la signature** (RG-ENT-10, 15, 40) ; seul l'avancement bouge, par « Mes objectifs » (RG-ENT-41). La mi-année (RG-ENT-58) **lit** cet avancement, elle ne modifie aucun objectif. **Il n'y a donc pas de report à mi-année à coder** : modifier un objectif signé violerait le CDC §8.3. Ce qui manque est seulement le **report d'un objectif non terminé vers le nouvel annuel**.
 **Règle** : en section 3 d'un entretien **annuel** (Brouillon ou En cours), l'évaluateur peut **reprendre** un objectif de l'annuel Signé précédent de la même personne dont le statut est **En cours** ou **Non atteint** (jamais Atteint ni Non démarré). La reprise **copie l'intitulé et l'indicateur** ; **cible, échéance et poids sont à ressaisir** (nouvelle année, somme = 100 %, RG-ENT-09). L'objectif repris est marqué « Repris de 2026 ». L'entretien précédent reste inchangé.
@@ -1963,8 +1963,8 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 **Simplification assumée** : pas de report automatique ; un objectif repris n'a aucun lien de suivi avec l'ancien.
 
 ### RG-ENT-98 — Dates de campagne : indicatives pour la saisie
-**Statut** : Proposée
-**Validation** : non validée (Q-PRO-02)
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-673, Éloïse SCHMIT : « fais le 1, 2, 3, sans contredire le cahier des charges ») avec les réponses recommandées : Q-PRO-02 A.
 **Source** : CDC §8.1 ; RG-ENT-02, 12, 59 ; J-ENT-21 (la clôture ne bloque pas la saisie).
 **Constat sur l'existant** : la campagne a une **date de début** et une **date de clôture** (clôture > début, RG-ENT-02). La **clôture ne bloque pas la saisie** : après cette date, l'entretien reste modifiable et est seulement signalé « En retard » (RG-ENT-12). C'est déjà ce que fait le process de référence (« dates indicatives, sans effet bloquant »). La **date de début** sert à planifier le lancement ; l'entretien existe dès que la RH lance la campagne.
 **Règle** : **aucun changement de comportement**. On ajoute seulement **l'explication à l'écran** : sous les deux dates de la création, une ligne « Ces dates guident le suivi : elles ne bloquent pas la saisie. Après la clôture, les entretiens non signés passent « En retard ». » (libellé à valider par ux-ui).
@@ -1975,8 +1975,8 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 **Simplification assumée** : aucune. **Conclusion : déjà conforme, seul un texte d'aide est à ajouter.**
 
 ### RG-ENT-99 — Avis interne d'une tierce personne (commentaire seul)
-**Statut** : Proposée
-**Validation** : non validée (Q-PRO-03 à 05)
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-673, Éloïse SCHMIT : « fais le 1, 2, 3, sans contredire le cahier des charges ») avec les réponses recommandées : Q-PRO-03 A, Q-PRO-04 B, Q-PRO-05 A.
 **Source** : CDC §8.3 (« le collaborateur ne modifie pas les évaluations de son manager ») ; RG-ENT-26, 28 ; RGPD (minimisation). **Ajout de l'équipe**, hors CDC §8.
 **Règle** : l'évaluateur peut **demander un avis** à **une personne interne** (collaborateur actif, MANAGER ou RH_ADMIN), **différente de la personne évaluée et de lui-même**, **avant « Vu et pris connaissance »**. La personne sollicitée voit **le bilan de l'année et la section 4 uniquement** (pas les notes, pas l'évaluation globale, pas le potentiel), et laisse **un commentaire texte** (1 000 caractères au plus) **sans rien modifier**. Le commentaire est **visible de l'évaluateur seulement** ; il **n'est ni signé, ni dans le PDF signé, ni visible de la personne évaluée**, sauf si l'évaluateur choisit de le reprendre dans son propre bilan. **Aucun e-mail** : la demande arrive dans la cloche. **Aucune personne externe**. **Une seule demande en attente par entretien**.
 **Rôles concernés** : MANAGER évaluateur (demande, lit), RH_ADMIN évaluateur désigné (idem), collaborateur sollicité (écrit un commentaire), RH_ADMIN (lecture du fait qu'une demande existe, jamais du texte).
@@ -1994,7 +1994,7 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 
 ### RG-ENT-100 — Fiche de fin de mission des stagiaires, alternants, doctorants et VIE
 **Statut** : Proposée
-**Validation** : non validée (Q-PRO-06 à 09)
+**Validation** : non validée ; gardée en tête le 28/12/2026 (D-673, Éloïse SCHMIT : « le 4, c'est un gros chantier ») ; limite connue si elle n'est pas faite (Q-PRO-06 à 09)
 **Source** : S-ENT-02 (stagiaires exclus des campagnes, alternants inclus), RG-ENT-02 ; D-004 (contrat échu = inactif) ; CSV `date_fin_contrat` ; RG-VIV-01 à 04 (vivier du module B). **Ajout de l'équipe**, hors CDC §8 ; lien avec le module B.
 **Constat** : les 15 lignes stage et alternance du CSV (1011, 1012, 1018, 1021, 1026, 1032, 1035, 1045, 1058, 1061, 1065, 1066, 1067, 1081, 1100) : les **7 stages ont tous une date de fin dépassée au 28/12/2026** (donc inactifs, D-004) et les **8 alternances n'ont pas de date de fin**. **Aucun stagiaire actif dans le jeu de démonstration** : la démonstration demanderait de créer un stagiaire fictif.
 **Règle proposée** : une **fiche de fin de mission** est déclenchée automatiquement pour un **stagiaire actif** **2 mois avant** sa date de fin de contrat si la mission dure **plus de 3 mois**, **1 mois avant** sinon (durée = date de fin − date d'embauche). Elle a trois parties : (a) **bilan de l'expérience**, rempli par le stagiaire ; (b) **capacités démontrées et perspectives**, remplies par le tuteur (= son manager direct) ; (c) **projet professionnel** du stagiaire. **Sans note, sans 9-box, sans potentiel.** Statuts du CDC : Brouillon, En cours, Soumis, Signé (par le tuteur et le stagiaire). Une case **« J'accepte d'être recontacté pour une offre future »** (consentement, RG-VIV-04) permet à la RH de proposer l'ajout au **vivier** ; **l'ajout au vivier reste un acte manuel du RH_ADMIN** et exige une extension de RG-VIV-03 (aujourd'hui limitée aux cartes Refusées) à faire décider par l'équipe du module B.
