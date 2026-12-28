@@ -1874,6 +1874,62 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 - **Étant donné** un manager en vue Manager, **quand** il ouvre son accueil, **alors** aucune de ces deux lignes n'apparaît.
 **Simplification assumée** : aucune.
 
+### RG-ENT-95 — Rapport exportable du suivi des objectifs de l'équipe (manager)
+**Statut** : Proposée
+**Validation** : non validée (questions Q-RAP-01 à 03) ; Éloïse SCHMIT retient le principe le 28/12/2026 (« le 3 est à faire »)
+**Source** : CDC §8.4 (suivi des objectifs en cours d'année) et §11 (au moins un export PDF lié au module) ; RG-EXP-05 à 08 ; idée n° 5 de `docs/produit/inspirations-process-performance-2026-12-18.md` (inspiration seulement).
+**Règle** :
+1. Le MANAGER exporte, depuis « Mon équipe » (onglet existant, aucun onglet de plus), le **suivi des objectifs de sa ligne hiérarchique** (D-006) : une ligne par objectif du dernier entretien annuel signé de chaque personne. Le RH_ADMIN l'exporte pour toute l'entreprise, avec les filtres existants (service, manager, campagne).
+2. **Colonnes** : Nom, Prénom, Service, Campagne, **Intitulé de l'objectif**, **Poids (%)**, **Échéance**, **Avancement (%)**, **Statut de l'objectif** (À faire, En cours, Atteint, Non atteint), **En retard** (Oui ou Non). Format Excel (feuille unique) ou PDF, générés côté serveur sans bibliothèque externe.
+3. **Jamais exporté** : potentiel, position 9-box, évaluation globale et niveaux, notes et commentaires de l'évaluateur ou de la personne, commentaires d'avancement, souhaits, salaire, date de naissance. **Un manager n'exporte jamais ses propres objectifs dans ce rapport** (RG-ENT-28 : « Mon équipe » ne contient que sa ligne hiérarchique).
+4. Le périmètre, les filtres et le tri sont **recalculés côté serveur** ; la demande d'export est tracée (qui, quand, nombre de lignes), sans le contenu.
+5. **Écart à RG-EXP-08 (point 2)** : cette règle autorise l'export de l'**intitulé, du poids et de l'avancement** des objectifs, aujourd'hui exclus de tout export. L'écart suppose la validation de l'équipe (déclencheur n° 1 de CLAUDE.md §7) et la mise à jour de RG-EXP-08.
+**Rôles concernés** : MANAGER (sa ligne), RH_ADMIN (vue RH). COLLABORATEUR : aucun export.
+**Cas limites** :
+- Manager 1002 sans subordonné signé : bouton grisé avec « Aucun objectif signé dans ton équipe pour l'instant » ; aucun fichier vide.
+- Personne dont l'annuel 2026 n'est pas signé : absente du rapport (les objectifs ne sont fixés qu'à la signature, RG-ENT-15).
+- Objectif « dépassé » : avancement affiché tel quel (supérieur à 100 % possible, RG-ENT-40).
+- Collaborateur sorti de l'entreprise : exclu du périmètre actif du manager.
+**Critères d'acceptation** :
+- **Étant donné** le manager 1002 dont l'équipe compte 4 personnes avec un annuel 2026 signé et 12 objectifs, **quand** il exporte le suivi des objectifs, **alors** le fichier contient 12 lignes, aucune colonne de commentaire ni d'évaluation, et aucune ligne d'une personne hors de sa ligne hiérarchique.
+- **Étant donné** un COLLABORATEUR (1004), **quand** il appelle l'export par l'adresse directe, **alors** la réponse est « Accès refusé » et aucun fichier n'est produit.
+- **Étant donné** le RH 1091 qui filtre le service IT, **quand** il exporte, **alors** seules les personnes du service IT figurent dans le fichier.
+**Simplification assumée** : pas de graphique dans le fichier (RG-EXP, export des graphiques à cadrer) ; pas de planification d'envoi.
+
+### RG-ENT-96 — « Poser une question à Jules » : sujets du module C pour le lot « Piloter » et les refontes
+**Statut** : Proposée
+**Validation** : non validée (questions Q-JUL-C-01 à 03) ; Éloïse SCHMIT : « le 4 est à faire » le 28/12/2026
+**Source** : D-100 (assistant à questions guidées, sans IA générative, réponses calculées côté serveur) ; `docs/regles/jules-contenu-process.md` ; sujets J-ENT-02 à J-ENT-24 existants ; RG-ENT-24, 62, 71, 83 à 94.
+**Règle** :
+1. Jules répond aux questions **fixes** ci-dessous, par un **texte écrit à l'avance** qui reprend une règle validée ; aucune lecture de donnée, aucun nom, aucune note, aucun potentiel. Un sujet = une question + une réponse courte (3 phrases au plus) + un lien vers l'écran concerné. Les sujets sont **filtrés par rôle côté serveur** : un rôle qui n'a pas le droit ne reçoit ni la réponse ni l'existence du sujet.
+2. **Sujets proposés** (identifiants à partir de J-ENT-25) :
+   - J-ENT-25 « Comment programmer un entretien ? » (MANAGER, RH_ADMIN évaluateur ; RG-ENT-62, 71, 72) ;
+   - J-ENT-26 « Comment choisir la date de mon entretien ? » (personne évaluée ; RG-ENT-71) ;
+   - J-ENT-27 « Comment changer l'évaluateur d'un entretien ? » (RH_ADMIN seulement, vue RH ; RG-ENT-89) ;
+   - J-ENT-28 « Puis-je reprendre la main sur un entretien soumis ? » (MANAGER évaluateur, RH évaluateur ; RG-ENT-90) ;
+   - J-ENT-29 « Comment rappeler une personne qui n'a pas signé ? » (évaluateur ; RG-ENT-91) ;
+   - J-ENT-30 « Mon entretien s'enregistre-t-il tout seul ? » (évaluateur, personne évaluée ; RG-ENT-93) ;
+   - J-ENT-31 « Où en est mon entretien (le parcours) ? » (personne évaluée, évaluateur ; plateau, D-672) ;
+   - J-ENT-32 « Que signifie « à débloquer » dans le Pilotage ? » (RH_ADMIN seulement ; RG-ENT-89, 94) ;
+   - J-ENT-33 « Comment corriger le potentiel d'une personne ? » (RH_ADMIN seulement ; RG-ENT-83).
+3. Les mots déjà interdits de Jules (salaire, motif, etc.) restent refusés ; aucun texte ne les contient.
+4. Chaque sujet figure dans le catalogue avec sa source (RG-ENT-xx) et son exemple de question ; un test vérifie que chaque source citée existe.
+**Rôles concernés** : tous, chacun pour ses sujets.
+**Cas limites** :
+- COLLABORATEUR (1004) qui demande « Comment changer l'évaluateur d'un entretien ? » : réponse de refus habituelle de Jules (« Cette question ne concerne pas ton rôle »), sans fuite de la règle.
+- Question reformulée avec des mots proches (« remplacer mon manager pour l'entretien ») : le sujet est trouvé par ses mots-clés ; sinon réponse « Je n'ai pas de réponse guidée » (comportement existant).
+**Critères d'acceptation** :
+- **Étant donné** le RH 1091 en vue RH, **quand** il demande « Comment changer l'évaluateur d'un entretien ? », **alors** Jules répond par le texte fixe de J-ENT-27 avec le lien vers « Pilotage ».
+- **Étant donné** le manager 1002 en vue manager, **quand** il pose la même question, **alors** Jules ne donne pas la réponse (droit RH seul).
+- **Étant donné** le collaborateur 1004, **quand** il demande « Où en est mon entretien ? », **alors** la réponse décrit les étapes sans citer aucune donnée personnelle.
+**Simplification assumée** : aucune IA générative ; pas de mémoire de conversation (D-100).
+
 ### Questions fermées restantes (compte rendu rh-metier du 28/12/2026)
 - **Q-PIL-06** — Quel nouvel évaluateur proposer par défaut à la RH ? A : le manager du manager (1094 pour 1007) · B : liste libre des managers et RH actifs · **Recommandation : A en tête de liste, puis B** (rapide, cohérent avec la ligne hiérarchique D-006).
 - **Q-PIL-07** — Le rappel de signature compte-t-il dans l'indicateur « relances » du Pilotage (RG-ENT-73) ? A : non, simple message · B : oui. **Recommandation : A.**
+- **Q-RAP-01** — Autoriser l'export de l'intitulé, du poids et de l'avancement des objectifs (écart à RG-EXP-08 point 2) ? A : oui, pour le manager (sa ligne) et la RH, jamais les commentaires · B : non, export de statut seulement (sans intitulé ni poids). **Recommandation : A** (c'est la valeur du rapport ; les données sont celles que le manager voit déjà dans « Mon équipe »).
+- **Q-RAP-02** — Format : A : Excel et PDF · B : Excel seulement. **Recommandation : A** (le PDF est exigé par le CDC §11 pour au moins un export lié au module).
+- **Q-RAP-03** — Où placer le bouton ? A : dans « Mon équipe », à côté de l'export du suivi de campagne (aucun onglet de plus) · B : dans « Mes objectifs » de chaque personne. **Recommandation : A.**
+- **Q-JUL-C-01** — Quels sujets garder parmi J-ENT-25 à 33 ? A : les 9 · B : seulement les 5 les plus visibles (25, 26, 27, 28, 31). **Recommandation : A** (texte fixe, faible risque).
+- **Q-JUL-C-02** — Le sujet J-ENT-33 (corriger le potentiel) est-il visible de la RH seule ? A : oui · B : le retirer (sensible). **Recommandation : A.**
+- **Q-JUL-C-03** — Faut-il ajouter des sujets pour Talents (départs et compétences critiques) ? A : non, pas avant le gel · B : oui. **Recommandation : A.**
