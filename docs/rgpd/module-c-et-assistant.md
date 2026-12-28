@@ -385,3 +385,33 @@ D-270 (04/12) disait : « le RH en vue Manager reçoit la réponse du manager »
 7. Filtres combinés qui laissent < 5 personnes : réponse brute sans effectif ni pourcentage.
 8. Valeurs inconnues de `service`, `manager`, `campagne`, `annee` dans l'adresse : retour à « Tous », aucune erreur technique.
 9. Aucun potentiel, motif ni commentaire dans l'export ou le PDF du plan de succession.
+
+
+## Audit du 28/12/2026 : lot Piloter les entretiens (D-672, RG-ENT-89 à 93) — Validée, avant code
+
+**Portée** : réaffecter l'évaluateur (RH), reprendre la main (évaluateur), rappel de signature, rappel de préparation J-3, enregistrement automatique. Aucun nouvel écran. Matrice : `matrice-droits.md`, sous-partie 11.14 (PIL-01 à 12).
+
+**Code relu en lecture seule** : `entretien.ts` (`droitEntretien` relit le rôle dans l'entretien ; `enregistrerEntretien` : droit « entretien_ecriture », refus tracé, statut annulé refusé ; masque RG-ENT-06 selon le statut ; `changerEtat`), `relances.ts` (relances reçues), actions serveur. Constat : le code actuel contrôle déjà l'identité, le rôle dans l'entretien et le statut côté serveur ; les nouvelles actions doivent suivre le même schéma.
+
+### Risques
+| N° | Risque | Gravité | Correction attendue |
+|---|---|---|---|
+| R-PIL-01 | Réaffectation par un non-RH ou en vue manager / collaborateur | Bloquante | Rôle **et** vue relus côté serveur ; une seule fonction SQL réservée à `service_role` ; refus tracé (`entretien_reaffectation`) |
+| R-PIL-02 | Réaffecter un entretien Signé ou Annulé | Bloquante | Statut relu **dans la fonction SQL** (pas seulement dans le service) |
+| R-PIL-03 | Nouvel évaluateur = la personne évaluée, inactif ou inconnu | Majeure | Contrôles en base ; message lisible |
+| R-PIL-04 | L'ancien évaluateur garde un accès (cache, onglet ouvert) | Bloquante | Aucun cache ; `id_evaluateur` relu à chaque appel, y compris pour l'enregistrement automatique |
+| R-PIL-05 | Commentaire libre copié dans le journal général | Majeure | Table dédiée (motif en liste, commentaire borné 200 car.), journal sans commentaire ; purge à décider avec Q-RGPD-C-06 |
+| R-PIL-06 | Reprise de main après « Vu » : la validation de la personne serait effacée (écart au CDC §8.3) | Bloquante | `vu_le` nul vérifié en base dans la même opération |
+| R-PIL-07 | Rappels : texte libre ou donnée d'évaluation dans la cloche | Majeure | Textes fixes ; rappel de signature limité à un par jour et par entretien par contrainte unique |
+| R-PIL-08 | Rappel J-3 vu en vue RH ou manager pour son propre entretien | Majeure | Calcul d'après la session et la vue active (RG-ENT-28) |
+| R-PIL-09 | Enregistrement automatique : appel direct sur un entretien Soumis ou Signé, ou par un ancien évaluateur, ou section du manager écrite par l'évalué | Bloquante | Mêmes contrôles que l'enregistrement manuel à chaque appel ; chaque rôle n'écrit que ses sections |
+| R-PIL-10 | Enregistrement automatique : volume de traces, écrasement de version | Mineure | Pas de trace par passage ; comparaison de `modifie_le` avant écriture |
+| R-PIL-11 | À la reprise de main, l'évalué a déjà lu les sections du manager (Soumis) | Mineure, assumée | Le masque RG-ENT-06 se recalcule dès le retour à En cours ; la personne a pu les lire, ce qui est normal avant « Vu » ; documenté |
+
+### Questions pour l'équipe
+- **Q-RGPD-C-06** — Durée de conservation des motifs de réaffectation et de reprise : A : avec l'entretien (même durée) · B : 12 mois puis purge. **Recommandation : A** (la purge reste « à voir », Éloïse l'estime gênante pour l'usage).
+- **Q-RGPD-C-07** — La personne évaluée voit-elle qu'un évaluateur a changé ? A : oui, nom du nouvel évaluateur seulement, sans motif · B : non. **Recommandation : A** (elle doit savoir qui conduit son entretien, sans le motif).
+- **Q-RGPD-C-08** — Enregistrement automatique : stockage du brouillon avec l'entretien (A) ou dans une table distincte purgée à la soumission (B). **Recommandation : A** (pas de nouvelle copie de données d'évaluation).
+
+### Cas à transmettre à qa-e2e
+Lecture seule sur la production ; écritures (réaffectation, reprise, rappels, enregistrement automatique) **seulement avec `E2E_ECRITURE=1` sur une base de test** : PIL-01 (1002 et 1005 appellent la réaffectation, refus), PIL-02 (entretien Signé), PIL-03 (nouvel évaluateur = 1005), PIL-04 (1007 rouvre l'URL après réaffectation), PIL-07 (reprise après « Vu » refusée), PIL-09 (second rappel du même jour), PIL-10 (1091 en vue manager sans rappel de son propre entretien), PIL-11 (appel direct sur Soumis refusé), PIL-12 (réponse de 1010 sans note ni motif). Tests Vitest sur PGlite pour les fonctions SQL.
