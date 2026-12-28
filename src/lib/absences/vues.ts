@@ -12,7 +12,29 @@ export const VUE_PAR_DEFAUT: VueCalendrier = "mois";
 export type StatutMarque = "validee" | "en_attente" | "brouillon";
 /** `teletravail` : le jour est un jour de télétravail (couleur propre, RG-GTA-176), pas une absence. */
 /** `code` : « CP » ou « RTT » seulement (types sans donnée sensible) ; jamais le type d'une maladie ou d'un congé familial (D-099). */
-export interface MarqueAbsence { debut: DateIso; fin: DateIso; statut: StatutMarque; teletravail?: boolean; code?: "CP" | "RTT" }
+export interface MarqueAbsence {
+  debut: DateIso; fin: DateIso; statut: StatutMarque; teletravail?: boolean;
+  /** Lettres affichées dans la case (RG-GTA-200) : voir `codeAffiche`. */
+  code?: string;
+  /** Pour le détail à droite quand on touche l'absence (RG-GTA-200) : ma propre demande seulement. */
+  id?: string; libelle?: string; duree?: number | null;
+}
+
+/**
+ * RG-GTA-200 (retour de Marie-Lou, PDF « modif GTA ») : toute absence posée porte des lettres dans le calendrier (ex. « RTT attente »).
+ * CP, RTT, N+1, ANR et TT disent leur nom ; tout autre type affiche « Abs. » pour ne rien révéler d'une maladie ou d'un congé familial (D-099) :
+ * le type exact est donné dans le détail qui s'ouvre au clic, pour la personne concernée seulement.
+ */
+export function codeAffiche(type: string): string {
+  switch (type) {
+    case "CP": return "CP";
+    case "RTT": return "RTT";
+    case "CONGE_N1": return "N+1";
+    case "ANR": return "ANR";
+    case "TELETRAVAIL": return "TT";
+    default: return "Abs.";
+  }
+}
 
 /** Lundi de la semaine qui contient `d` (semaine du lundi au dimanche). */
 export const lundiDe = (d: DateIso): DateIso => ajouterJours(d, -(jourSemaineIso(d) - 1));
@@ -35,8 +57,12 @@ export const marqueDuJour = (j: DateIso, marques: readonly MarqueAbsence[] | und
   marques?.find((m) => j >= m.debut && j <= m.fin)?.statut;
 
 /** Code court (« CP » ou « RTT ») de l'absence qui couvre le jour, pour la case du calendrier (maquette de Marie-Lou, 16/12/2026). */
-export const codeDuJour = (j: DateIso, marques: readonly MarqueAbsence[] | undefined): "CP" | "RTT" | undefined =>
+export const codeDuJour = (j: DateIso, marques: readonly MarqueAbsence[] | undefined): string | undefined =>
   marques?.find((m) => j >= m.debut && j <= m.fin)?.code;
+
+/** L'absence qui couvre le jour (la première trouvée), pour ouvrir son détail. */
+export const marqueComplete = (j: DateIso, marques: readonly MarqueAbsence[] | undefined): MarqueAbsence | undefined =>
+  marques?.find((m) => j >= m.debut && j <= m.fin);
 
 /** Vrai si l'absence qui couvre le jour (la première trouvée) est du télétravail. */
 export const teletravailLeJour = (j: DateIso, marques: readonly MarqueAbsence[] | undefined): boolean =>
