@@ -65,6 +65,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   const [notes, setNotes] = useState<Record<number, { note: string; commentaire: string }>>({});
   const [objectifs, setObjectifs] = useState<Ligne[]>([]);
   const [choixTypes, setChoixTypes] = useState(false);
+  const [choixReprise, setChoixReprise] = useState(false);
   const [grand, setGrand] = useState(false);
   const [sh, setSh] = useState({ type: "", horizon: "", poste: "", competences: "", commentaire: "" });
   const [commentaire, setCommentaire] = useState("");
@@ -336,9 +337,25 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
                       </div>
                     ))}
                     <div className={s.actions}>
+                      {e.objectifsAReprendre && <Bouton variante="secondaire" compact aria-expanded={choixReprise} data-testid="bouton-reprendre-objectif" onClick={() => setChoixReprise((v) => !v)}>{`Reprendre un objectif de ${e.objectifsAReprendre.campagne}`}</Bouton>}
                       {(e.objectifsTypes?.length ?? 0) > 0 && <Bouton variante="secondaire" compact aria-expanded={choixTypes} onClick={() => setChoixTypes((v) => !v)}>Choisir dans les objectifs types</Bouton>}
                       {objectifs.length < 5 && <Bouton variante="secondaire" compact onClick={() => setObjectifs((l) => [...l, { ...LIGNE_VIDE }])}>Ajouter un objectif libre</Bouton>}
                     </div>
+                    {choixReprise && e.objectifsAReprendre && (
+                      <fieldset className={s.pile} data-testid="objectifs-a-reprendre">
+                        <legend>{`Objectifs non terminés de ${e.objectifsAReprendre.campagne}`}</legend>
+                        {e.objectifsAReprendre.liste.map((t, i) => {
+                          const deja = objectifs.some((o) => o.intitule.trim().toLowerCase() === t.intitule.toLowerCase());
+                          return (
+                            <div key={i} className={s.actions}>
+                              <span>{`${t.intitule}${t.indicateur ? ` — ${t.indicateur}` : ""} (${t.statutLibelle})`}</span>
+                              <Bouton variante="discret" compact disabled={deja || objectifs.length >= 5} onClick={() => setObjectifs((l) => [...l, { ...LIGNE_VIDE, intitule: t.intitule, indicateur: t.indicateur }])}>{deja ? "Déjà repris" : "Reprendre"}</Bouton>
+                            </div>
+                          );
+                        })}
+                        <p className={s.meta}>Cible, échéance et poids sont à saisir pour la nouvelle année.</p>
+                      </fieldset>
+                    )}
                     {choixTypes && e.objectifsTypes && (
                       <fieldset className={s.pile}>
                         <legend>Objectifs types de ton modèle</legend>

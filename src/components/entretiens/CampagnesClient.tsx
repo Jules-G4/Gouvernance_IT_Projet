@@ -6,7 +6,7 @@ import { actionCreerCampagne, actionLancerCampagne } from "@/app/(app)/entretien
 import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
 import type { CampagneVue } from "@/lib/entretiens/campagnes";
 import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE, AIDE_TYPE } from "@/lib/entretiens/regles";
-import { MENTION_DATES_SUGGEREES, reconduire, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
+import { AIDE_DATE_CLOTURE, MENTION_DATES_SUGGEREES, reconduire, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
 import ModifierCampagne from "./ModifierCampagne";
 import s from "./entretiens.module.css";
 
@@ -77,7 +77,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
             {TYPES_CAMPAGNE.map((t) => <option key={t} value={t}>{LIBELLE_TYPE[t]}</option>)}
           </Selecteur>
           <Champ id="camp-debut" type="date" libelle="Date de début" value={f.debut} onChange={(x) => setF({ ...f, debut: x.target.value })} erreur={champs.debut} />
-          <Champ id="camp-cloture" type="date" libelle="Date de clôture" value={f.cloture} onChange={(x) => setF({ ...f, cloture: x.target.value })} erreur={champs.cloture} />
+          <Champ id="camp-cloture" type="date" libelle="Date de clôture" aide={AIDE_DATE_CLOTURE} value={f.cloture} onChange={(x) => setF({ ...f, cloture: x.target.value })} erreur={champs.cloture} />
           <Selecteur id="camp-pop" libelle="Population" value={f.population} onChange={(x) => setF({ ...f, population: x.target.value, valeur: "" })}>
             <option value="tous">Tous les collaborateurs</option><option value="service">Un service</option><option value="contrat">Un type de contrat</option>
           </Selecteur>

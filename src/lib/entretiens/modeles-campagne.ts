@@ -34,6 +34,8 @@ export function modelesCampagne(jour: string): ModeleCampagne[] {
   });
 }
 
+/** RG-ENT-98 : la clôture ne bloque pas la saisie ; elle sert seulement au suivi (« En retard »). */
+export const AIDE_DATE_CLOTURE = "Cette date guide le suivi : elle ne bloque pas la saisie. Après la clôture, les entretiens non signés passent « En retard ».";
 export const MENTION_DATES_SUGGEREES = "Dates suggérées, à adapter à ton organisation : ce ne sont pas des obligations légales. Rien n'est créé tant que tu ne cliques pas sur « Créer la campagne ».";
 
 /**
