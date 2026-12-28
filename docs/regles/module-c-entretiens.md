@@ -1742,3 +1742,122 @@ Les entretiens donnent trois **signaux d'anticipation** : (1) souhaits d'évolut
 ### 7. Mise à jour du 18/12/2026 — le cahier des charges prime (réponse d'Éloïse SCHMIT)
 
 **Décision d'Éloïse** : on **respecte le CDC** (on est noté dessus) et on **l'améliore sans le contredire**. Donc : **performance = évaluation globale signée, potentiel saisi par la RH** (inchangés). RG-ENT-81 et 82 sont **Abandonnées**. Les ajouts (graphiques, filtres, départs et compétences critiques) restent **en plus** du CDC, sans en modifier un point. **Nouvelle organisation voulue** : la page Talents reçoit des **sous-onglets** : un onglet **9-box** (visuel final, couleurs plus marquées, filtres), un onglet **Potentiel** des collaborateurs (saisie et non positionnés), et des parties **départs critiques** et **compétences critiques**. Questions révisées : **Q-ENT-18b, Q-ENT-20 (reformulée), Q-ENT-21 à 26** ; Q-ENT-18 et 19 sont **réglées** (CDC).
+
+
+---
+
+## 8. Piloter les entretiens en cours (28/12/2026) : RG-ENT-89 à 93
+
+Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → « Vu et pris connaissance » → « Finalisé » → Signé, signé non modifiable) ; `docs/produit/module-c-piloter-entretiens-2026-12-28.md` (39/50) ; **D-672** (Éloïse SCHMIT valide l'option A de Q-PIL-01 à 05 le 28/12/2026). Ces règles **ajoutent** des actions de pilotage ; elles ne contredisent aucune étape du CDC et ne touchent jamais à un entretien Signé. Aucune de ces règles n'ajoute d'écran ni d'onglet.
+
+### RG-ENT-89 — Réaffecter l'évaluateur d'un entretien (cas J16)
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-672, Q-PIL-02 A et Q-PIL-02b A, Éloïse SCHMIT)
+**Source** : CDC §8.1 ; recette externe 15/12/2026 (J16) ; RG-ENT-26, 28, 29, 74 ; D-006 (ligne hiérarchique).
+**Règle** :
+1. Le **RH_ADMIN en vue RH**, et lui seul, peut remplacer l'évaluateur d'un entretien dont le statut est Brouillon, En cours ou Soumis, depuis la ligne de l'entretien dans le Pilotage ou le suivi de campagne (bouton « Changer d'évaluateur »).
+2. Le **motif** est obligatoire, choisi dans une liste fermée (« Manager parti ou contrat terminé », « Manager absent durablement », « Réorganisation de l'équipe », « Erreur d'affectation corrigée ») avec un **commentaire de 200 caractères maximum** (obligatoire pour « Erreur d'affectation corrigée », facultatif sinon).
+3. Le **nouvel évaluateur** est un MANAGER ou un RH_ADMIN **actif** (contrat en cours ou sans date de fin), **différent de la personne évaluée** (RG-ENT-26), et distinct de l'évaluateur actuel. Il voit l'entretien dans sa ligne de gestion (RG-ENT-28).
+4. L'entretien **garde** son statut, ses saisies, ses objectifs et ses signatures partielles : seul l'évaluateur change. La **prochaine étape** (RG-ENT-29), la cloche (RG-ENT-74) et « À faire maintenant » sont recalculées pour le nouvel évaluateur. L'ancien évaluateur n'a plus aucun accès à cet entretien.
+5. **Jamais** sur un entretien Signé, Annulé ou « Non réalisé » ; jamais sur la campagne d'un autre périmètre que la vue RH. L'**avancement ou le recul d'étape par la RH n'est pas retenu** (il contournerait la double validation du CDC §8.3).
+6. Une **trace** est écrite (qui, quand, ancien et nouvel évaluateur, motif ; le commentaire n'est pas copié dans le journal général).
+**Rôles concernés** : RH_ADMIN en vue RH ; MANAGER et COLLABORATEUR : refus serveur tracé (appel direct, URL modifiée).
+**Cas limites** :
+- Manager de l'entretien dont le contrat est échu (1007 ROUSSEAU, CDD au 28/05/2025, évaluateur de 1005) → proposé en tête de liste « à débloquer ».
+- Nouvel évaluateur = la personne évaluée (1005 elle-même) → refusé.
+- Entretien déjà Signé ou Annulé → bouton absent ; l'appel direct est refusé.
+- Deux RH qui réaffectent en même temps → la seconde voit « l'évaluateur a déjà changé » et ne remplace rien.
+- Campagne clôturée avec entretien non signé → réaffectation autorisée (c'est le cas d'usage).
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de 1005 BARON rattaché à 1007 ROUSSEAU (contrat échu), **quand** 1091 (RH_ADMIN, vue RH) choisit 1002 comme nouvel évaluateur avec le motif « Manager parti ou contrat terminé », **alors** l'entretien apparaît dans « À réaliser » de 1002, disparaît de celle de 1007, garde son statut et ses saisies, et une trace existe.
+- **Étant donné** un entretien Signé, **quand** 1091 appelle la réaffectation par appel direct, **alors** le serveur refuse et trace le refus.
+- **Étant donné** 1002 (MANAGER), **quand** il appelle la réaffectation, **alors** refus serveur ; **idem** 1005 (COLLABORATEUR).
+- **Étant donné** 1091 en vue RH, **quand** il choisit comme nouvel évaluateur la personne évaluée, **alors** refus avec un message lisible.
+**Simplification assumée** : pas de réaffectation par lot (reportée) ; pas de reprise de zéro.
+
+### RG-ENT-90 — « Reprendre la main » avant « Vu et pris connaissance »
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-672, Q-PIL-01 A, Éloïse SCHMIT)
+**Source** : CDC §8.3 ; RG-ENT-09, 15, 29.
+**Règle** :
+1. L'**évaluateur** d'un entretien au statut **Soumis** peut le **renvoyer à l'état En cours** tant que la personne évaluée **n'a pas** validé « Vu et pris connaissance » (aucune date « Vu » enregistrée), depuis le panneau de l'entretien (bouton « Reprendre la main »).
+2. Un **motif** est obligatoire (liste fermée : « Erreur de saisie », « Information manquante », « Demande de la personne évaluée ») avec un commentaire de 200 caractères maximum, facultatif.
+3. Les saisies, les objectifs et les notes sont **conservés** ; seul le statut revient à En cours. La personne évaluée voit dans l'application « Ton manager a rouvert ton entretien pour le corriger » (aucune note ni commentaire dans ce message).
+4. **Jamais** après « Vu et pris connaissance » ni après Signé : la validation de la personne n'est **jamais effacée** (CDC §8.3). Le manager ne peut pas non plus reprendre la main sur un entretien dont il n'est plus l'évaluateur.
+5. Une trace est écrite (qui, quand, motif en liste fermée).
+**Rôles concernés** : MANAGER évaluateur, RH_ADMIN évaluateur en vue de gestion (RG-ENT-28 : jamais son propre entretien) ; le COLLABORATEUR est seulement informé.
+**Cas limites** :
+- La personne valide « Vu » au même instant : le serveur tranche sur l'état en base ; si « Vu » existe, la reprise est refusée (« Ton collaborateur a déjà pris connaissance »).
+- Entretien Soumis depuis plus de 7 jours : reprise autorisée ; l'inactivité (RG-ENT-29) repart de zéro.
+- Reprise puis nouvelle soumission : un nouveau cycle « Soumis → Vu → Finalisé » ; la double validation reste complète.
+- Entretien signé : bouton absent, appel direct refusé.
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de 1010 ROUSSEL, évaluateur 1002, Soumis le 22/12/2026 sans « Vu », **quand** 1002 choisit « Erreur de saisie », **alors** le statut passe à En cours, les saisies sont inchangées, 1010 voit le message de réouverture, et une trace existe.
+- **Étant donné** le même entretien avec « Vu » enregistré le 23/12/2026, **quand** 1002 appelle la reprise, **alors** le serveur refuse.
+- **Étant donné** 1010 (COLLABORATEUR) ou un autre manager que 1002, **quand** il appelle la reprise, **alors** refus serveur.
+**Simplification assumée** : pas de reprise après « Vu » (option B écartée).
+
+### RG-ENT-91 — Rappel de signature du manager à la personne évaluée
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-672, Q-PIL-04 A, Éloïse SCHMIT)
+**Source** : CDC §8.3 (double validation) ; RG-ENT-24, 60 (modèle de la relance), 74.
+**Règle** :
+1. L'évaluateur peut **rappeler** la personne évaluée tant que l'entretien est **Soumis sans « Vu »** (seule étape où la personne doit agir), depuis la ligne de « Mon équipe » ou « À réaliser » (bouton « Rappeler »).
+2. **Un rappel par entretien et par jour**, dans l'application seulement (cloche et « À faire maintenant » de la personne évaluée) ; **aucun e-mail**. Texte unique : « Ton entretien t'attend : prends connaissance du formulaire pour le signer. » Aucune note, aucun commentaire, aucune donnée d'évaluation.
+3. Le rappel disparaît quand la personne valide « Vu », quand le manager reprend la main (RG-ENT-90), ou à la signature.
+4. Une trace est écrite (qui, quand, entretien) ; le second rappel du même jour crée « déjà rappelé aujourd'hui », sans nouvelle ligne.
+**Rôles concernés** : MANAGER et RH_ADMIN évaluateurs (RG-ENT-28) ; la personne évaluée reçoit.
+**Cas limites** :
+- Entretien Brouillon, En cours, Signé ou Annulé → bouton absent.
+- Personne évaluée devenue inactive → bouton absent.
+- Rappel envoyé à 23 h 55 puis demandé à 00 h 05 → deux jours calendaires distincts : autorisé (fuseau Europe/Paris).
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de 1010 Soumis le 22/12/2026 sans « Vu », **quand** 1002 clique « Rappeler » le 29/12/2026, **alors** 1010 lit le rappel dans sa cloche ; **quand** 1002 recommence le même jour, **alors** « déjà rappelé aujourd'hui » et aucune ligne de plus.
+- **Étant donné** 1010 qui valide « Vu » le 30/12/2026, **quand** il ouvre la cloche, **alors** le rappel a disparu.
+- **Étant donné** un manager tiers, **quand** il appelle le rappel, **alors** refus serveur.
+**Simplification assumée** : aucune notification externe (RGPD, pas de compte d'envoi).
+
+### RG-ENT-92 — Rappel de préparation à J-3
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-672, Q-PIL-05 A, Éloïse SCHMIT)
+**Source** : CDC §11 (alertes visibles dès la connexion), §8.2 ; RG-ENT-67, 71, 74.
+**Règle** :
+1. Pour un entretien **planifié** (créneau accepté, RG-ENT-71) dont la **préparation de la personne évaluée n'est pas faite**, une ligne de rappel apparaît dans sa cloche et dans « À faire maintenant » à partir de **J-3 calendaires** avant la date du créneau (J-3 = date du créneau moins 3 jours) et jusqu'à la tenue de l'entretien.
+2. « Préparation faite » = l'auto-évaluation (RG-ENT-67) est enregistrée. Texte : « Ton entretien avec <évaluateur> a lieu le JJ/MM/AAAA : prépare-le avant. » Lien vers l'entretien. Aucune donnée d'évaluation.
+3. Calcul **côté serveur** à l'ouverture de la cloche (pas de tâche planifiée supplémentaire), selon le même principe que RG-ENT-74 (qui continue d'afficher le rappel d'entretien à 7 jours : les deux lignes ne se doublent pas, la plus proche prime).
+**Rôles concernés** : COLLABORATEUR évalué (vue Collaborateur) ; jamais en vue RH ou Manager pour son propre entretien (RG-ENT-28).
+**Cas limites** :
+- Créneau accepté à moins de 3 jours → le rappel apparaît dès l'acceptation.
+- Auto-évaluation déjà enregistrée → aucun rappel.
+- Créneau un lundi : J-3 tombe le vendredi précédent ; un week-end ou un jour férié ne décale rien (jours calendaires).
+- Entretien annulé, signé, passé, ou sans créneau accepté → aucun rappel.
+**Critères d'acceptation** :
+- **Étant donné** l'entretien de 1010 planifié le 05/01/2027 à 10 h et son auto-évaluation vide, **quand** il ouvre la cloche le 02/01/2027, **alors** il lit le rappel de préparation ; **le 01/01/2027**, **alors** aucun rappel de préparation.
+- **Étant donné** la même situation avec l'auto-évaluation enregistrée, **alors** aucun rappel.
+- **Étant donné** l'entretien annulé, **alors** aucun rappel.
+**Simplification assumée** : jours calendaires, sans tenir compte des jours fériés ni des congés de la personne.
+
+### RG-ENT-93 — Enregistrement automatique du formulaire
+**Statut** : Validée
+**Validation** : 28/12/2026 (D-672, Q-PIL-03 A, Éloïse SCHMIT)
+**Source** : CDC §8.2 (formulaire d'entretien), §8.3 ; RG-ENT-09, 15.
+**Règle** :
+1. Pendant la saisie d'un formulaire **modifiable** (statut En cours, ou Brouillon une fois commencé), l'application **enregistre les saisies toutes les 2 minutes** si elles ont changé, sans action de l'utilisateur ; l'écran indique « Enregistré à hh:mm » (aucune fenêtre intrusive).
+2. L'enregistrement automatique **ne change jamais le statut**, **ne soumet pas**, **ne notifie personne** et **n'écrit pas de trace de journal** à chaque passage ; le bouton « Enregistrer » existant garde son comportement (RG-ENT-09).
+3. **Version la plus récente** : si le formulaire a été enregistré ailleurs (autre onglet, autre appareil, ou autre évaluateur après réaffectation) depuis le chargement, l'enregistrement automatique **n'écrase rien** ; l'écran affiche « Ce formulaire a été modifié ailleurs : recharge la page pour ne rien perdre. »
+4. **Jamais** sur un entretien Soumis, Signé, Annulé ou verrouillé (RG-ENT-90 doit d'abord le rouvrir) ; en cas de perte de connexion, l'écran indique « Non enregistré, nouvelle tentative dans 2 minutes » et conserve la saisie à l'écran.
+5. Les droits sont contrôlés côté serveur à chaque enregistrement : un évaluateur qui n'est plus évaluateur (RG-ENT-89) est refusé.
+**Rôles concernés** : MANAGER et RH_ADMIN évaluateurs ; COLLABORATEUR pour son auto-évaluation (RG-ENT-67).
+**Cas limites** :
+- Aucun changement depuis le dernier enregistrement → aucun appel.
+- Formulaire soumis dans l'intervalle → l'enregistrement automatique est refusé silencieusement ; la soumission l'emporte.
+- Poids des objectifs ≠ 100 % → l'enregistrement automatique conserve la saisie en brouillon ; seule la soumission exige 100 % (RG-ENT-15).
+**Critères d'acceptation** :
+- **Étant donné** 1002 qui remplit l'entretien de 1010 (En cours) et modifie un commentaire à 10 h 00, **quand** 2 minutes passent, **alors** « Enregistré à 10 h 02 », le statut reste En cours et aucune notification n'est créée.
+- **Étant donné** un entretien modifié ailleurs à 10 h 01, **quand** l'enregistrement automatique part à 10 h 02, **alors** rien n'est écrasé et l'avertissement s'affiche.
+- **Étant donné** un entretien Soumis, **quand** l'appel d'enregistrement automatique arrive, **alors** le serveur refuse.
+**Simplification assumée** : pas de fusion de versions (la version la plus récente gagne).
+
+### Questions fermées restantes (compte rendu rh-metier du 28/12/2026)
+- **Q-PIL-06** — Quel nouvel évaluateur proposer par défaut à la RH ? A : le manager du manager (1094 pour 1007) · B : liste libre des managers et RH actifs · **Recommandation : A en tête de liste, puis B** (rapide, cohérent avec la ligne hiérarchique D-006).
+- **Q-PIL-07** — Le rappel de signature compte-t-il dans l'indicateur « relances » du Pilotage (RG-ENT-73) ? A : non, simple message · B : oui. **Recommandation : A.**
