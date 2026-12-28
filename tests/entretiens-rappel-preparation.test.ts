@@ -28,4 +28,14 @@ describe("RG-ENT-92", () => {
   it("jamais en vue de gestion (son propre entretien n'y est pas affiché, RG-ENT-28)", () => {
     expect(lignesRappels([l({})], "2027-01-02", true)[0].texte).not.toContain("prépare-le");
   });
+  it("RG-ENT-90 et 91 : réouverture et rappel de signature, textes fixes, seulement en vue Collaborateur, disparus quand le statut change", () => {
+    const rappel = lignesRappels([l({ statut: "soumis", signal: "rappel_signature", dateEntretien: null })], "2026-12-29", false);
+    expect(rappel[0].texte).toBe("Ton entretien t'attend : prends connaissance du formulaire pour le signer.");
+    expect(lignesRappels([l({ statut: "signe", signal: "rappel_signature", dateEntretien: null })], "2026-12-29", false)).toEqual([]);
+    const reprise = lignesRappels([l({ statut: "en_cours", signal: "reprise", dateEntretien: null })], "2026-12-29", false);
+    expect(reprise[0].texte).toBe("Ton manager a rouvert ton entretien pour le corriger. Tu seras prévenu quand il sera de nouveau prêt.");
+    expect(lignesRappels([l({ statut: "soumis", signal: "reprise", dateEntretien: null })], "2026-12-29", false)).toEqual([]);
+    expect(lignesRappels([l({ statut: "soumis", signal: "rappel_signature", dateEntretien: null })], "2026-12-29", true)).toEqual([]);
+    expect(JSON.stringify(rappel)).not.toMatch(/note|évaluation|potentiel/i);
+  });
 });

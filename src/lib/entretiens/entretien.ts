@@ -422,6 +422,8 @@ export interface LigneListe {
   dateEntretien?: string | null;
   /** RG-ENT-92 : seulement en mode « mes » ; `annuel` = campagne annuelle (la préparation par compétence n'existe que là), `preparationFaite` = au moins une compétence avec un ressenti enregistré. Jamais le contenu. */
   annuel?: boolean; preparationFaite?: boolean;
+  /** RG-ENT-90 et 91 : à la personne évaluée (mode « mes »), message de réouverture ou rappel de signature (texte fixe côté cloche) ; à l'évaluateur, état du rappel du jour et « en attente de Vu ». Jamais de motif ni de contenu. */
+  signal?: "reprise" | "rappel_signature"; attenteVu?: boolean; rappeleAujourdhui?: boolean;
   /** E-05 (RG-ENT-71) : statut de planification (À proposer, Proposé, Planifié, Refusé, Reprogrammé) ; la RH le lit, jamais le motif du refus. */
   planification?: Planification;
   /** Vrai si la personne connectée est l'évaluateur de cette ligne (carte « Créneau refusé » : jamais pour la RH qui ne conduit pas l'entretien). */
@@ -464,6 +466,15 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
     const pa = await a.from("entretien_auto_eval").select("entretien_id, ressenti").not("ressenti", "is", null).limit(5000);
     if (!pa.error) for (const x of pa.data ?? []) prepares.add(x.entretien_id as string);
   }
+  // RG-ENT-90 et 91 : signaux (réouverture, rappel de signature) ; si la migration n'est pas appliquée, aucun signal
+  const sx = await a.from("entretien_signaux").select("entretien_id, type, jour").limit(10000);
+  const signauxDe = new Map<string, { reprise: boolean; rappel: boolean; rappelJour: boolean }>();
+  if (!sx.error) for (const x of sx.data ?? []) {
+    const k = signauxDe.get(x.entretien_id as string) ?? { reprise: false, rappel: false, rappelJour: false };
+    if (x.type === "reprise") k.reprise = true;
+    if (x.type === "rappel_signature") { k.rappel = true; if (String(x.jour).slice(0, 10) === ctx.dateRef) k.rappelJour = true; }
+    signauxDe.set(x.entretien_id as string, k);
+  }
   const lignes = (r.data ?? [])
     .filter((x) => (ids === null || ids.includes(x.id_evalue)) && x.statut !== "non_realise_depart" && (mode === "mes" || x.id_evalue !== ctx.moi.id))  // RG-ENT-28
     .map((x): LigneListe => {
@@ -474,6 +485,9 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
         statut: x.statut, statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, c.date_cloture, ctx.dateRef), notification,
         prochaineEtape: prochaineEtape(x.statut, !!x.vu_le, o.personnes.get(x.id_evaluateur)?.profil === "MANAGER"),
         joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef), dateEntretien: dateDe.get(x.id) ?? null, evaluateurEstMoi: x.id_evaluateur === ctx.moi.id, ...(tousCreneaux.error ? {} : { planification: statutPlanification(planifDe.get(x.id) ?? []) }), dateCloture: c.date_cloture as string,
+        ...(mode === "mes"
+          ? (() => { const k = signauxDe.get(x.id); return x.statut === "soumis" && !x.vu_le && k?.rappel ? { signal: "rappel_signature" as const } : x.statut === "en_cours" && k?.reprise ? { signal: "reprise" as const } : {}; })()
+          : { attenteVu: x.statut === "soumis" && !x.vu_le, rappeleAujourdhui: signauxDe.get(x.id)?.rappelJour === true }),
         ...(mode === "mes" ? { annuel: c.type_campagne === "annuel", preparationFaite: prepares.has(x.id) } : {}),
         ...((x.id_evaluateur === ctx.moi.id || x.id_evalue === ctx.moi.id) && pistesDe.has(x.id) ? { pistes: pistesDe.get(x.id) } : {}),
       };

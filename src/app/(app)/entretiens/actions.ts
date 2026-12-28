@@ -3,6 +3,7 @@
  * Actions serveur du module Entretiens. AUCUNE ne reçoit le rôle, la vue, l'auteur, l'évaluateur, le statut ou une date calculée :
  * tout est relu ou recalculé sur le serveur (contexteRec, droitEntretien). Le navigateur n'envoie que ses choix.
  */
+import { choixReaffectation, reaffecterEvaluateur, reprendreMain, rappelerSignature } from "@/lib/entretiens/piloter";
 import { proposerCreneaux, choisirCreneau, refuserCreneaux, occupationsAgenda } from "@/lib/entretiens/creneaux-service";
 import { avecCtx, type ReponseAction } from "@/lib/recrutement/avec-ctx";
 import { annulerCampagne, creerCampagne, lancerCampagne, listeCampagnes, modifierCampagne, relancerEvaluateurs, relancerUnEvaluateur, suiviCampagne, supprimerCampagne, type SaisieCampagne } from "@/lib/entretiens/campagnes";
@@ -40,6 +41,10 @@ export async function actionDeciderAvancement(id: string, decision: string, moti
 export async function actionGrille(service: string | null, options?: OptionsTableau) { return avecCtx((ctx) => grille9box(ctx, service, obj(options))); }
 export async function actionPotentiel(collab: number, valeur: number) { return avecCtx((ctx) => saisirPotentiel(ctx, collab, valeur)); }
 export async function actionCorrigerPotentiel(collab: number, valeur: number, motif: string, commentaire: string) { return avecCtx((ctx) => corrigerPotentiel(ctx, collab, valeur, motif, commentaire)); }
+export async function actionChoixReaffectation(id: string) { return avecCtx((ctx) => choixReaffectation(ctx, id)); }
+export async function actionReaffecterEvaluateur(id: string, nouveau: number, motif: string, commentaire: string, attendu: number) { return avecCtx((ctx) => reaffecterEvaluateur(ctx, id, nouveau, motif, commentaire, attendu)); }
+export async function actionReprendreMain(id: string, motif: string, commentaire: string) { return avecCtx((ctx) => reprendreMain(ctx, id, motif, commentaire)); }
+export async function actionRappelerSignature(id: string) { return avecCtx((ctx) => rappelerSignature(ctx, id)); }
 export async function actionPreparerLot(lignes: unknown) { return avecCtx((ctx) => preparerLotPotentiel(ctx, lignes)); }
 export async function actionConfirmerLot(jeton: string, lignes: unknown) { return avecCtx((ctx) => confirmerLotPotentiel(ctx, jeton, lignes)); }
 

@@ -13,7 +13,7 @@ export const HORIZON_RAPPEL_JOURS = 7;
 export const HORIZON_PREPARATION_JOURS = 3;
 /** Une ligne de liste d'entretiens, réduite à ce que le rappel lit. */
 export interface LigneRappel {
-  id: string; evalue: string; evaluateur: string; statut: string; campagne: string; dateEntretien?: string | null; dateCloture?: string; evaluateurEstMoi?: boolean; annuel?: boolean; preparationFaite?: boolean;
+  id: string; evalue: string; evaluateur: string; statut: string; campagne: string; dateEntretien?: string | null; dateCloture?: string; evaluateurEstMoi?: boolean; annuel?: boolean; preparationFaite?: boolean; signal?: "reprise" | "rappel_signature";
 }
 
 const OUVERT = new Set(["brouillon", "en_cours", "soumis"]);
@@ -23,6 +23,13 @@ const quand = (n: number) => (n === 0 ? "aujourd'hui" : n === 1 ? "demain" : `da
 export function lignesRappels(lignes: readonly LigneRappel[], aujourdhui: string, gestion: boolean): LigneFaire[] {
   const sortie: LigneFaire[] = [];
   for (const l of lignes) {
+    // RG-ENT-90 et 91 : textes fixes, sans motif ni contenu ; ils disparaissent d'eux-mêmes quand le statut change (Vu, nouvelle soumission, signature)
+    if (!gestion && l.signal === "reprise" && l.statut === "en_cours") {
+      sortie.push({ id: `rappel-reprise-${l.id}`, ordre: 0.3, attention: false, nombre: 1, texte: "Ton manager a rouvert ton entretien pour le corriger. Tu seras prévenu quand il sera de nouveau prêt.", lien: { href: `/entretiens?onglet=mes&ouvrir=${encodeURIComponent(l.id)}`, libelle: "Ouvrir mon entretien" } });
+    }
+    if (!gestion && l.signal === "rappel_signature" && l.statut === "soumis") {
+      sortie.push({ id: `rappel-signature-${l.id}`, ordre: 0.2, attention: true, nombre: 1, texte: "Ton entretien t'attend : prends connaissance du formulaire pour le signer.", lien: { href: `/entretiens?onglet=mes&ouvrir=${encodeURIComponent(l.id)}`, libelle: "Ouvrir mon entretien" } });
+    }
     if (!OUVERT.has(l.statut) || !l.dateEntretien) continue;
     const [jour, heure = ""] = l.dateEntretien.split(" ");
     const n = jours(aujourdhui, jour);
