@@ -1,5 +1,6 @@
 "use client";
 /** Liste d'entretiens (à réaliser, équipe, les miens) : un clic ouvre l'entretien dans un panneau latéral (pas de nouvelle page). */
+import RappelerSignature from "./RappelerSignature";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Badge, Bouton, Carte, Champ, EtatVide, Tableau, type ColonneTableau } from "@/components/ui/base";
@@ -114,6 +115,7 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
             ouvrir: (
               <span className={s.actionsLigne}>
                 {l.evaluateurEstMoi && (l.statut === "brouillon" || l.statut === "en_cours") && <Bouton compact onClick={() => setProgramme({ id: l.id, nom: l.evalue })} aria-label={`Programmer l'entretien de ${l.evalue}`}>Programmer</Bouton>}
+                {l.evaluateurEstMoi && l.attenteVu && <RappelerSignature id={l.id} nom={l.evalue} dejaRappele={l.rappeleAujourdhui === true} />}
                 <Bouton variante="secondaire" compact onClick={() => setOuvert(l.id)} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton>
               </span>
             ),

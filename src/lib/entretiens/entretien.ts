@@ -474,8 +474,8 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
   // RG-ENT-92 : la préparation est « faite » dès qu'un ressenti est enregistré ; lue pour les SEULS entretiens de la personne (mode « mes »)
   const prepares = new Set<string>();
   if (mode === "mes") {
-    const pa = await a.from("entretien_auto_eval").select("entretien_id, ressenti").not("ressenti", "is", null).limit(5000);
-    if (!pa.error) for (const x of pa.data ?? []) prepares.add(x.entretien_id as string);
+    const pa = await a.from("entretien_auto_eval").select("entretien_id, ressenti").limit(5000);
+    if (!pa.error) for (const x of pa.data ?? []) if (x.ressenti) prepares.add(x.entretien_id as string);
   }
   // RG-ENT-90 et 91 : signaux (réouverture, rappel de signature) ; si la migration n'est pas appliquée, aucun signal
   const sx = await a.from("entretien_signaux").select("entretien_id, type, jour").limit(10000);

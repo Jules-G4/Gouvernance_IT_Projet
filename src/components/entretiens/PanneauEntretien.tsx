@@ -4,12 +4,13 @@
  * personne évaluée (sections 1 et 4, commentaires). Les droits affichés viennent du SERVEUR (droits) ; masquer un bouton ne protège rien :
  * chaque action est recontrôlée côté serveur. Textes affichés comme du texte (aucun HTML interprété).
  */
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import ReprendreLaMain from "./ReprendreLaMain";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import PistesSouhaits from "./PistesSouhaits";
 import KitPreparation from "./KitPreparation";
 import CreneauxEntretien from "./CreneauxEntretien";
-import { actionAjouterCompetence, actionEnregistrer, actionEntretien, actionFinaliser, actionSoumettre, actionVu } from "@/app/(app)/entretiens/actions";
+import { actionAjouterCompetence, actionEnregistrer, actionEnregistrerAuto, actionEntretien, actionFinaliser, actionSoumettre, actionVu } from "@/app/(app)/entretiens/actions";
 import { Banniere, Bouton, Champ, Choix, GroupeChoix, Selecteur, Tableau, ZoneTexte } from "@/components/ui/base";
 import { PanneauLateral } from "@/components/ui/interactifs";
 import ui from "@/components/ui/ui.module.css";
@@ -125,6 +126,31 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
       else setErreur(("message" in r && r.message) || (r.statut === "refuse" ? "Oups, cette page n'est pas pour toi." : MSG_ERREUR));
     } catch { setErreur(MSG_ERREUR); } finally { setOccupe(false); }
   }
+  // RG-ENT-93 : enregistrement automatique toutes les 2 minutes, seulement pendant la saisie (En cours) et si quelque chose a changé ; le serveur refuse si l'entretien a été modifié ailleurs
+  const [auto, setAuto] = useState<{ etat: "" | "ok" | "hors" | "ailleurs"; heure: string }>({ etat: "", heure: "" });
+  const saisieRef = useRef(saisie);
+  saisieRef.current = saisie;
+  const modifieRef = useRef<string | null>(null);
+  const dernierRef = useRef("");
+  const autoEnCours = useRef(false);
+  useEffect(() => { if (e) { modifieRef.current = e.modifieLe ?? null; dernierRef.current = JSON.stringify(saisieRef.current()); setAuto({ etat: "", heure: "" }); } }, [e]);
+  const peutAuto = !!e && e.statut === "en_cours" && (e.droits.editerEvaluateur || e.droits.editerEvalue);
+  useEffect(() => {
+    if (!peutAuto) return;
+    const t = setInterval(async () => {
+      if (autoEnCours.current) return;
+      const brut = saisieRef.current(); const cle = JSON.stringify(brut);
+      if (cle === dernierRef.current) return;
+      autoEnCours.current = true;
+      try {
+        const r = await actionEnregistrerAuto(id, brut, modifieRef.current ?? "");
+        if (r.statut === "ok") { modifieRef.current = ("modifieLe" in r && r.modifieLe) || modifieRef.current; dernierRef.current = cle; setAuto({ etat: "ok", heure: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ") }); }
+        else if (r.statut === "echec" && "code" in r && r.code === "ENT_MODIFIE_AILLEURS") setAuto({ etat: "ailleurs", heure: "" });
+        else setAuto({ etat: "hors", heure: "" });
+      } catch { setAuto({ etat: "hors", heure: "" }); } finally { autoEnCours.current = false; }
+    }, 120_000);
+    return () => clearInterval(t);
+  }, [peutAuto, id]);
   const enregistrer = () => agir(() => actionEnregistrer(id, saisie()), "Enregistré.");
   const majObjectif = (i: number, k: keyof Ligne, v: string) => setObjectifs((l) => l.map((o, j) => (j === i ? { ...o, [k]: v } : o)));
   const lectureEvaluateur = e && !e.masque;
@@ -435,6 +461,12 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
               {e.droits.vu && <Bouton enCours={occupe} onClick={() => agir(() => actionVu(id), "Prise de connaissance enregistrée.", true)}>Vu et pris connaissance</Bouton>}
               {e.droits.finaliser && <Bouton enCours={occupe} onClick={() => agir(() => actionFinaliser(id), "Entretien finalisé et signé.")}>Finalisé</Bouton>}
               {e.droits.pdf && <a className={`${ui.bouton} ${ui.secondaire}`} href={`/entretiens/${id}/pdf`} download>Télécharger le PDF</a>}
+              {e.droits.reprendre && <ReprendreLaMain id={id} evalue={e.evalue.nom} apres={async () => { setInfo("Tu peux corriger l'entretien. Pense à le soumettre de nouveau."); await charger(); routeur.refresh(); }} />}
+            </div>
+            <div aria-live="polite">
+              {auto.etat === "ok" && <p className={s.indicateurEnregistrement} role="status" data-testid="indicateur-enregistrement">Enregistré à {auto.heure}</p>}
+              {auto.etat === "hors" && <p className={s.indicateurEnregistrement} role="status" data-testid="indicateur-enregistrement">Non enregistré, nouvelle tentative dans 2 minutes. Ta saisie reste à l&apos;écran.</p>}
+              {auto.etat === "ailleurs" && <Banniere statut="attention" action={<Bouton compact onClick={() => { void charger(); }}>Recharger</Bouton>}><p data-testid="bandeau-modifie-ailleurs">Ce formulaire a été modifié ailleurs. Recharge la page pour ne rien perdre.</p></Banniere>}
             </div>
             {e.droits.pdf && <p className="legende">{FICTIF_BANDEAU}</p>}
           </>
