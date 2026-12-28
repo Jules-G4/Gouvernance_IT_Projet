@@ -10,16 +10,9 @@ import { Bouton } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { conflitsDe, DEMI_HEURES, DUREES_CRENEAU, decalerJours, joursOuvresDeLaSemaine, lundiDe, MAX_CRENEAUX, statutPlanification, type CreneauSaisie, type CreneauVue, type Occupation, type Planification } from "@/lib/entretiens/creneaux";
 import { dateFr } from "@/lib/entretiens/regles";
+import { abrev, fin, h, initiales, jourLong, JOURS_COURTS, NOMS } from "@/lib/entretiens/planification-affichage";
 import c from "./entretiens.module.css";
 
-const NOMS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi"];
-const JOURS_COURTS = ["Lun", "Mar", "Mer", "Jeu", "Ven"];
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-const h = (t: string) => t.replace(":", " h ").replace(" h 00", " h").trim();
-const jourLong = (j: string) => { const d = new Date(`${j}T12:00:00Z`); const i = (d.getUTCDay() + 6) % 7; return `${NOMS[i] ?? "jour"} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; };
-const abrev = (j: string) => { const d = new Date(`${j}T12:00:00Z`); return { mois: MOIS[d.getUTCMonth()].slice(0, 3).toUpperCase(), jour: String(d.getUTCDate()).padStart(2, "0") }; };
-const fin = (heure: string, duree: number) => { const [a, b] = heure.split(":").map(Number); const t = a * 60 + b + duree; return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
-const initiales = (nom: string) => nom.split(/\s+/).filter(Boolean).slice(0, 2).map((m) => m[0]).join("").toUpperCase();
 const ERR = "Oups, ça n'a pas marché. Réessaie dans un instant.";
 const LIB: Record<Planification, string> = { a_proposer: "À planifier", propose: "En attente de validation", reprogramme: "En attente de validation", planifie: "Planifié", refuse: "À replanifier" };
 
