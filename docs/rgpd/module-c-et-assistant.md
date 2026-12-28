@@ -415,3 +415,43 @@ D-270 (04/12) disait : « le RH en vue Manager reçoit la réponse du manager »
 
 ### Cas à transmettre à qa-e2e
 Lecture seule sur la production ; écritures (réaffectation, reprise, rappels, enregistrement automatique) **seulement avec `E2E_ECRITURE=1` sur une base de test** : PIL-01 (1002 et 1005 appellent la réaffectation, refus), PIL-02 (entretien Signé), PIL-03 (nouvel évaluateur = 1005), PIL-04 (1007 rouvre l'URL après réaffectation), PIL-07 (reprise après « Vu » refusée), PIL-09 (second rappel du même jour), PIL-10 (1091 en vue manager sans rappel de son propre entretien), PIL-11 (appel direct sur Soumis refusé), PIL-12 (réponse de 1010 sans note ni motif). Tests Vitest sur PGlite pour les fonctions SQL.
+
+## Audit du 28/12/2026 : avis interne d'une tierce personne (D-673, RG-ENT-99) — Validée, avant code
+
+**Périmètre** : l'évaluateur demande l'avis d'**un MANAGER ou d'un RH_ADMIN actif** (Q-PRO-04 B) ; la personne sollicitée laisse **un commentaire texte** (1 000 caractères) et ne modifie **rien** (CDC §8.3, Q-PRO-03 A) ; le commentaire n'est **jamais** dans le PDF signé (Q-PRO-05 A). Code relu en lecture seule : `entretien.ts` (`droitEntretien`, masque RG-ENT-06), `actions.ts`, `contexte.ts`, matrices 11.13 et 11.14. **Rien n'est codé** : les droits ci-dessous sont les attendus du développement.
+
+### Données et durée
+| Donnée | Sensibilité | Qui la lit | Durée |
+|---|---|---|---|
+| Demande d'avis (entretien, évaluateur, personne sollicitée, date, statut) | Moyenne | Évaluateur ; personne sollicitée (sa demande) | Jusqu'à la signature de l'entretien (Q-RGPD-C-10) |
+| Commentaire (≤ 1 000 caractères) | **Élevée** (jugement sur une personne) | **Évaluateur seulement** | Idem ; jamais dans le PDF, jamais exporté |
+| Vue limitée donnée à la personne sollicitée | **Élevée** (souhaits d'évolution d'un tiers, hors de sa ligne) | La personne sollicitée, pendant la demande en attente | Disparaît à la réponse, à l'annulation ou au Vu |
+| Trace (qui a demandé, qui a répondu, qui a consulté, quand) | Faible | RH (journal), **sans le texte** | Comme le journal des entretiens |
+
+### Ce que la personne sollicitée voit (RG-ENT-26, 28)
+**Seulement** : le nom de la personne évaluée et de l'évaluateur, la campagne, le **bilan de l'année** et la **section 4 (souhaits)**. **Jamais** : notes de compétences, évaluation globale, potentiel, 9-box, objectifs détaillés, autoévaluation par compétence, commentaires de l'évaluateur sur les compétences, historique, pistes retenues. Le serveur construit une **réponse dédiée** (pas le masque habituel de l'entretien) : aucune autre donnée n'est envoyée au navigateur.
+
+### Risques
+| N° | Risque | Gravité | Correction attendue |
+|---|---|---|---|
+| R-AVI-01 | La personne sollicitée lit l'entretien complet par l'URL ou l'appel direct de l'entretien | Bloquante | `droitEntretien` ne lui donne aucun rôle ; sa seule porte est une action dédiée « avis » qui renvoie la vue limitée |
+| R-AVI-02 | Le commentaire est lu par la personne évaluée (ou par la RH non évaluateur) | Bloquante | Lecture réservée à `id_evaluateur` de l'entretien, relu en base à chaque appel ; table sans lecture directe côté navigateur (RLS) |
+| R-AVI-03 | Demande sur un entretien Vu, Signé, Annulé ou non réalisé | Bloquante | Statut relu **en base** dans la fonction SQL qui crée la demande et qui enregistre le commentaire |
+| R-AVI-04 | Sollicité invalide : personne évaluée, évaluateur lui-même, inactif, freelance, simple COLLABORATEUR | Majeure | Contrôles dans la fonction SQL (rôle `profil_acces` MANAGER ou RH_ADMIN, actif, ni évalué ni demandeur) ; identifiant relu en base |
+| R-AVI-05 | Souhaits d'évolution d'un tiers (mobilité, changement de métier) lus par un manager **hors de sa ligne** | **Majeure** | Voir Q-RGPD-C-11 ; chaque consultation est **tracée** (qui, quand, quel entretien) |
+| R-AVI-06 | Commentaire repris dans le PDF signé, un export, la cloche ou Jules | Majeure | Le PDF et les exports ne lisent pas la table ; la cloche ne contient que « Avis demandé » / « Avis reçu », jamais le texte |
+| R-AVI-07 | Deuxième demande en parallèle (double clic, deux onglets) | Mineure | Contrainte d'unicité en base : une seule demande **en attente** par entretien |
+| R-AVI-08 | Commentaire laissé après le Vu ou après l'annulation de la demande | Majeure | Écriture refusée dans la fonction SQL (statut de l'entretien et de la demande relus) |
+| R-AVI-09 | Texte HTML ou script dans le commentaire | Mineure | Texte brut, 1 000 caractères, échappé à l'affichage |
+| R-AVI-10 | Commentaire conservé indéfiniment alors qu'il ne sert plus | Mineure | Q-RGPD-C-10 (suppression à la signature) |
+| R-AVI-11 | La personne évaluée ignore qu'un tiers peut lire son bilan et ses souhaits | Majeure (transparence, RGPD art. 13) | Q-RGPD-C-12 : information fixe dans la notice de l'entretien |
+| R-AVI-12 | L'évaluateur sollicite pour contourner la hiérarchie (obtenir un avis défavorable) | Mineure, assumée | Avis consultatif, jamais une note ; la décision reste celle de l'évaluateur |
+
+### Questions pour l'équipe
+- **Q-RGPD-C-09** — Le commentaire est-il modifiable après l'envoi ? A : oui, par la personne sollicitée, **tant que l'entretien n'est pas Vu** (une seule version conservée) · B : non, un seul envoi. **Recommandation : A.**
+- **Q-RGPD-C-10** — Conservation : A : le commentaire et la demande sont **supprimés à la signature de l'entretien** (le commentaire n'est pas dans le PDF, il ne sert plus) · B : conservés avec l'entretien. **Recommandation : A** (minimisation ; il ne s'agit pas de la purge générale de la démonstration, qui reste « à voir »).
+- **Q-RGPD-C-11** — La section 4 (souhaits) est-elle montrée à la personne sollicitée ? A : **toujours** (comme RG-ENT-99) avec consultation tracée · B : seulement si la personne sollicitée est dans la ligne hiérarchique de la personne évaluée ou RH_ADMIN · C : jamais (bilan seulement). **Recommandation : B** (un souhait de partir ou de changer de métier n'a pas à être lu par un manager d'un autre service ; la validation RG-ENT-99 mentionne la section 4 : si tu préfères A, la consigner).
+- **Q-RGPD-C-12** — Information de la personne évaluée : A : **ligne fixe** dans l'entretien (« Ton évaluateur peut demander l'avis d'un manager ou de la RH sur ton bilan ») sans nom ni date · B : notification à chaque demande (elle saurait qui est sollicité). **Recommandation : A** (RG-ENT-99 : demande invisible de la personne évaluée).
+
+### Cas à transmettre à qa-e2e
+Écritures **seulement avec `E2E_ECRITURE=1` sur une base de test** (il n'en existe pas aujourd'hui : écritures non rejouables en ligne). **AVI-01** : 1004 (évalué) appelle directement la demande et le commentaire de 1010 : refus tracé. **AVI-02** : 1010 (sollicité) ouvre l'URL de l'entretien de 1004 : refus ; il ne lit que la vue limitée (aucune note, aucune évaluation). **AVI-03** : demande sur un entretien Vu, Signé ou Annulé : refus. **AVI-04** : 1002 se sollicite lui-même ou sollicite 1004, un COLLABORATEUR (1009) ou un compte inactif : refus. **AVI-05** : deuxième demande pendant qu'une est en attente : refus. **AVI-06** : commentaire après le Vu : refus ; le PDF signé n'en contient aucun. **AVI-07** : 1091 (RH, non évaluateur) appelle le commentaire : refus. **AVI-08** : double clic sur « Demander un avis » : une seule demande.
