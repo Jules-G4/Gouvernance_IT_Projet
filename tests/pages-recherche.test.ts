@@ -44,10 +44,11 @@ describe("Menu : libellés des portails (D-083 point 6)", () => {
   it("collaborateur : « Mes absences » (menu bureau et barre du bas) ; RH et manager : « Absences »", () => {
     expect(entreesLaterales("COLLABORATEUR", null).find((e) => e.href === "/absences")?.libelle).toBe("Mes absences");
     expect(entreesBas("COLLABORATEUR", null).find((e) => e.href === "/absences")?.libelle).toBe("Mes absences");
-    for (const r of ["RH_ADMIN", "MANAGER"] as const) {
-      expect(entreesLaterales(r, null).find((e) => e.href === "/absences")?.libelle).toBe("Absences");
-      expect(entreesBas(r, null).find((e) => e.href === "/absences")?.libelle).toBe("Absences");
-    }
+    // RG-GTA-221 : le RH a une seule entrée « Temps et absences » ; le manager garde « Absences »
+    expect(entreesLaterales("RH_ADMIN", null).find((e) => e.href === "/absences")?.libelle).toBe("Temps et absences");
+    expect(entreesBas("RH_ADMIN", null).find((e) => e.href === "/absences")?.libelle).toBe("Temps et absences");
+    expect(entreesLaterales("MANAGER", null).find((e) => e.href === "/absences")?.libelle).toBe("Absences");
+    expect(entreesBas("MANAGER", null).find((e) => e.href === "/absences")?.libelle).toBe("Absences");
   });
 });
 

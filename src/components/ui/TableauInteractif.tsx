@@ -52,7 +52,7 @@ function texteCellule(l: LigneTableau, cle: string): string {
 }
 
 export function TableauInteractif({
-  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null, panneauInitial, exporter,
+  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null, panneauInitial, exporter, epure = false,
 }: {
   legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; parPage?: number;
   cleStockage?: string; masqueesParDefaut?: string[]; filtresParDefaut?: Record<string, string>;
@@ -62,6 +62,8 @@ export function TableauInteractif({
   panneauInitial?: "colonnes" | "filtres";
   /** Emplacement du bouton « Exporter en Excel » : reçoit l'état courant (colonnes affichées, filtres, tri, nombre de lignes après filtres). */
   exporter?: (etat: EtatTableau) => ReactNode;
+  /** RG-GTA-224 : barre épurée : ni « Colonnes » ni « Filtres », seulement l'export discret (colonnes par défaut, aucun filtre). */
+  epure?: boolean;
 }) {
   const mobile = useEcranMobile();
   const idBase = useId();
@@ -230,22 +232,22 @@ export function TableauInteractif({
   return (
     <div className={s.tableauInteractif}>
       <div className={s.barreTableau}>
-        <Bouton
+        {!epure && <Bouton
           variante="secondaire" compact icone="colonnes" ref={(el) => { refsBoutons.current.colonnes = el; }}
           aria-expanded={panneau === "colonnes"} aria-controls={idColonnes}
           onClick={() => basculerPanneau("colonnes")}
         >
           {TABLEAU.colonnes} ({visibles.filter((c) => c.titre !== "").length}/{modifiables.length})
-        </Bouton>
-        <Bouton
+        </Bouton>}
+        {!epure && <Bouton
           variante="secondaire" compact icone="filtre" ref={(el) => { refsBoutons.current.filtres = el; }}
           aria-expanded={panneau === "filtres"} aria-controls={idFiltres}
           onClick={() => basculerPanneau("filtres")}
         >
           {TABLEAU.filtres}{filtresActifs > 0 ? ` (${filtresActifs})` : ""}
-        </Bouton>
-        {modifie && <Bouton variante="discret" compact onClick={retablir}>{TABLEAU.retablir}</Bouton>}
-        {colonnes.some((c) => c.choix !== undefined) && <BoutonsFiltresDefaut cle={`tableau-${cleStockage ?? legende}`} courant={choixCourants} onAppliquer={appliquerDefaut} />}
+        </Bouton>}
+        {!epure && modifie && <Bouton variante="discret" compact onClick={retablir}>{TABLEAU.retablir}</Bouton>}
+        {!epure && colonnes.some((c) => c.choix !== undefined) && <BoutonsFiltresDefaut cle={`tableau-${cleStockage ?? legende}`} courant={choixCourants} onAppliquer={appliquerDefaut} />}
         {exporter && exporter({
           colonnes: filtrables.map((c) => c.cle),
           filtres: Object.fromEntries(filtrables.map((c) => [c.cle, (filtres[c.cle] ?? "").trim()]).filter(([, v]) => v !== "")),

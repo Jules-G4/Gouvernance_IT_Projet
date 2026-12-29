@@ -122,11 +122,13 @@ describe("RG-GTA-211 à 213 : services", () => {
     f.feuilles.get(`1001|${SEMAINE}`)!.statut = "a_corriger";
     expect(await lireMaFeuille(f.c, SEMAINE)).toMatchObject({ statut: "a_corriger", modifiable: true, motif: "Jeudi à revoir" });
   });
-  it("jamais pour sa propre feuille, même en vue manager", async () => {
-    const f = fabrique("MANAGER", "manager", 1002);
+  it("jamais pour sa propre feuille, même en vue manager ; ni formulaire ni feuille dans les vues manager et RH (RG-GTA-221)", async () => {
+    const f = fabrique("MANAGER", "collaborateur", 1002);
     await enregistrerMaFeuille(f.c, SEMAINE, toutConforme, true);
     const id = [...f.feuilles.values()][0].id;
-    expect(await deciderFeuille(f.c, id, "valider", null)).toEqual({ statut: "refuse" });
+    expect(await deciderFeuille(f.avec("MANAGER", "manager", 1002), id, "valider", null)).toEqual({ statut: "refuse" });
+    expect(await lireMaFeuille(f.avec("MANAGER", "manager", 1002), SEMAINE)).toEqual({ statut: "refuse" });
+    expect(await enregistrerMaFeuille(f.avec("RH_ADMIN", "rh", 1000), SEMAINE, toutConforme, false)).toEqual({ statut: "refuse" });
   });
   it("RH en vue RH : seulement les personnes sans manager", async () => {
     const f = fabrique("COLLABORATEUR", "collaborateur", 1003);

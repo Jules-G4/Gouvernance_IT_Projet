@@ -191,13 +191,13 @@ describe("RG-GTA-118 : alertes visibles dès la connexion", () => {
 });
 
 describe("RG-GTA-119 : demandes à valider", () => {
-  it("1094 voit la carte de 1001 et pas celle de 1004 ; 1002 l'inverse (périmètre de valideur, indépendant du filtre)", async () => {
+  it("RG-GTA-225 : 1094 ne voit ni la carte de 1001 (manager 1006 inactif : RH désigné) ni celle de 1004 ; 1002 voit celle de 1004 (périmètre de valideur, indépendant du filtre)", async () => {
     const { ctx, etat } = monde();
     await envoyerDemande(ctx(1004), saisie(), "envoyer");
     await envoyerSoldeRetabli(etat, 1001, () => envoyerDemande(ctx(1001), saisie({ debut: "2026-12-22", fin: "2026-12-22" }), "envoyer"));
     for (const perimetre of ["equipes", "ligne"]) {
       const a = (await tdb(ctx(1094), { perimetre })).demandes!.map((c) => c.demandeur.id);
-      expect(a).toEqual([1001]);
+      expect(a).toEqual([]);
     }
     expect((await tdb(ctx(1002))).demandes!.map((c) => c.demandeur.id)).toEqual([1004]);
   });
