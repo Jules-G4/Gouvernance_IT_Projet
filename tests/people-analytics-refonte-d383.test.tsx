@@ -28,7 +28,9 @@ describe("D-383 refonte People analytics", () => {
     expect(tous).not.toMatch(/Délai moyen d(e recrutement|&apos;embauche|')/);
     expect(tous).toContain("Délai de recrutement");
   });
-  it("le tableau de bord ne répète plus l'entonnoir de l'onglet Recrutement", () => {
-    expect(lire("src/components/tableau-de-bord-rh/SyntheseDashboard.tsx")).not.toContain("g-entonnoir");
+  it("D-670 (maquette v2 d'Elsa, 19/12) : l'entonnoir est de nouveau sur le tableau de bord Général, avec « Ce qui bloque aujourd'hui »", () => {
+    const src = lire("src/components/tableau-de-bord-rh/SyntheseDashboard.tsx");
+    expect(src).toContain("g-entonnoir");
+    expect(src).toContain("g-bloque");
   });
 });

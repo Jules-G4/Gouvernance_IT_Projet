@@ -43,3 +43,34 @@
 
 /* D-408 : lien « Voir le détail » en bas de chaque tuile du tableau de bord (le détail vit dans l'onglet concerné) */
 .tuileLien { margin-top: auto; padding-top: var(--jules-esp-1); font-size: var(--jules-t-sm); }
+
+/* D-670 (maquette v2) : tendance dans la tuile, « Ce qui bloque aujourd'hui », entonnoir */
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; margin-top: var(--jules-esp-1); }
+.spark > span { flex: 1; background: var(--jules-action-doux); border-radius: 2px; }
+.spark > .sparkDernier { background: var(--jules-action); }
+.sousTitre { margin: var(--jules-esp-4) 0 var(--jules-esp-2); font-size: var(--jules-t-md); font-weight: var(--jules-poids-titre); }
+.alerteLigne { margin: var(--jules-esp-3) 0 0; padding: var(--jules-esp-2) var(--jules-esp-3); border-radius: var(--jules-radius-champ); background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.bloque { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.bloque li { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); padding-bottom: var(--jules-esp-2); border-bottom: 1px solid var(--jules-bordure-douce); }
+.bloque p { margin: 2px 0 0; }
+
+/* D-671 : « À traiter cette semaine » et « Lecture de Jules » */
+.aTraiter { padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.aTraiterTete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--jules-esp-2); }
+.aTraiterTete h3 { margin: 0; font-size: var(--jules-t-carte); }
+.aTraiterListe { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--jules-esp-3); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .aTraiterListe { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.aTraiterListe li { display: flex; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
+.aTraiterListe li > div { flex: 1; min-width: 0; }
+.aTraiterListe p { margin: 2px 0 0; }
+.pastilleChiffre { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; padding: 4px 10px; border-radius: var(--jules-radius-pilule); background: var(--jules-attention-fond); color: var(--jules-attention-texte); font-weight: 600; white-space: nowrap; }
+.badgeVerifier { margin-left: var(--jules-esp-2); padding: 2px 10px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); font-size: var(--jules-t-sm); font-weight: 600; }
+.lecture { margin: 0 0 var(--jules-esp-2); padding-left: var(--jules-esp-5); display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.lectureActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); margin-top: var(--jules-esp-3); }
+.objectif { display: flex; flex-direction: column; gap: 2px; font-size: var(--jules-t-sm); }
+.objectif p { margin: 0; }
+.objectif strong[data-statut="tenu"] { color: var(--jules-succes-texte); }
+.objectif strong[data-statut="en_retard"] { color: var(--jules-erreur-texte); }
+.objectifForm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-1); }
+.objectifForm input { width: 72px; min-height: 32px; border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); padding: 0 var(--jules-esp-2); }
+.chipComparaison { display: inline-block; padding: 2px 10px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-brun); font-weight: 600; }

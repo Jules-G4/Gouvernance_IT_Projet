@@ -4,6 +4,7 @@
  * le statut ni une date calculée : tout est relu ou recalculé sur le serveur (contexteRec, droitSurOffre, droitSurCarte).
  * Le navigateur n'envoie que ses choix. Rien de personnel n'est écrit dans les journaux techniques (P-10).
  */
+import { ajouterEtiquette, lireAvis, listerEtiquettes, retirerEtiquette, soumettreAvis } from "@/lib/recrutement/evaluation";
 import { apercuPost, deconnecterLinkedin, reessayerPost } from "@/lib/recrutement/linkedin";
 import { creerLienCreneaux, lienDeCarte, revoquerLienCreneaux, suggestionsCreneaux } from "@/lib/recrutement/liens-creneaux";
 import { choisirParrain, cocherTacheParrain } from "@/lib/recrutement/parrain";
@@ -106,6 +107,12 @@ export async function actionFiche(carteId: string, apercu = false) {
 export async function actionNotes(carteId: string) {
   return avecCtx((ctx) => notesCandidat(ctx, carteId));
 }
+/** D-672 : avis indépendants par critère et étiquettes libres (droit relu sur le serveur depuis la candidature). */
+export async function actionLireAvis(carteId: string) { return avecCtx((ctx) => lireAvis(ctx, carteId)); }
+export async function actionSoumettreAvis(carteId: string, notes: Record<string, number>) { return avecCtx((ctx) => soumettreAvis(ctx, carteId, notes)); }
+export async function actionListerEtiquettes(carteId: string) { return avecCtx((ctx) => listerEtiquettes(ctx, carteId)); }
+export async function actionAjouterEtiquette(carteId: string, etiquette: string) { return avecCtx((ctx) => ajouterEtiquette(ctx, carteId, etiquette)); }
+export async function actionRetirerEtiquette(carteId: string, etiquette: string) { return avecCtx((ctx) => retirerEtiquette(ctx, carteId, etiquette)); }
 export async function actionAjouterNote(carteId: string, texte: string, entretienId: string | null) {
   return avecCtx((ctx) => ajouterNote(ctx, carteId, texte, entretienId));
 }

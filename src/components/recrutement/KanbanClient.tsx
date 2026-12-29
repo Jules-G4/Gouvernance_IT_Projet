@@ -21,7 +21,7 @@ import { annonceColonne, LIBELLES_FILTRES, titreColonne, UNITE_CANDIDATURE } fro
 import { depuisParametres, etatDepuisDemande, type DemandeFiltre } from "@/lib/recrutement/filtre-codes";
 import { candidaturesAClore, type CandidatureAClore } from "@/lib/recrutement/cloture";
 import type { CarteVue, KanbanVue } from "@/lib/recrutement/candidats";
-import { avertissementJour, COLONNES, dateFr, mentionEtape, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
+import { avertissementJour, COLONNES, dateFr, mentionEtape, mouvementsPossibles, MOTIFS_REFUS, MOTIF_A_PRECISER, SEUILS_ETAPE, SOURCES, SOURCES_SAISIE, type Colonne } from "@/lib/recrutement/regles";
 import { LIBELLE_NIVEAU, niveauCorrespondance } from "@/lib/recrutement/correspondance";
 import TriNouveaux from "./TriNouveaux";
 import MotifParDefaut, { useMotifDefautInitial } from "./MotifParDefaut";
@@ -59,7 +59,11 @@ function useDefilementPendantGlisser(zoneRef: React.RefObject<HTMLElement | null
       if (zone) {
         const r = zone.getBoundingClientRect();
         // le défilement horizontal ne joue que si le curseur est à la hauteur du tableau
-        if (pointeur.y >= r.top - 40 && pointeur.y <= r.bottom + 40) zone.scrollLeft += vitesse(pointeur.x, r.left, r.right);
+        // D-670 : les bords utiles sont ceux de la partie VISIBLE du tableau (s'il dépasse de la fenêtre, ses bords réels sont hors écran et la zone de défilement n'était jamais atteinte)
+        if (pointeur.y >= r.top - 40 && pointeur.y <= r.bottom + 40) {
+          const v = vitesse(pointeur.x, Math.max(r.left, 0), Math.min(r.right, window.innerWidth));
+          if (v) { const avant = zone.scrollLeft; zone.scrollLeft += v; if (zone.scrollLeft === avant) window.scrollBy(v, 0); }
+        }
       }
       const v = vitesse(pointeur.y, 0, window.innerHeight);
       if (v) window.scrollBy(0, v);
@@ -118,6 +122,14 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
     for (const c of nouveauxSel) if (await envoyer(c, "Présélectionné")) ok += 1;
     setSelection(new Set());
     setToast(ok === nouveauxSel.length ? { type: "succes", texte: ok === 1 ? "1 candidature est présélectionnée." : `${ok} candidatures sont présélectionnées.` } : { type: "erreur", texte: `${ok} candidature(s) présélectionnée(s) sur ${nouveauxSel.length} : vérifie les autres.` });
+  }
+  /** D-671 : déplacement groupé ; chaque carte passe par la même action serveur que le glisser (droits, historique, soldes relus). */
+  async function deplacerSelection(vers: Colonne) {
+    const cibles = kanban.cartes.filter((x) => selection.has(x.id) && x.colonne !== vers);
+    let ok = 0;
+    for (const c of cibles) if (await envoyer(c, vers)) ok += 1;
+    setSelection(new Set());
+    setToast(ok === cibles.length ? { type: "succes", texte: ok === 1 ? `1 candidature est passée en « ${vers} ».` : `${ok} candidatures sont passées en « ${vers} ».` } : { type: "erreur", texte: `${ok} candidature(s) déplacée(s) sur ${cibles.length} : les autres ne peuvent pas aller en « ${vers} » depuis leur étape.` });
   }
   /** D-312 : accusé de réception (modèle RG-REC-120, texte inchangé, signé à l'envoi) à chaque candidat de « Nouveau » de la sélection. */
   async function accuserSelection() {
@@ -216,7 +228,46 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
 
   // D-425 : « Favoris du manager » : n'affiche que les cartes marquées par le manager de l'offre (combiné aux filtres)
   const [seulementFavoris, setSeulementFavoris] = useState(false);
-  const visible = (x: CarteVue) => (retenus === null || retenus.has(x.id) || epinglees.has(x.id)) && (!seulementFavoris || estFavori(x));
+  // D-670 (maquette v2) : filtres rapides en pastilles, combinés aux autres filtres (aucun appel serveur : lecture des cartes déjà reçues)
+  // D-671 (spec UX 19/12, critère 16) : filtres rapides et tri conservés dans l'adresse (rechargement, retour depuis une fiche, lien partagé)
+  const param = (k: string) => (typeof adresse[k] === "string" ? (adresse[k] as string) : "");
+  const [rapideSansAction, setRapideSansAction] = useState(param("sans") === "1");
+  const [rapideScore, setRapideScore] = useState(param("score") === "1");
+  const [rapideSource, setRapideSource] = useState<string | null>(param("src") || null);
+  const [rapideDoublons, setRapideDoublons] = useState(param("dbl") === "1");
+  const [affichageListe, setAffichageListe] = useState(param("affichage") === "liste");
+  const [ordre, setOrdre] = useState<"" | "anciennete" | "date" | "score">((["anciennete", "date", "score"] as const).find((x) => x === param("tri")) ?? "");
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const poser = (k: string, v: string | null) => { if (v) url.searchParams.set(k, v); else url.searchParams.delete(k); };
+    poser("sans", rapideSansAction ? "1" : null); poser("score", rapideScore ? "1" : null); poser("src", rapideSource); poser("tri", ordre || null); poser("dbl", rapideDoublons ? "1" : null); poser("affichage", affichageListe ? "liste" : null);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [rapideSansAction, rapideScore, rapideSource, ordre, rapideDoublons, affichageListe]);
+  /** D-671 : tri choisi par la personne (jamais automatique) ; sans choix, l'ordre du serveur est conservé. */
+  const classer = (l: CarteVue[]) => (ordre === "" ? l : [...l].sort((a, b) => ordre === "anciennete" ? (b.joursEtape ?? -1) - (a.joursEtape ?? -1) : ordre === "date" ? b.dateCandidature.localeCompare(a.dateCandidature) : (b.correspondance ?? -1) - (a.correspondance ?? -1)));
+  const SEUIL_SANS_ACTION = 7;
+  const enEtapeActive = (x: CarteVue) => SEUILS_ETAPE[x.colonne] !== undefined && typeof x.joursEtape === "number";
+  const sansAction = (x: CarteVue) => enEtapeActive(x) && (x.joursEtape ?? 0) >= SEUIL_SANS_ACTION;
+  const sourcesPresentes = [...new Set(kanban.cartes.map((x) => x.source))].slice(0, 4);
+  const visible = (x: CarteVue) => (retenus === null || retenus.has(x.id) || epinglees.has(x.id)) && (!seulementFavoris || estFavori(x))
+    && (!rapideSansAction || sansAction(x)) && (!rapideScore || (typeof x.correspondance === "number" && x.correspondance >= 70)) && (rapideSource === null || x.source === rapideSource) && (!rapideDoublons || !!x.doublon);
+  const nbDoublons = kanban.cartes.filter((x) => x.doublon).length;
+  const nbSansAction = kanban.cartes.filter(sansAction).length;
+  const nbStagnantes = kanban.cartes.filter((x) => enEtapeActive(x) && (x.joursEtape ?? 0) >= 5).length;
+  /** D-670 : temps moyen dans l'étape et nombre de candidatures en retard (au-delà du seuil indicatif RG-REC-116), par colonne. */
+  const statColonne = (cartesCol: CarteVue[], col: Colonne) => {
+    const seuil = SEUILS_ETAPE[col];
+    const avecJours = cartesCol.filter((x) => typeof x.joursEtape === "number");
+    if (seuil === undefined || avecJours.length === 0) return null;
+    const moy = Math.round(avecJours.reduce((n, x) => n + (x.joursEtape ?? 0), 0) / avecJours.length);
+    return { moy, seuil, retard: avecJours.filter((x) => (x.joursEtape ?? 0) > seuil).length };
+  };
+  useEffect(() => {
+    if (selection.size === 0) return;
+    const echap = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector('[aria-modal="true"]')) setSelection(new Set()); };
+    document.addEventListener("keydown", echap);
+    return () => document.removeEventListener("keydown", echap);
+  }, [selection.size]);
   const parColonne = (c: Colonne) => kanban.cartes.filter((x) => x.colonne === c && visible(x));
   /** D-279 : précédent / suivant dans l'ordre visuel du tableau (colonnes de gauche à droite, cartes de haut en bas), filtres compris. */
   const navigationFiche = (id: string) => {
@@ -367,6 +418,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
         compact
         retour={{ href: "/recrutement", className: "lien-autonome", libelle: "Retour aux offres" }}
         titre={offre.intitule}
+        meta={[offre.numero, offre.typeContrat, offre.niveau, kanban.cartes.length === 1 ? "1 candidature" : `${kanban.cartes.length} candidatures`].filter(Boolean).join(" · ")}
         compteur={offre.clotureDepassee || (ouverte && estRh && propositions.length > 0) ? (
           <>
             {offre.clotureDepassee && <Badge statut="attention">Clôture dépassée</Badge>}
@@ -418,6 +470,23 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           onChange={(d) => { chercher(d); }} onReessayer={() => chercher(demandeFiltre.current)} libelleVide={LIBELLES_FILTRES.videCandidatures}
         />
       )}
+      {kanban.cartes.length > 0 && (
+        <div className={s.filtresRapides} role="group" aria-label="Filtres rapides">
+          <button type="button" className={s.pastilleFiltre} aria-pressed={rapideSansAction} onClick={() => setRapideSansAction((v) => !v)}>Sans action depuis {SEUIL_SANS_ACTION} j<span className={s.pastilleNb}>{nbSansAction}</span></button>
+          <button type="button" className={s.pastilleFiltre} aria-pressed={rapideScore} onClick={() => setRapideScore((v) => !v)}>Correspondance ≥ 70 %</button>
+          {nbDoublons > 0 && <button type="button" className={s.pastilleFiltre} aria-pressed={rapideDoublons} onClick={() => setRapideDoublons((v) => !v)}>Doublons possibles<span className={s.pastilleNb}>{nbDoublons}</span></button>}
+          <span className={s.bascule} role="group" aria-label="Affichage">
+            <button type="button" className={s.pastilleFiltre} aria-pressed={!affichageListe} onClick={() => setAffichageListe(false)}>Kanban</button>
+            <button type="button" className={s.pastilleFiltre} aria-pressed={affichageListe} onClick={() => setAffichageListe(true)}>Liste</button>
+          </span>
+          <label className={s.triRapide}>Trier par
+            <select value={ordre} onChange={(e) => setOrdre(e.target.value as typeof ordre)}>
+              <option value="">Ordre d&apos;arrivée</option><option value="anciennete">Ancienneté dans l&apos;étape ↓</option><option value="date">Date de réception ↓</option><option value="score">Correspondance ↓ (aide, ne décide pas)</option>
+            </select>
+          </label>
+          {sourcesPresentes.length > 1 && sourcesPresentes.map((src) => <button key={src} type="button" className={s.pastilleFiltre} aria-pressed={rapideSource === src} onClick={() => setRapideSource((v) => (v === src ? null : src))}>Source : {src}</button>)}
+        </div>
+      )}
       {kanban.cartes.length > 0 && questions.some((q) => q.genre !== "texte") && (
         <FiltreReponses questions={questions} selection={selReponses} onChange={(sel) => {
           selReponsesRef.current = sel; setSelReponses(sel);
@@ -431,10 +500,18 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
       {selection.size > 0 && (
         <div className={s.barreSelection} role="region" aria-label="Actions sur la sélection">
           <span>{selection.size === 1 ? "1 candidature sélectionnée" : `${selection.size} candidatures sélectionnées`}</span>
-          {selection.size >= 2 && selection.size <= 3 && <Bouton variante="secondaire" compact onClick={() => setComparaison(true)}>Comparer</Bouton>}
+          {selection.size >= 2 && selection.size <= 4 && <Bouton variante="secondaire" compact onClick={() => setComparaison(true)}>Comparer</Bouton>}
           {/* D-312 (idée 7) : actions groupées sur les candidatures de « Nouveau » de la sélection (le serveur revérifie chaque carte) */}
           {ouverte && nouveauxSel.length > 0 && <Bouton compact enCours={occupe} onClick={() => void presélectionnerSelection()}>{nouveauxSel.length === 1 ? "Présélectionner (1)" : `Présélectionner (${nouveauxSel.length})`}</Bouton>}
           {ouverte && estRh && nouveauxSel.length > 0 && <Bouton variante="secondaire" compact enCours={occupe} onClick={() => void accuserSelection()}>{nouveauxSel.length === 1 ? "Envoyer l'accusé (1)" : `Envoyer l'accusé (${nouveauxSel.length})`}</Bouton>}
+          {/* D-671 : « Déplacer vers… » : le serveur revérifie chaque déplacement (une carte qui ne peut pas y aller reste en place, avec son message) */}
+          {ouverte && estRh && !kanban.autrui && (
+            <label className={s.deplacerGroupe}>Déplacer vers…
+              <select value="" disabled={occupe} onChange={(e) => { const vers = e.target.value as Colonne; if (vers) void deplacerSelection(vers); }}>
+                <option value="">Choisir</option><option value="Nouveau">Nouveau</option><option value="Présélectionné">Présélectionné</option>
+              </select>
+            </label>
+          )}
           <Bouton variante="refus" compact onClick={() => setRefusGroupe(true)}>Refuser la sélection</Bouton>
           <Bouton variante="secondaire" compact onClick={() => setSelection(new Set())}>Tout désélectionner</Bouton>
         </div>
@@ -444,10 +521,25 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
           {COLONNES_KANBAN.map((c) => <option key={c} value={c}>{`${c} (${retenuesColonne(c) || totalColonne(c)})`}</option>)}
         </Selecteur>
       </div>
-      <div ref={zoneKanban} className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures">
+      {affichageListe && (
+        <Tableau
+          legende="Candidatures de l'offre, en liste"
+          colonnes={[{ cle: "nom", titre: "Candidat", sansTri: true }, { cle: "etape", titre: "Étape", sansTri: true }, { cle: "source", titre: "Source", sansTri: true }, { cle: "date", titre: "Reçue le", sansTri: true }, { cle: "jours", titre: "Jours dans l'étape", nombre: true, sansTri: true }, { cle: "corr", titre: "Correspondance", nombre: true, sansTri: true }]}
+          lignes={classer(kanban.cartes.filter(visible)).map((c) => ({
+            cle: c.id,
+            cellules: {
+              nom: <Bouton variante="discret" compact onClick={() => setFiche({ carte: c })}>{c.prenom} {c.nom}{c.doublon ? " (doublon possible)" : ""}</Bouton>,
+              etape: c.colonne, source: c.source, date: dateFr(c.dateCandidature),
+              jours: typeof c.joursEtape === "number" ? <span className={s.pastilleJours} data-ton={c.joursEtape <= 3 ? "vert" : c.joursEtape <= 7 ? "ambre" : "rouge"}>{c.joursEtape} j</span> : "—",
+              corr: typeof c.correspondance === "number" ? `${c.correspondance} %` : "—",
+            },
+          }))}
+        />
+      )}
+      <div ref={zoneKanban} className={s.kanban} role="group" aria-label="Colonnes du tableau de candidatures" hidden={affichageListe}>
         {colonnesVisuelles.map((d) => {
           const col = d.col;
-          const cartes = kanban.cartes.filter((x) => dansColonne(x, d) && visible(x));
+          const cartes = classer(kanban.cartes.filter((x) => dansColonne(x, d) && visible(x)));
           const nbTot = kanban.cartes.filter((x) => dansColonne(x, d)).length;
           const nbRet = kanban.cartes.filter((x) => dansColonne(x, d) && retenus !== null && retenus.has(x.id)).length;
           return (
@@ -464,6 +556,9 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
               }}
             >
               <h3><span>{d.titre}</span><span aria-hidden="true"><Badge statut="neutre" icone={null}>{titreColonne(nbRet, nbTot, filtreActif)}</Badge></span></h3>
+              {(() => { const st = statColonne(kanban.cartes.filter((x) => dansColonne(x, d)), col); return st && (
+                <p className={s.statColonne}>Temps moyen : {st.moy} j · objectif {st.seuil} j{st.retard > 0 && <span className={s.etapeAttention}>{st.retard} en retard</span>}</p>
+              ); })()}
               {/* D-389 : rangée d'actions de hauteur fixe, identique dans toutes les colonnes (boutons « Trier » alignés) */}
               {estRh && <div className={s.actionsColonne} data-actions-colonne="">
 {estRh && !kanban.autrui && col === "Refusé" && kanban.cartes.some((x) => x.colonne === "Refusé" && x.motifAPreciser) && <LienBouton href={`/recrutement/offres/${offre.id}/refus`} variante="secondaire" compact aria-label={`Refus à préciser (${kanban.cartes.filter((x) => x.colonne === "Refusé" && x.motifAPreciser).length})`}>À préciser</LienBouton>}
@@ -484,6 +579,10 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                             <input type="checkbox" className={s.carteCase} checked={selection.has(c.id)} onChange={() => basculer(c.id)} aria-label={`Sélectionner ${c.prenom} ${c.nom}`} />
                           )}
                           <Bouton variante="discret" compact className={s.carteNom} onMouseEnter={() => prechargerFiche(c.id)} onFocus={() => prechargerFiche(c.id)} title={`${c.prenom} ${c.nom}`} onClick={() => setFiche({ carte: c })}><span className={s.carteNomTexte}>{c.prenom} {c.nom}</span></Bouton>
+                        {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
+                                  <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"
+                                    aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`}>{c.correspondance} %</span>
+                                )}
                           {mouvements.length > 0 && (
                             <BoutonIcone
                               icone="deplacer" libelle={`Déplacer ${c.prenom} ${c.nom}`} data-deplacer="" className={s.carteDeplacer}
@@ -495,12 +594,8 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                         {/* D-300 : date et source sur une seule ligne, pour une carte plus compacte */}
                         <div className={s.metaLigne}><span className={s.meta}>Reçue le {dateFr(c.dateCandidature)}{c.source !== "Interne" && <> · {c.source}</>}</span>
                         {/* RG-REC-116 : ancienneté dans l'étape (calcul serveur) ; style attention au-delà du seuil indicatif, jamais un blocage */}
-                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={m.attention ? s.etapeAttention : s.meta} title="Jours depuis l'entrée dans cette étape">{m.texte}</span>; })()}
+                        {typeof c.joursEtape === "number" && (() => { const m = mentionEtape(c.colonne, c.joursEtape); return m && <span className={s.pastilleJours} data-ton={(c.joursEtape ?? 0) <= 3 ? "vert" : (c.joursEtape ?? 0) <= 7 ? "ambre" : "rouge"} data-jours={c.joursEtape} title="Jours depuis l'entrée dans cette étape">{m.texte}</span>; })()}
                         {c.source === "Interne" && <span className={s.pastilleInterne}><Badge statut="information" icone="info">Interne</Badge></span>}
-                        {typeof c.correspondance === "number" && ["Nouveau", "Présélectionné"].includes(c.colonne) && (
-                          <span className={s.notifMatch} data-niveau={niveauCorrespondance(c.correspondance)} role="img" title="Correspondance des compétences avec l'offre : une aide, qui ne décide de rien"
-                            aria-label={`Correspondance des compétences avec l'offre : ${c.correspondance} %, ${LIBELLE_NIVEAU[niveauCorrespondance(c.correspondance)]}. Une aide, qui ne décide de rien.`}>{c.correspondance} %</span>
-                        )}
                         </div>
                         {estRh && c.favori && <Badge statut="attention" icone="info">Favori du manager</Badge>}
                         {!estRh && (
@@ -508,6 +603,7 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
                             {estFavori(c) ? "★ Favori" : "☆ Marquer comme favori"}
                           </Bouton>
                         )}
+                        {c.doublon && <Badge statut="attention" icone="info">Doublon possible</Badge>}
                         {c.motifAPreciser && <Badge statut="attention" icone="info">Motif à préciser</Badge>}
                         {c.nonConsultee && <Badge statut="attention" icone="info">Non consultée</Badge>}
                         {c.source === "Interne" && c.message && <p className={s.messageInterne}>« {c.message} »</p>}
@@ -567,6 +663,13 @@ export default function KanbanClient({ kanban, moi = 0, vue = "rh", adresse = {}
             {estRh && !kanban.autrui && kanban.offre.statut !== "pourvue" && kanban.offre.statut !== "annulee" && <PanneauParcours key={(kanban.etapesEntretien ?? []).join("|")} offreId={offre.id} etapes={kanban.etapesEntretien ?? ["Entretien"]} typeContrat={offre.typeContrat ?? ""} />}
           </div>
         </PanneauLateral>
+      )}
+      {nbStagnantes > 0 && (
+        <div className={s.bandeauJules} role="status">
+          <span className={s.etiquetteJules}>Jules</span>
+          <p>{nbStagnantes === 1 ? "1 candidature n'a pas bougé depuis 5 jours ou plus." : `${nbStagnantes} candidatures n'ont pas bougé depuis 5 jours ou plus.`}</p>
+          <Bouton variante="secondaire" compact onClick={() => { setRapideSansAction(true); }}>Voir celles de 7 j et plus</Bouton>
+        </div>
       )}
       <BulleInterne internes={nbInternes} total={kanban.cartes.length} />
 

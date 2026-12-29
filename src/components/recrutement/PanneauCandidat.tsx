@@ -25,6 +25,8 @@ import { dateHeure } from "@/lib/format";
 import { FenetreConsentement, lireReponse } from "./FormulairesVivier";
 import HistoriqueMails from "./HistoriqueMails";
 
+import GrilleCriteres from "./GrilleCriteres";
+import EtiquettesCandidat from "./EtiquettesCandidat";
 import ApercuCv from "./ApercuCv";
 import AnalyseIaCv from "./AnalyseIaCv";
 import { prechargerFiche, prendreFichePrechargee } from "./prechargement-fiche";
@@ -150,9 +152,11 @@ export default function PanneauCandidat({ carte, estRh, ouverte, onFermer, poste
               onglets={[{ id: "candidature", libelle: "Dossier" }, { id: "entretiens", libelle: fiche?.avis ? "Entretiens et avis" : "Entretiens" }, { id: "suivi", libelle: "Échanges et historique" }]}
             />
             {fiche && onglet === "candidature" && <OngletCandidature fiche={fiche} ouverte={ouverte} recharger={charger} versionMails={versionMails} poste={poste} onRefuser={onRefuser} rh={estRh === true} grille={grille} onGrille={setGrille} onRectifier={() => { setSucces(null); setMode("rectifier"); }} onCvSupprime={apresDemande} />}
+            {fiche && onglet === "entretiens" && <div className={s.grilleEtroit}><h3 className={s.titreSection}>Grille d&apos;évaluation</h3><GrilleCriteres carteId={fiche.id} modifiable={!fiche.lectureSeule} /></div>}
             {fiche && onglet === "entretiens" && <OngletEntretiens fiche={fiche} ouverte={ouverte} recharger={charger} grille={grille} onGrille={setGrille} />}
             {fiche && onglet === "suivi" && <><OngletNotes fiche={fiche} /><h3 className={s.titreSection}>Historique</h3><OngletHistorique fiche={fiche} /></>}
           </div>
+          {fiche && grille === null && <ColonneEvaluation fiche={fiche} onNotes={() => setOnglet("suivi")} onEntretiens={() => setOnglet("entretiens")} />}
         </div>
       </div>
       )}
@@ -489,14 +493,55 @@ export function ColonneIdentite({ fiche, ouverte, rh }: { fiche: FicheVue; ouver
   const t = ouverte ? prochaineEtape(fiche.colonne, { rh, entretienAVenir: fiche.entretiens.some((x) => x.statut === "planifie"), entretienRealiseSansGrille: fiche.entretiens.some((x) => x.statut === "realise") && !fiche.avis }) : null;
   return (
     <aside className={s.colIdentite} aria-label="Identité et décision">
-      <p><span className={s.etiquette} data-ton={e.ton}>{e.texte}</span></p>
-      {pct !== null && <p className={s.correspondance}><strong className={s.pourcentage} data-niveau={niveauCorrespondance(pct)}>{pct} %</strong><span className={s.niveauMatch} data-niveau={niveauCorrespondance(pct)}>{LIBELLE_NIVEAU[niveauCorrespondance(pct)]}</span></p>}
+      <div className={s.identiteTete}>
+        <span className={s.avatarFiche} aria-hidden="true">{`${fiche.prenom?.[0] ?? ""}${fiche.nom?.[0] ?? ""}`.toUpperCase()}</span>
+        <div><strong>{fiche.prenom} {fiche.nom}</strong><br /><span className={s.etiquette} data-ton={e.ton}>{e.texte}</span></div>
+      </div>
+      {/* D-670 (maquette v2) : bloc « Correspondance » avec barre ; aide à la lecture, elle ne décide de rien */}
+      {pct !== null && (
+        <div className={s.carteMatch}>
+          <p className={s.correspondance}><strong className={s.pourcentage} data-niveau={niveauCorrespondance(pct)}>{pct} %</strong><span className={s.niveauMatch} data-niveau={niveauCorrespondance(pct)}>{LIBELLE_NIVEAU[niveauCorrespondance(pct)]}</span></p>
+          <span className={s.barreMatch} aria-hidden="true"><span data-niveau={niveauCorrespondance(pct)} style={{ width: `${Math.min(100, pct)}%` }} /></span>
+          {fiche.correspondance && <p className="legende">{fiche.correspondance.couvertes.length} compétence{fiche.correspondance.couvertes.length > 1 ? "s" : ""} sur {fiche.correspondance.demandees} demandée{fiche.correspondance.demandees > 1 ? "s" : ""}. Aide à la lecture : elle ne décide de rien.</p>}
+        </div>
+      )}
       {t && <p className={s.prochaineEtape}><strong>Prochaine étape :</strong> {t}</p>}
       <p className={s.contactLigne}>
         <a className="lien-autonome" href={`mailto:${fiche.email}`}>{fiche.email}</a>
         {fiche.telephone && <><br /><a className="lien-autonome" href={`tel:${fiche.telephone.replace(/\s/g, "")}`}>{fiche.telephone}</a></>}
         <br />{fiche.source} · reçue le {dateFr(fiche.dateCandidature)}
       </p>
+      <EtiquettesCandidat carteId={fiche.id} modifiable={!fiche.lectureSeule} />
+    </aside>
+  );
+}
+
+/**
+ * D-671 (spec UX 19/12, §2.4) : colonne de droite de la fiche (grand écran) : ce qu'on pense de la candidature. Résumé en LECTURE : les avis restent
+ * indépendants (chaque grille se remplit avant de voir les autres, RG-REC-118), les notes et les échanges sont dans leur onglet. Aucun score ne décide.
+ */
+export function ColonneEvaluation({ fiche, onNotes, onEntretiens }: { fiche: FicheVue; onNotes: () => void; onEntretiens: () => void }) {
+  const avis = fiche.avis;
+  const dernieres = fiche.historique.slice(0, 6);
+  return (
+    <aside className={s.colEvaluation} aria-label="Évaluation et activité">
+      <section className={s.carteLaterale}>
+        <h3>Grille d&apos;évaluation</h3>
+        <GrilleCriteres carteId={fiche.id} modifiable={!fiche.lectureSeule} />
+        <Bouton variante="discret" compact onClick={onEntretiens}>Voir les entretiens</Bouton>
+      </section>
+      <section className={s.carteLaterale}>
+        <h3>Notes</h3>
+        <p className="legende">Note uniquement des éléments objectifs en lien avec le poste.</p>
+        <Bouton variante="discret" compact onClick={onNotes}>Lire et ajouter des notes</Bouton>
+      </section>
+      <section className={s.carteLaterale}>
+        <h3>Activité</h3>
+        <ol className={s.activiteListe}>
+          {dernieres.map((l, i) => <li key={i}><span className={s.meta}>{dateHeure(l.quand)}</span> {LIBELLE_EVENEMENT[l.evenement] ?? l.evenement}</li>)}
+        </ol>
+        {fiche.historique.length > dernieres.length && <Bouton variante="discret" compact onClick={onNotes}>Tout l&apos;historique</Bouton>}
+      </section>
     </aside>
   );
 }
