@@ -5615,3 +5615,79 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 129 : Module C, validation de la maquette de l'avis interne
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Valider les écrans de la maquette de l'avis interne d'une tierce personne (RG-ENT-99) avant le développement.
+
+**Prompt initial** : « Attends, je regarde. Alors, écran 1, c'est quand je demande un avis. Ouais, pareil, il faut pouvoir taper, demander un avis, ok. Et en fait, quand tu... Ouais, j'aime bien, ok, c'est validé. Ouais, ok. Ok, donc c'est validé. Le lire l'avis dans la vue, enfin dans la vue écran 4, pas ouf, on va voir physiquement. Mais sinon c'est ok. »
+
+**Résultat brut** : Validation consignée dans `docs/decisions.md` (D-673, Q-RGPD-C-09 à 12 et Q-UX-AVI-01 à 03). Développement de l'avis interne : migration `20261228000200_avis_interne.sql` appliquée en production, service, écrans, 24 tests (commit e90bfbf3).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 130 : Module C, rapport des objectifs du manager
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Lancer la spécification du rapport exportable du suivi des objectifs du manager (RG-ENT-95).
+
+**Prompt initial** : « Lance la suite sur le rapport des objectifs du manager »
+
+**Résultat brut** : Challenge produit (42/50, Go), droits (matrice 11.16, audit R-RAP-01 à 06) et texte de maquette ; constat que le moteur d'export ne produit pas de PDF, question posée avec recommandation Excel et CSV. Après le « Valider, coder » de l'équipe : export codé (tableau `objectifs`, boutons dans « Mon équipe » et « Pilotage »), 8 tests (commits 3573b5c7 et da74d593).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 131 : Module C, délégation de la fin de journée du 28/12
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Laisser la session avancer seule en fin de journée, avec les skills pour les questions métier.
+
+**Prompt initial** : « Je vais te dire un truc, je vais partir pendant toute la soirée, donc on va s'arrêter là. Enfin, moi, je m'arrête là pour la journée, mais toi, tu peux continuer. Donc, je te laisse prendre des initiatives. On a déjà validé la plupart des trucs. Tu peux utiliser l'ARH métier pour tes questions ou autres personnes qu'on a dans notre truc. Donc, je te laisse faire ça tout seul, valider tout seul comme un grand. Si tu as vraiment besoin de migration ou quoi, je peux le faire via mon téléphone, mais je ne pourrais pas parler avec toi. Donc, c'est juste pour me demander une autorisation, mais évite, si tu peux faire le maximum de choses en autonomie, tu le fais. Voilà. »
+
+**Résultat brut** : 9 sujets Jules J-ENT-25 à 33 codés (RG-ENT-96, commit 047b8986), limite connue ajoutée au README, récap de release `docs/recette/release-module-c-2026-12-29.md`, merge de `origin/develop` avec résolution d'un conflit (tests RLS, fichiers de suivi). Rien fusionné sur `develop` ni `main`.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 132 : Module C, retour de l'autre IA sur le contrôle des 3 vues
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Donner à l'autre IA un accès à l'aperçu qui contient tout le module C, après son retour sur la production.
+
+**Prompt initial** : « Alors, voici la réponse. Il m'a dit « L'aperçu demande une connexion universelle que je ne peux pas y rentrer. La prod marche avec les 3 comptes. Je continue dessus. Par contre, sur la prod, même en RH, il n'est pas les onglets pilotage succession de mon équipe, donc une partie de nouveautés risque de ne pas être testée. Est-ce que tu peux les mettre en prod, s'il te plaît? Parce que du coup, il n'a pas les bons... Donne-lui vraiment le dernier lien où il a accès à tout. Parce que là, il me dit qu'il n'a pas accès à tout ce qu'on vient de mettre en place, et en sachant que succession, ça fait un certain bout de temps. Donc, donne-moi un lien de partage que je peux lui donner. Et où il peut tester les 3 vues dessus, et tout ce qu'on lui a demandé de tester. »
+
+**Résultat brut** : Deux liens de partage Vercel générés (aperçus READY du 29/12, expiration le 30/12/2026 vers 9 h) ; mise en production refusée (la fusion sur `main` revient à l'équipe) ; explication du cookie d'accès qui expliquait la perte de session de l'autre IA.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
