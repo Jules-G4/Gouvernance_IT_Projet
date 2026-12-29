@@ -13,6 +13,15 @@ const RACINE = path.resolve(__dirname, "..");
 
 let db: PGlite;
 const q = async (sql: string, p: unknown[] = []) => (await db.query(sql, p)).rows as Record<string, unknown>[];
+// La migration des modèles (E-01a) reprend la fonction de suppression et la contrainte du journal : on la rejoue après, comme en production (ordre des noms)
+const MIGRATION_MODELES = readFileSync(path.join(RACINE, "supabase", "migrations", "20261214000070_entretiens_modeles.sql"), "utf8");
+const MIGRATION_REDUIRE = readFileSync(path.join(RACINE, "supabase", "migrations", "20261214000110_entretiens_objectifs_reduire.sql"), "utf8");
+// Les migrations suivantes du module C reprennent la même contrainte du journal : rejouées aussi, dans l'ordre des noms
+const MIGRATIONS_JOURNAL = ["20261218000100_potentiel_corrections.sql", "20261218000200_journal_departs_consultes.sql"].map((f) => readFileSync(path.join(RACINE, "supabase", "migrations", f), "utf8"));
+// Le lot « Piloter » (RG-ENT-89 à 93, D-672) redéfinit le déclencheur de protection et la contrainte du journal : on le rejoue aussi après, dans l'ordre des noms
+const MIGRATION_PILOTER = readFileSync(path.join(RACINE, "supabase", "migrations", "20261228000100_piloter_entretiens.sql"), "utf8");
+// L'avis interne (RG-ENT-99, D-673) reprend aussi la contrainte du journal : rejoué après, dans l'ordre des noms
+const MIGRATION_AVIS = readFileSync(path.join(RACINE, "supabase", "migrations", "20261228000200_avis_interne.sql"), "utf8");
 const MIGRATION = readFileSync(path.join(RACINE, "supabase", "migrations", "20261124000001_campagnes_modifiables_lots.sql"), "utf8");
 
 async function empreinte() {
@@ -41,10 +50,17 @@ describe("Migration 20261124000001 : double application (ANO-D097-01)", () => {
 
     await db.exec(MIGRATION);
     await db.exec(MIGRATION);
+    await db.exec(MIGRATION_MODELES);
+    for (const m of MIGRATIONS_JOURNAL) await db.exec(m);
+    await db.exec(MIGRATION_PILOTER);   // idem : rejouable (RG-ENT-89 à 93)
+    await db.exec(MIGRATION_AVIS);      // idem : rejouable (RG-ENT-99)
+    await db.exec(MIGRATION_REDUIRE);   // rejouée après les modèles (elle redéfinit ent_modele_dupliquer) : 110 est aussi rejouable
 
     expect(await empreinte()).toEqual(avant);
     expect({ camp: await q("select * from campagnes_entretien order by id"), ent: await q("select id, statut, statut_avant_annulation from entretiens order by id"), lots: await q("select jeton, nb_lignes from lots_potentiel") }).toEqual(donneesAvant);
-    expect(avant.droits.every((d) => d.a === false && d.u === false && d.s === true)).toBe(true);
+    // Exception : deux fonctions de texte fictif (immutable, sans lecture de données ni security definer, migration 20261215000220) restent exécutables
+    const TEXTES_FICTIFS = ["ent_demo_activite", "ent_demo_formation"];
+    expect(avant.droits.filter((d) => !TEXTES_FICTIFS.includes(String(d.proname))).every((d) => d.a === false && d.u === false && d.s === true)).toBe(true);
   });
   it("après rejeu, les garde-fous fonctionnent toujours : une campagne annulée reste figée, la suppression directe reste refusée", async () => {
     const id = (await q("select id from campagnes_entretien where nom='Rejeu'"))[0].id as string;

@@ -8,6 +8,15 @@ import { normaliser } from "@/lib/recherche";
 
 export const MAX_COMPETENCES_CV = 40;
 
+/**
+ * J07 (recette du 15/12/2026) : outils et acronymes usuels des CV qui ne sont pas dans le référentiel des offres (SQL, Power BI, DSN…).
+ * Cherchés dans le CV seulement ; le référentiel de saisie des offres (D-157) reste inchangé. Libellés professionnels uniquement.
+ */
+export const OUTILS_USUELS_CV: readonly string[] = [
+  "SQL", "Power BI", "Tableau", "VBA", "Word", "Outlook", "Teams", "SharePoint", "Git", "JavaScript", "TypeScript", "HTML", "CSS",
+  "DSN", "Talend", "Looker", "Jira", "Notion", "Slack", "Google Sheets", "ATS", "KPI", "Reporting", "Data visualisation",
+];
+
 const nettoyer = (t: string) => normaliser(t).replace(/[^\p{L}\p{N}+#]+/gu, " ").replace(/\s+/g, " ").trim();
 
 /** `supplementaires` : libellés à chercher en plus du référentiel (compétences de l'offre). Retourne les libellés d'origine, sans doublon. */
@@ -16,7 +25,7 @@ export function detecterCompetences(texteCv: string, supplementaires: readonly s
   if (corps.trim() === "") return [];
   const vus = new Set<string>();
   const res: string[] = [];
-  for (const libelle of [...supplementaires, ...REFERENTIEL_COMPETENCES]) {
+  for (const libelle of [...supplementaires, ...REFERENTIEL_COMPETENCES, ...OUTILS_USUELS_CV]) {
     const propre = libelle.trim();
     const cle = nettoyer(propre);
     if (cle.length < 2 || vus.has(cle)) continue;

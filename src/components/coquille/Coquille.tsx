@@ -21,6 +21,7 @@ import TiroirJules from "@/components/jules/TiroirJules";
 import { JULES_TIROIR } from "@/lib/libelles-jules";
 import { purgerNavigateur } from "@/lib/assistant/memoire";
 import GardeInactivite from "./GardeInactivite";
+import GardeVue from "./GardeVue";
 import Cloche from "./Cloche";
 import RaccourciRecherche from "./RaccourciRecherche";
 import TransitionPage from "./TransitionPage";
@@ -132,6 +133,7 @@ export default function Coquille({
     <FournisseurJules config={jules}>
     <div className={`${s.app} ${barre === "compact" ? s.compact : barre === "ferme" ? s.ferme : ""}`}>
       <GardeInactivite />
+      {vue && <GardeVue vue={vue} />}
       <TransitionPage />
       {(roleNav ?? profil.role) !== "COLLABORATEUR" && <RaccourciRecherche />}
       <button type="button" className={s.bascule} data-bascule-menu onClick={basculer} aria-label={TEXTE_BARRE[barre]} title={TEXTE_BARRE[barre]} aria-expanded={barre !== "ferme"}>

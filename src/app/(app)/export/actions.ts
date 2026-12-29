@@ -24,6 +24,7 @@ import { estTableauStats, preparerExportStats } from "@/lib/recrutement/export-s
 import { contexteEffectifs } from "@/lib/tableau-de-bord-rh/adaptateurs";
 import { preparerExportEffectifs } from "@/lib/tableau-de-bord-rh/export-effectifs";
 import { preparerExportEntretiens } from "@/lib/entretiens/export";
+import { preparerExportObjectifs } from "@/lib/entretiens/export-objectifs";
 import { COR } from "@/lib/libelles";
 import { preparerExportTableau } from "@/lib/tableau-de-bord/services";
 import { lireSession, rhAdminActif } from "@/lib/session";
@@ -131,6 +132,12 @@ export async function actionExporter(d: DemandeClient): Promise<ReponseActionExp
         const r = await contexteRec();
         if (r.etat !== "actif") return refusRh();
         return preparerExportEntretiens(r.ctx, d.campagneId);
+      }
+      if (t === "objectifs") {
+        // RG-ENT-95 : aucune donnée envoyée par le navigateur ; vue, rôle et ligne hiérarchique relus et recalculés ici
+        const r = await contexteRec();
+        if (r.etat !== "actif") return refusRh();
+        return preparerExportObjectifs(r.ctx);
       }
       // Tableaux de l'import : RH_ADMIN actif EN VUE RH (relu en base à chaque demande, ANO-003)
       const rh = await rhAdminActif();

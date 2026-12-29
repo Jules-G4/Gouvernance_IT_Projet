@@ -53,9 +53,11 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
   // D-384 : le message de confirmation s'affiche en haut de page : on y ramène la vue (audit 10/12, C3 : envoi sans confirmation visible, risque de doublon)
   const refMessage = useRef<HTMLDivElement>(null);
   useEffect(() => { if (message) refMessage.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [message]);
-  const annulee = (d: { statut: string; offreStatut: string | null }) => d.statut === "acceptee" && d.offreStatut === "annulee";
+  const offreAnnulee = (d: { statut: string; offreStatut: string | null }) => d.statut === "acceptee" && d.offreStatut === "annulee";
+  /** J14 : l'onglet « Annulées » couvre la demande annulée et la demande acceptée dont l'offre a été annulée ; la somme des onglets égale le total. */
+  const annulee = (d: { statut: string; offreStatut: string | null }) => d.statut === "annulee" || offreAnnulee(d);
   const realisee = (d: DemandeVue) => statutAffiche(d) === "realisee";
-  const visibles = filtre === "toutes" ? demandes : filtre === "annulee" ? demandes.filter(annulee) : filtre === "realisee" ? demandes.filter(realisee) : filtre === "acceptee" ? demandes.filter((d) => d.statut === "acceptee" && !annulee(d) && !realisee(d)) : demandes.filter((d) => d.statut === filtre);
+  const visibles = filtre === "toutes" ? demandes : filtre === "annulee" ? demandes.filter(annulee) : filtre === "realisee" ? demandes.filter(realisee) : filtre === "acceptee" ? demandes.filter((d) => d.statut === "acceptee" && !offreAnnulee(d) && !realisee(d)) : demandes.filter((d) => d.statut === filtre);
   return (
     <div className={s.pile}>
       <EnTetePage titre="Demandes de recrutement" actions={!rh ? <LienBouton variante="principal" href="/recrutement/demandes/nouvelle">Faire une demande</LienBouton> : undefined} sousTitre={rh ? "Les besoins des managers à étudier : accepte pour créer l'offre, ou refuse avec un motif." : "Décris un besoin de recrutement ; le service RH l'étudie et crée l'offre."} />
@@ -66,9 +68,9 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
           etiquette="Filtrer les demandes par statut" valeur={filtre} onChange={setFiltre}
           options={[
             { valeur: "en_attente", libelle: `À faire (${demandes.filter((d) => d.statut === "en_attente").length})` },
-            { valeur: "acceptee", libelle: `Acceptées (${demandes.filter((d) => d.statut === "acceptee" && !annulee(d) && !realisee(d)).length})` },
+            { valeur: "acceptee", libelle: `Acceptées (${demandes.filter((d) => d.statut === "acceptee" && !offreAnnulee(d) && !realisee(d)).length})` },
             { valeur: "realisee", libelle: `Réalisées (${demandes.filter(realisee).length})` },
-            { valeur: "annulee", libelle: `Offre annulée (${demandes.filter(annulee).length})` },
+            { valeur: "annulee", libelle: `Annulées (${demandes.filter(annulee).length})` },
             { valeur: "refusee", libelle: `Refusées (${demandes.filter((d) => d.statut === "refusee").length})` },
             { valeur: "toutes", libelle: `Toutes (${demandes.length})` },
           ]}
@@ -111,9 +113,9 @@ export default function DemandesClient({ rh, demandes, offresReliables = [], env
                     {d.statut === "acceptee" && !d.offreId && <Badge statut="attention" icone={null}>Offre non créée ou non reliée</Badge>}
                     {rh && d.statut === "acceptee" && !d.offreId && <Bouton compact variante="secondaire" onClick={() => { setOffreChoisie(""); setRelier(d); }}>Relier à une offre</Bouton>}
                     {!rh && d.statut === "acceptee" && !d.offreId && <span className={s.meta}>Le service RH n&apos;a pas encore relié cette demande à une offre.</span>}
-                    {annulee(d) && <Badge statut="erreur" icone="croix">Offre : annulée par le service RH</Badge>}
+                    {offreAnnulee(d) && <Badge statut="erreur" icone="croix">Offre : annulée par le service RH</Badge>}
                     {d.statut === "acceptee" && d.offreId && !rh && d.offreStatut === "brouillon" && <span className={s.meta}>Offre : en préparation par le service RH, tu la verras quand elle sera publiée.</span>}
-                    {d.statut === "acceptee" && d.offreId && !annulee(d) && d.offreStatut === "publiee" && <span className={s.meta}>Offre : publiée.</span>}
+                    {d.statut === "acceptee" && d.offreId && !offreAnnulee(d) && d.offreStatut === "publiee" && <span className={s.meta}>Offre : publiée.</span>}
                     {realisee(d) && <span className={s.meta}>Réalisée : la personne recrutée est intégrée, l&apos;offre est pourvue.</span>}
                   </div>
                   </details>

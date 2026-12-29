@@ -131,8 +131,9 @@ export async function contexteServeur(): Promise<ContexteServeur> {
     const sessionId = claims?.claims?.session_id;
     let vueEnregistree: unknown;
     if (typeof sessionId === "string") {
-      const { data } = await session.from("vues_actives").select("vue").eq("session_id", sessionId).maybeSingle();
-      vueEnregistree = data && estVue(data.vue) ? data.vue : undefined;
+      const { data, error } = await session.from("vues_actives").select("vue").eq("session_id", sessionId).maybeSingle();
+      // RG-GTA-98 : en cas d'échec de lecture, la vue la moins privilégiée (comme lireVueEnregistree), jamais la vue RH par défaut
+      vueEnregistree = error ? "collaborateur" : data && estVue(data.vue) ? data.vue : undefined;
     }
     const { moi } = s;
     return {

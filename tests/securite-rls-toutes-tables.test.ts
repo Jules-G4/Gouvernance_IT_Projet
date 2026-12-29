@@ -53,6 +53,15 @@ describe("RLS sur toutes les tables (SEC-02)", () => {
  * après contrôle du rôle (P-06). Toute NOUVELLE table sans policy fait échouer le test : l'ajouter ici est un choix explicite, à justifier dans la PR.
  */
 const SERVEUR_SEULEMENT = new Set<string>([
+  // Module C (migration 130, D-444, RG-ENT-50 à 54) : plan de succession réservé à la RH, accès par fonctions SQL security definer, aucun droit pour anon ni authenticated.
+  // Module C (D-672, RG-ENT-89 à 91) : réaffectations et signaux (reprise, rappel de signature), écrits par fonctions SQL security definer, aucun droit pour anon ni authenticated.
+  "entretien_reaffectations",
+  "entretien_signaux",
+  // Module C (D-673, RG-ENT-99) : avis interne d'une tierce personne, écrit par fonctions SQL security definer, aucun droit pour anon ni authenticated.
+  "entretien_avis",
+  "postes_cles",
+  "succession_decisions",
+  "succession_historique",
   "cv_analyses", // D-662 : analyses de CV par IA, accès clé de service après contrôle du droit sur la fiche (lib/recrutement/analyse-cv-llm.ts)
   "reglages_ia", // D-662 : réglage d'activation et plafond, RH seulement (reglerAnalyseIa)
   "compteurs_numero",

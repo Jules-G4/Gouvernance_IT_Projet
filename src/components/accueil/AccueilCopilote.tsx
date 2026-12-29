@@ -73,7 +73,7 @@ export default function AccueilCopilote(p: PropsAccueilCopilote) {
         <div style={{ flex: "3 1 29rem", minWidth: 0 }}>
           <BandeauJules
             prenom={p.prenom}
-            intro={toutEstFait(p.carte) && p.vue === "rh" ? "Tes tâches sont à jour." : introJules(p.dateIso, p.heure, toutEstFait(p.carte))}
+            intro={toutEstFait(p.carte) && p.vue === "rh" ? "Ta liste « À faire maintenant » est à jour." : introJules(p.dateIso, p.heure, toutEstFait(p.carte))}
             phrase={phraseJules(p.vue, p.carte, p.texteSolde)}
             pose={poseAccueil(p.carte)}
           />

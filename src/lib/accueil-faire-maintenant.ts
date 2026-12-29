@@ -99,7 +99,7 @@ const ongletEntretiens = (onglet: "mes" | "a_realiser") => `${ENTRETIENS}?onglet
 export function lignesEntretiensCollaborateur(e: ChiffresEntretiens): LigneFaire[] {
   return [
     e.aLire > 0 ? { id: "entretien-a-lire", ordre: 1, texte: FAIRE.lireEntretien, lien: { href: ENTRETIENS, libelle: FAIRE.lienLireEntretien } } : null,
-    e.objectifsEnRetard > 0 ? { id: "objectifs-en-retard", ordre: 3, attention: true, texte: FAIRE.objectifsEnRetard(e.objectifsEnRetard), lien: { href: ENTRETIENS, libelle: FAIRE.lienObjectifs } } : null,
+    e.objectifsEnRetard > 0 ? { id: "objectifs-en-retard", ordre: 3, attention: true, texte: FAIRE.objectifsEnRetard(e.objectifsEnRetard), lien: { href: `${ongletEntretiens("mes")}#titre-objectifs`, libelle: FAIRE.lienObjectifs } } : null,
   ].filter((l): l is LigneFaire => l !== null);
 }
 
@@ -158,6 +158,15 @@ export function lignesEntretiensGestion(e: ChiffresEntretiens, ordreATraiter: nu
 }
 
 
+/** D-672 (RG-ENT-94) : le RH est prévenu dans l'accueil des entretiens à débloquer et des évaluateurs en retard ; des nombres, jamais un nom ni un contenu. */
+export function lignesPilotageEntretiensRh(p: { aDebloquer: number; evaluateursEnRetard: number }, ordre: number): LigneFaire[] {
+  const lignes: (LigneFaire | null)[] = [
+    p.aDebloquer > 0 ? { id: "entretiens-a-debloquer", ordre, nombre: p.aDebloquer, attention: true, texte: FAIRE.entretiensADebloquer(p.aDebloquer), lien: { href: "/entretiens?onglet=pilotage#pilotage-debloquer", libelle: FAIRE.lienADebloquer } } : null,
+    p.evaluateursEnRetard > 0 ? { id: "evaluateurs-en-retard", ordre: ordre + 0.5, nombre: p.evaluateursEnRetard, attention: true, texte: FAIRE.evaluateursEnRetard(p.evaluateursEnRetard), lien: { href: "/entretiens?onglet=pilotage#pilotage-managers", libelle: FAIRE.lienRelancerEvaluateurs } } : null,
+  ];
+  return lignes.filter((l): l is LigneFaire => l !== null);
+}
+
 /**
  * D-141, RG-GTA-152 : onboarding à clôturer = jour d'arrivée atteint ET (fiche collaborateur pas encore créée OU checklist incomplète).
  * Pour le RH (tous) et le manager (ses offres) : la liste est déjà filtrée par les droits de `listeOnboardings`.
@@ -195,8 +204,9 @@ export function lignesArrivees(a: { offreId: string; texte: string }[], ordre: n
 }
 
 /** D-141 : l'ancienne ligne « Où tu en es » du collaborateur (étape de son entretien) passe dans « En cours ». */
-export function ligneEtapeEntretien(texte: string | null): LigneFaire | null {
-  return texte ? { id: "etape-entretien", ordre: 6, information: true, texte, lien: { href: ENTRETIENS, libelle: FAIRE.lienEntretiens } } : null;
+export function ligneEtapeEntretien(texte: string | null, entretienId?: string): LigneFaire | null {
+  // La notification ramène à l'entretien lui-même (panneau ouvert) ; le droit est relu côté serveur à l'ouverture.
+  return texte ? { id: "etape-entretien", ordre: 6, information: true, texte, lien: { href: entretienId ? `${ongletEntretiens("mes")}&ouvrir=${encodeURIComponent(entretienId)}` : ongletEntretiens("mes"), libelle: FAIRE.lienEntretiens } } : null;
 }
 
 // ---------------------------------------------------------------------------

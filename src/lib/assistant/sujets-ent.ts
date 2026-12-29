@@ -36,7 +36,7 @@ export const SUJETS_ENT: Sujet[] = [
   definir({
     id: "J-ENT-06", exemple: "Comment remplir le formulaire de l'évaluateur ?", droits: RH_MANAGER, sources: ["RG-ENT-05", "RG-ENT-06", "RG-ENT-07", "RG-ENT-08", "RG-ENT-13"], ...S, lien: ENTRETIENS,
     plus: ["évaluer mon collaborateur", "soumettre l'évaluation", "les sections du formulaire d'entretien côté manager", "côté évaluateur que dois-je remplir"],
-    texte: "Va dans Entretiens, onglet À réaliser, ouvre l'entretien dont tu es l'évaluateur, remplis les sections puis clique sur Soumettre. Tu peux enregistrer à tout moment ; à la soumission, l'application vérifie les objectifs et leurs poids, toutes les compétences notées et l'évaluation globale, et le statut ne change pas si un contrôle échoue. Tu ne remplis que ta partie, et la personne évaluée ne peut pas modifier ton évaluation.",
+    texte: "Va dans Entretiens, onglet Mon équipe (filtre À faire), ouvre l'entretien dont tu es l'évaluateur, remplis les sections puis clique sur Soumettre. Tu peux enregistrer à tout moment ; à la soumission, l'application vérifie les objectifs et leurs poids, toutes les compétences notées et l'évaluation globale, et le statut ne change pas si un contrôle échoue. Tu ne remplis que ta partie, et la personne évaluée ne peut pas modifier ton évaluation.",
   }),
   definir({
     id: "J-ENT-07", exemple: "Que veulent dire les statuts d'un entretien ?", droits: T6, sources: ["RG-ENT-05", "RG-ENT-14", "RG-ENT-22"], ...S, lien: lienC,
@@ -46,7 +46,7 @@ export const SUJETS_ENT: Sujet[] = [
   definir({
     id: "J-ENT-08", exemple: "Comment finaliser un entretien ?", droits: RH_MANAGER, sources: ["RG-ENT-09", "RG-ENT-14"], ...S, lien: ENTRETIENS,
     plus: ["signer côté manager", "clôturer l'entretien", "signature de l'évaluateur", "finaliser l'évaluation"],
-    texte: "Quand la personne évaluée a fait Vu et pris connaissance, ouvre l'entretien dans À réaliser et clique sur Finaliser. Sans cette prise de connaissance, l'action est refusée, pour que la personne ait bien lu avant la clôture. L'entretien devient Signé, les deux dates sont enregistrées et plus personne ne le modifie.",
+    texte: "Quand la personne évaluée a fait Vu et pris connaissance, ouvre l'entretien dans Mon équipe (filtre À faire) et clique sur Finaliser. Sans cette prise de connaissance, l'action est refusée, pour que la personne ait bien lu avant la clôture. L'entretien devient Signé, les deux dates sont enregistrées et plus personne ne le modifie.",
   }),
   definir({
     id: "J-ENT-09", exemple: "Peut-on modifier un entretien signé ?", droits: T6, sources: ["RG-ENT-10", "RG-ENT-15"], ...S, lien: lienC,
@@ -81,7 +81,7 @@ export const SUJETS_ENT: Sujet[] = [
   definir({
     id: "J-ENT-15", exemple: "Où voir la liste des entretiens que je conduis ?", droits: RH_MANAGER, sources: ["RG-ENT-04", "RG-ENT-12", "RG-ENT-14"], ...S, lien: ENTRETIENS,
     plus: ["entretiens en attente de réalisation", "ma liste d'entretiens en attente", "onglet à réaliser", "mes évaluations à réaliser"],
-    texte: "Va dans Entretiens, onglet À réaliser : c'est la liste de ceux dont tu es l'évaluateur et qui ne sont pas signés, avec un repère En retard après la clôture. Elle est recalculée si un collaborateur change de manager. Tu n'y vois pas les entretiens d'autres évaluateurs, car tu n'as pas à les voir. Pour savoir qui précisément, demande-moi « Quels collaborateurs ont un entretien à réaliser ? ».",
+    texte: "Va dans Entretiens, onglet Mon équipe (filtre À faire) : c'est la liste de ceux dont tu es l'évaluateur et qui ne sont pas signés, avec un repère En retard après la clôture. Elle est recalculée si un collaborateur change de manager. Tu n'y vois pas les entretiens d'autres évaluateurs, car tu n'as pas à les voir. Pour savoir qui précisément, demande-moi « Quels collaborateurs ont un entretien à réaliser ? ».",
   }),
   definir({
     id: "J-ENT-16", exemple: "Où suivre l'avancement des entretiens de mon équipe ?", droits: MANAGER_SEUL, sources: ["RG-ENT-13", "RG-ENT-15"], ...S, lien: ENTRETIENS,
@@ -128,7 +128,56 @@ export const SUJETS_ENT: Sujet[] = [
   definir({
     id: "J-ENT-24", exemple: "Comment relancer un collaborateur qui n'a rien rempli ?", droits: RH_MANAGER, sources: ["RG-ENT-12", "RG-ENT-24"], ...S, lien: ENTRETIENS,
     plus: ["mon collaborateur n'a rien rempli", "relancer une personne", "bilan pas commencé", "relance d'un bilan"],
-    texte: "Dans À réaliser, tu vois l'état de chacun, sans le contenu d'un brouillon. Il n'existe pas de relance automatique pour une personne qui n'a rien rempli, et Jules comme l'application n'envoient aucun message à ta place : relance la personne toi-même. Seul le service RH peut relancer les évaluateurs en retard après la clôture.",
+    texte: "Dans Mon équipe, filtre À faire, tu vois l'état de chacun, sans le contenu d'un brouillon. Il n'existe pas de relance automatique pour une personne qui n'a rien rempli, et Jules comme l'application n'envoient aucun message à ta place : relance la personne toi-même. Seul le service RH peut relancer les évaluateurs en retard après la clôture.",
+  }),
+  // RG-ENT-96 (D-673) : sujets du lot « Piloter » et des refontes (J-ENT-25 à 33). Texte fixe, aucune lecture : ni nom, ni note, ni chiffre.
+  definir({
+    id: "J-ENT-25", exemple: "Comment programmer un entretien annuel avec mon agenda ?", droits: RH_MANAGER, sources: ["RG-ENT-62", "RG-ENT-71", "RG-ENT-72"], ...S, lien: ENTRETIENS,
+    plus: ["proposer des créneaux pour l'entretien annuel", "fixer la date d'un entretien annuel", "programmer avec l'agenda", "choisir des créneaux dans l'agenda de l'entretien"],
+    texte: "Dans Mon équipe, ouvre l'entretien puis clique sur Programmer avec l'agenda : tu vois tes semaines à venir, avec tes absences et tes autres entretiens. Clique les plages libres, jusqu'à cinq créneaux, puis Proposer ces créneaux. La personne évaluée en choisit un et l'entretien devient Planifié. Une nouvelle proposition remplace les précédentes.",
+  }),
+  definir({
+    id: "J-ENT-26", exemple: "Comment choisir la date de mon entretien ?", droits: T6, sources: ["RG-ENT-71"], ...S, lien: lienC,
+    plus: ["accepter un créneau d'entretien", "aucun créneau ne me convient", "mon manager m'a proposé des dates", "répondre à la proposition de date"],
+    texte: (p, v) => apresVueC(p, v, "ouvre Entretiens, puis Mes entretiens : tu y vois les créneaux proposés par ton évaluateur. Accepte celui qui te convient et l'entretien devient Planifié. Si aucun ne convient, clique sur Aucun ne me convient, avec une courte précision si tu veux : seul ton évaluateur la lit, et il te reproposera des dates."),
+  }),
+  definir({
+    id: "J-ENT-27", exemple: "Comment changer l'évaluateur d'un entretien ?", droits: RH_SEUL, sources: ["RG-ENT-89"], ...S,
+    lien: lienMenu("/entretiens?onglet=pilotage", "Ouvrir « Pilotage »", "/entretiens"),
+    plus: ["remplacer l'évaluateur", "le manager est parti", "réaffecter un entretien", "entretien sans évaluateur en poste"],
+    texte: "Ouvre Entretiens, onglet Pilotage, puis la ligne de l'entretien concerné et clique sur Changer d'évaluateur. Choisis la raison dans la liste, puis le nouvel évaluateur : un manager ou un membre du service RH en poste, différent de la personne évaluée. L'entretien garde son statut et ses saisies, et le nouvel évaluateur est prévenu sur son accueil. C'est impossible une fois l'entretien signé ou annulé.",
+  }),
+  definir({
+    id: "J-ENT-28", exemple: "Puis-je reprendre la main sur un entretien soumis ?", droits: RH_MANAGER, sources: ["RG-ENT-90"], ...S, lien: ENTRETIENS,
+    plus: ["rouvrir un entretien soumis", "corriger un entretien déjà soumis", "reprendre la main sur l'entretien", "j'ai fait une erreur avant la signature"],
+    texte: "Oui, tant que la personne évaluée n'a pas validé Vu et pris connaissance : ouvre l'entretien soumis et clique sur Reprendre la main, en choisissant la raison dans la liste. Tes saisies sont conservées, seul le statut revient à En cours, et la personne en est informée sans aucun contenu. Après Vu et pris connaissance ou après la signature, l'entretien ne peut plus être rouvert.",
+  }),
+  definir({
+    id: "J-ENT-29", exemple: "Comment rappeler une personne qui n'a pas signé ?", droits: RH_MANAGER, sources: ["RG-ENT-91"], ...S, lien: ENTRETIENS,
+    plus: ["relancer la personne pour la signature", "mon collaborateur n'a pas pris connaissance", "rappel de signature", "faire signer l'entretien"],
+    texte: "Quand l'entretien est Soumis et que la personne n'a pas encore validé Vu et pris connaissance, clique sur Rappeler dans Mon équipe. Le rappel apparaît sur son accueil et dans sa cloche, une fois par jour au plus, sans courriel et sans aucun contenu d'évaluation. Il disparaît dès qu'elle a pris connaissance du formulaire.",
+  }),
+  definir({
+    id: "J-ENT-30", exemple: "Mon entretien s'enregistre-t-il tout seul ?", droits: T6, sources: ["RG-ENT-93"], ...S, lien: lienC,
+    plus: ["enregistrement automatique", "est-ce que je perds ma saisie", "sauvegarde automatique du formulaire", "enregistré à"],
+    texte: "Oui : tant que le formulaire est modifiable, tes saisies sont enregistrées automatiquement toutes les deux minutes, et l'écran indique l'heure du dernier enregistrement. Cela ne change jamais le statut, ne soumet rien et ne prévient personne. Si le formulaire a été modifié ailleurs, l'écran te demande de recharger la page pour ne rien perdre.",
+  }),
+  definir({
+    id: "J-ENT-31", exemple: "Quelle est la prochaine étape de mon entretien annuel ?", droits: T6, sources: ["RG-ENT-29", "RG-ENT-74"], ...S, lien: lienC,
+    plus: ["étapes de mon entretien annuel", "mon entretien annuel est-il soumis", "suivre l'avancement de mon entretien annuel", "parcours de mon entretien annuel"],
+    texte: (p, v) => apresVueC(p, v, "ouvre Entretiens, puis Mes entretiens : le parcours en haut de ton entretien montre les étapes, de la préparation à la signature, avec l'étape en cours et ce qui te reste à faire. Ton évaluateur voit le même parcours. L'entretien devient signé quand vous avez chacun validé : lui en soumettant, toi en prenant connaissance."),
+  }),
+  definir({
+    id: "J-ENT-32", exemple: "Que signifie « à débloquer » dans le Pilotage ?", droits: RH_SEUL, sources: ["RG-ENT-89", "RG-ENT-94"], ...S,
+    lien: lienMenu("/entretiens?onglet=pilotage", "Ouvrir « Pilotage »", "/entretiens"),
+    plus: ["entretiens à débloquer", "évaluateur plus en poste", "bloc à débloquer du pilotage", "entretien bloqué sans évaluateur"],
+    texte: "Un entretien est à débloquer quand son évaluateur n'est plus en poste : personne ne peut plus le conduire. Le Pilotage les liste dans un bloc à part, et ton accueil en indique le nombre. Clique sur Changer d'évaluateur sur la ligne concernée pour désigner quelqu'un d'autre.",
+  }),
+  definir({
+    id: "J-ENT-33", exemple: "Comment corriger la position d'une personne dans la grille des talents ?", droits: RH_SEUL, sources: ["RG-ENT-83"], ...S,
+    lien: lienMenu("/entretiens?onglet=talents", "Ouvrir « Talents »", "/entretiens"),
+    plus: ["ajuster la case d'une personne", "déplacer quelqu'un dans la 9-box", "ajustement en cours d'année", "corriger le positionnement"],
+    texte: "Dans Talents, ouvre le deuxième sous-onglet (réservé à la RH), repère la personne et clique sur Corriger : tu sélectionnes la raison dans la liste et tu écris un court commentaire obligatoire. La case est ensuite marquée Ajusté, avec la date et l'auteur, et le calcul d'origine reste lisible à côté. L'ajustement vaut jusqu'au prochain entretien annuel signé, qui recalcule la case, et la personne n'en est jamais informée.",
   }),
 ];
 

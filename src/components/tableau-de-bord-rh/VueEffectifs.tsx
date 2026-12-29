@@ -54,7 +54,7 @@ function Tuile({ titre, d, forme = "barres", lien }: { titre: string; d: Decoupa
 }
 
 /** `titre` (D-273) : dans People analytics, le bloc prend le nom de son onglet (« Effectifs »). */
-export default function VueEffectifs({ t: initial, activite, titre = "Où en est l'entreprise ?" }: { t: TableauEffectifs; activite: IndicateurActivite[]; titre?: string }) {
+export default function VueEffectifs({ t: initial, activite, titre = "Où en est l'entreprise ?", base = "/" }: { t: TableauEffectifs; activite: IndicateurActivite[]; titre?: string; /** J02 : page qui porte le tableau (adresse, avec son onglet éventuel) ; les liens de filtre y restent. */ base?: string }) {
   const [t, setT] = useState(initial);
   const [filtreAffiche, setFiltreAffiche] = useState(initial.filtre);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -64,7 +64,14 @@ export default function VueEffectifs({ t: initial, activite, titre = "Où en est
     setFiltreAffiche(f);
     setErreur(null);
     const q = versRechercheEffectifs(f);
-    try { window.history.replaceState(window.history.state, "", `${window.location.pathname}${q ? `?${q}` : ""}#tdb-rh`); } catch { /* adresse non mise à jour : sans effet sur les chiffres */ }
+    try {
+      // J02 : les autres paramètres de l'adresse (onglet…) sont conservés ; seuls les filtres d'effectifs changent
+      const p = new URLSearchParams(window.location.search);
+      for (const k of [...CLES_FILTRE, "service"]) p.delete(k);
+      for (const [k, v] of new URLSearchParams(q)) p.set(k, v);
+      const s = p.toString();
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${s ? `?${s}` : ""}#tdb-rh`);
+    } catch { /* adresse non mise à jour : sans effet sur les chiffres */ }
     demarrer(async () => {
       const r = await actionTableauEffectifs(Object.fromEntries(CLES_FILTRE.map((k) => [k, f[k].join(",")])));
       if (r.statut === "ok") setT(r.tableau);
@@ -75,15 +82,16 @@ export default function VueEffectifs({ t: initial, activite, titre = "Où en est
   const intercepter = (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a");
     const href = a?.getAttribute("href");
-    if (!href || !href.startsWith("/?") && !href.startsWith("/#tdb-rh")) return;
+    if (!href || !href.includes("#tdb-rh")) return;
+    const cible = new URL(href, window.location.origin);
+    if (cible.pathname !== window.location.pathname) return;
     e.preventDefault();
-    const q = new URLSearchParams(href.split("#")[0].slice(2));
-    appliquer(lireFiltreEffectifs(Object.fromEntries(q.entries())));
+    appliquer(lireFiltreEffectifs(Object.fromEntries(cible.searchParams.entries())));
   };
   const actifs = CLES_FILTRE.reduce((n, k) => n + t.filtre[k].length, 0);
   const lien = (k: CleFiltre, v: string) => {
     const q = versRechercheEffectifs(basculerFiltre(t.filtre, k, v));
-    return q ? `/?${q}#tdb-rh` : "/#tdb-rh";
+    return q ? `${base}${base.includes("?") ? "&" : "?"}${q}#tdb-rh` : `${base}#tdb-rh`;
   };
   /** Clic sur une valeur d'un graphique : bascule le filtre correspondant (même effet que la case du menu). */
   const parLibelle = (k: CleFiltre) => (libelle: string) => {
