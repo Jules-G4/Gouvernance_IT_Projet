@@ -99,7 +99,7 @@ describe("RG-ENT-23 : potentiel en lot (page Talent, RH seul)", () => {
   const ligne = (id: number, prenom: string) => ({ id, prenom, nom: "Durand", initiales: "XD", service: "VENTES", evaluation: null, potentiel: null });
   it("le RH voit le panneau « Saisie du potentiel en lot » et une case « Lot » par personne", () => {
     const h = renderToString(<TalentsClient sous="potentiel" grille={grille([ligne(1048, "Alice"), ligne(1052, "Bob")])} />);
-    for (const t of ["Saisie du potentiel en lot", "Coche des personnes", "50 au plus", "Ajouter Alice Durand au lot", "Lot"]) expect(h).toContain(t);
+    for (const t of ["Saisie du potentiel en lot", "Ajouter Alice Durand au lot", "Lot"]) expect(h).toContain(t);
     expect(h.match(/type="checkbox"/g)).toHaveLength(2);
   });
   it("le manager ne voit ni panneau, ni case, ni saisie", () => {

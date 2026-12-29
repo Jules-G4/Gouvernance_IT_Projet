@@ -93,7 +93,7 @@ export default function PagePlanification({ entretienId, evalueNom, onFermer, ap
   const entete = (
     <div className={c.tetePage}>
       <span className={c.avatarPage} aria-hidden="true">{initiales(evalueNom)}</span>
-      <div><h2 ref={titre} tabIndex={-1} id="titre-planification" className={c.titrePage}>Programmer l&apos;entretien de {evalueNom}</h2><p className="legende">{campagne ? `${campagne} · ` : ""}Évaluateur : toi</p></div>
+      <div><h2 ref={titre} tabIndex={-1} id="titre-planification" className={c.titrePage}>Programmer l&apos;entretien de <span className={c.nomPastille}>{evalueNom}</span></h2><p className="legende">{campagne ? `${campagne} · ` : ""}Évaluateur : toi</p></div>
       <span className={`${c.etatPage} ${planif === "planifie" ? c.etatOk : planif === "a_proposer" || planif === "refuse" ? c.etatNeutre : c.etatAtt}`} data-testid="etat-planification"><Icone nom={planif === "planifie" ? "coche" : planif === "a_proposer" || planif === "refuse" ? "calendrier" : "historique"} taille={18} />{LIB[planif]}</span>
     </div>
   );

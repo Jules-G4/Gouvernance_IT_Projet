@@ -60,7 +60,6 @@ export default function LotPotentiel({ lot, noms, onChange, onFini }: {
           </Banniere>
         )}
       </div>
-      {ids.length === 0 && !recap && <p className="legende">Coche des personnes dans les tableaux ci-dessous ({LOT_MAX} au plus), puis choisis leur potentiel ici.</p>}
       {ids.length > 0 && !recap && (
         <>
           <p><strong>{ids.length} / {LOT_MAX}</strong> personne{ids.length > 1 ? "s" : ""} dans le lot.</p>

@@ -181,7 +181,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   ) : undefined;
 
   return (
-    <PanneauLateral titre={e ? `Entretien de ${e.evalue.nom}` : "Entretien"} sousTitre={enTete} libelleFermer="Fermer" onFermer={onFermer} large={!grand} centre={grand} tresLarge={grand} enteteCentree fermerSurVoile actionsEntete={<Bouton variante="secondaire" compact aria-pressed={grand} onClick={() => setGrand((v) => !v)}>{grand ? "Réduire" : "Agrandir"}</Bouton>}>
+    <PanneauLateral titre={e ? <>Entretien de <span className={s.nomPastille}>{e.evalue.nom}</span></> : "Entretien"} sousTitre={enTete} libelleFermer="Fermer" onFermer={onFermer} large={!grand} centre={grand} tresLarge={grand} enteteCentree fermerSurVoile actionsEntete={<Bouton variante="secondaire" compact aria-pressed={grand} onClick={() => setGrand((v) => !v)}>{grand ? "Réduire" : "Agrandir"}</Bouton>}>
       <div className={grand ? s.pileGrand : s.pile}>
         <div aria-live="polite">
           {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
@@ -488,7 +488,8 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
               </div>
             )}
 
-            <div className={s.actions}>
+            {/* D-698 : barre d'actions fixe en pied du panneau ; mêmes boutons, mêmes droits relus côté serveur */}
+            <div className={`${s.actions} ${s.barreActionsPied}`}>
               {(e.droits.editerEvaluateur || e.droits.editerEvalue) && <Bouton variante="secondaire" enCours={occupe} onClick={enregistrer}>Enregistrer</Bouton>}
               {e.droits.soumettre && <Bouton enCours={occupe} onClick={() => agir(() => actionSoumettre(id), "Entretien soumis : la personne évaluée est notifiée.", true)}>Soumettre</Bouton>}
               {e.droits.vu && <Bouton enCours={occupe} onClick={() => agir(() => actionVu(id), "Prise de connaissance enregistrée.", true)}>Vu et pris connaissance</Bouton>}

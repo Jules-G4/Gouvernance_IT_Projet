@@ -809,3 +809,16 @@
 
 /* RG-ENT-99 : avis d'une tierce personne (carte de l'évaluateur, vue limitée de la personne sollicitée) */
 .avisLigne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+
+/* D-698 (suivi de campagne) : barre « Signés », accordéon « Évaluateurs en retard », recherche et Filtres sur une ligne au-dessus du tableau */
+.legendeBarre { margin: 0; display: flex; justify-content: space-between; color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.groupeSuivi > summary { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: 52px; padding: 0 var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-left: 5px solid var(--jules-erreur-texte); border-radius: 12px; font-weight: 700; cursor: pointer; }
+.barreOutilsSuivi { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.barreOutilsSuivi > :first-child { flex: 1 1 14rem; }
+
+/* D-698 : nom variable des titres en pastille (distinct du titre) ; barre d'actions fixe du panneau d'entretien */
+.nomPastille { display: inline-block; background: var(--jules-blanc); color: var(--jules-action); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-pilule); padding: 0 var(--jules-esp-3); font-weight: 800; }
+.barreActionsPied { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(-1 * var(--jules-esp-4)); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-blanc); border-top: 1px solid var(--jules-bordure-carte); }
+
+.ligneTitreSection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.ligneTitreSection h2 { margin: 0; }

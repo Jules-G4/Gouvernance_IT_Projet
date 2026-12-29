@@ -6,7 +6,7 @@
  * et les actions regroupées dans un menu « Actions ». L'état est toujours dit en mots et en icône, jamais par la couleur seule.
  */
 import Link from "next/link";
-import { Badge, Banniere, Carte, EtatVide, LienRetour } from "@/components/ui/base";
+import { Banniere, EnTetePage, EtatVide } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import SuiviLignes from "./SuiviLignes";
 import ActionsCampagne from "./ActionsCampagne";
@@ -20,6 +20,15 @@ const pluriel = (n: number, mot?: string) => (mot ? `${n} ${mot}${n > 1 ? "s" : 
 
 export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
   const c = suivi.campagne;
+  // D-698 : la barre dit ce qu'elle représente (« Signés », 40 / 82) sans phrase ; les chiffres complets sont dans les cartes
+  const barre = (
+    <div className={s.progression} aria-label="Synthèse de la campagne" role="group">
+      <p className={s.legendeBarre}><span>Signés</span><span>{c.signes} / {c.total}</span></p>
+      <span className={s.piste} role="progressbar" aria-label="Avancement de la campagne" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c.pourcent}>
+        <span className={s.remplissage} style={{ width: `${c.pourcent}%` }} />
+      </span>
+    </div>
+  );
   const libelles = [...new Set(suivi.lignes.map((l) => l.statutLibelle))];
   const services = [...new Set(suivi.lignes.map((l) => l.service))].filter(Boolean).sort((a, b) => a.localeCompare(b, "fr"));
   const evaluateurs = [...new Set(suivi.lignes.map((l) => l.evaluateur))].sort((a, b) => a.localeCompare(b, "fr"));
@@ -27,13 +36,11 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
   const actions = suivi.peutSupprimer || suivi.peutAnnuler || relance;
   return (
     <div className={s.pile}>
-      <LienRetour href="/entretiens?onglet=campagnes">Retour aux campagnes</LienRetour>
-      <div className={s.enteteSuivi}>
-        <div>
-          <h1>{c.nom}</h1>
-          <p className={s.meta}>{c.typeLibelle} · du {dateFr(c.dateDebut)} au {dateFr(c.dateCloture)} · {c.population}</p>
-        </div>
-        {actions && (
+      <EnTetePage
+        retour={{ href: "/entretiens?onglet=campagnes", libelle: "Retour aux campagnes" }}
+        titre={c.nom}
+        sousTitre={`${c.typeLibelle} · du ${dateFr(c.dateDebut)} au ${dateFr(c.dateCloture)} · ${c.population}`}
+        actions={actions ? (
           <details className={s.menuActions}>
             <summary>Actions</summary>
             <div className={s.menuActionsCorps}>
@@ -43,9 +50,8 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
               )}
             </div>
           </details>
-        )}
-      </div>
-      <p className="legende">Lecture seule : les managers mènent ces entretiens, tu ne les modifies pas.</p>
+        ) : undefined}
+      />
       {suivi.annulation && (
         <Banniere statut="attention" titre={`Campagne annulée le ${dateFr(suivi.annulation.le)}`}>
           <p>Motif : {suivi.annulation.motifLibelle}.{suivi.annulation.complement ? ` ${suivi.annulation.complement}` : ""}</p>
@@ -53,29 +59,19 @@ export default function SuiviCampagne({ suivi }: { suivi: SuiviVue }) {
         </Banniere>
       )}
 
-      <Carte as="section" aria-label="Synthèse de la campagne" className={s.syntheseBloc}>
-        <div className={s.progression}>
-          <p>
-            <strong>{c.pourcent} %</strong> complétés ({c.signes} signé{pluriel(c.signes)} sur {c.total}) · {c.retardataires > 0 ? <span className={s.retard}>{c.retardataires} en retard</span> : "aucun retard"}
-          </p>
-          <span className={s.piste} role="progressbar" aria-label="Avancement de la campagne" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c.pourcent}>
-            <span className={s.remplissage} style={{ width: `${c.pourcent}%` }} />
-          </span>
-        </div>
-      </Carte>
-
       {suivi.managersIncomplets.length > 0 && (
         <details className={s.groupeSuivi}>
-          <summary><Icone nom="attention" taille={18} /><span>Évaluateurs en retard</span><span className={s.compteur}>{suivi.managersIncomplets.length}</span></summary>
+          <summary><Icone nom="attention" taille={18} /><span>Évaluateurs en retard</span><span className={s.compteur}>{`⚠ ${suivi.managersIncomplets.length}`}</span></summary>
           <EvaluateursEnRetard campagneId={c.id} evaluateurs={suivi.managersIncomplets} peutRelancer={relance} />
         </details>
       )}
 
+      {suivi.lignes.length < 2 && barre}
       <h2>Entretiens de la campagne</h2>
       {suivi.lignes.length === 0 ? (
         <EtatVide titre="Aucun entretien dans cette campagne.">Les entretiens apparaîtront ici dès qu&apos;ils seront créés pour les personnes concernées.</EtatVide>
       ) : (
-        <SuiviLignes campagneId={c.id} nomCampagne={c.nom} lignes={suivi.lignes} libelles={libelles} evaluateurs={evaluateurs} services={services} />
+        <SuiviLignes campagneId={c.id} nomCampagne={c.nom} lignes={suivi.lignes} libelles={libelles} evaluateurs={evaluateurs} services={services} barre={barre} />
       )}
     </div>
   );

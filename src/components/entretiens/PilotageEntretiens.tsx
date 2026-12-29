@@ -49,8 +49,7 @@ export default function PilotageEntretiens({ vue, aDebloquer = [], nbObjectifs =
   const k = vue.kpi;
   return (
     <div className={c.pilePilotage}>
-      <div className={c.enteteCampagnes}><h2>Pilotage des entretiens</h2></div>
-      <p className={c.aidePilotage}>Où en sont les campagnes ouvertes, qui bloque, et quoi relancer en premier. Aucun contenu d&apos;entretien n&apos;apparaît ici.</p>
+      <div className={c.ligneTitreSection}><h2>Pilotage des entretiens</h2></div>
       <div className={c.statsSuccession}>
         <CarteCompteur titre="Campagnes ouvertes" chiffre={k.campagnesOuvertes} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir les campagnes</a>} />
         <CarteCompteur titre="Entretiens signés" chiffre={`${k.pourcent} %`} statut={k.pourcent >= 80 ? "succes" : undefined} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir l'avancement</a>} />
