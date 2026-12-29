@@ -321,3 +321,48 @@ Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). 
 **Statut** : Proposée
 **Règle** : dans la vue RH, la liste « Demandes d'absence » n'affiche plus la barre « Colonnes / Filtres » ; l'export reste derrière un bouton discret et exporte les colonnes par défaut. Aucune règle d'export ni de droit modifiée (RG-EXP-01, 03, 04).
 
+
+
+## Seizième vague (retours de Marie-Lou du 29/12/2026, points 7 à 16)
+
+### RG-GTA-225 — Un seul manager : celui de la fiche (demandes, feuilles, signalements)
+**Statut** : Proposée
+**Validation** : non validée (D-713, à confirmer par Marie-Lou / Éloïse)
+**Source** : e-mail de Marie-Lou du 29/12/2026 (point 10) ; remplace pour les absences la remontée de RG-GTA-72 (point 2) et QA-16 A.
+**Règle** : une demande d'absence, une feuille de temps ou un signalement part chez le manager de la fiche s'il est actif et MANAGER ou RH_ADMIN le jour J ; sinon (inactif, absent, simple COLLABORATEUR, pas de manager) chez le RH désigné du service (RG-GTA-73, repli QA-12). Plus de remontée au manager du manager. Le tableau de bord manager et les évaluateurs des entretiens gardent leur calcul (RG-GTA-72, 116).
+**Critères d'acceptation** : **Étant donné** 1001 dont le manager 1006 est inactif, **quand** il envoie un CP, **alors** la demande est chez 1091 (RH désigné) et non chez 1094. **Étant donné** 1004 dont le manager 1002 est actif, **alors** chez 1002 ; si 1002 devient inactif le 04/01/2027, **alors** chez 1091. Un signalement ou une feuille de 1001 arrive chez 1091.
+**Simplification assumée** : aucune.
+
+### RG-GTA-226 — Compteur de congé annuel N+1 réglé par le RH
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 12) ; RG-GTA-190.
+**Règle** : le RH (vue RH) règle le compteur `solde_cp_n1` (−60 à 60 jours, négatif = jours déjà pris par anticipation) avec un motif obligatoire (255 car.) depuis le bloc « Temps de travail » de la fiche ; une fonction SQL met à jour le compteur et trace le réglage (`regularisations_rh`, code CP_N1_REGLAGE, valeur avant dans le motif). Jamais pour soi-même ni pour une personne inactive. Le collaborateur voit « Solde N+1 » dans le détail de son solde. Aucun autre solde n'est touché.
+**Critères d'acceptation** : **Étant donné** le RH 1014, **quand** il règle 1001 à −3,5 avec le motif « Régularisation », **alors** le compteur vaut −3,5 et une trace existe ; un manager ou 1014 sur sa propre fiche sont refusés côté serveur.
+**Simplification assumée** : aucun calcul d'acquisition légale.
+
+### RG-GTA-227 — Justificatifs d'arrêt dans la file « À valider »
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 13) ; RG-GTA-224.
+**Règle** : pour le RH, les « Justificatifs d'arrêt à vérifier » sont des lignes de la file unique « À valider » (pastille comprise), plus une section séparée. Régularisations et Délégation restent dans l'onglet « Règles ».
+**Critères d'acceptation** : un arrêt à vérifier ajoute 1 à la pastille et s'affiche avec « Vérifier » ou « Suivre ».
+
+### RG-GTA-228 — Fil de mes demandes : « Demande envoyée le… »
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 15) ; RG-GTA-218.
+**Règle** : une demande en attente apparaît au fil avec « Demande envoyée le JJ/MM/AAAA » ; le message vide devient « Aucune demande pour le moment. ».
+**Critères d'acceptation** : 1001 a une demande envoyée le 28/12/2026 sans décision : le fil affiche « Demande envoyée le 28/12/2026 ».
+
+### RG-GTA-229 — Raccourcis d'accueil du collaborateur
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 7).
+**Règle** : l'accueil collaborateur propose, à côté de la demande d'absence, « Ma feuille de temps » et « Signaler (charge, repos) » ; les deux pages sont aussi trouvables par la recherche.
+
+### RG-GTA-230 — Type d'absence dans l'historique RH (écran seulement)
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 13) ; CDC §5.4 ne l'interdit pas ; RG-EXP / M-EXP-17 maintenus.
+**Règle** : la liste « Historique » du RH affiche une colonne « Absence » (type) à l'écran ; le type n'est jamais exporté.
+
+### RG-GTA-231 — Blocage de connexion assoupli
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 9) ; SEC-05, D-464.
+**Règle** : la limite par adresse passe de 30 à 100 tentatives par 10 minutes (essais de plusieurs comptes depuis un même réseau) ; la limite par e-mail reste à 10 : le blocage est assoupli, pas supprimé.

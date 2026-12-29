@@ -1,5 +1,10 @@
 /** Textes du bloc « Temps de travail » (RG-GTA-203 à 207). Tutoiement (D-094). Aucune règle ici. */
 export const TT = {
+  n1Titre: "Compteur N+1",
+  n1Valeur: "Jours (négatif : déjà pris par anticipation)",
+  n1Motif: "Motif",
+  n1Regler: "Régler",
+  n1Ok: "Compteur N+1 réglé.",
   titre: "Temps de travail",
   regime: "Régime",
   horaire: "Régime horaire",
@@ -114,7 +119,8 @@ export const SIG = {
 /** Fil de mes demandes (RG-GTA-218) : décisions datées, vues par la seule personne concernée. Tutoiement (D-094). */
 export const FIL = {
   titre: "Fil de mes demandes",
-  aucun: "Aucune décision pour le moment.",
+  aucun: "Aucune demande pour le moment.",
+  envoyee: (le: string) => `Demande envoyée le ${le}`,
   ligne: (statut: string, par: string | null, le: string) => `${statut}${par ? ` par ${par}` : ""} le ${le}`,
   statuts: { validee: "Validée", refusee: "Refusée", annulee: "Annulée" } as Record<string, string>,
 } as const;
@@ -130,6 +136,12 @@ export const TA = {
   typeAbsence: "Absence",
   typeFeuille: "Feuille de temps",
   typeSignalement: "Signalement",
+  typeArret: "Arrêt",
+  justificatifDepose: "Justificatif déposé, à vérifier",
+  aucunJustificatif: "Aucun justificatif déposé",
+  demandeEnvoyeeLe: (d: string) => `Demande envoyée le ${d}`,
+  verifier: "Vérifier",
+  suivre: "Suivre",
   valider: "Valider",
   refuser: "Refuser",
   renvoyer: "Renvoyer",

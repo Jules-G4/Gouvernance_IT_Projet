@@ -28,12 +28,15 @@ export type SignalementRecu = SignalementLigne & { prenom: string; nom: string }
 type Element =
   | { sorte: "absence"; cle: string; c: CarteDemande }
   | { sorte: "feuille"; cle: string; f: FeuilleAValider }
-  | { sorte: "signalement"; cle: string; g: SignalementRecu };
+  | { sorte: "signalement"; cle: string; g: SignalementRecu }
+  | { sorte: "arret"; cle: string; a: ArretAVerifier };
 
 const initiales = (prenom: string, nom: string) => `${prenom.charAt(0)}${nom.charAt(0)}`.toUpperCase();
 
-export default function FileATraiterClient({ cartes, feuilles, signalements, remplacements, repli }: {
-  cartes: CarteDemande[]; feuilles: FeuilleAValider[]; signalements: SignalementRecu[]; remplacements: BanniereDelegation[]; repli: string[];
+export type ArretAVerifier = { id: string; personne: string; envoyeeLe: string | null; depose: boolean };
+
+export default function FileATraiterClient({ cartes, feuilles, signalements, arrets = [], remplacements, repli }: {
+  cartes: CarteDemande[]; feuilles: FeuilleAValider[]; signalements: SignalementRecu[]; /** RG-GTA-227 : justificatifs d'arrêt à vérifier (RH). */ arrets?: ArretAVerifier[]; remplacements: BanniereDelegation[]; repli: string[];
 }) {
   const routeur = useRouter();
   const [faits, setFaits] = useState<Set<string>>(new Set());
@@ -46,6 +49,7 @@ export default function FileATraiterClient({ cartes, feuilles, signalements, rem
   const elements: Element[] = [
     ...cartes.map((c): Element => ({ sorte: "absence", cle: `a-${c.id}`, c })),
     ...feuilles.map((f): Element => ({ sorte: "feuille", cle: `f-${f.id}`, f })),
+    ...arrets.map((a): Element => ({ sorte: "arret", cle: `r-${a.id}`, a })),
     ...signalements.filter((g) => g.statut === "nouveau").map((g): Element => ({ sorte: "signalement", cle: `s-${g.id}`, g })),
   ];
   const restants = elements.filter((e) => !faits.has(e.cle));
@@ -148,6 +152,20 @@ export default function FileATraiterClient({ cartes, feuilles, signalements, rem
                       <button type="button" className={s.lien} onClick={() => setRenvoi(null)}>{TA.annuler}</button>
                     </div>
                   )}
+                </li>
+              );
+            }
+            if (e.sorte === "arret") {
+              const a = e.a; const [prenom, ...reste] = a.personne.split(" ");
+              return (
+                <li key={e.cle} className={s.ligne}>
+                  <span className={s.avatar} aria-hidden="true">{initiales(prenom ?? "", reste.join(" "))}</span>
+                  <div className={s.corps}>
+                    <div className={s.titre}><span className={s.nom}>{a.personne}</span><span className={s.type}>{TA.typeArret}</span></div>
+                    <p className={s.dates}>{a.depose ? TA.justificatifDepose : TA.aucunJustificatif}</p>
+                    {a.envoyeeLe && <p className={s.chiffres}>{TA.demandeEnvoyeeLe(dateFr(a.envoyeeLe.slice(0, 10)))}</p>}
+                  </div>
+                  <div className={s.actions}><Link href={`/absences/demande/${a.id}`} className={s.lien}>{a.depose ? TA.verifier : TA.suivre}</Link></div>
                 </li>
               );
             }

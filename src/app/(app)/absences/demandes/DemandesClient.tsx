@@ -1,5 +1,5 @@
 "use client";
-/** Liste « Demandes d'absence » avec son bouton « Exporter » (RG-EXP-01, 03, 04). Aucune colonne « Type » : elle n'existe pas dans les données reçues. */
+/** Liste « Demandes d'absence » avec son bouton « Exporter » (RG-EXP-01, 03, 04). Colonne « Absence » (type) à l'écran pour le RH seulement (RG-GTA-230) ; jamais exportée. */
 import s from "@/components/absences/absences.module.css";
 import { Badge, EnTetePage } from "@/components/ui/base";
 import BoutonExport, { versExport } from "@/components/ui/BoutonExport";
@@ -15,7 +15,10 @@ export default function DemandesClient({ niveau, lignes, integre = false }: { ni
   // Par défaut, 8 colonnes sur 10 en vue RH (identifiant et « Matin / après-midi » se rajoutent par « Colonnes ») ; l'export suit les colonnes affichées
   const masquees = rh ? ["id", "moment"] : [];
   const sansCoupure = (t: string) => <span style={{ whiteSpace: "nowrap" }}>{t}</span>;
-  const colonnes = defs.map((c) => ({ cle: c.cle, titre: c.titre, nombre: c.cle === "duree", choix: c.cle === "statut" ? STATUTS_RH : undefined }));
+  // RG-GTA-230 : le RH voit le type d'absence À L'ÉCRAN (colonne « Absence ») ; il n'est jamais exporté (RG-EXP, M-EXP-17) : cette colonne n'existe pas dans les colonnes d'export.
+  const base = defs.map((c) => ({ cle: c.cle, titre: c.titre, nombre: c.cle === "duree", choix: c.cle === "statut" ? STATUTS_RH : undefined }));
+  const iService = base.findIndex((c) => c.cle === "service");
+  const colonnes = rh ? [...base.slice(0, iService + 1), { cle: "absence", titre: "Absence", nombre: false, choix: undefined }, ...base.slice(iService + 1)] : base;
   return (
     <div className={s.pile}>
       {integre

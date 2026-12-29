@@ -4,6 +4,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
+import { managerDirectActif, type PersonneAbs } from "@/lib/absences/valideur";
 import { adminServeur } from "@/lib/supabase/admin";
 import { erreurService } from "@/lib/erreurs-base";
 import type { ContexteTT, DepotTT, LigneTT } from "./services";
@@ -64,6 +65,19 @@ export async function contexteTempsTravail(): Promise<ContexteTTServeur> {
 import { ajouterJours, type DateIso } from "@/lib/absences/calendrier";
 import type { ContexteFeuille, DepotFeuille, FeuilleLigne } from "./feuille-services";
 
+/** RG-GTA-225 : toutes les personnes avec leur manager de la fiche ; sert à déterminer le destinataire effectif (manager actif, sinon RH). */
+async function chargerStructure(): Promise<Map<number, PersonneAbs & { prenom: string; nom: string }>> {
+  const { data, error } = await admin().from("collaborateurs").select("id_collaborateur, id_manager, profil_acces, date_embauche, date_fin_contrat, code_service, type_contrat, prenom, nom").limit(1000);
+  if (error) throw erreurService(error, "structure");
+  return new Map((data ?? []).map((r) => [r.id_collaborateur, {
+    id: r.id_collaborateur, idManager: r.id_manager, profil: r.profil_acces, dateEmbauche: r.date_embauche, dateFin: r.date_fin_contrat,
+    codeService: r.code_service, typeContrat: r.type_contrat, prenom: String(r.prenom ?? ""), nom: String(r.nom ?? ""),
+  }]));
+}
+const aujourdhuiIso = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }) as DateIso;
+/** Destinataire effectif d'une personne : son manager s'il peut décider ce jour, sinon null (= RH). */
+const destinataire = (m: Map<number, PersonneAbs>, id: number) => { const p = m.get(id); return p ? managerDirectActif(p, m, aujourdhuiIso()) : null; };
+
 const enFeuille = (r: Record<string, unknown>): FeuilleLigne => ({
   id: String(r.id), idCollaborateur: Number(r.id_collaborateur), semaine: String(r.semaine), statut: r.statut as FeuilleLigne["statut"],
   jours: (r.jours ?? {}) as FeuilleLigne["jours"], envoyeeLe: r.envoyee_le ? String(r.envoyee_le) : null, motif: r.motif ? String(r.motif) : null,
@@ -76,9 +90,9 @@ function creerDepotFeuille(): DepotFeuille {
     async personne(id) {
       const p = await base.personne(id);
       if (!p) return null;
-      const { data, error } = await admin().from("collaborateurs").select("id_manager, prenom, nom").eq("id_collaborateur", id).maybeSingle();
-      if (error) throw erreurService(error, "personne feuille");
-      return { ...p, idManager: data?.id_manager ?? null, prenom: String(data?.prenom ?? ""), nom: String(data?.nom ?? "") };
+      const m = await chargerStructure();
+      const x = m.get(id);
+      return { ...p, idManager: destinataire(m, id), prenom: x?.prenom ?? "", nom: x?.nom ?? "" };
     },
     historique: (id) => base.historique(id),
     async joursDeConge(id, debut, fin) {
@@ -108,16 +122,12 @@ function creerDepotFeuille(): DepotFeuille {
       return { ok: r.ok === true, code: r.code, statut: r.statut };
     },
     async aValider(idManager) {
-      let q = admin().from("collaborateurs").select("id_collaborateur, prenom, nom");
-      q = idManager === null ? q.is("id_manager", null) : q.eq("id_manager", idManager);
-      const { data: equipe, error: e1 } = await q.limit(500);
-      if (e1) throw erreurService(e1, "equipe feuille");
-      const ids = (equipe ?? []).map((x) => x.id_collaborateur);
+      const m = await chargerStructure();
+      const ids = [...m.values()].filter((x) => destinataire(m, x.id) === idManager).map((x) => x.id);
       if (!ids.length) return [];
       const { data, error } = await admin().from("feuilles_temps").select(COLS_FEUILLE).eq("statut", "envoyee").in("id_collaborateur", ids).order("semaine", { ascending: true }).limit(200);
       if (error) throw erreurService(error, "feuilles_temps");
-      const noms = new Map((equipe ?? []).map((x) => [x.id_collaborateur, x] as const));
-      return (data ?? []).map((r) => ({ ...enFeuille(r), prenom: String(noms.get(r.id_collaborateur)?.prenom ?? ""), nom: String(noms.get(r.id_collaborateur)?.nom ?? "") }));
+      return (data ?? []).map((r) => ({ ...enFeuille(r), prenom: m.get(r.id_collaborateur)?.prenom ?? "", nom: m.get(r.id_collaborateur)?.nom ?? "" }));
     },
     async decider(a) {
       const { data, error } = await admin().rpc("ft_decider", { p_id: a.id, p_auteur: a.auteur, p_action: a.action, p_motif: a.motif });
@@ -169,16 +179,13 @@ function creerDepotSignalement(): DepotSignalement {
       return data ? enSignalement(data) : null;
     },
     async recus(idManager) {
-      let q = admin().from("collaborateurs").select("id_collaborateur, prenom, nom");
-      q = idManager === null ? q.is("id_manager", null) : q.eq("id_manager", idManager);
-      const { data: equipe, error: e1 } = await q.limit(500);
-      if (e1) throw erreurService(e1, "equipe signalements");
-      const ids = (equipe ?? []).map((x) => x.id_collaborateur);
+      const m = await chargerStructure();
+      const equipe = [...m.values()].filter((x) => destinataire(m, x.id) === idManager);
+      const ids = equipe.map((x) => x.id);
       if (!ids.length) return [];
       const { data, error } = await admin().from("signalements_temps").select(COLS_SIG).in("id_collaborateur", ids).order("cree_le", { ascending: false }).limit(100);
       if (error) throw erreurService(error, "signalements_temps");
-      const noms = new Map((equipe ?? []).map((x) => [x.id_collaborateur, x] as const));
-      return (data ?? []).map((r) => ({ ...enSignalement(r), prenom: String(noms.get(r.id_collaborateur)?.prenom ?? ""), nom: String(noms.get(r.id_collaborateur)?.nom ?? "") }));
+      return (data ?? []).map((r) => ({ ...enSignalement(r), prenom: m.get(r.id_collaborateur)?.prenom ?? "", nom: m.get(r.id_collaborateur)?.nom ?? "" }));
     },
     async prendreEnCompte(a) {
       const { data, error } = await admin().rpc("st_prendre_en_compte", { p_id: a.id, p_auteur: a.auteur });
@@ -248,4 +255,36 @@ export async function contexteEquipe(): Promise<{ etat: "actif"; ctx: ContexteEq
   const c = await contexteAbsences();
   if (c.etat !== "actif") return c.etat === "erreur" ? { etat: "erreur" } : { etat: c.etat };
   return { etat: "actif", ctx: { moi: c.ctx.moi, vue: c.ctx.vue, dateRef: c.ctx.dateRef, depot: creerDepotEquipe() } };
+}
+
+// ---------------------------------------------------------------------------
+// Compteur N+1 (RG-GTA-226)
+// ---------------------------------------------------------------------------
+import type { ContexteN1, DepotN1 } from "./n1";
+
+function creerDepotN1(): DepotN1 {
+  return {
+    async actif(id) {
+      const { data, error } = await admin().from("collaborateurs").select("date_fin_contrat").eq("id_collaborateur", id).maybeSingle();
+      if (error) throw erreurService(error, "actif n1");
+      return Boolean(data) && (!data!.date_fin_contrat || String(data!.date_fin_contrat) >= aujourdhuiIso());
+    },
+    async lire(id) {
+      const { data, error } = await admin().from("collaborateurs").select("solde_cp_n1").eq("id_collaborateur", id).maybeSingle();
+      if (error) throw erreurService(error, "n1");
+      return data ? Number(data.solde_cp_n1 ?? 0) : null;
+    },
+    async regler(a) {
+      const { data, error } = await admin().rpc("regler_solde_n1", { p_collab: a.id, p_valeur: a.valeur, p_auteur: a.auteur, p_libelle: a.auteurLibelle, p_motif: a.motif });
+      if (error || !data || typeof data !== "object") throw erreurService(error, "rpc regler_solde_n1");
+      const r = data as { ok?: boolean; code?: string };
+      return { ok: r.ok === true, code: r.code };
+    },
+  };
+}
+
+export async function contexteN1(): Promise<{ etat: "actif"; ctx: ContexteN1 } | { etat: "anonyme" } | { etat: "inactif" } | { etat: "erreur" }> {
+  const c = await contexteAbsences();
+  if (c.etat !== "actif") return c.etat === "erreur" ? { etat: "erreur" } : { etat: c.etat };
+  return { etat: "actif", ctx: { moi: c.ctx.moi, vue: c.ctx.vue, dateRef: c.ctx.dateRef, depot: creerDepotN1() } };
 }

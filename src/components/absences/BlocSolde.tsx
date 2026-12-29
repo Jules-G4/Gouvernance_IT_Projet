@@ -54,6 +54,8 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integr
                     <dd>{ECRAN.mouvementsLigne(soldeTexte(solde + m.pris), soldeTexte(m.pris), soldeTexte(m.reserve), soldeTexte(solde))}</dd>
                   </div>
                 ))}
+                {/* RG-GTA-226 : compteur de congé annuel N+1, réglé par le RH */}
+                <div className={s.feuilleLigne}><dt>{ECRAN.soldeN1}</dt><dd>{soldeTexte(cpN1)}</dd></div>
               </dl>
             )}
             <label className={s.champDate} style={{ alignSelf: "start" }}>

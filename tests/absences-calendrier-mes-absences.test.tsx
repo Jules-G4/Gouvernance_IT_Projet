@@ -17,7 +17,7 @@ import { datesPrereremplies } from "@/lib/absences/prefill";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
 
 const l = (id: string, type: LigneMesAbsences["type"], debut: string, fin: string, statut: LigneMesAbsences["statut"]): LigneMesAbsences => ({
-  id, type, debut, fin, debutApresMidi: false, finAMidi: false, duree: 2, statut, indisponibilite: false, chez: "Adrien FRANCOIS", decideur: null, decideLe: null,
+  id, type, debut, fin, debutApresMidi: false, finAMidi: false, duree: 2, statut, indisponibilite: false, chez: "Adrien FRANCOIS", decideur: null, envoyeeLe: null, decideLe: null,
   motifRefus: null, motifAnnulation: null, annulationOrigine: null, peutAnnuler: true, dejaCommencee: false, apresValidation: null,
 });
 const donnees = (extra: Partial<MesAbsences> = {}): MesAbsences => ({

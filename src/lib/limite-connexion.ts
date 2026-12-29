@@ -7,7 +7,7 @@
  */
 import { createHmac } from "node:crypto";
 
-export const LIMITE_CONNEXION = { tranche: 600, parEmail: 10, parAdresse: 30 } as const;
+export const LIMITE_CONNEXION = { tranche: 600, parEmail: 10, parAdresse: 100 } as const;
 
 /** Renvoie true si la tentative est autorisée (compteur ≤ max). Peut lever une erreur si le compteur est indisponible. */
 export type ConsommateurDebit = (cle: string, max: number, secondes: number) => Promise<boolean>;

@@ -9,8 +9,6 @@ import { ECRAN } from "@/lib/absences/ecrans";
 import { arretsAVerifierListe, demandesAValider } from "@/lib/absences/services";
 import { ouvrirAbsences, pageErreur } from "../garde";
 import OngletsAbsences, { delegationVisible } from "../OngletsAbsences";
-import ListeATraiter from "@/components/ui/ListeATraiter";
-import { dateHeure } from "@/lib/format";
 import FileATraiterClient from "@/components/temps-absences/FileATraiterClient";
 import OngletsTempsAbsences from "@/components/temps-absences/OngletsTempsAbsences";
 import { contexteFeuille, contexteSignalement } from "@/lib/temps-travail/adaptateurs";
@@ -36,26 +34,16 @@ export default async function PageAValider() {
   const recus = cs.etat === "actif" ? await signalementsRecus(cs.ctx).catch(() => null) : null;
   const listeFeuilles = feuilles && feuilles.statut === "ok" ? feuilles.feuilles : [];
   const listeSignalements = recus && recus.statut === "ok" ? recus.lignes.filter((l) => l.statut === "nouveau") : [];
-  const total = r.cartes.length + listeFeuilles.length + listeSignalements.length;
+  const listeArrets = arrets ?? []; // RG-GTA-227 : les justificatifs d'arrêt à vérifier sont dans la file unique
+  const total = r.cartes.length + listeFeuilles.length + listeSignalements.length + listeArrets.length;
   const entierRh = g.ctx.moi.profil === "RH_ADMIN" && g.ctx.vue === "rh";
   return (
     <>
       {entierRh
         ? <OngletsTempsAbsences actif="valider" aValider={total} />
         : <OngletsAbsences actif="valider" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={total} delegation={delegationVisible(g.ctx)} />}
-      {/* D-390 : file RH des justificatifs d'arrêt (l'alerte de l'accueil mène ici) */}
-      {arrets && arrets.length > 0 && (
-        <ListeATraiter
-          id="titre-arrets" repliable ouvert titre="Justificatifs d'arrêt à vérifier" total={arrets.length}
-          lignes={arrets.map((a) => ({
-            cle: a.id, etiquette: { libelle: "Arrêt", statut: a.depose ? "information" : "attention" }, titre: a.personne,
-            detail: `${a.envoyeeLe ? `Demande envoyée le ${dateHeure(a.envoyeeLe)} · ` : ""}${a.depose ? "justificatif déposé, à vérifier" : "aucun justificatif déposé"}`,
-            href: `/absences/demande/${a.id}`, action: a.depose ? "Vérifier" : "Suivre",
-          }))}
-        />
-      )}
       {!entierRh && <h1>{ECRAN.titreAValider}</h1>}
-      <FileATraiterClient cartes={r.cartes} feuilles={listeFeuilles} signalements={listeSignalements} remplacements={r.remplacements} repli={r.repli} />
+      <FileATraiterClient cartes={r.cartes} feuilles={listeFeuilles} signalements={listeSignalements} arrets={listeArrets} remplacements={r.remplacements} repli={r.repli} />
     </>
   );
 }
