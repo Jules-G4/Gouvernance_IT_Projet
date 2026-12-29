@@ -1,4 +1,4 @@
-# Module C épuré (maquette v3 du 29/12/2026) : à valider avant tout code
+# Module C épuré (maquette v4 du 29/12/2026) : à valider avant tout code
 
 **Statut** : proposition v3 (v2 + écrans « 1 bis », « 3 bis » et « 6 bis » : titres, clic sur « + n », clics du suivi de campagne), après les retours d'Éloïse du 29/12/2026 (skill ux-ui). **Source** : critique de design externe du 29/12/2026 (40 remarques, lecture seule). **Maquette** : `module-c-epure-2026-12-29.html`. **Périmètre** : module C seulement ; rien n'est codé ; validation d'Éloïse SCHMIT requise (nouveau parcours visuel, CLAUDE.md §7 déclencheur 4).
 
@@ -40,6 +40,12 @@
 - **Fiche collaborateur** : le bloc « Entretiens et objectifs » (lecture seule) réutilise `ObjectifsBloc`, donc la nouvelle progression des objectifs s'y affichera ; à vérifier en recette après le développement.
 - **Suivi de campagne** : « évaluateurs en retard » déplie la liste existante (avancement par évaluateur, relance RH) ; « Filtres » ouvre le panneau service/évaluateur existant au-dessus de la liste (écran 6 bis).
 - **Titres** : un seul bandeau lavande par page ; sous-pages avec « Retour » + titre de l'objet + actions à droite (écran 1 bis).
+
+## Retours sur la v3 (v4)
+
+- **Noms dans les titres** (« Programmer l'entretien de Camille DURAND », « Entretien de … ») : le nom variable est mis dans une pastille blanche à contour, visuellement distincte du titre.
+- **9-box** : les noms (dans les cases et dans la liste) sont des liens soulignés vers la fiche, sans « Voir la fiche » ; « + n » (et « Voir la liste ») ouvre la liste **complète** de la case, pas seulement les autres personnes.
+- **Suivi de campagne** : « Évaluateurs en retard » devient une ligne d'accordéon avec pastille « ⚠ 14 » (plus un bouton d'alerte) ; la recherche et « Filtres » sont sur une ligne juste au-dessus du tableau, le titre « Entretiens de la campagne » est seul au-dessus.
 
 ## Points pour le développement et la recette
 

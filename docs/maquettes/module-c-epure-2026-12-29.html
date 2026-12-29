@@ -75,6 +75,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);verti
 .tiroir{border:1px solid var(--bord);border-radius:14px;overflow:hidden;background:var(--papier)}.tiroir .corps{padding:14px;min-height:150px}
 .pop{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:13px;margin-top:6px}
 .onglets+.bandeau{margin-top:10px}.retour{font-size:14px;color:var(--action);font-weight:600;margin-bottom:6px;display:block}.cartev{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:10px 12px;display:grid;gap:4px}.coche{display:inline-block;width:18px;height:18px;border:2px solid var(--action);border-radius:4px;vertical-align:middle;margin-right:8px}.coche.on{background:var(--action)}.chip{display:inline-flex;gap:6px;align-items:center;border-radius:999px;background:var(--action-doux);color:var(--action-fonce);padding:2px 10px;font-weight:600;font-size:13px}
+.nom{background:#fff;color:var(--action);border:1px solid var(--action);border-radius:999px;padding:0 12px;font-weight:800;white-space:nowrap}.lienn{color:var(--action);text-decoration:underline;font-weight:600}.accordeon{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--bord);border-left:5px solid var(--err);border-radius:12px;padding:12px 16px;min-height:52px}.accordeon b{font-size:16px}.barreoutils{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.recherche{flex:1;min-width:200px;min-height:44px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--bord);border-radius:10px;background:#fff;color:var(--texte2)}
 </style>
 </head>
 <body>
@@ -115,7 +116,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);verti
   <p class="meta">Mi-année · du 05/10/2026 au 18/12/2026 · tous les collaborateurs</p></div></div>
  <div class="cadre apres"><div class="etiquette">Sous-page : programmer l'entretien</div><div class="contenu pile">
   <a class="retour" href="#">‹ Retour à Mon équipe</a>
-  <div class="bandeau"><h3>Programmer l'entretien de Camille DURAND</h3></div>
+  <div class="bandeau"><h3>Programmer l'entretien de <span class="nom">Camille DURAND</span></h3></div>
   <p class="meta">Mi-année 2026 · tu es l'évaluateur</p></div></div>
 </div>
 <p class="legende">Réponse à « les titres, ils sont comment ? » : un seul bandeau lavande par page, jamais deux. Les sous-pages ont le lien « Retour » au-dessus, le titre de l'objet dans le bandeau et les actions secondaires à droite.</p>
@@ -156,18 +157,23 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);verti
 </div>
 <p class="legende"><b>Retour d'Éloïse :</b> titre dans un bandeau (comme les autres écrans), « 79 sur 85 positionnés » en pastille-chiffre à part (dit une seule fois ; la ligne « 79 collaborateurs positionnés » du dessous disparaît) ; filtres et cases comme proposé ; « + 1 », « + 5 », « + 11 » sont des boutons : un clic ouvre la liste des autres noms (infobulle, fermée par Échap) ; trois noms maximum, cases vides sans texte. « Voir la liste » reste sur chaque case remplie. Potentiel : notice supprimée, un seul titre, une seule action par ligne (« Corriger » dans le menu de la ligne).</p>
 
-<h2 class="ecran">3 bis. 9-box : ce qui se passe au clic sur « + 5 » ou sur une case</h2>
-<div class="cadre apres"><div class="etiquette">Après un clic sur « + 5 » (ou « Voir la liste ») de la case « Futur talent »</div><div class="contenu pile">
- <div class="box"><div class="case"><b>4</b> <small>À accompagner</small></div><div class="case" style="border:2px solid var(--action)"><b>8</b> <small>Futur talent</small><div class="noms"><span class="chip">Case ouverte</span></div></div><div class="case"><b>14</b> <small>Talent clé</small></div></div>
- <div class="carte"><div class="ligne"><h4>Personnes de la case « Futur talent » (8)</h4><span class="btn n">Fermer</span></div>
-  <div class="grille" style="margin-top:10px">
-   <div class="cartev"><b>Julie F.</b><span class="meta">Marketing</span><a class="lien" href="#" style="min-height:32px">Voir la fiche</a></div>
-   <div class="cartev"><b>Clément N.</b><span class="meta">Achats</span><a class="lien" href="#" style="min-height:32px">Voir la fiche</a></div>
-   <div class="cartev"><b>Alice G.</b><span class="meta">IT</span><a class="lien" href="#" style="min-height:32px">Voir la fiche</a></div>
-   <div class="cartev"><b>Sophie L.</b><span class="meta">Comptabilité</span><a class="lien" href="#" style="min-height:32px">Voir la fiche</a></div></div>
-  <p class="legende">… et les quatre autres. Ce panneau existe déjà (« Voir la liste ») : on branche « + n » dessus, et on rend aussi le nom cliquable.</p></div>
- <div class="carte"><b>Clic sur « Voir la fiche »</b> → fiche du collaborateur : bloc « Entretiens et objectifs » (lecture seule) avec les objectifs du dernier entretien annuel signé ; il reprend le même visuel de progression que « Mes objectifs ». Droits inchangés : RH sur toute l'entreprise, manager sur sa ligne.</div>
-</div></div>
+<h2 class="ecran">3 bis. 9-box : les noms sont des liens, « + 5 » ouvre tout le monde (v4)</h2>
+<div class="duo">
+ <div class="cadre apres"><div class="etiquette">Dans la grille : noms soulignés = liens vers la fiche</div><div class="contenu pile">
+  <div class="box"><div class="case"><b>4</b> <small>À accompagner</small><div class="noms"><span class="lienn">Chloé M.</span>, <span class="lienn">Adrien G.</span>, <span class="lienn">Stéphanie H.</span> <span class="plus">+ 1</span></div></div>
+  <div class="case" style="border:2px solid var(--action)"><b>8</b> <small>Futur talent</small><div class="noms"><span class="lienn">Julie F.</span>, <span class="lienn">Clément N.</span>, <span class="lienn">Alice G.</span> <span class="plus">+ 5</span></div></div>
+  <div class="case"><b>14</b> <small>Talent clé</small><div class="noms"><span class="lienn">Patrick M.</span>, <span class="lienn">Hélène G.</span>, <span class="lienn">David L.</span> <span class="plus">+ 11</span></div></div></div>
+  <p class="legende">Un clic sur un nom ouvre directement sa fiche collaborateur (plus de « Voir la fiche »).</p></div></div>
+ <div class="cadre apres"><div class="etiquette">Clic sur « + 5 » : la liste complète de la case (les 8, pas seulement les autres)</div><div class="contenu pile">
+  <div class="ligne"><h4 style="margin:0">Futur talent · 8 personnes</h4><span class="btn n">Fermer</span></div>
+  <div class="grille" style="grid-template-columns:repeat(2,1fr)">
+   <div class="cartev"><span class="lienn">Julie F.</span><span class="meta">Marketing</span></div><div class="cartev"><span class="lienn">Clément N.</span><span class="meta">Achats</span></div>
+   <div class="cartev"><span class="lienn">Alice G.</span><span class="meta">IT</span></div><div class="cartev"><span class="lienn">Sophie L.</span><span class="meta">Comptabilité</span></div>
+   <div class="cartev"><span class="lienn">Aurélie L.</span><span class="meta">Direction</span></div><div class="cartev"><span class="lienn">Yannick B.</span><span class="meta">Logistique</span></div>
+   <div class="cartev"><span class="lienn">Inès F.</span><span class="meta">Juridique</span></div><div class="cartev"><span class="lienn">Anaïs C.</span><span class="meta">Marketing</span></div></div>
+ </div></div>
+</div>
+<p class="legende">Le panneau existe déjà : on lui branche « + n » (et « Voir la liste »). Il affiche toute la case, les noms sont soulignés et mènent à la fiche (qui montre déjà « Entretiens et objectifs » en lecture seule, avec la nouvelle progression).</p>
 
 <h2 class="ecran">4. Mon équipe, manager (remarques 22, 23)</h2>
 <div class="duo">
@@ -203,40 +209,33 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);verti
 </div>
 <p class="legende">Même composant pour le manager et le collaborateur. La ligne de texte sous le titre de l'étape décrit l'état (« Réalisée le 12/02 », « Date choisie : 12/02 »), jamais une consigne contradictoire avec « Fait » (remarque 37). L'étape en cours est marquée par la pastille « En cours » et le cadre, pas par un « Tu es ici » flottant.</p>
 
-<h2 class="ecran">6. Suivi d'une campagne (remarques 7, 8, 9)</h2>
+<h2 class="ecran">6. Suivi d'une campagne (v4) : évaluateurs en retard et barre de la liste</h2>
 <div class="duo">
- <div class="cadre"><div class="etiquette">Avant</div><div class="contenu pile">
-  <div class="ligne"><b>Entretiens de mi-année 2026</b><span class="btn">Actions</span></div>
-  <p class="meta">« Lecture seule : les managers mènent ces entretiens, tu ne les modifies pas. »</p>
-  <div class="barre"><i style="width:49%"></i></div><p class="meta"><b>49 %</b> complétés (40 signés sur 82) · 42 en retard</p>
-  <div class="ligne"><span class="btn n">Évaluateurs en retard · 14 ▾</span></div><div class="ligne"><span class="btn n">Filtres</span></div>
-  <div class="grille"><div class="chiffre"><b>82</b><small>Entretiens</small></div><div class="chiffre"><b>49 %</b><small>Signés</small></div><div class="chiffre retard"><b>42</b><small>En retard</small></div><div class="chiffre"><b>11 j</b><small>Délai moyen</small></div></div>
- </div></div>
- <div class="cadre apres"><div class="etiquette">Après (v2)</div><div class="contenu pile">
+ <div class="cadre apres"><div class="etiquette">Après : fermé</div><div class="contenu pile">
   <div class="ligne"><b style="font-size:20px">Entretiens de mi-année 2026</b><span class="btn">Actions</span></div>
   <div class="grille"><div class="chiffre"><b>82</b><small>Entretiens</small></div><div class="chiffre"><b>49 %</b><small>Signés (40 sur 82)</small></div><div class="chiffre retard"><b>⚠ 42</b><small>En retard</small></div><div class="chiffre"><b>11 j</b><small>Délai moyen</small></div></div>
   <div><div class="ligne"><small class="legende">Signés</small><small class="legende">40 / 82</small></div><div class="barre"><i style="width:49%"></i></div></div>
-  <div class="ligne"><span class="btn n">⚠ 14 évaluateurs en retard ▾</span></div>
-  <div class="ligne"><b>Entretiens de la campagne</b><span class="btn n">Filtres</span></div>
+  <div class="accordeon"><span><b>Évaluateurs en retard</b> <span class="badge err">⚠ 14</span></span><span aria-hidden="true">▾</span></div>
+  <b>Entretiens de la campagne</b>
+  <div class="barreoutils"><span class="recherche">🔍 Rechercher une personne…</span><span class="btn n">Filtres</span></div>
+  <table><tr><th>Personne</th><th>Évaluateur</th><th>Statut</th></tr><tr><td>Emmanuel MULLER</td><td>Camille DURAND</td><td><span class="badge err">⚠ En retard</span></td></tr></table>
  </div></div>
-</div>
-<p class="legende"><b>Retour d'Éloïse :</b> le bouton « Actions » reste comme avant ; la phrase « lecture seule » disparaît ; les quatre cartes d'avant reviennent (82 · 49 % · 42 · 11 j, le 49 % est bien visible). La barre est étiquetée « Signés » avec « 40 / 82 » : elle représente les signés, c'est dit sans phrase. Le texte « 49 % complétés… 42 en retard » du dessus est supprimé (c'était le doublon). « 14 évaluateurs en retard » devient une ligne dépliable claire, séparée de « Filtres » qui reste sur la ligne de la liste (plus de bouton « Filtres · 14 »).</p>
-
-<h2 class="ecran">6 bis. Suivi de campagne : ce que fait chaque clic</h2>
-<div class="duo">
- <div class="cadre apres"><div class="etiquette">Clic sur « ⚠ 14 évaluateurs en retard » : la liste se déplie</div><div class="contenu pile">
-  <span class="btn n">⚠ 14 évaluateurs en retard ▴</span>
-  <div class="cartev"><span><span class="coche on"></span><b>Camille DURAND</b></span><span class="badge att">1 sur 1 à terminer</span><div class="barre"><i style="width:0%"></i></div><small class="legende">0 terminé sur 1</small></div>
-  <div class="cartev"><span><span class="coche on"></span><b>Emmanuel MULLER</b></span><span class="badge att">1 sur 1 à terminer</span><div class="barre"><i style="width:0%"></i></div><small class="legende">0 terminé sur 1</small></div>
-  <div class="cartev"><span><span class="coche"></span><b>François FRANCOIS</b></span><span class="badge att">2 sur 2 à terminer</span><div class="barre"><i style="width:0%"></i></div><small class="legende">0 terminé sur 2</small></div>
+ <div class="cadre apres"><div class="etiquette">Clic sur « Évaluateurs en retard » : la liste se déplie</div><div class="contenu pile">
+  <div class="accordeon"><span><b>Évaluateurs en retard</b> <span class="badge err">⚠ 14</span></span><span aria-hidden="true">▴</span></div>
+  <div class="cartev"><span><span class="coche on"></span><b>Camille DURAND</b></span><span class="badge att">1 sur 1 à terminer</span><div class="barre"><i style="width:0%"></i></div></div>
+  <div class="cartev"><span><span class="coche on"></span><b>Emmanuel MULLER</b></span><span class="badge att">1 sur 1 à terminer</span><div class="barre"><i style="width:0%"></i></div></div>
+  <div class="cartev"><span><span class="coche"></span><b>François FRANCOIS</b></span><span class="badge att">2 sur 2 à terminer</span><div class="barre"><i style="width:0%"></i></div></div>
   <div class="actions" style="justify-content:space-between"><span class="btn n">Tout sélectionner</span><span class="btn p">Relancer les évaluateurs sélectionnés (2)</span></div>
-  <p class="legende">Contenu déjà existant : seules les personnes qui n'ont pas terminé leurs entretiens, avec leur avancement. La relance est réservée à la RH et limitée à une par évaluateur et par jour.</p></div></div>
- <div class="cadre apres"><div class="etiquette">Clic sur « Filtres » : un panneau s'ouvre au-dessus de la liste</div><div class="contenu pile">
-  <div class="ligne"><b>Entretiens de la campagne</b><span class="btn n">Filtres <span class="chip">1</span></span></div>
+  <p class="legende">Relance réservée à la RH, une par évaluateur et par jour.</p></div></div>
+</div>
+<div class="duo" style="margin-top:14px">
+ <div class="cadre apres"><div class="etiquette">Clic sur « Filtres »</div><div class="contenu pile">
+  <b>Entretiens de la campagne</b>
+  <div class="barreoutils"><span class="recherche">🔍 Rechercher une personne…</span><span class="btn n">Filtres <span class="chip">1</span></span></div>
   <div class="carte"><div class="ligne"><span class="pastille">Service : Achats ▾</span><span class="pastille">Évaluateur : tous ▾</span></div></div>
-  <div class="ligne"><span class="chip">Service : Achats ✕</span><small class="legende">3 entretiens</small></div>
-  <table><tr><th>Personne</th><th>Évaluateur</th><th>Statut</th></tr><tr><td>Emmanuel MULLER</td><td>Camille DURAND</td><td><span class="badge err">⚠ En retard</span></td></tr><tr><td>Hugo LEROY</td><td>François FRANCOIS</td><td><span class="badge ok">✓ Signé</span></td></tr></table>
-  <p class="legende">Le filtre ne porte que sur la liste du dessous (service, évaluateur) ; un clic sur la pastille la retire. Les cartes 82 · 49 % · 42 · 11 j filtrent aussi la liste quand on clique dessus (déjà le cas).</p></div></div>
+  <div class="ligne"><span class="chip">Service : Achats ✕</span><small class="legende">3 entretiens</small></div></div></div>
+ <div class="cadre apres"><div class="etiquette">Ce qui change pour « Filtres »</div><div class="contenu">
+  <p class="meta">Le bouton « Filtres » n'est plus au bout de la ligne du titre : il est collé à la recherche, juste au-dessus du tableau, comme dans les listes de Recrutement. Le titre « Entretiens de la campagne » est seul sur sa ligne.</p></div></div>
 </div>
 
 <h2 class="ecran">7. Mes objectifs, collaborateur (remarques 38, 39)</h2>
@@ -272,7 +271,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);verti
   <div class="actions"><span class="btn">Enregistrer</span><span class="btn p">Soumettre</span></div><p class="legende">en fin de défilement seulement</p>
  </div></div>
  <div class="cadre apres"><div class="etiquette">Après (v2)</div>
-  <div class="tiroir"><div class="entete9"><h3>Entretien de Camille DURAND</h3><span class="pastille">Mi-année 2026 · Brouillon · évaluateur : toi</span></div>
+  <div class="tiroir"><div class="entete9"><h3>Entretien de <span class="nom">Camille DURAND</span></h3><span class="pastille">Mi-année 2026 · Brouillon · évaluateur : toi</span></div>
    <div class="corps"><b>1. Bilan de l'année</b><p class="meta">Sections 1 à 5 visibles dès l'ouverture, sans les boutons au milieu.</p></div>
    <div class="pied"><span class="ligne" style="gap:8px"><span class="btn n">Fiche de préparation</span><span class="btn n">Programmer l'entretien</span></span><span class="ligne" style="gap:8px"><span class="btn n">Enregistrer</span><span class="btn p">Soumettre</span></span></div></div>
  </div>
