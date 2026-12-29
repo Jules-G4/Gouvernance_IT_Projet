@@ -5691,3 +5691,79 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 133 : Module C, idée d'un module d'outils issu de l'entretien professionnel
+
+**Date, auteur et outil** : 16/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire réfléchir les skills RH et UX à un module d'outils proposés à la suite de l'entretien professionnel, avant tout développement.
+
+**Prompt initial** : « ok super j'aimerais vraiment creer un modules avec les possibilités posibles d'outils selon c'est entretien pro, je sais qu'on avait mis e coter mais je trouverais ça intéréssant » · « demande à la skill RH et Ux de réfléchir sur le sujet avant tout »
+
+**Résultat brut** : Instruction rh-metier et maquette ux-ui du module « Dispositifs et pistes » (RG-ENT-76 à 80, statut Proposée, rien de codé), commit 0c09d077.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 134 : Module C, recette E2E en lecture seule du 16/12
+
+**Date, auteur et outil** : 16/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Lancer la recette E2E du module C sur le déploiement.
+
+**Prompt initial** : « ok lance la recette E2E du module C » · « c'est fait, lance la recette »
+
+**Résultat brut** : Tests E2E mis à jour (D-439, scénarios droits, Pilotage, Relancer, calendrier) et sélecteurs stabilisés ; réutilisation facultative de la session par rôle pour éviter la protection « Trop de tentatives de connexion » ; PV du 16/12/2026 : 56 tests en lecture seule réussis, 0 anomalie (commits 82a9a86d, af76aac5, 2928dd6e, bcd3c630).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 135 : Module C, retours d'une collègue sur la 9-box, les départs critiques et les statistiques
+
+**Date, auteur et outil** : 18/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire retenir et instruire les retours d'une collègue qui gère le sujet : alimentation de la 9-box par les entretiens, ajustement en cours d'année, départs et compétences critiques, filtres, lisibilité du statut « Soumis ».
+
+**Prompt initial** : « C'est ça que je te parlais. En fait, je viens de voir avec ma collègue qui gère littéralement les deux projets. Elle m'a dit plusieurs remarques que j'aimerais bien que tu retiennes. Point 1, en fait, la matrice 9box, elle devrait être créée, alimentée suite aux EPDP, donc aux entretiens, de la manière suivante. En gros, c'est selon comment tu as rempli tes objectifs de l'année. Du coup, tu obtiens une moyenne pondérée entre du coup le potentiel et la performance, et ça te fait cette jauge de ça te met en place, du coup ça remplit le box, mais c'est vraiment selon les entretiens et ce qui a été décidé. Et on peut mettre une option comme quoi on peut la box équipe ou box en mode une option où tu peux modifier en cours de l'année le positionnement, parce que on avait mis un objectif l'année dernière, mais en fait on s'est rendu compte qu'il était peut-être un peu trop élevé. Donc, tu vois ce que je veux dire? Donc après, on peut bouger ensuite, il faudrait mettre en place, du coup, la netbox, et à côté, un truc qu'on peut le modifier en direct, pour des raisons X ou Y. Est-ce que tu as compris mon raisonnement là-dessus? Ça, c'est le point 1. Donc, ça doit vraiment être justifié, la netbox. Ensuite, on pourrait mettre en termes de stats, le positionnement des départs critiques. En fait, ça serait créer un tableau statistique, un graphique, où on verrait en fait, avec abscisse ordonnée, et on verrait quels sont les collaborateurs qui sont en départ critique selon, du coup, pareil, les entretiens. En troisième point, ça serait faire la même chose, mais avec les compétences critiques. Ok. Aussi, ça serait mettre un truc plus visuel au niveau des suivis des campagnes, en mode un graphique en mode en cours, clôturé, etc., etc. Elle m'a aussi posé la question en disant que dans la vue manager et autres aussi, je pense, quand on considérait que un entretien était soumis, en statut soumis, c'était pas clair qu'est-ce que ça voulait dire. Mettre un code couleur beaucoup plus prononcé dans la matrice 9box, un peu plus visuel, voilà. Mettre un filtre aussi quand tu vas montrer tout ce qui est statistique, que ce soit la Nightbox, le départ critique, les compétences critiques, etc., donc niveau entretien et perf, pouvoir avoir du coup ce fil qui est déjà présent par département, mais aussi par manager, et à réfléchir si on mettrait un autre filtre qui sera intéressant pour que l'exemple doit montrer en réunion au manager quelle est sa situation, bim, ça envoie. Voilà. Est-ce qu'il y a d'autres trucs qui me viennent en tête ? Après, m'a aussi dit que c'était un peu inutile de faire plusieurs formulaires, que je m'embêtais beaucoup trop, que dans tous les cas ils allaient remplir leur propre objectif, mais voilà. Voilà. Et qu'il faut vraiment avoir cette stratégie dans notre tête que genre les EPDP, ils nous servent d'anticipation et genre d'analyse de nos besoins futurs possibles suite aux annonces de nos salariés pendant les entretiens, donc s'ils souhaitent partir, si etc. Et qu'il fallait vraiment mettre en place ce truc de putain stratégie. Dans 5 ans, qu'est-ce qui va se passer, quoi. Et d'où le départ critique et les compétences classiques. J'aimerais que tu demandes à la RH ce qu'ils a. De se pencher sur le sujet et de se renseigner en fonctionnement de base. En parallèle, je vais te sortir, si je trouve, normalement j'ai tendance à avoir des documents qui pourraient nous intéresser au niveau perf de mon SIRH actuel de mon entreprise. »
+
+**Résultat brut** : Instruction rh-metier lancée ; challenge produit du lot Talents (40/50, Go) et décision D-670 (commit 0dd3faad), droits du lot Talents (matrice 11.13, commit 0d4c82cd), maquette de la page Talents en attente de validation (commit 6fbf070c).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 136 : Module C, le cahier des charges prime sur la méthode de calcul de la 9-box
+
+**Date, auteur et outil** : 18/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Rappeler que le cahier des charges prime et obtenir les questions reformulées en conséquence (méthode de calcul de la 9-box inchangée, onglets Talents).
+
+**Prompt initial** : « Tu veux dire que la 9box, ce que je t'ai dit là actuellement, ça change le cahier des charges. Dans le cahier des charges, ils disent que on doit alimenter la nightbox selon la note globale de l'entretien, plus le potentiel est saisi aujourd'hui par la RH. Ok, ça c'est 2 trucs, c'est explicite au cahier des charges. De plus, si c'est saisi par la RH, où est-ce qu'on le voit? Oui, départ critique, compétences critiques, field manager et graphie, il n'existe pas ces 2. C'est des trucs qu'on doit faire en plus. C'est une question que je te pose avant pour l'inbox, et après repose-moi tout ce que tu m'as dit. » · « Je dis toujours dans toutes les décisions qu'on prend, il faut respecter le cahier des charges, parce qu'on va être noté sur le respect du cahier des charges, donc il faut respecter, mais on peut améliorer en se basant dessus, tu vois. Donc non, on ne va pas changer la méthode de calcul, c'est malheureux. Ok, c'est pas assez voyant. On devrait avoir le visuel et avoir un onglet à droite. En fait, quand tu ouvres Nightbox, quand tu ouvres Potentiel, de avoir un onglet Ninebox avec le visuel de la Ninebox finale, les fields que je t'ai dit de rajouter, etc., un autre onglet avec le potentiel des collaborateurs, mais du coup peut-être rajouter des parties compétences critiques. Non, c'est toujours respecter le cahier des charges. Repose-moi les questions en ayant pris en compte cette réponse. »
+
+**Résultat brut** : Décision D-670 (le CDC prime, réponses A provisoires) ; lot Talents codé en quatre lots (zones de la 9-box, filtres service, manager et campagne, correction motivée du potentiel réservée à la RH, sous-onglet Départs et compétences critiques) ; recette Talents en lecture seule, PV du 18/12/2026 (commits 0e7cadb7 à 50f7e886, 7d1c9994).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
