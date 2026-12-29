@@ -5063,3 +5063,48 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 127 : Calendrier commun, planification et invitations (cadrage)
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Cadrer l'évolution du calendrier commun (réunions, invitations, salles, connexion aux modules) avant tout code.
+
+**Prompt initial** :
+
+> Tu es la session principale du projet SIRH « Jules » (repo Jules-G4/Gouvernance_IT_Projet, lis d'abord CLAUDE.md, docs/architecture.md et docs/decisions.md). Chantier : faire évoluer le CALENDRIER COMMUN en vrai calendrier connecté aux modules. Applique le circuit de CLAUDE.md §7 (product-owner, rh-metier, rgpd-securite, ux-ui, validation humaine, développement, qa-e2e). Réponds en français, de façon technique et synthétique, sans traduire les termes techniques.
+>
+> ÉTAT ACTUEL (à relire dans le code, ne rien supposer) :
+> - Page /calendrier (src/app/(app)/calendrier/page.tsx), composant CalendrierCommun, registre des fournisseurs src/lib/agenda/registre.ts et règles src/lib/agenda/regles.ts. Décisions D-492 à D-495. Lecture seule. Modules publiés : absences (GTA), entretiens (module C : entretiens planifiés et clôtures de campagne), recrutement (entretiens de candidats, sans nom), jours fériés.
+> - Principe existant à conserver : chaque module publie SES événements selon SES droits relus côté serveur ; l'agenda n'écrit pas dans les autres modules ; une panne d'un fournisseur n'empêche pas les autres.
+> - Export .ics existant pour congés et entretiens (D-048).
+>
+> OBJECTIF (demande d'Éloïse SCHMIT) :
+> 1. Un calendrier où l'on peut PLANIFIER : créer une réunion ou un événement (titre, date, heure de début et de fin, lieu ou NOM DE SALLE, description courte), la modifier, l'annuler.
+> 2. INVITER des personnes de l'entreprise : l'invité voit l'invitation, accepte ou refuse ; l'organisateur voit les réponses. Pas d'e-mail envoyé (décision existante), notification dans la cloche.
+> 3. SALLES : au minimum un nom de salle (liste de salles gérée par la RH, ou texte libre : à trancher) ; si on retient une liste, détecter un conflit de réservation (même salle, même créneau).
+> 4. CONNEXION AVEC CHAQUE MODULE : afficher dans le même calendrier, avec une couleur ET un mot/icône par module (jamais la couleur seule) : absences et congés, entretiens annuels et de parcours (module C), entretiens de recrutement (module B), onboarding (arrivées, échéances de la checklist), jours fériés, et les réunions créées ici. Depuis un événement : lien vers l'objet d'origine. Depuis le calendrier, la planification d'un entretien (module C) ou d'un entretien de recrutement (module B) doit passer par les pages existantes de ces modules (ne pas dupliquer la logique métier).
+> 5. Filtres par module, vues jour, semaine, mois (déjà présentes), « Mon équipe » selon la vue active (D-493, D-494).
+>
+> CONTRAINTES :
+> - Le CDC prime et ne doit jamais être contredit (docs/cahier-des-charges.md). Un calendrier complet n'est pas dans le CDC : c'est un AJOUT, donc un changement de périmètre qui exige la validation d'Éloïse (CLAUDE.md §7, déclencheur 3). Commence par le skill product-owner pour proposer une version minimale et une version complète, avec la charge, avant le gel du 10/01/2027 23 h 59 (à partir du 01/01, seulement du visuel : dis clairement ce qui est jouable avant le 31/12).
+> - Droits côté serveur, jamais seulement des boutons masqués. Un collaborateur voit ses événements et ses invitations ; un manager, sa ligne hiérarchique (D-006) selon la vue active ; la RH, selon sa vue. Jamais de motif d'absence, jamais de nom de candidat, jamais de contenu d'évaluation dans un événement.
+> - RGPD (skill rgpd-securite) : données minimales, durée de conservation des réunions et invitations, journalisation de la création/modification/annulation sans contenu sensible. Écrire les droits dans docs/rgpd/matrice-droits.md.
+> - Ne rien écraser du travail des autres modules (GTA, recrutement, accueil) : on ajoute des fournisseurs et on ne modifie pas leurs règles.
+> - Tout nouvel écran ou changement de parcours : maquette (skill ux-ui) à valider par Éloïse AVANT le code. Interfaces claires, fluides, épurées ; titres à la charte graphique des autres modules ; pas de commentaires explicatifs sous les cartes ; zéro onglet de plus si possible ; 13 pouces et tablette ; statuts en mot + icône.
+> - Migrations Supabase : RLS sur toute nouvelle table, fonction SQL pour toute écriture sensible, objets ajoutés à supabase/controle-migrations.sql. Aucune donnée réelle, aucun secret dans le repo, tests E2E jamais en écriture sur la base de production.
+> - Workflow git de CLAUDE.md §13 : branch feature/..., PR vers develop, jamais de commit direct sur main ou develop. Décisions dans docs/decisions.md (premier numéro D-xxx libre, regarder aussi les PR ouvertes ; dernier vu : D-692). Journal de prompts : champs factuels seulement.
+>
+> QUESTIONS FERMÉES À TRANCHER AVEC ÉLOÏSE AVANT DE CODER (avec ta recommandation) : version minimale ou complète ; salles en liste gérée par la RH ou en texte libre ; l'invité peut-il proposer un autre horaire ; les réunions sont-elles visibles de toute la ligne hiérarchique ou seulement des invités ; faut-il l'onboarding dans cette première version.
+>
+> Commence par lire le code et les décisions, puis rends : état des lieux, note produit /50, deux options chiffrées, questions fermées.
+
+**Résultat brut** : état des lieux (le calendrier commun n'existe que sur la PR #423 ; pas de vue Jour), note `docs/produit/calendrier-planification-2026-12-29.md` (option A 36/50, option B 29/50), questions Q-CAL-01 à 05 dans `docs/decisions.md`. Aucun code.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
