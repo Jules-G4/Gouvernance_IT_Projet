@@ -866,3 +866,6 @@
 /* Recette 3e passe (N6) : « Voir la liste › » reste sur une seule ligne, même quand le compteur a deux chiffres à 768 px. */
 .actionCase { white-space: nowrap; flex-shrink: 0; }
 .voirCase { flex-wrap: nowrap; }
+
+/* Recette 4e passe (A3, A4) : la liste d'une case est amenée en haut de la fenêtre, sous l'en-tête et hors de la bulle Jules. */
+.personnesCase { scroll-margin-top: 5rem; }
