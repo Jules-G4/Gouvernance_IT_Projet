@@ -39,9 +39,9 @@ for (const compte of ["manager", "collaborateur"] as const) {
     await page.goto("/entretiens");
     await expect(page.getByRole("link", { name: "Formulaires", exact: true })).toHaveCount(0);
     await page.goto("/entretiens?onglet=formulaires");
-    await expect(page.getByText(MESSAGE_INCONNU)).toBeVisible();
+    await expect(page.getByText(MESSAGE_INCONNU).first()).toBeVisible();
     await page.goto("/entretiens?onglet=formulaires&modele=nouveau");
-    await expect(page.getByText(MESSAGE_INCONNU)).toBeVisible();
+    await expect(page.getByText(MESSAGE_INCONNU).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Socle du CDC" })).toHaveCount(0);
   });
 }

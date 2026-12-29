@@ -108,7 +108,7 @@ describe("RG-ENT-23 : potentiel en lot (page Talent, RH seul)", () => {
   });
   it("lot rempli : valeur par personne, « même valeur pour tous », récapitulatif sur demande ; confirmation absente avant le récapitulatif", () => {
     const h = renderToString(<LotPotentiel lot={{ 1048: "2", 1052: "" }} noms={{ 1048: "Alice Durand", 1052: "Bob Durand" }} onChange={() => {}} onFini={() => {}} />);
-    for (const t of ["2 / 50", "Même valeur pour tout le lot", "Appliquer à tout le lot", "Vider le lot", "Potentiel de Alice Durand", "Voir le récapitulatif"]) expect(h).toContain(t);
+    for (const t of ["<strong>2</strong> personnes dans le lot, sur 50 au maximum", "Même valeur pour tout le lot", "Appliquer à tout le lot", "Vider le lot", "Potentiel de Alice Durand", "Voir le récapitulatif"]) expect(h).toContain(t);
     expect(h).not.toContain("Confirmer le lot");
   });
 });
