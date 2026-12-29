@@ -125,10 +125,10 @@
 .voirCase[aria-pressed="true"] .actionCase, .voirCase[aria-pressed="true"] .libelleCase { color: inherit; }
 .jetonsCase { display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); align-content: flex-start; }
 .voirCase:hover { background: var(--jules-action-doux); }
-.voirCase[aria-pressed="true"] { background: var(--jules-action); color: var(--jules-blanc); }
+.voirCase[aria-pressed="true"] { background: transparent; color: inherit; }
 .nombreCase { font-size: var(--jules-t-xl, 1.5rem); font-weight: 800; line-height: 1; }
 .voirCase:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
-.caseActive { border: 2px solid var(--jules-action); background: var(--jules-action-doux); }
+.caseActive { outline: 2px solid var(--jules-action); outline-offset: -2px; }
 .personnesCase { border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); background: var(--jules-blanc); display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 
 .parcoursDus { margin: 0 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: 8px 12px; }
@@ -318,6 +318,9 @@
 .totalTalents span { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
 .totalTalents small { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .nomLien { color: var(--jules-action); text-decoration: underline; font-weight: var(--jules-poids-action); }
+/* D-701 : dans les cases de la 9-box, les noms sont un texte courant (petit, gris, normal) ; le lien se révèle au survol et au focus. */
+.jetonsCase .nomLien { color: var(--jules-texte-2); text-decoration: none; font-weight: 400; font-size: var(--jules-t-sm); }
+.jetonsCase .nomLien:hover, .jetonsCase .nomLien:focus-visible { color: var(--jules-action); text-decoration: underline; }
 .plusCase { min-height: 32px; padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action); font: inherit; font-weight: 700; font-size: var(--jules-t-sm); cursor: pointer; }
 
 /* Plan de succession (RH seule) : cartes de poste clé à bande d'état */
@@ -837,3 +840,20 @@
 /* D-701 (Talents épuré) : pastille du total sur la ligne des filtres, noms en pastilles dans le tableau des compétences critiques. */
 .totalTalentsPastille { margin-left: auto; align-self: flex-end; }
 .pastilleNom { display: inline-block; margin: 0 var(--jules-esp-1) var(--jules-esp-1) 0; padding: 1px var(--jules-esp-3); border-radius: 999px; background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); font-size: var(--jules-t-sm); white-space: nowrap; }
+
+/* D-701 : « + n » discret, liste des départs par case, cartes de compétences critiques. */
+.plusCase { border-color: transparent; background: transparent; min-height: 28px; padding: 0 var(--jules-esp-2); }
+.plusCase:hover, .plusCase:focus-visible { text-decoration: underline; }
+.caseDepart { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.caseDepart:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.listeNoms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0 var(--jules-esp-4); }
+.listeNoms li { padding: var(--jules-esp-2) 0; border-bottom: 1px solid var(--jules-bordure-douce); }
+.nomLienDiscret { color: inherit; text-decoration: none; }
+.nomLienDiscret:hover, .nomLienDiscret:focus-visible { color: var(--jules-action); text-decoration: underline; }
+.cartesCompetences { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: var(--jules-esp-3); }
+.carteCompetenceCritique { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); }
+.carteCompetenceCritique h4 { margin: 0; font-size: var(--jules-t-lg); }
+.libelleCarte { margin: 0; display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.libelleCarte > span:first-child { font-size: var(--jules-t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--jules-texte-2); }
+.pastillesNoms { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.pastilleNom i { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-style: normal; font-size: 11px; font-weight: 700; }
