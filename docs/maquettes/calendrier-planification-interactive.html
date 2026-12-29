@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette cliquable du calendrier</title>
+<meta name="claude:search" content="Maquette cliquable d'un calendrier d'entreprise avec données fictives : créer une réunion, réserver une salle, inviter, accepter ou refuser. Vues jour, semaine et mois, filtres par couleur et icône.">
+<style>
+:root{--a:#3F4C8C;--ad:#E4E8F5;--br:#2A2622;--t2:#62594F;--pa:#FAF7F0;--bd:#E4DBCF;--s2:#F1ECE2;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--pa);color:var(--br);font:14px/1.4 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.b{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #8C7C72;background:#fff;font-weight:600}
+.b.p{background:var(--a);border-color:var(--a);color:#fff}.b.d{color:#8A1F12;border-color:#8A1F12}.b:disabled{opacity:.4;cursor:default}
+.demo{background:#fff;border:2px dashed #B5472A;border-radius:14px;padding:12px 14px;margin-bottom:18px}
+.demo .l{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.demo select{padding:6px 8px;border-radius:8px;border:1px solid #8C7C72;background:#fff}
+.demo ol{margin:8px 0 0;padding-left:20px}.demo ul{margin:6px 0 0;padding-left:20px}summary{cursor:pointer;font-weight:600;margin-top:8px}
+.tete,.barre{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:28px;margin:0}h2{font-size:20px;margin:0}
+.rel{position:relative}.menu{position:absolute;right:0;top:46px;z-index:5;background:#fff;border:1px solid var(--bd);border-radius:10px;box-shadow:0 4px 12px #2a26222e;padding:6px;width:300px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px;border-radius:8px}.menu button:hover{background:var(--ad)}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vues{display:inline-flex;border:1px solid var(--bd);border-radius:999px;padding:4px;background:#fff}.vues button{border:0;background:none;padding:6px 16px;border-radius:999px;font-weight:600}.vues button[aria-pressed=true]{background:var(--a);color:#fff}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.f{border:1px solid var(--bd);background:#fff;border-radius:10px;padding:6px 10px;display:inline-flex;gap:6px;align-items:center}.f[aria-pressed=true]{border-color:var(--a);font-weight:600}
+.pt{width:10px;height:10px;border-radius:3px}
+.grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fff;border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.j{border-left:1px solid var(--bd);border-top:1px solid var(--bd);padding:6px;min-height:110px}.sem .j{min-height:260px}
+.j h3{font-size:12px;margin:0 0 6px}.auj h3{color:var(--a);text-decoration:underline}.hors{opacity:.45}
+.e{display:block;width:100%;text-align:left;border:0;border-left:4px solid;border-radius:8px;padding:5px 7px;margin-bottom:5px;font-size:12.5px;overflow-wrap:anywhere}
+.e small{display:block;font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.03em}
+.mois .e small{display:none}.mois .e{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab{background:#E3EEF8;border-color:#1B4668}.en{background:#FFF0D6;border-color:#7A4A00}.rc{background:#DDF3E6;border-color:#145C38}.re{background:var(--ad);border-color:var(--a)}.ar{background:#F6DDD3;border-color:#7A2A14}.fe{background:var(--s2);border-color:var(--t2)}
+.barree{text-decoration:line-through;opacity:.65}
+.jour{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px}
+.voile{position:fixed;inset:0;background:#2a262266;z-index:20;display:flex;justify-content:flex-end}
+.pan{width:min(480px,100%);height:100%;overflow:auto;background:#fff;padding:20px}
+.pan .t{display:flex;justify-content:space-between;gap:8px;align-items:start;margin-bottom:12px}
+label{display:block;font-weight:600;margin:10px 0 4px}.c{width:100%;border:1px solid #8C7C72;border-radius:10px;padding:9px 10px;background:#fff}
+.l3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.aide{font-size:12px;color:var(--t2);margin-top:4px}
+.err{color:#8A1F12;background:#FBE4E0;border-radius:10px;padding:8px 10px;margin-top:8px}
+.act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}.ligne{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.st{border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;white-space:nowrap}.ok{background:#DDF3E6;color:#145C38}.non{background:#FBE4E0;color:#8A1F12}.att{background:#FFF0D6;color:#7A4A00}
+.pers{display:grid;grid-template-columns:1fr 1fr;gap:4px}.pers label{font-weight:400;margin:0}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--br);color:#fff;padding:10px 16px;border-radius:10px;z-index:30}
+@media(max-width:860px){.grille{grid-template-columns:1fr}.j,.sem .j{min-height:0}.hors,.mois .vide{display:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="demo">
+  <div class="l"><strong>Maquette, données fictives.</strong>
+    <label for="qui" style="margin:0">Je regarde en tant que</label>
+    <select id="qui"><option>Manon</option><option>Hugo</option><option>Sarah</option><option value="RH">Nadia (RH, non invitée)</option></select>
+    <button class="b" id="raz">Recommencer</button>
+  </div>
+  <details open><summary>Comment ça marche : à essayer dans l'ordre</summary>
+  <ol>
+    <li><b>Planifier → Réunion</b>, choisir la <b>Salle Atlas le jeudi 7 à 10:30</b> : la salle est occupée.</li>
+    <li>Changer d'heure, inviter Hugo, enregistrer.</li>
+    <li>Passer en <b>Hugo</b> : la cloche annonce l'invitation ; accepter ou refuser.</li>
+    <li>Revenir en <b>Manon</b> : ouvrir la réunion, lire les réponses, modifier l'heure (les réponses repartent à zéro) ou l'annuler.</li>
+    <li>Passer en <b>Nadia (RH)</b> : elle ne voit aucune de ces réunions.</li>
+  </ol></details>
+  <details><summary>Les règles</summary><ul>
+    <li>Une réunion n'est visible que de l'organisateur et des invités, RH comprise. Pas d'e-mail, seulement la cloche.</li>
+    <li>Seul l'organisateur modifie ou annule, avant le début. L'invité voit sa réponse, pas celle des autres.</li>
+    <li>Conflit de salle : on ne dit que « salle occupée ». « Autre lieu » n'est pas contrôlé.</li>
+    <li>Absences, entretiens, recrutement et arrivées viennent de leurs modules, sans les modifier. Un clic ouvre le module d'origine.</li>
+    <li>Limite : les planificateurs d'entretien ne voient pas ces réunions.</li>
+  </ul></details>
+</div>
+<div class="tete"><h1>Calendrier</h1>
+  <div class="nav">
+    <div class="rel"><button class="b" id="cloche" aria-haspopup="true">🔔 <span id="nb">0</span></button><div class="menu" id="mc" hidden></div></div>
+    <div class="rel"><button class="b p" id="plan" aria-haspopup="true">＋ Planifier ▾</button><div class="menu" id="mp" hidden>
+      <button data-plan="reu">◎ Réunion</button><button data-plan="ent">↻ Entretien annuel ou de parcours →</button><button data-plan="rec">＋ Entretien de recrutement →</button></div></div>
+  </div>
+</div>
+<div class="barre">
+  <div class="nav"><button class="b" id="auj">Aujourd'hui</button><button class="b" id="prec" aria-label="Période précédente">←</button><button class="b" id="suiv" aria-label="Période suivante">→</button><h2 id="periode"></h2></div>
+  <div class="vues" id="vues"></div>
+</div>
+<div class="filtres" id="filtres" aria-label="Modules affichés"></div>
+<div id="cal"></div>
+</main>
+<div id="couche"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+const SALLES=["Salle Atlas","Salle Boréale","Salle Cyprès","Salle Dune"],GENS=["Manon","Hugo","Sarah","Léa","Karim"];
+const MOD=[["abs","ab","☖","Absences","#1B4668"],["ent","en","↻","Entretiens","#7A4A00"],["rec","rc","＋","Recrutement","#145C38"],["reu","re","◎","Réunions","#3F4C8C"],["arr","ar","⚑","Arrivées","#7A2A14"],["fer","fe","▦","Jours fériés","#62594F"]];
+const AUJ="2027-01-04";
+const init=()=>({qui:"Manon",vue:"Semaine",date:AUJ,equipe:false,filtres:MOD.map(m=>m[0]),n:3,reunions:[
+ {id:1,org:"Manon",titre:"Point paie",date:"2027-01-07",debut:"10:00",fin:"11:00",lieu:"Salle Atlas",desc:"Préparer la clôture de janvier.",inv:{Hugo:"Acceptée",Sarah:"En attente"}},
+ {id:2,org:"Sarah",titre:"Revue d’équipe",date:"2027-01-08",debut:"09:00",fin:"09:30",lieu:"Salle Boréale",desc:"",inv:{Manon:"En attente",Hugo:"En attente"}}]});
+let S=init(),panneau=null;
+const AUTRES=[
+ {m:"abs",d:"2027-01-05",t:"Moi : Congés payés",pour:["Manon"],o:"Mes absences"},
+ {m:"abs",d:"2027-01-07",t:"Hugo : Absent(e)",pour:["Manon"],eq:true,o:""},
+ {m:"ent",d:"2027-01-06",h:"14:00",t:"Entretien avec Léa",pour:["Manon"],o:"Entretiens"},
+ {m:"ent",d:"2027-01-06",h:"14:00",t:"Ton entretien avec Manon",pour:["Léa"],o:"Entretiens"},
+ {m:"rec",d:"2027-01-07",h:"14:00",t:"Visio · Chargé(e) de paie",pour:["Manon","RH"],o:"Calendrier du recrutement"},
+ {m:"arr",d:"2027-01-04",t:"Arrivée · Chargé(e) de paie",pour:["RH","Manon"],o:"Onboarding"},
+ {m:"fer",d:"2027-01-01",t:"Jour de l’An",pour:null}];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const D=s=>new Date(s+"T12:00:00Z"),iso=d=>d.toISOString().slice(0,10),plus=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const lundi=s=>plus(s,-((D(s).getUTCDay()+6)%7));
+const fr=(s,o)=>D(s).toLocaleDateString("fr-FR",{timeZone:"UTC",...o});
+const moi=()=>S.qui,nom=()=>S.qui==="RH"?"Nadia":S.qui;
+const mesReunions=()=>S.reunions.filter(r=>r.org===moi()||r.inv[moi()]);
+function evenements(jour){
+ const l=AUTRES.filter(e=>e.d===jour&&(!e.pour||e.pour.includes(moi()))&&(!e.eq||S.equipe)).map(e=>({...e}));
+ for(const r of mesReunions())if(r.date===jour){
+  const oui=Object.values(r.inv).filter(v=>v==="Acceptée").length,tot=Object.keys(r.inv).length;
+  const etat=r.annulee?"Annulée":r.org===moi()?(tot?`Acceptée par ${oui} sur ${tot}`:""):r.inv[moi()]==="En attente"?"À répondre":r.inv[moi()];
+  l.push({m:"reu",id:r.id,h:r.debut,t:r.titre,etat,annulee:r.annulee})}
+ return l.filter(e=>S.filtres.includes(e.m)).sort((a,b)=>(a.h||"").localeCompare(b.h||""));
+}
+function carte(e){const m=MOD.find(x=>x[0]===e.m);
+ return `<button class="e ${m[1]}" data-ev='${esc(JSON.stringify(e))}'><small>${m[2]} ${m[3]}${e.etat?" · "+e.etat:""}</small><span class="${e.annulee?"barree":""}">${S.vue==="Mois"?m[2]+" ":""}${e.h?e.h+" ":""}${esc(e.t)}</span></button>`}
+const notifs=()=>{const a=mesReunions().filter(r=>r.org!==moi()&&!r.annulee&&r.inv[moi()]==="En attente"),b=mesReunions().filter(r=>r.org!==moi()&&r.annulee);
+ return [a.length&&{t:`${a.length} invitation${a.length>1?"s":""} à une réunion à répondre`,d:a[0].date},b.length&&{t:`${b.length} réunion${b.length>1?"s":""} annulée${b.length>1?"s":""}`,d:b[0].date}].filter(Boolean)};
+function rendre(){
+ $("qui").value=S.qui;
+ $("vues").innerHTML=["Jour","Semaine","Mois"].map(v=>`<button data-vue="${v}" aria-pressed="${S.vue===v}">${v}</button>`).join("");
+ $("filtres").innerHTML=MOD.map(m=>{const on=S.filtres.includes(m[0]);return `<button class="f" data-f="${m[0]}" aria-pressed="${on}">${on?"✓":"☐"} <span class="pt" style="background:${m[4]}"></span>${m[2]} ${m[3]}</button>`}).join("")+(S.qui==="Manon"?`<button class="f" data-eq aria-pressed="${S.equipe}">${S.equipe?"✓":"☐"} Mon équipe</button>`:"");
+ let jours;
+ if(S.vue==="Jour"){jours=[S.date];$("periode").textContent=fr(S.date,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+ else if(S.vue==="Semaine"){const l=lundi(S.date);jours=[...Array(7)].map((_,i)=>plus(l,i));$("periode").textContent=`Semaine du ${fr(l,{day:"numeric",month:"long"})} au ${fr(jours[6],{day:"numeric",month:"long",year:"numeric"})}`}
+ else{const p=S.date.slice(0,8)+"01",l=lundi(p);jours=[];for(let j=l;j.slice(0,7)<=S.date.slice(0,7)||jours.length%7;j=plus(j,1))jours.push(j);$("periode").textContent=fr(p,{month:"long",year:"numeric"})}
+ if(S.vue==="Jour"){const l=evenements(S.date);$("cal").innerHTML=`<div class="jour">${l.map(carte).join("")||"Rien de prévu sur cette période."}</div>`}
+ else $("cal").innerHTML=`<div class="grille ${S.vue==="Mois"?"mois":"sem"}">${jours.map(j=>{const l=evenements(j);return `<div class="j ${j===AUJ?"auj":""} ${S.vue==="Mois"&&j.slice(0,7)!==S.date.slice(0,7)?"hors":""} ${l.length?"":"vide"}"><h3>${fr(j,{weekday:"short",day:"numeric"})}</h3>${l.map(carte).join("")}</div>`}).join("")}</div>`;
+ const n=notifs();$("nb").textContent=n.length;$("cloche").setAttribute("aria-label",`Cloche, ${n.length} notification(s)`);
+ $("mc").innerHTML=n.length?n.map(x=>`<button data-notif="${x.d}">${x.t} →</button>`).join(""):"<button disabled>Rien de nouveau</button>";
+ rendrePanneau();
+}
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3200)}
+const heures=[...Array(48)].map((_,i)=>{const m=8*60+i*15;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")});
+const opts=(l,v)=>l.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("");
+const occupee=f=>SALLES.includes(f.lieu)&&S.reunions.some(r=>r.id!==f.id&&!r.annulee&&r.lieu===f.lieu&&r.date===f.date&&r.debut<f.fin&&f.debut<r.fin);
+function rendrePanneau(){
+ const c=$("couche");if(!panneau){c.innerHTML="";return}
+ const tete=t=>`<div class="voile"><div class="pan" role="dialog" aria-modal="true" aria-label="${esc(t)}"><div class="t"><h2>${esc(t)}</h2><button class="b" data-x aria-label="Fermer">✕</button></div>`;
+ if(panneau.type==="form"){const f=panneau.f;
+  c.innerHTML=tete(f.id?"Modifier la réunion":"Nouvelle réunion")+`
+  <label for="titre">Titre</label><input class="c" id="titre" maxlength="100" value="${esc(f.titre)}">
+  <div class="l3"><div><label for="date">Date</label><input class="c" type="date" id="date" min="${AUJ}" max="2027-12-31" value="${f.date}"></div><div><label for="debut">Début</label><select class="c" id="debut">${opts(heures,f.debut)}</select></div><div><label for="fin">Fin</label><select class="c" id="fin">${opts(heures,f.fin)}</select></div></div>
+  <label for="lieu">Lieu</label><select class="c" id="lieu">${opts(["Aucun",...SALLES,"Autre lieu"],f.lieu)}</select>
+  ${f.lieu==="Autre lieu"?`<input class="c" id="autre" maxlength="100" placeholder="Nom du lieu ou lien visio" value="${esc(f.autre||"")}" style="margin-top:6px">`:""}
+  <label>Invités</label><div class="pers">${GENS.filter(g=>g!==nom()).map(g=>`<label><input type="checkbox" data-inv="${g}" ${f.qui.includes(g)?"checked":""}> ${g}</label>`).join("")}</div>
+  <label for="desc">Description (facultatif)</label><textarea class="c" id="desc" maxlength="255">${esc(f.desc)}</textarea><div class="aide">N’écris ni motif d’absence, ni nom de candidat, ni évaluation.</div>
+  ${panneau.err?`<div class="err" role="alert">⚠ ${panneau.err}</div>`:""}
+  <div class="act"><button class="b" data-x>Fermer</button><button class="b p" data-save>${f.qui.length?"Inviter et enregistrer":"Enregistrer"}</button></div></div></div>`}
+ else if(panneau.type==="reu"){const r=S.reunions.find(x=>x.id===panneau.id),org=r.org===moi(),passee=r.date<AUJ;
+  const st=v=>`<span class="st ${v==="Acceptée"?"ok":v==="Refusée"?"non":"att"}">${v==="Acceptée"?"✓":v==="Refusée"?"✕":"…"} ${v}</span>`;
+  c.innerHTML=tete(r.titre)+`<p>${fr(r.date,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}, ${r.debut}–${r.fin}<br>${esc(r.lieu==="Aucun"?"":r.lieu==="Autre lieu"?r.autre||"Autre lieu":r.lieu)}</p><p>${esc(r.desc)}</p>${r.annulee?'<p><span class="st non">✕ Annulée</span></p>':""}`+
+  (org?`<div class="ligne"><b>Invités</b></div>${Object.entries(r.inv).map(([g,v])=>`<div class="ligne">${g}${st(v)}</div>`).join("")||'<div class="ligne">Personne</div>'}`
+      :`<div class="ligne"><b>Organisée par</b><span>${r.org}</span></div><div class="ligne"><b>Avec</b><span>${Object.keys(r.inv).map(g=>g===moi()?"toi":g).join(", ")}</span></div><div class="ligne"><b>Ta réponse</b>${st(r.inv[moi()])}</div>`)+
+  `<div class="act">${r.annulee||passee?"":org?(panneau.confirmer?`<span>Annuler « ${esc(r.titre)} » ? Les invités verront qu’elle est annulée.</span><button class="b" data-non>Garder</button><button class="b d" data-oui>Confirmer l’annulation</button>`:`<button class="b d" data-annuler>Annuler la réunion</button><button class="b p" data-modifier>Modifier</button>`):`<button class="b d" data-rep="Refusée">✕ Refuser</button><button class="b p" data-rep="Acceptée">✓ Accepter</button>`}</div></div></div>`}
+ else{const e=panneau.e,m=MOD.find(x=>x[0]===e.m);
+  c.innerHTML=tete(e.t)+`<p>${m[2]} ${m[3]} · ${fr(e.d,{weekday:"long",day:"numeric",month:"long"})}${e.h?", "+e.h:""}</p>${e.o?`<div class="act"><button class="b p" data-origine="${esc(e.o)}">Ouvrir dans « ${esc(e.o)} » →</button></div>`:""}</div></div>`}
+}
+function lire(){const f=panneau.f;for(const k of["titre","date","debut","fin","lieu","desc","autre"])if($(k))f[k]=$(k).value;f.qui=[...document.querySelectorAll("[data-inv]:checked")].map(x=>x.dataset.inv)}
+function enregistrer(){lire();const f=panneau.f;
+ panneau.err=!f.titre.trim()?"Donne un titre à la réunion.":!f.date||f.date<AUJ?"Choisis une date à partir d’aujourd’hui.":f.fin<=f.debut?"La fin doit être après le début.":occupee(f)?"Salle occupée sur ce créneau. Choisis une autre salle ou un autre horaire.":null;
+ if(panneau.err)return rendre();
+ const ancienne=S.reunions.find(r=>r.id===f.id),bouge=ancienne&&(ancienne.date!==f.date||ancienne.debut!==f.debut||ancienne.fin!==f.fin);
+ const inv={};for(const g of f.qui)inv[g]=!bouge&&ancienne?.inv[g]||"En attente";
+ const r={id:f.id||S.n++,org:moi(),titre:f.titre.trim(),date:f.date,debut:f.debut,fin:f.fin,lieu:f.lieu,autre:f.autre,desc:f.desc,inv};
+ S.reunions=ancienne?S.reunions.map(x=>x.id===r.id?r:x):[...S.reunions,r];S.date=r.date;panneau=null;rendre();toast(bouge?"Réunion enregistrée. Les invités devront répondre à nouveau.":"Réunion enregistrée.")}
+document.addEventListener("click",ev=>{
+ const t=ev.target.closest("button,input[data-inv]");
+ if(!t||!t.closest("#mp,#plan"))$("mp").hidden=true;
+ if(!t||!t.closest("#mc,#cloche"))$("mc").hidden=true;
+ if(!t)return;const d=t.dataset;
+ if(t.id==="plan"){$("mp").hidden=!$("mp").hidden;return}
+ if(t.id==="cloche"){$("mc").hidden=!$("mc").hidden;return}
+ if(t.id==="raz"){S=init();panneau=null}
+ else if(d.plan){$("mp").hidden=true;if(d.plan!=="reu")return toast("Ouvre la page existante du module : la planification reste là-bas.");panneau={type:"form",f:{titre:"",date:"2027-01-07",debut:"10:30",fin:"11:30",lieu:"Salle Atlas",desc:"",qui:[]}}}
+ else if(d.notif){S.date=d.notif;S.vue="Semaine";$("mc").hidden=true}
+ else if(d.vue)S.vue=d.vue;
+ else if(d.f)S.filtres=S.filtres.includes(d.f)?(S.filtres.length>1?S.filtres.filter(x=>x!==d.f):S.filtres):[...S.filtres,d.f];
+ else if(t.hasAttribute("data-eq"))S.equipe=!S.equipe;
+ else if(t.id==="auj")S.date=AUJ;
+ else if(t.id==="prec"||t.id==="suiv"){const s=t.id==="prec"?-1:1;if(S.vue==="Mois"){const x=D(S.date.slice(0,8)+"01");x.setUTCMonth(x.getUTCMonth()+s);S.date=iso(x)}else S.date=plus(S.date,s*(S.vue==="Jour"?1:7))}
+ else if(d.ev){const e=JSON.parse(d.ev);panneau=e.m==="reu"?{type:"reu",id:e.id}:{type:"autre",e}}
+ else if(t.hasAttribute("data-x"))panneau=null;
+ else if(t.hasAttribute("data-save"))return enregistrer();
+ else if(d.inv){lire();document.querySelector("[data-save]").textContent=panneau.f.qui.length?"Inviter et enregistrer":"Enregistrer";return}
+ else if(d.rep){S.reunions.find(r=>r.id===panneau.id).inv[moi()]=d.rep;rendre();return toast("Réponse envoyée.")}
+ else if(t.hasAttribute("data-annuler"))panneau.confirmer=true;
+ else if(t.hasAttribute("data-non"))panneau.confirmer=false;
+ else if(t.hasAttribute("data-oui")){S.reunions.find(r=>r.id===panneau.id).annulee=true;panneau=null;rendre();return toast("Réunion annulée.")}
+ else if(t.hasAttribute("data-modifier")){const r=S.reunions.find(x=>x.id===panneau.id);panneau={type:"form",f:{...r,qui:Object.keys(r.inv)}}}
+ else if(d.origine)return toast("Ici, l’application ouvre « "+d.origine+" ».");
+ else return;
+ rendre()});
+document.addEventListener("change",ev=>{if(ev.target.id==="qui"){S.qui=ev.target.value;S.equipe=false;panneau=null;rendre()}else if(panneau?.type==="form"){lire();if(ev.target.id==="lieu"){panneau.err=null;rendre()}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panneau){panneau=null;rendre()}});
+const hot=window.claude?.hot;hot?.snapshot(()=>({S,panneau}));
+const demarrer=d=>{if(d?.S){S=d.S;panneau=d.panneau}rendre()};
+hot?.ready?hot.ready(demarrer):demarrer(hot?.data);
+</script>
+</body>
+</html>
