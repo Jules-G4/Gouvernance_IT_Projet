@@ -70,6 +70,13 @@ export function managerDirectActif(demandeur: PersonneAbs, personnes: ReadonlyMa
   return m && estActifLe(m, jour) && (m.profil === "MANAGER" || m.profil === "RH_ADMIN") ? m.id : null;
 }
 
+/** RG-GTA-225 : le manager de la fiche existe mais n'est plus actif ce jour-là (la demande est alors chez le RH, qui doit le savoir). */
+export function managerInactif(p: PersonneAbs, personnes: ReadonlyMap<number, PersonneAbs>, jour: DateIso): boolean {
+  if (p.idManager === null) return false;
+  const m = personnes.get(p.idManager);
+  return Boolean(m) && !estActifLe(m!, jour);
+}
+
 export function calculerValideur(
   demandeur: PersonneAbs,
   type: TypeAbsence,

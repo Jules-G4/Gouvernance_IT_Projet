@@ -19,25 +19,27 @@ export default async function PageRegles() {
   return (
     <>
       <OngletsTempsAbsences actif="regles" aValider={null} />
-      <div className={`${s.page} ${s.regles}`}>
-        <section>
-          <h2>RTT au-delà de 35 h</h2>
-          <p>À 35 h par semaine, aucune RTT n&apos;est acquise. Au-delà, les RTT annuels se calculent : (heures − 35) × 47 semaines ÷ (heures ÷ 5), arrondis au demi-jour, au prorata de la date d&apos;effet, et s&apos;ajoutent au solde RTT du fichier.</p>
-        </section>
-        <section>
-          <h2>Congé N+1</h2>
-          <p>Un congé posé sur l&apos;année suivante baisse le solde N+1 à la validation. Aucune acquisition de droits n&apos;est calculée : le RH ajuste si besoin.</p>
-        </section>
-        <section>
-          <h2>Forfait jours</h2>
-          <p>Les cadres sont au forfait jours par défaut (accord collectif et convention individuelle à cocher, sinon alerte). Les repos du forfait sont indicatifs : le solde RTT du fichier reste le solde réel.</p>
-        </section>
-        <ul className={s.liste}>
-          <li className={s.ligne}><span /><Link href="/absences/historique">{TA.historique}</Link><span /></li>
-          <li className={s.ligne}><span /><Link href="/absences/regularisations">{TA.regularisations}</Link><span /></li>
-          <li className={s.ligne}><span /><Link href="/absences/delegation">{TA.delegation}</Link><span /></li>
-        </ul>
-      </div>
+      <ul className={s.gestion}>
+        <li><Link href="/absences/regularisations">{TA.gestionLignes.regularisations}</Link></li>
+        <li><Link href="/absences/delegation">{TA.gestionLignes.delegations}</Link></li>
+        <li>
+          <details className={s.regles}>
+            <summary>{TA.gestionLignes.compteurs}</summary>
+            <section>
+              <h2>RTT au-delà de 35 h</h2>
+              <p>À 35 h par semaine, aucune RTT n&apos;est acquise. Au-delà, les RTT annuels se calculent : (heures − 35) × 47 semaines ÷ (heures ÷ 5), arrondis au demi-jour, au prorata de la date d&apos;effet, et s&apos;ajoutent au solde RTT du fichier.</p>
+            </section>
+            <section>
+              <h2>Congé N+1</h2>
+              <p>Un congé posé sur l&apos;année suivante baisse le solde N+1 à la validation. Compteur réglé par le RH, sans acquisition légale.</p>
+            </section>
+            <section>
+              <h2>Forfait jours</h2>
+              <p>Les cadres sont au forfait jours par défaut (accord collectif et convention individuelle à cocher, sinon alerte). Les repos du forfait sont indicatifs : jours de l&apos;année − week-ends − 25 CP − fériés ouvrés − jours du forfait ; le solde RTT du fichier reste le solde réel.</p>
+            </section>
+          </details>
+        </li>
+      </ul>
     </>
   );
 }

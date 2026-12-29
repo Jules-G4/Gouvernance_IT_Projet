@@ -13,7 +13,7 @@ import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { actionDecider } from "@/app/(app)/absences/actions";
 import { actionDeciderFeuille } from "@/app/(app)/absences/feuille/actions";
 import { actionPrendreEnCompte } from "@/app/(app)/absences/signalements/actions";
-import { ECRAN, libelleType, periodeLisible } from "@/lib/absences/ecrans";
+import { ECRAN, libelleType, periodeNarrative } from "@/lib/absences/ecrans";
 import { M, MOTIFS_REFUS, soldeTexte } from "@/lib/absences/messages";
 import type { BanniereDelegation, CarteDemande } from "@/lib/absences/services";
 import { texteEchecAction } from "@/lib/erreurs-base";
@@ -24,7 +24,7 @@ import type { SignalementLigne } from "@/lib/temps-travail/signalements";
 import { dateFr, heuresTexte, joursTexte } from "@/components/temps-travail/feuille-format";
 import s from "./temps-absences.module.css";
 
-export type SignalementRecu = SignalementLigne & { prenom: string; nom: string };
+export type SignalementRecu = SignalementLigne & { prenom: string; nom: string; managerInactif?: boolean };
 type Element =
   | { sorte: "absence"; cle: string; c: CarteDemande }
   | { sorte: "feuille"; cle: string; f: FeuilleAValider }
@@ -103,18 +103,20 @@ export default function FileATraiterClient({ cartes, feuilles, signalements, arr
           {restants.map((e) => {
             const err = erreurs[e.cle];
             if (e.sorte === "absence") {
-              const c = e.c; const p = periodeLisible(c);
+              const c = e.c;
+              const detail = [
+                TA.typeAbsence, libelleType(c.type), periodeNarrative(c),
+                c.duree === 1 ? "1 j" : `${String(c.duree).replace(".", ",")} j`,
+                !c.maladie && c.solde ? `${TA.soldeApresCourt(soldeTexte(c.solde.apres))}${c.solde.insuffisant ? " (insuffisant)" : ""}` : "",
+                c.parDelegationDe ? TA.parDelegation(c.parDelegationDe.nom) : "",
+                c.managerInactif ? TA.managerInactif : "",
+              ].filter(Boolean).join(" · ");
               return (
                 <li key={e.cle} className={s.ligne}>
                   <span className={s.avatar} aria-hidden="true">{initiales(c.demandeur.prenom, c.demandeur.nom)}</span>
                   <div className={s.corps}>
-                    <div className={s.titre}><span className={s.nom}>{c.demandeur.prenom} {c.demandeur.nom}</span><span className={s.type}>{TA.typeAbsence}</span></div>
-                    <p className={s.dates}>{libelleType(c.type)} · {p.principal}{p.precision ? ` ${p.precision}` : ""}</p>
-                    <p className={s.chiffres}>
-                      {c.duree === 1 ? "1 j ouvré" : `${String(c.duree).replace(".", ",")} j ouvrés`}
-                      {!c.maladie && c.solde ? ` · ${TA.soldeApres(soldeTexte(c.solde.apres))}${c.solde.insuffisant ? " (insuffisant)" : ""}` : ""}
-                      {c.parDelegationDe ? ` · ${TA.parDelegation(c.parDelegationDe.nom)}` : ""}
-                    </p>
+                    <span className={s.nom}>{c.demandeur.prenom} {c.demandeur.nom}</span>
+                    <p className={s.detail}><span className={`${s.point} ${s.pointAbsence}`} aria-hidden="true" />{detail}</p>
                     {err && <p role="alert" className={s.erreur}>{err}</p>}
                   </div>
                   <div className={s.actions}>
@@ -133,11 +135,11 @@ export default function FileATraiterClient({ cartes, feuilles, signalements, arr
                 <li key={e.cle} className={s.ligne}>
                   <span className={s.avatar} aria-hidden="true">{initiales(f.prenom, f.nom)}</span>
                   <div className={s.corps}>
-                    <div className={s.titre}><span className={s.nom}>{f.prenom} {f.nom}</span><span className={s.type}>{TA.typeFeuille}</span></div>
-                    <p className={s.dates}>Semaine du {dateFr(f.semaine)}</p>
-                    <p className={s.chiffres}>
-                      {forfait ? TA.prevuRealise(joursTexte(f.totaux.prevuJours), joursTexte(f.totaux.realiseJours)) : TA.prevuRealise(heuresTexte(f.totaux.prevuHeures), heuresTexte(f.totaux.realiseHeures))}
-                      {!forfait && Math.abs(ecart) > 0.04 ? ` · ${TA.ecart(heuresTexte(ecart))}` : forfait || Math.abs(ecart) > 0.04 ? "" : " · aucun écart"}
+                    <span className={s.nom}>{f.prenom} {f.nom}</span>
+                    <p className={s.detail}><span className={`${s.point} ${s.pointFeuille}`} aria-hidden="true" />
+                      {[TA.typeFeuille, `semaine du ${dateFr(f.semaine)}`,
+                        forfait ? TA.prevuRealise(joursTexte(f.totaux.prevuJours), joursTexte(f.totaux.realiseJours)) : TA.prevuRealise(heuresTexte(f.totaux.prevuHeures), heuresTexte(f.totaux.realiseHeures)),
+                        !forfait && Math.abs(ecart) > 0.04 ? TA.ecart(heuresTexte(ecart)) : forfait ? "" : "aucun écart", f.managerInactif ? TA.managerInactif : ""].filter(Boolean).join(" · ")}
                     </p>
                     {err && <p role="alert" className={s.erreur}>{err}</p>}
                   </div>
@@ -161,9 +163,8 @@ export default function FileATraiterClient({ cartes, feuilles, signalements, arr
                 <li key={e.cle} className={s.ligne}>
                   <span className={s.avatar} aria-hidden="true">{initiales(prenom ?? "", reste.join(" "))}</span>
                   <div className={s.corps}>
-                    <div className={s.titre}><span className={s.nom}>{a.personne}</span><span className={s.type}>{TA.typeArret}</span></div>
-                    <p className={s.dates}>{a.depose ? TA.justificatifDepose : TA.aucunJustificatif}</p>
-                    {a.envoyeeLe && <p className={s.chiffres}>{TA.demandeEnvoyeeLe(dateFr(a.envoyeeLe.slice(0, 10)))}</p>}
+                    <span className={s.nom}>{a.personne}</span>
+                    <p className={s.detail}><span className={`${s.point} ${s.pointArret}`} aria-hidden="true" />{[TA.typeArret, a.depose ? TA.justificatifDepose : TA.aucunJustificatif, a.envoyeeLe ? TA.demandeEnvoyeeLe(dateFr(a.envoyeeLe.slice(0, 10))) : ""].filter(Boolean).join(" · ")}</p>
                   </div>
                   <div className={s.actions}><Link href={`/absences/demande/${a.id}`} className={s.lien}>{a.depose ? TA.verifier : TA.suivre}</Link></div>
                 </li>
@@ -174,9 +175,8 @@ export default function FileATraiterClient({ cartes, feuilles, signalements, arr
               <li key={e.cle} className={s.ligne}>
                 <span className={s.avatar} aria-hidden="true">{initiales(g.prenom, g.nom)}</span>
                 <div className={s.corps}>
-                  <div className={s.titre}><span className={s.nom}>{g.prenom} {g.nom}</span><span className={s.type}>{TA.typeSignalement}</span></div>
-                  <p className={s.dates}>{SIG.natures[g.nature]}</p>
-                  {g.message && <p className={s.citation}>« {g.message} »</p>}
+                  <span className={s.nom}>{g.prenom} {g.nom}</span>
+                  <p className={s.detail}><span className={`${s.point} ${s.pointSignalement}`} aria-hidden="true" />{[TA.typeSignalement, SIG.natures[g.nature], g.message ? `« ${g.message} »` : "", g.managerInactif ? TA.managerInactif : ""].filter(Boolean).join(" · ")}</p>
                   {err && <p role="alert" className={s.erreur}>{err}</p>}
                 </div>
                 <div className={s.actions}>

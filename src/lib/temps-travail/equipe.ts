@@ -4,7 +4,7 @@
  * Sans Next.js ni Supabase : le dépôt est injecté.
  */
 import type { DateIso } from "@/lib/absences/calendrier";
-import { reposTheoriquesForfait } from "./regles";
+import { detailReposForfait } from "./regles";
 import { regimeAu, type ContexteTT, type LigneTT, type PersonneTT } from "./services";
 
 export interface PersonneEquipe extends PersonneTT { prenom: string; nom: string; poste: string }
@@ -20,7 +20,7 @@ export type ContexteEquipe = Omit<ContexteTT, "depot"> & { depot: DepotEquipe };
 
 export interface LigneEquipe {
   id: number; prenom: string; nom: string; poste: string; regime: "Horaire" | "Forfait jours"; heures: string;
-  cp: number | null; rtt: number | null; reposForfait: number | null; prochaineAbsence: DateIso | null;
+  cp: number | null; rtt: number | null; reposForfait: number | null; reposDetail: string | null; prochaineAbsence: DateIso | null;
 }
 
 export async function equipeRh(c: ContexteEquipe): Promise<{ statut: "ok"; lignes: LigneEquipe[] } | { statut: "refuse" }> {
@@ -33,7 +33,8 @@ export async function equipeRh(c: ContexteEquipe): Promise<{ statut: "ok"; ligne
     return {
       id: p.id, prenom: p.prenom, nom: p.nom, poste: p.poste, regime: forfait ? "Forfait jours" : "Horaire",
       heures: forfait ? (v.joursForfait ? `${v.joursForfait} j` : "—") : `${String(v.heuresHebdo ?? 35).replace(".", ",")} h`,
-      cp: p.soldeCp, rtt: p.soldeRtt, reposForfait: forfait && v.joursForfait ? reposTheoriquesForfait(annee, v.joursForfait) : null,
+      cp: p.soldeCp, rtt: p.soldeRtt, reposForfait: forfait && v.joursForfait ? detailReposForfait(annee, v.joursForfait).repos : null,
+      reposDetail: forfait && v.joursForfait ? (() => { const d = detailReposForfait(annee, v.joursForfait); return `${d.jours} jours − ${d.weekEnds} week-ends − ${d.conges} CP − ${d.feries} fériés ouvrés − ${d.forfait} j de forfait`; })() : null,
       prochaineAbsence: prochaines.get(p.id) ?? null,
     };
   }).sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.prenom.localeCompare(b.prenom, "fr"));
