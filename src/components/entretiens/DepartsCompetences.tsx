@@ -19,7 +19,7 @@ const initiales = (nom: string) => nom.split(/\s+/).map((m) => m[0] ?? "").join(
 
 export default function DepartsCompetences({ vue }: { vue: VueDeparts }) {
   const [ouverte, setOuverte] = useState<[Niveau, Niveau] | null>(null);
-  useEffect(() => { if (ouverte) document.getElementById("titre-case-depart")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [ouverte]);
+  useEffect(() => { if (ouverte) document.getElementById("titre-case-depart")?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [ouverte]);
   const liste = ouverte && vue.personnes ? vue.personnes[ouverte[0]][ouverte[1]] : null;
   const signalDe = new Map((vue.critiques ?? []).map((x) => [x.id, x.signal]));
   return (

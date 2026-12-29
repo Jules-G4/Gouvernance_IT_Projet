@@ -34,7 +34,7 @@ for (const compte of ["rh", "manager"] as const) {
     test("?onglet=mes (URL modifiée) : message de changement de vue, aucune donnée (CT-ENT-28)", async ({ page }) => {
       await seConnecter(page, compte as Compte);
       await page.goto("/entretiens?onglet=mes");
-      await expect(page.getByText(MESSAGE_PROPRE)).toBeVisible();
+      await expect(page.getByText(MESSAGE_PROPRE).first()).toBeVisible();
       await expect(page.getByRole("link", { name: "Retour aux entretiens" })).toBeVisible();
     });
     test("onglet inconnu : message clair, pas de page vide (C-08)", async ({ page }) => {
@@ -82,10 +82,15 @@ test.describe("Talents : cases cliquables et non positionnés repliés (RG-ENT-3
     test(`${compte} : clic sur une case, non positionnés repliés`, async ({ page }) => {
       await seConnecter(page, compte as Compte);
       await page.goto("/entretiens?onglet=talents");
-      await expect(page.getByRole("heading", { name: "Talents" })).toBeVisible();
+      await expect(page.locator("#contenu").getByRole("heading", { name: "Talents" })).toBeVisible();
       const voir = page.getByRole("button", { name: /^Voir la case/ }).first();
       await voir.click();
       await expect(page.getByRole("heading", { name: /^Personnes de la case/ })).toBeVisible();
+      if (compte === "rh") {
+        // D-701 : pour la RH, les non positionnés se traitent dans « Potentiel » ; la grille y renvoie par un lien.
+        await expect(page.getByRole("button", { name: /voir dans « Potentiel »/ })).toBeVisible();
+        return;
+      }
       const replie = page.locator("details", { has: page.getByText("Non positionnés", { exact: true }) }).first();
       await expect(replie).not.toHaveAttribute("open", "");
     });
