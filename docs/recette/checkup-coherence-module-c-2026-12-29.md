@@ -18,7 +18,7 @@ Passage en lecture des règles (rh-metier), des droits (rgpd-securite), de l'ét
 - **À vérifier avant la soutenance** : les liens officiels du catalogue de 13 dispositifs (CPF, VAE, bilan de compétences…), déjà signalé dans le README.
 
 ## 3. Règles : couverture du CDC §8 et statuts
-Ensemble de 100 règles RG-ENT (numérotation continue, aucun trou) : 52 « Validée » (dont 4 avec une précision de décision écrite dans le statut), 41 « Proposée », 7 « Abandonnée », 1 « Remplacée ».
+Ensemble de 100 règles RG-ENT (numérotation continue, aucun trou) : 51 « Validée » (dont 4 avec une précision de décision écrite dans le statut), 41 « Proposée », 7 « Abandonnée », 1 « Remplacée ».
 - **Point à décider par l'équipe** : 41 règles sont encore « Proposée » alors que la plupart sont **codées, testées et en démonstration** (RG-ENT-01 à 26 : socle du module ; 50 à 54 : succession ; 61 à 68 ; 72 ; 80). Plusieurs n'ont **aucune ligne « Validation »**. Cela se voit dans le dossier de soutenance (« règle jamais validée »). Recommandation : une **validation groupée** par Éloïse (une ligne dans `docs/decisions.md` listant les règles, après relecture d'un résumé par thème). Je n'ai rien changé : « Validée » est un déclencheur de validation humaine.
 - **RG-ENT-100** (fiche de fin de mission des stagiaires) : « Proposée », non développée, limite connue écrite dans le README.
 - **Couverture du CDC §8** : campagnes, formulaire en 5 sections, objectifs à 100 %, statuts Brouillon → Signé, signature non modifiable, PDF signé, historique, 9-box et droits : tous codés. Écarts assumés et écrits : auto-évaluation sans note (§8.2, D-457), export des objectifs sans PDF (RG-ENT-95), pas de Google Agenda direct (invitation `.ics`).
