@@ -1479,7 +1479,7 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 
 ---
 
-## Module « Dispositifs et pistes » (instruction rh-metier du 16/12/2026, D-497 proposée) — **statut Proposée, rien n'est codé**
+## Module « Dispositifs et pistes » (instruction rh-metier du 16/12/2026, D-497 proposée) — **ABANDONNÉ le 28/12/2026 (D-673) : RG-ENT-57 et 76 à 79 « Abandonnée » ; seules les pistes de RG-ENT-55, 56 et 68 existent. Section conservée comme trace.**
 
 > Origine : Éloïse SCHMIT, 16/12/2026 : « créer un module avec les possibilités d'outils selon l'entretien pro… ça fait tas de le faire apparaître en dessous directement : chaque interface doit être claire, fluide, épurée ». Contenu retenu : **fiches de dispositifs**, **pistes selon l'entretien**, **suivi des pistes** (À lancer / En cours / Fait). **Synthèse RH par service : plus tard, hors lot** (gardée en tête). Nouveau module = changement de périmètre (CLAUDE.md §7, déclencheur 3) : **aucune règle n'est Validée, aucun écran ni donnée n'est créé avant accord**.
 > Ce qui **existe déjà et ne change pas** : RG-ENT-55 (13 dispositifs, pistes par règles explicites, « Pourquoi cette piste ? »), RG-ENT-56 (retenir une piste, suivi par la personne évaluée), RG-ENT-68 (écart de compétences), RG-ENT-57 (catalogue modifiable par la RH, Proposée, non codé). Le module **réorganise et complète** ; il ne crée **aucun nouveau calcul de piste** et **aucun budget ni plan de formation** (S-ENT, module A hors périmètre).
@@ -1571,7 +1571,7 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 
 ## Instruction rh-metier du 18/12/2026 — retours de la collègue d'Éloïse SCHMIT : 9-box pilotée par les entretiens, départs et compétences critiques, stratégie à 5 ans
 
-> **Statut : tout est « Proposé », rien n'est codé, aucune règle « Validée » n'est modifiée.** Règles **RG-ENT-81 à 88** (numéros libres sur cette branch ; à revérifier à la fusion) et questions **Q-ENT-18 à Q-ENT-26**. Décision à consigner après réponse : **D-670 proposée** (plus haut numéro vu : D-660 sur `claude/lot-2026-12-18` ; à revérifier avec les PR ouvertes). Données **fictives** seulement ; les documents de performance du SIRH réel d'Éloïse ne doivent **jamais** être copiés dans le dépôt (CLAUDE.md §11.5) : on s'en sert pour s'inspirer, pas pour recopier.
+> **Statut au 29/12/2026 : RG-ENT-81 et 82 « Abandonnée » (le CDC prime) ; RG-ENT-83 à 88 « Validée » (D-670, D-671) et codées. Texte d'origine du 18/12 ci-dessous, conservé comme historique : ** Règles **RG-ENT-81 à 88** (numéros libres sur cette branch ; à revérifier à la fusion) et questions **Q-ENT-18 à Q-ENT-26**. Décision à consigner après réponse : **D-670 proposée** (plus haut numéro vu : D-660 sur `claude/lot-2026-12-18` ; à revérifier avec les PR ouvertes). Données **fictives** seulement ; les documents de performance du SIRH réel d'Éloïse ne doivent **jamais** être copiés dans le dépôt (CLAUDE.md §11.5) : on s'en sert pour s'inspirer, pas pour recopier.
 
 ### 1. Ce qui existe déjà (à ne pas refaire)
 
@@ -1937,7 +1937,7 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 
 ---
 
-## Idées issues de documents de process d'un grand groupe (instruction rh-metier du 28/12/2026, D-673) — **statut Proposée, rien n'est codé**
+## Idées issues de documents de process d'un grand groupe (instruction rh-metier du 28/12/2026, D-673) — **statut au 29/12/2026 : RG-ENT-97 à 99 « Validée » (97 « reprendre un objectif » et 99 « avis interne » codées) ; RG-ENT-100 « Proposée », gardée en tête, non développée**
 
 > Origine : Éloïse SCHMIT, 28/12/2026 : « les 4 points, c'est intéressant ». Les documents fournis servent d'inspiration seulement (aucun contenu recopié, aucun nom d'entreprise ni de logiciel). Le CDC prime : chaque règle dit ce qui est dans le CDC et ce qui est un ajout de l'équipe.
 

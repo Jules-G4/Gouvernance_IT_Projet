@@ -39,3 +39,8 @@ Ensemble de 100 règles RG-ENT (numérotation continue, aucun trou) : 51 « Vali
 3. Rejouer les E2E sur l'URL publique après la release.
 4. Décider : validation groupée des 41 règles « Proposée » ; sort de la purge ; vérification des liens du catalogue de dispositifs.
 5. Dossier : décisions → rapport (L1), RGPD (L4), journal (L3) à compléter par l'équipe, script de démo de la chaîne souhait → pistes → succession → candidature interne.
+
+## 7. Nettoyage documentaire (suite, 29/12/2026)
+- `docs/rgpd/matrice-droits.md` : 22 lignes PIL-01 à 12 et AVI-01 à 10 disaient « À coder » alors qu'elles sont codées, testées et en démonstration → « Codée et testée le 28/12/2026 ».
+- `docs/regles/module-c-entretiens.md` : trois bandeaux de section périmés corrigés (section Dispositifs → abandonnée ; RG-ENT-81 à 88 → statuts à jour ; RG-ENT-97 à 100 → statuts à jour). Aucune règle modifiée.
+- Rien n'a été **supprimé** : les documents d'idées abandonnées restent comme trace, marqués comme tels. Le journal de prompts n'est pas touché.
