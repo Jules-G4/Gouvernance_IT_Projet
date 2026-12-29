@@ -7,7 +7,7 @@ import { useState } from "react";
 import BadgeStatut from "@/components/absences/BadgeStatut";
 import s from "@/components/absences/absences.module.css";
 import { JulesState } from "@/components/jules/Jules";
-import { FT, SIG } from "@/lib/libelles-temps-travail";
+import { FIL, FT, SIG } from "@/lib/libelles-temps-travail";
 import { Bouton, Carte, EnTetePage, LienBouton, Tableau } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
@@ -43,6 +43,8 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   const [enCours, setEnCours] = useState(false);
   const [demandeOuverte, setDemandeOuverte] = useState(false);
   const salarie = d.soldes.cp !== null;
+  // RG-GTA-218 : fil privé = mes demandes décidées, de la plus récente à la plus ancienne (données déjà chargées pour la personne connectée).
+  const fil = [...d.aVenir, ...d.historique].filter((l) => l.decideLe && (l.statut === "validee" || l.statut === "refusee" || l.statut === "annulee")).sort((a, b) => b.decideLe!.localeCompare(a.decideLe!));
 
   const confirmerAction = async () => {
     if (!confirmer) return;
@@ -214,6 +216,18 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
                 }))}
               />
             ) : <p className="texte-2">{ECRAN.aucunHistorique}</p>}
+          </SectionRepliable>
+          <SectionRepliable id="fil" titre={FIL.titre} nombre={fil.length} ouvertParDefaut={false}>
+            {fil.length ? (
+              <ol className={s.liste}>
+                {fil.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/absences/demande/${l.id}`}>{libelleType(l.type)} · {periodeCourte(l)}</Link>
+                    <span className={s.meta}>{FIL.ligne(FIL.statuts[l.statut] ?? l.statut, l.statut === "validee" && circuitRh(l.type) ? null : l.decideur, dateSeule(l.decideLe!))}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : <p className="texte-2">{FIL.aucun}</p>}
           </SectionRepliable>
           </Carte>
         </>
