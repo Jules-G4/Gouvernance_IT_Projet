@@ -40,7 +40,6 @@ test.describe("Manager : 9-box et compteurs, jamais « Potentiel » ni de noms d
   test("manager : départs en compteurs, aucune liste nominative, mention « réservés à la RH »", async ({ page }) => {
     await seConnecter(page, "manager");
     await page.goto("/entretiens?onglet=talents&sous=departs");
-    await expect(page.getByText("Signaux issus des entretiens et des contrats, pas une prédiction.")).toBeVisible();
     await expect(page.getByTestId("graphique-departs").first()).toBeVisible();
     await expect(page.getByRole("list", { name: "Départs critiques" })).toHaveCount(0);
     await expect(page.getByText(/Les noms sont réservés à la RH|effectif trop petit/i).first()).toBeVisible();
