@@ -273,3 +273,13 @@ Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). 
 **Statut** : Proposée
 **Règle** : lien « Signaler (charge, repos) » sur « Mes absences » ; onglet « Signalements » pour manager et RH. Écriture par fonctions SQL réservées au serveur ; table sans politique RLS (accès par le serveur après contrôle des droits).
 
+## Quatorzième vague (29/12/2026) : fil privé des demandes (lot 5)
+
+### RG-GTA-218 — Fil de mes demandes
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 5)
+**Règle** : sur « Mes absences », une section repliée « Fil de mes demandes » liste mes demandes décidées (validée, refusée, annulée) de la plus récente à la plus ancienne : type, période, décision, personne et date. Jamais les demandes d'autrui. Pour un type du circuit RH, le nom de la personne n'est pas affiché (comme dans la liste). Données déjà chargées pour la personne connectée : aucune lecture supplémentaire.
+**Critères d'acceptation** : **Étant donné** un CP validé le 20/12/2026 par Adrien FRANCOIS et un CP refusé le 01/11/2026, **alors** le fil affiche « Validée par Adrien FRANCOIS le 20/12/2026 » avant « Refusée par … le 01/11/2026 ».
+**Non fait (à confirmer avec l'équipe de l'accueil)** : actions principales supplémentaires sur l'accueil. L'accueil est un module partagé, verrouillé par ses propres tests (raccourcis limités à 2 par rôle) ; les liens « Ma feuille de temps » et « Signaler » sont sur « Mes absences ».
+

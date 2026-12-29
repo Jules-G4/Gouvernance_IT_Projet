@@ -109,3 +109,11 @@ export const SIG = {
   erreur: "L'opération n'a pas abouti. Réessaie.",
   refus: "Tu n'as pas le droit de faire cela.",
 } as const;
+
+/** Fil de mes demandes (RG-GTA-218) : décisions datées, vues par la seule personne concernée. Tutoiement (D-094). */
+export const FIL = {
+  titre: "Fil de mes demandes",
+  aucun: "Aucune décision pour le moment.",
+  ligne: (statut: string, par: string | null, le: string) => `${statut}${par ? ` par ${par}` : ""} le ${le}`,
+  statuts: { validee: "Validée", refusee: "Refusée", annulee: "Annulée" } as Record<string, string>,
+} as const;
