@@ -177,7 +177,7 @@ export const SUJETS_ENT: Sujet[] = [
     id: "J-ENT-33", exemple: "Comment corriger la position d'une personne dans la grille des talents ?", droits: RH_SEUL, sources: ["RG-ENT-83"], ...S,
     lien: lienMenu("/entretiens?onglet=talents", "Ouvrir « Talents »", "/entretiens"),
     plus: ["ajuster la case d'une personne", "déplacer quelqu'un dans la 9-box", "ajustement en cours d'année", "corriger le positionnement"],
-    texte: "Dans Talents, ouvre la case de la personne et choisis Ajuster : tu sélectionnes la raison dans la liste et tu écris un court commentaire obligatoire. La case est marquée Ajusté, avec la date et l'auteur, et le calcul d'origine reste lisible à côté. L'ajustement vaut jusqu'au prochain entretien annuel signé, qui recalcule la case, et la personne n'en est jamais informée.",
+    texte: "Dans Talents, ouvre le deuxième sous-onglet (réservé à la RH), repère la personne et clique sur Corriger : tu sélectionnes la raison dans la liste et tu écris un court commentaire obligatoire. La case est ensuite marquée Ajusté, avec la date et l'auteur, et le calcul d'origine reste lisible à côté. L'ajustement vaut jusqu'au prochain entretien annuel signé, qui recalcule la case, et la personne n'en est jamais informée.",
   }),
 ];
 
