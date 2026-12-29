@@ -1,5 +1,6 @@
 /**
  * Rappels d'entretien dans la cloche et « À faire maintenant » (RG-ENT-74, D-478) : calculs PURS.
+ * D-699 (RG-ENT-71) : créneaux proposés sans réponse (personne évaluée) et créneaux refusés (évaluateur) : une ligne par entretien.
  * (1) un entretien PLANIFIÉ (créneau accepté) dans les 7 prochains jours, pour la personne évaluée comme pour l'évaluateur ;
  * (2) la clôture d'une campagne dans les 7 prochains jours, pour l'évaluateur qui a encore des entretiens à finaliser.
  * (3) RG-ENT-92 : à J-3, la personne évaluée qui n'a pas préparé son entretien annuel lit « prépare-le avant » (cette ligne remplace celle des 7 jours).
@@ -13,7 +14,7 @@ export const HORIZON_RAPPEL_JOURS = 7;
 export const HORIZON_PREPARATION_JOURS = 3;
 /** Une ligne de liste d'entretiens, réduite à ce que le rappel lit. */
 export interface LigneRappel {
-  id: string; evalue: string; evaluateur: string; statut: string; campagne: string; dateEntretien?: string | null; dateCloture?: string; evaluateurEstMoi?: boolean; annuel?: boolean; preparationFaite?: boolean; signal?: "reprise" | "rappel_signature";
+  id: string; evalue: string; evaluateur: string; statut: string; campagne: string; dateEntretien?: string | null; dateCloture?: string; evaluateurEstMoi?: boolean; annuel?: boolean; preparationFaite?: boolean; signal?: "reprise" | "rappel_signature"; planification?: string; creneauxProposes?: { jour: string; heure: string }[];
 }
 
 const OUVERT = new Set(["brouillon", "en_cours", "soumis"]);
@@ -29,6 +30,16 @@ export function lignesRappels(lignes: readonly LigneRappel[], aujourdhui: string
     }
     if (!gestion && l.signal === "rappel_signature" && l.statut === "soumis") {
       sortie.push({ id: `rappel-signature-${l.id}`, ordre: 0.2, attention: true, nombre: 1, texte: "Ton entretien t'attend : prends connaissance du formulaire pour le signer.", lien: { href: `/entretiens?onglet=mes&ouvrir=${encodeURIComponent(l.id)}`, libelle: "Ouvrir mon entretien" } });
+    }
+    // D-699 (RG-ENT-71) : des créneaux sont proposés à la personne évaluée et elle n'a pas répondu : une ligne par entretien, avec les créneaux
+    if (!gestion && (l.statut === "brouillon" || l.statut === "en_cours") && (l.planification === "propose" || l.planification === "reprogramme") && l.creneauxProposes?.length) {
+      const dates = l.creneauxProposes.map((c) => `${dateFr(c.jour).slice(0, 5)} à ${c.heure.replace(":", " h ").trim()}`).join(" ou ");
+      sortie.push({
+        id: `rappel-creneaux-${l.id}`, ordre: 0.1, attention: true, nombre: 1,
+        texte: `${l.planification === "reprogramme" ? "Ton manager a reprogrammé ton entretien" : "Choisis la date de ton entretien"} avec ${l.evaluateur} : ${dates}.`,
+        lien: { href: `/entretiens?onglet=mes&ouvrir=${encodeURIComponent(l.id)}`, libelle: "Choisir mon créneau" },
+      });
+      continue;
     }
     if (!OUVERT.has(l.statut) || !l.dateEntretien) continue;
     const [jour, heure = ""] = l.dateEntretien.split(" ");
@@ -51,6 +62,15 @@ export function lignesRappels(lignes: readonly LigneRappel[], aujourdhui: string
     });
   }
   if (gestion) {
+    // D-699 (RG-ENT-71) : la personne évaluée a répondu « Aucun ne me convient » : une ligne (regroupée s'il y en a plusieurs) pour l'évaluateur ; jamais le motif
+    const refuses = lignes.filter((l) => (l.statut === "brouillon" || l.statut === "en_cours") && l.planification === "refuse" && l.evaluateurEstMoi === true);
+    if (refuses.length > 0) {
+      sortie.push({
+        id: refuses.length === 1 ? `rappel-creneaux-refuses-${refuses[0].id}` : "rappel-creneaux-refuses", ordre: 0.25, attention: true, nombre: refuses.length,
+        texte: refuses.length === 1 ? `Créneaux refusés : ${refuses[0].evalue} n'a pas pu retenir les créneaux proposés.` : `Créneaux refusés : ${refuses.length} personnes évaluées n'ont pas pu retenir les créneaux proposés.`,
+        lien: { href: refuses.length === 1 ? `/entretiens?onglet=a_realiser&ouvrir=${encodeURIComponent(refuses[0].id)}` : "/entretiens?onglet=a_realiser", libelle: "Proposer d'autres dates" },
+      });
+    }
     const parCampagne = new Map<string, { n: number; cloture: string }>();
     for (const l of lignes) {
       if (!OUVERT.has(l.statut) || !l.dateCloture || l.evaluateurEstMoi === false) continue;

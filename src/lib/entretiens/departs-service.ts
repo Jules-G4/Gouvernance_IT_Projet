@@ -18,7 +18,9 @@ export interface VueDeparts {
   critiques?: { id: number; nom: string; service: string; poste: string; signal: string }[];
   /** Nombre de départs critiques : RH exact ; manager masqué sous 5. */
   nbCritiques: number | "masque";
-  competences: { competence: string; porteurs: string; postesCles?: number; noms?: string[] }[];
+  /** RH seulement (D-701) : personnes de chaque case de la matrice, pour la liste qui s'ouvre au clic. Absent pour le manager. */
+  personnes?: Record<Niveau, Record<Niveau, { id: number; nom: string; service: string }[]>>;
+  competences: { competence: string; porteurs: string; postesCles?: number; postes?: string[]; noms?: string[] }[];
 }
 
 const liste = (t: string | null | undefined) => String(t ?? "").split("|").map((c) => c.trim()).filter(Boolean);
@@ -72,12 +74,13 @@ export async function vueDeparts(ctx: CtxRec, service: unknown, filtres?: Filtre
   // Manager : seulement les compétences que portent des personnes de SA ligne, sans noms ni nombre de postes clés (le plan de succession reste réservé à la RH).
   if (!nominatif) { const maLigne = new Set(ids); crit = crit.filter((c) => c.ids.some((id) => maLigne.has(id))); }
   const competences: VueDeparts["competences"] = crit.map((c) => nominatif
-    ? { competence: c.competence, porteurs: `${c.porteurs} ${c.porteurs > 1 ? "personnes" : "personne"}`, postesCles: c.postesCles, noms: c.ids.map((id) => nomDe(o, id)) }
+    ? { competence: c.competence, porteurs: `${c.porteurs} ${c.porteurs > 1 ? "personnes" : "personne"}`, postesCles: c.postesCles, postes: (cles.data ?? []).filter((_, i) => parPoste[i].some((x) => normaliser(x) === normaliser(c.competence))).map((x) => x.intitule as string), noms: c.ids.map((id) => nomDe(o, id)) }
     : { competence: c.competence, porteurs: "1 ou 2 personnes" });
 
   const critiques = nominatif ? m.critiques.map((c) => ({ id: c.id, nom: nomDe(o, c.id), service: o.identites.get(c.id)?.service ?? "", poste: o.identites.get(c.id)?.poste ?? "", signal: c.signal })) : undefined;
   if (nominatif) {
     try { await a.rpc("ent_tracer", { p_evenement: "departs_consultes", p_auteur: ctx.moi.id, p_libelle: ctx.libelle, p_entretien: null, p_detail: `lignes ${m.critiques.length}` }); } catch { /* la trace ne bloque pas la lecture */ }
   }
-  return { statut: "ok", vue: { nominatif, compteurs, critiques, nbCritiques: nominatif ? m.critiques.length : compteurMasque(m.critiques.length), competences } };
+  const personnes = nominatif ? Object.fromEntries(NIVEAUX.map((i) => [i, Object.fromEntries(NIVEAUX.map((r) => [r, m.cases[i][r].map((id) => ({ id, nom: nomDe(o, id), service: o.identites.get(id)?.service ?? "" }))]))])) as NonNullable<VueDeparts["personnes"]> : undefined;
+  return { statut: "ok", vue: { nominatif, compteurs, critiques, personnes, nbCritiques: nominatif ? m.critiques.length : compteurMasque(m.critiques.length), competences } };
 }

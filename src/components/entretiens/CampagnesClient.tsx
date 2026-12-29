@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionCreerCampagne, actionLancerCampagne } from "@/app/(app)/entretiens/actions";
-import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
+import type { ReactNode } from "react";
+import { Badge, Banniere, Bouton, Champ, EnTetePage, EtatVide, LienBouton, Selecteur, type Statut } from "@/components/ui/base";
 import type { CampagneVue } from "@/lib/entretiens/campagnes";
 import { dateFr, TYPES_CAMPAGNE, LIBELLE_TYPE, AIDE_TYPE } from "@/lib/entretiens/regles";
 import { AIDE_DATE_CLOTURE, MENTION_DATES_SUGGEREES, reconduire, type ModeleCampagne } from "@/lib/entretiens/modeles-campagne";
@@ -15,7 +16,8 @@ const CONTRATS = ["CDI", "CDD", "Alternance", "Stage", "Freelance"];
 const BADGE_ETAT: Record<CampagneVue["etat"], Statut> = { brouillon: "neutre", ouverte: "succes", cloturee: "information", annulee: "inactif" };
 const ERR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
 
-export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes: CampagneVue[]; modeles?: ModeleCampagne[] }) {
+/** `alerte` : bloc « parcours à prévoir », posé sous le bandeau titre (D-698). */
+export default function CampagnesClient({ campagnes, modeles = [], alerte }: { campagnes: CampagneVue[]; modeles?: ModeleCampagne[]; alerte?: ReactNode }) {
   const routeur = useRouter();
   const [creation, setCreation] = useState(false);
   const [f, setF] = useState({ nom: "", type: "annuel", debut: "", cloture: "", population: "tous", valeur: "" });
@@ -53,10 +55,8 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
   }
   return (
     <div className={s.pile}>
-      <div className={s.enteteCampagnes}>
-        <h2>Campagnes d&apos;entretiens</h2>
-        <Bouton onClick={() => setCreation((x) => !x)} aria-expanded={creation}>Nouvelle campagne</Bouton>
-      </div>
+      <EnTetePage titre="Entretiens et performance" actions={<Bouton onClick={() => setCreation((x) => !x)} aria-expanded={creation}>Nouvelle campagne</Bouton>} />
+      {alerte}
       <div aria-live="polite">
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {info && <Banniere statut="succes"><p>{info}</p></Banniere>}
@@ -112,14 +112,14 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
                     <p>Campagne annulée : {k.signes} entretien{k.signes > 1 ? "s" : ""} signé{k.signes > 1 ? "s" : ""} conservé{k.signes > 1 ? "s" : ""}, {k.annules} annulé{k.annules > 1 ? "s" : ""}.</p>
                   ) : k.lancee ? (
                     <div className={s.avancementCampagne}>
-                      <div className={s.barreCampagne} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, k.pourcent)} aria-label={`${k.pourcent} % complétés`}>
-                        <span style={{ width: `${Math.min(100, k.pourcent)}%` }} />
-                      </div>
                       <p className={s.chiffresCampagne}>
                         <strong>{`${k.pourcent} %`}</strong>
                         <span>{`complétés (${k.signes} signés sur ${k.total})`}</span>
-                        {k.retardataires > 0 ? <span className={s.pastilleRetard}>{`${k.retardataires} en retard`}</span> : <span className={s.pastilleOk}>Aucun retard</span>}
+                        {k.retardataires > 0 ? <span className={s.pastilleRetard}>{`${k.retardataires} en retard`}</span> : <span className={s.pastilleOk}>✓ Aucun retard</span>}
                       </p>
+                      <div className={s.barreCampagne} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, k.pourcent)} aria-label={`${k.pourcent} % complétés`}>
+                        <span style={{ width: `${Math.min(100, k.pourcent)}%` }} />
+                      </div>
                     </div>
                   ) : null}
                   {!k.lancee && k.attribution && <p className={s.meta}>{`Formulaires : ${k.attribution}`}</p>}

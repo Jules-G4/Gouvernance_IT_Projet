@@ -105,6 +105,7 @@ F["People Analytics"] = [
 F["Entretiens et performance"] = [
 ("Campagnes, formulaire, double validation, signature", "En prod", "-", "Tous", "RG-ENT-01 à 17", ""),
 ("Objectifs, historique 3 entretiens, 9-box, page Talent", "En prod", "-", "RH, Manager", "RG-ENT-15 à 25", ""),
+("Cloche et accueil : créneaux proposés (personne évaluée) et créneaux refusés (évaluateur), une ligne par entretien", "En cours", "P1", "Collaborateur, Manager", "RG-ENT-71, 74, D-699", "Codé et testé en Vitest ; E2E à rejouer en ligne"),
 ("Talents : sous-onglets 9-box / Potentiel / Départs et compétences critiques, filtres service-manager-campagne, zones colorées (mot + icône)", "En cours", "P1", "RH, Manager", "RG-ENT-83 à 88, D-670, D-671", "Codé et testé en Vitest ; non poussé ni déployé ; E2E à écrire ; purge des corrections à coder avant le gel"),
 ("Correction motivée du potentiel par la RH (motif + commentaire, tracée, jamais visible du collaborateur)", "En cours", "P1", "RH", "RG-ENT-83, D-671, matrice 11.13", "Migration 20261218000100 appliquée en base ; E2E sur base de test à faire"),
 ("Piloter les entretiens : changer d'évaluateur (RH, motif + commentaire 200 car., bloc « À débloquer » du Pilotage)", "En cours", "P1", "RH", "RG-ENT-89, D-672", "Codé, migration 20261228000100 appliquée en base, non déployé"),

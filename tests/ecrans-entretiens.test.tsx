@@ -54,7 +54,9 @@ describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
 describe("Listes et campagnes", () => {
   it("liste : statut, retard, notification de la personne évaluée", () => {
     const h = renderToString(<ListeEntretiens lignes={[{ id: "a", evalue: "Julie MORIN", evalueId: 1042, service: "VENTES", evaluateur: "Olivier BERTRAND", campagne: "Entretien annuel 2027", type: "Annuel d'évaluation", statut: "soumis", statutLibelle: "Soumis", enRetard: true, prochaineEtape: "Le manager doit finaliser", joursSansAction: 9, notification: "Ton entretien est prêt à lire" }]} vide="Rien" montrerEvaluateur />);
-    for (const t of ["Julie MORIN", "Olivier BERTRAND", "Soumis", "En retard", "Ton entretien est prêt à lire"]) expect(h).toContain(t);
+    // D-698 : une seule pastille par ligne, le retard prime sur le statut
+    for (const t of ["Julie MORIN", "Olivier BERTRAND", "En retard", "Ton entretien est prêt à lire"]) expect(h).toContain(t);
+    expect(h).not.toContain("Soumis");
     expect(renderToString(<ListeEntretiens lignes={[]} vide="Aucun entretien à réaliser pour l'instant." />)).toContain("Aucun entretien à réaliser");
   });
   it("campagnes : avancement en % et mention des retards", () => {
@@ -119,12 +121,13 @@ describe("Suivi d'une campagne : page à part, lecture seule", () => {
       ligneSuivi({ id: "c", evalue: "Cléo C", evaluateur: "Marc M", evaluateurId: 1, statut: "signe", statutLibelle: "Signé", enRetard: false }),
     ],
   };
-  it("titre, avancement, phrase de lecture seule, cartes de compteurs par statut, retour vers les campagnes, aucun bouton de modification", () => {
+  it("titre, avancement (barre « Signés »), sans phrase de lecture seule (D-698), cartes de compteurs par statut, retour vers les campagnes, aucun bouton de modification", () => {
     const h = renderToString(<SuiviCampagne suivi={suivi} />);
-    for (const t of ["Annuel 2027", "33 %", "tu ne les modifies pas", "Brouillon", "En cours", "Soumis", "Synthèse de la campagne", "Collaborateur", "Évaluateur", "Prochaine étape", "Alice A", "Signé", "Retour aux campagnes", "/entretiens?onglet=campagnes"]) expect(h).toContain(t);
+    for (const t of ["Annuel 2027", "33 %", "Signés", "Brouillon", "En cours", "Soumis", "Synthèse de la campagne", "Collaborateur", "Évaluateur", "Prochaine étape", "Alice A", "Signé", "Retour aux campagnes", "/entretiens?onglet=campagnes"]) expect(h).toContain(t);
     // Le tableau commun apporte ses boutons de lecture (colonnes, filtres, tri) : aucun bouton de modification des entretiens.
     expect(h.replace(/Enregistrer ces filtres par défaut/g, "")).not.toMatch(/Modifier|Supprimer|Enregistrer|Signer|Valider/);
     expect(h).not.toMatch(/potentiel|9-box/i);
+    expect(h).not.toContain("tu ne les modifies pas");
   });
 });
 

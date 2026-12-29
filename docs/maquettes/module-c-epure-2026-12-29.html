@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes (non codées) : module C épuré, v2 du 29/12/2026</title>
+<!-- Maquette statique du 29/12/2026 (skill ux-ui), après la critique de design externe (40 remarques). Données fictives. Aucun code d'écran avant validation d'Éloïse SCHMIT.
+     Périmètre : module C seulement. En-tête aligné sur celui du module Recrutement (EnTetePage : onglets, puis un bandeau titre avec UNE action primaire). -->
+<style>
+:root{--papier:#FAF7F0;--surface:#fff;--doux:#F1ECE2;--action:#3F4C8C;--action-fonce:#27305C;--action-doux:#E4E8F5;--encre:#2A2622;--texte2:#62594F;--bord:#E2D7D0;--ok:#1F5F3A;--ok-fond:#E3F1E8;--att:#7A4A00;--att-fond:#FBEBCB;--err:#8A2B1D;--err-fond:#FBE6E1}
+*{box-sizing:border-box}
+body{margin:0;background:#ECE7DC;color:var(--encre);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+.page{max-width:1240px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 4px}
+h2.ecran{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--texte2);margin:44px 0 6px}
+.note{color:var(--texte2);margin:0 0 14px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media (max-width:1000px){.duo{grid-template-columns:1fr}}
+.cadre{background:var(--papier);border:1px solid var(--bord);border-radius:14px;overflow:hidden}
+.cadre .etiquette{font-size:12px;font-weight:700;padding:4px 12px;border-bottom:1px solid var(--bord);background:var(--doux);color:var(--texte2)}
+.cadre.apres .etiquette{background:var(--ok-fond);color:var(--ok)}
+.cadre .contenu{padding:16px}
+.pile{display:flex;flex-direction:column;gap:12px}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;border-radius:10px;border:1px solid var(--action);background:#fff;color:var(--action);font:inherit;font-weight:600}
+.btn.p{background:var(--action);color:#fff}
+.btn.n{border-color:var(--bord);color:var(--encre)}
+.btn.amb{background:var(--att-fond);border-color:var(--att);color:var(--att)}
+.btn.vert{background:var(--ok-fond);border-color:var(--ok);color:var(--ok)}
+.lien{color:var(--action);text-decoration:underline;font-weight:600;background:none;border:0;font:inherit;padding:0;min-height:44px;display:inline-flex;align-items:center}
+.onglets{display:flex;gap:4px;border-bottom:1px solid var(--bord);overflow-x:auto}
+.onglets span{padding:10px 14px;border-radius:10px 10px 0 0;border:1px solid transparent;color:var(--texte2);white-space:nowrap}
+.onglets .on{background:#fff;border-color:var(--bord);border-bottom-color:#fff;color:var(--action-fonce);font-weight:700}
+.bandeau{background:var(--action-doux);border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bandeau h3{margin:0;font-size:22px;color:var(--action-fonce)}
+.bandeau.navy{background:var(--action-fonce);color:#fff}.bandeau.navy h3{color:#fff}
+.alerte{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:var(--att-fond);color:var(--att);font-weight:600}
+.carte{background:var(--surface);border:1px solid var(--bord);border-radius:14px;padding:16px}
+.carte h4{margin:0;font-size:17px}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
+.badge.ok{background:var(--ok-fond);color:var(--ok)}.badge.att{background:var(--att-fond);color:var(--att)}.badge.err{background:var(--err-fond);color:var(--err)}.badge.neutre{background:var(--doux);border:1px solid var(--bord);color:var(--texte2)}
+.pastille{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;background:var(--doux);border:1px solid var(--bord)}
+.meta{color:var(--texte2);font-size:14px;margin:6px 0}
+.barre{height:8px;border-radius:99px;background:var(--doux);overflow:hidden}.barre i{display:block;height:100%;background:var(--ok)}
+.barre.vide{border:1px dashed var(--bord)}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chiffre{border:1px solid var(--bord);border-radius:12px;padding:10px;background:#fff}.chiffre b{display:block;font-size:24px}.chiffre small{color:var(--texte2)}
+.chiffre.retard{background:var(--err-fond);color:var(--err)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bord);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);vertical-align:middle}th{background:var(--doux);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--texte2)}
+.box{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.case{border:1px solid var(--bord);border-radius:12px;padding:10px;background:#fff;min-height:96px}
+.case b{font-size:22px}.case small{display:block;color:var(--texte2)}.case .noms{font-size:13px;margin-top:6px}
+.case.vide{background:transparent;border-style:dashed}
+.etapes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;list-style:none;margin:0;padding:0}
+.etapes li{border:1px solid var(--bord);border-radius:12px;padding:8px;background:#fff;font-size:13px;min-height:104px}
+.etapes .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--doux);font-weight:700;font-size:13px}
+.etapes .fait .num{background:var(--ok);color:#fff}.etapes .ici{border:2px solid var(--action);background:var(--action-doux)}.etapes .ici .num{background:var(--action);color:#fff}
+.etapes b{display:block;margin:4px 0 2px}.etapes small{display:block;color:var(--texte2)}
+.avant-serpent{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.avant-serpent .rang2{direction:rtl}
+.avant-serpent div{border:1px solid var(--bord);border-radius:12px;padding:8px;background:#fff;font-size:13px}
+.obj{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:14px}
+.obj .zone{height:120px;border:1px dashed var(--bord);border-radius:8px;margin:8px 0;display:grid;place-items:center;color:#B9AFA3;font-size:12px}
+.jalons{display:flex;gap:4px;margin:10px 0}.jalons i{flex:1;height:8px;border-radius:99px;background:var(--doux)}.jalons i.on{background:var(--ok)}
+.legende{font-size:12px;color:var(--texte2)}
+.q{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:14px;margin-top:10px}
+.sr{position:absolute;left:-9999px}
+.pastille.type{background:var(--action-doux);border-color:transparent;color:var(--action-fonce);font-weight:600}
+.plus{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--action);background:#fff;color:var(--action);font-weight:700;font-size:13px}
+.entete9{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--action-doux);border-radius:14px;padding:12px 16px}
+.entete9 h3{margin:0;font-size:20px;color:var(--action-fonce)}
+.stat{display:inline-flex;align-items:baseline;gap:6px;background:#fff;border:1px solid var(--bord);border-radius:12px;padding:6px 14px}.stat b{font-size:22px;color:var(--action-fonce)}.stat small{color:var(--texte2)}
+.pied{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-top:1px solid var(--bord);padding:10px 14px}
+.tiroir{border:1px solid var(--bord);border-radius:14px;overflow:hidden;background:var(--papier)}.tiroir .corps{padding:14px;min-height:150px}
+.pop{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:13px;margin-top:6px}
+.onglets+.bandeau{margin-top:10px}.retour{font-size:14px;color:var(--action);font-weight:600;margin-bottom:6px;display:block}.cartev{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:10px 12px;display:grid;gap:4px}.coche{display:inline-block;width:18px;height:18px;border:2px solid var(--action);border-radius:4px;vertical-align:middle;margin-right:8px}.coche.on{background:var(--action)}.chip{display:inline-flex;gap:6px;align-items:center;border-radius:999px;background:var(--action-doux);color:var(--action-fonce);padding:2px 10px;font-weight:600;font-size:13px}
+.nom{background:#fff;color:var(--action);border:1px solid var(--action);border-radius:999px;padding:0 12px;font-weight:800;white-space:nowrap}.lienn{color:var(--action);text-decoration:underline;font-weight:600}.accordeon{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--bord);border-left:5px solid var(--err);border-radius:12px;padding:12px 16px;min-height:52px}.accordeon b{font-size:16px}.barreoutils{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.recherche{flex:1;min-width:200px;min-height:44px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--bord);border-radius:10px;background:#fff;color:var(--texte2)}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Module C épuré : maquettes à valider</h1>
+<p class="note">Critique externe du 29/12/2026 (40 remarques). Chaque écran : <b>avant</b> (ce qui existe) puis <b>après</b> (proposé). Statuts toujours en mot + icône, jamais la couleur seule. Aucun onglet ajouté. Rien n'est codé tant que tu n'as pas validé. <b>Version 2 :</b> retours d'Éloïse intégrés (pastilles gardées, 9-box, « + n » cliquables, chiffres du suivi, bouton Actions, barre d'actions du panneau).</p>
+
+<h2 class="ecran">1. En-tête du module (remarques 1, 2, 3, 12) : le même que Recrutement</h2>
+<p class="note">Recrutement : onglets en haut, puis UN bandeau avec le titre et UNE action primaire. Entretiens empile aujourd'hui titre, onglets, alerte, second bandeau.</p>
+<div class="duo">
+ <div class="cadre"><div class="etiquette">Avant : Campagnes</div><div class="contenu pile">
+  <div class="bandeau"><h3>Entretiens et performance</h3></div>
+  <div class="onglets"><span class="on">Campagnes</span><span>Pilotage</span><span>Formulaires</span><span>Talents</span><span>Succession</span></div>
+  <div class="alerte">Entretiens de parcours à prévoir <span class="pastille">1</span> <span class="badge err">1 en retard</span></div>
+  <div class="bandeau"><h3>Campagnes d'entretiens</h3><span class="btn p">Nouvelle campagne</span></div>
+ </div></div>
+ <div class="cadre apres"><div class="etiquette">Après</div><div class="contenu pile">
+  <div class="onglets"><span class="on">Campagnes</span><span>Pilotage</span><span>Formulaires</span><span>Talents</span><span>Succession</span></div>
+  <div class="bandeau"><h3>Entretiens et performance</h3><span class="btn p">Nouvelle campagne</span></div>
+  <div class="alerte">⚠ 1 entretien de parcours en retard <a class="lien" href="#">Voir les campagnes concernées</a></div>
+ </div></div>
+</div>
+<p class="legende">Le bouton « Nouvelle campagne » n'existe que sur l'onglet Campagnes. Sur les autres onglets, le bandeau n'a pas de bouton. Talents : le bandeau navy et son compteur disparaissent (écran 3).</p>
+
+<h2 class="ecran">1 bis. Les titres de chaque écran (même composant que Recrutement)</h2>
+<div class="duo">
+ <div class="cadre apres"><div class="etiquette">Écrans à onglets (RH : Campagnes, Pilotage, Formulaires, Talents, Succession)</div><div class="contenu pile">
+  <div class="onglets"><span>Campagnes</span><span class="on">Talents</span><span>Succession</span></div>
+  <div class="bandeau"><h3>Entretiens et performance</h3></div>
+  <p class="legende">Bouton dans le bandeau seulement quand l'onglet a une action de création (Campagnes : « Nouvelle campagne »).</p></div></div>
+ <div class="cadre apres"><div class="etiquette">Manager : Mon équipe · Talents</div><div class="contenu pile">
+  <div class="onglets"><span class="on">Mon équipe</span><span>Talents</span></div>
+  <div class="bandeau"><h3>Entretiens et performance</h3></div>
+  <p class="legende">Collaborateur : « Mes entretiens » · « Mes objectifs », même bandeau.</p></div></div>
+ <div class="cadre apres"><div class="etiquette">Sous-page : suivi d'une campagne (comme la fiche d'une offre en Recrutement)</div><div class="contenu pile">
+  <a class="retour" href="#">‹ Retour aux campagnes</a>
+  <div class="bandeau"><h3>Entretiens de mi-année 2026</h3><span class="btn">Actions</span></div>
+  <p class="meta">Mi-année · du 05/10/2026 au 18/12/2026 · tous les collaborateurs</p></div></div>
+ <div class="cadre apres"><div class="etiquette">Sous-page : programmer l'entretien</div><div class="contenu pile">
+  <a class="retour" href="#">‹ Retour à Mon équipe</a>
+  <div class="bandeau"><h3>Programmer l'entretien de <span class="nom">Camille DURAND</span></h3></div>
+  <p class="meta">Mi-année 2026 · tu es l'évaluateur</p></div></div>
+</div>
+<p class="legende">Réponse à « les titres, ils sont comment ? » : un seul bandeau lavande par page, jamais deux. Les sous-pages ont le lien « Retour » au-dessus, le titre de l'objet dans le bandeau et les actions secondaires à droite.</p>
+
+<h2 class="ecran">2. Carte de campagne (remarques 4, 5, 6)</h2>
+<div class="duo">
+ <div class="cadre"><div class="etiquette">Avant</div><div class="contenu">
+  <div class="carte"><div class="ligne"><h4>Entretien annuel 2027</h4><span class="badge ok">✓ Ouverte</span></div>
+   <p class="meta"><span class="pastille">Annuel d'évaluation</span> <span class="pastille">Du 15/01/2027 au 31/03/2027</span> <span class="pastille">Tous les collaborateurs</span></p>
+   <div class="barre vide"></div><p class="meta"><b>0 %</b> complétés (0 signés sur 66) <span class="badge neutre">Aucun retard</span></p>
+   <div class="actions"><span class="btn amb">Modifier</span><span class="btn vert">Reconduire</span><span class="btn p">Voir le suivi</span></div></div>
+ </div></div>
+ <div class="cadre apres"><div class="etiquette">Après</div><div class="contenu">
+  <div class="carte"><div class="ligne"><h4>Entretien annuel 2027</h4><span class="badge ok">✓ Ouverte</span></div>
+   <p class="meta"><span class="pastille type">Annuel d'évaluation</span> <span class="pastille">Du 15/01/2027 au 31/03/2027</span> <span class="pastille">Tous les collaborateurs</span></p>
+   <div class="ligne"><span><b>0 %</b> complétés (0 signés sur 66)</span><span class="badge ok">✓ Aucun retard</span></div>
+   <div class="barre vide" style="margin-top:6px"></div>
+   <div class="actions"><span class="btn n">Modifier</span><span class="btn n">Reconduire</span><span class="btn p">Voir le suivi</span></div></div>
+ </div></div>
+</div>
+<p class="legende"><b>Retour d'Éloïse :</b> les pastilles (type, dates, population) sont gardées. Seuls changent : Modifier et Reconduire perdent leur couleur (contour neutre, même largeur) ; la progression passe sur sa propre ligne, avec l'état « Aucun retard » à droite. L'état « en retard » garde sa pastille rouge avec le mot.</p>
+
+<h2 class="ecran">3. Talents : grille 9-box (remarques 12, 13, 14)</h2>
+<div class="duo">
+ <div class="cadre"><div class="etiquette">Avant</div><div class="contenu pile">
+  <div class="bandeau navy"><h3>Grille 9-box <small>(79 sur 85 positionnés)</small></h3></div>
+  <p class="meta">79 collaborateurs positionnés sur 85 · page confidentielle</p>
+  <div class="box"><div class="case"><b>4</b> personnes<div class="noms">Chloé M., Adrien G., Stéphanie H., Lucas M.</div></div><div class="case"><b>8</b> personnes<div class="noms">Julie F., Clément N., Alice G. …</div></div><div class="case"><b>14</b> personnes<div class="noms">Patrick M., Hélène G. …</div></div>
+  <div class="case vide">0 personne · neuf fois</div><div class="case vide">0 personne</div><div class="case vide">0 personne</div></div>
+ </div></div>
+ <div class="cadre apres"><div class="etiquette">Après (v2)</div><div class="contenu pile">
+  <div class="entete9"><h3>Grille 9-box</h3><span class="stat"><b>79</b><small>sur 85 positionnés</small></span></div>
+  <div class="ligne"><span class="pastille">Tous les services ▾</span><span class="pastille">Tous les managers ▾</span><span class="pastille">Dernier entretien signé ▾</span></div>
+  <div class="box"><div class="case"><b>4</b> <small>À accompagner</small><div class="noms">Chloé M., Adrien G., Stéphanie H. <span class="plus">+ 1</span></div></div><div class="case"><b>8</b> <small>Futur talent</small><div class="noms">Julie F., Clément N., Alice G. <span class="plus">+ 5</span></div>
+   <div class="pop">Autres personnes : Sophie L., Aurélie L., Yannick B., Inès F., Anaïs C.</div></div><div class="case"><b>14</b> <small>Talent clé</small><div class="noms">Patrick M., Hélène G., David L. <span class="plus">+ 11</span></div></div>
+  <div class="case vide"></div><div class="case vide"></div><div class="case vide"></div></div>
+ </div></div>
+</div>
+<p class="legende"><b>Retour d'Éloïse :</b> titre dans un bandeau (comme les autres écrans), « 79 sur 85 positionnés » en pastille-chiffre à part (dit une seule fois ; la ligne « 79 collaborateurs positionnés » du dessous disparaît) ; filtres et cases comme proposé ; « + 1 », « + 5 », « + 11 » sont des boutons : un clic ouvre la liste des autres noms (infobulle, fermée par Échap) ; trois noms maximum, cases vides sans texte. « Voir la liste » reste sur chaque case remplie. Potentiel : notice supprimée, un seul titre, une seule action par ligne (« Corriger » dans le menu de la ligne).</p>
+
+<h2 class="ecran">3 bis. 9-box : les noms sont des liens, « + 5 » ouvre tout le monde (v4)</h2>
+<div class="duo">
+ <div class="cadre apres"><div class="etiquette">Dans la grille : noms soulignés = liens vers la fiche</div><div class="contenu pile">
+  <div class="box"><div class="case"><b>4</b> <small>À accompagner</small><div class="noms"><span class="lienn">Chloé M.</span>, <span class="lienn">Adrien G.</span>, <span class="lienn">Stéphanie H.</span> <span class="plus">+ 1</span></div></div>
+  <div class="case" style="border:2px solid var(--action)"><b>8</b> <small>Futur talent</small><div class="noms"><span class="lienn">Julie F.</span>, <span class="lienn">Clément N.</span>, <span class="lienn">Alice G.</span> <span class="plus">+ 5</span></div></div>
+  <div class="case"><b>14</b> <small>Talent clé</small><div class="noms"><span class="lienn">Patrick M.</span>, <span class="lienn">Hélène G.</span>, <span class="lienn">David L.</span> <span class="plus">+ 11</span></div></div></div>
+  <p class="legende">Un clic sur un nom ouvre directement sa fiche collaborateur (plus de « Voir la fiche »).</p></div></div>
+ <div class="cadre apres"><div class="etiquette">Clic sur « + 5 » : la liste complète de la case (les 8, pas seulement les autres)</div><div class="contenu pile">
+  <div class="ligne"><h4 style="margin:0">Futur talent · 8 personnes</h4><span class="btn n">Fermer</span></div>
+  <div class="grille" style="grid-template-columns:repeat(2,1fr)">
+   <div class="cartev"><span class="lienn">Julie F.</span><span class="meta">Marketing</span></div><div class="cartev"><span class="lienn">Clément N.</span><span class="meta">Achats</span></div>
+   <div class="cartev"><span class="lienn">Alice G.</span><span class="meta">IT</span></div><div class="cartev"><span class="lienn">Sophie L.</span><span class="meta">Comptabilité</span></div>
+   <div class="cartev"><span class="lienn">Aurélie L.</span><span class="meta">Direction</span></div><div class="cartev"><span class="lienn">Yannick B.</span><span class="meta">Logistique</span></div>
+   <div class="cartev"><span class="lienn">Inès F.</span><span class="meta">Juridique</span></div><div class="cartev"><span class="lienn">Anaïs C.</span><span class="meta">Marketing</span></div></div>
+ </div></div>
+</div>
+<p class="legende">Le panneau existe déjà : on lui branche « + n » (et « Voir la liste »). Il affiche toute la case, les noms sont soulignés et mènent à la fiche (qui montre déjà « Entretiens et objectifs » en lecture seule, avec la nouvelle progression).</p>
+
+<h2 class="ecran">4. Mon équipe, manager (remarques 22, 23)</h2>
+<div class="duo">
+ <div class="cadre"><div class="etiquette">Avant</div><div class="contenu">
+  <table><tr><th>Personne</th><th>Statut</th><th></th></tr>
+  <tr><td>Camille DURAND</td><td><span class="badge neutre">À planifier</span> <span class="badge err">En retard</span></td><td><span class="btn p">Programmer</span> <span class="btn">Ouvrir</span></td></tr></table>
+ </div></div>
+ <div class="cadre apres"><div class="etiquette">Après</div><div class="contenu">
+  <table><tr><th>Personne</th><th>Statut</th><th>Actions</th></tr>
+  <tr><td>Camille DURAND</td><td><span class="badge err">⚠ En retard</span></td><td><span class="btn p">Programmer</span> <span class="btn n" aria-label="Autres actions">⋯</span></td></tr>
+  <tr><td>Lucas MARTIN</td><td><span class="badge ok">✓ Signé</span></td><td><span class="btn n">Ouvrir</span></td></tr></table>
+ </div></div>
+</div>
+<p class="legende">Une pastille par état (la plus urgente), jamais deux. Colonne « Actions » titrée : une action principale + un menu « ⋯ » (Ouvrir, Rappeler…), largeurs identiques.</p>
+
+<h2 class="ecran">5. Parcours de l'entretien : une rangée de six étapes numérotées (remarques 25, 36, 37)</h2>
+<div class="duo">
+ <div class="cadre"><div class="etiquette">Avant : serpentin</div><div class="contenu">
+  <div class="avant-serpent"><div>Programmation<br><small>À planifier</small> + « Fait »</div><div>Préparation</div><div>Entretien<br><small>Date à fixer</small> + « Fait »</div></div>
+  <div class="avant-serpent rang2" style="margin-top:6px"><div>Rédaction<br><b>Tu es ici</b></div><div>Relecture</div><div>Signature</div></div>
+ </div></div>
+ <div class="cadre apres"><div class="etiquette">Après</div><div class="contenu">
+  <ol class="etapes">
+   <li class="fait"><span class="num">✓</span><b>Programmation</b><small>Réalisée le 12/02</small></li>
+   <li class="fait"><span class="num">✓</span><b>Préparation</b><small>Faite</small></li>
+   <li class="fait"><span class="num">✓</span><b>Entretien</b><small>12/02 à 10 h</small></li>
+   <li class="ici"><span class="num">4</span><b>Rédaction</b><small>À toi</small><span class="badge att">● En cours</span></li>
+   <li><span class="num">5</span><b>Relecture</b><small>Vu et pris connaissance</small></li>
+   <li><span class="num">6</span><b>Signature</b><small>À venir</small></li>
+  </ol>
+  <p class="legende">À 768 px : deux rangées de trois, toujours lues de gauche à droite (1 à 3, puis 4 à 6).</p>
+ </div></div>
+</div>
+<p class="legende">Même composant pour le manager et le collaborateur. La ligne de texte sous le titre de l'étape décrit l'état (« Réalisée le 12/02 », « Date choisie : 12/02 »), jamais une consigne contradictoire avec « Fait » (remarque 37). L'étape en cours est marquée par la pastille « En cours » et le cadre, pas par un « Tu es ici » flottant.</p>
+
+<h2 class="ecran">6. Suivi d'une campagne (v4) : évaluateurs en retard et barre de la liste</h2>
+<div class="duo">
+ <div class="cadre apres"><div class="etiquette">Après : fermé</div><div class="contenu pile">
+  <div class="ligne"><b style="font-size:20px">Entretiens de mi-année 2026</b><span class="btn">Actions</span></div>
+  <div class="grille"><div class="chiffre"><b>82</b><small>Entretiens</small></div><div class="chiffre"><b>49 %</b><small>Signés (40 sur 82)</small></div><div class="chiffre retard"><b>⚠ 42</b><small>En retard</small></div><div class="chiffre"><b>11 j</b><small>Délai moyen</small></div></div>
+  <div><div class="ligne"><small class="legende">Signés</small><small class="legende">40 / 82</small></div><div class="barre"><i style="width:49%"></i></div></div>
+  <div class="accordeon"><span><b>Évaluateurs en retard</b> <span class="badge err">⚠ 14</span></span><span aria-hidden="true">▾</span></div>
+  <b>Entretiens de la campagne</b>
+  <div class="barreoutils"><span class="recherche">🔍 Rechercher une personne…</span><span class="btn n">Filtres</span></div>
+  <table><tr><th>Personne</th><th>Évaluateur</th><th>Statut</th></tr><tr><td>Emmanuel MULLER</td><td>Camille DURAND</td><td><span class="badge err">⚠ En retard</span></td></tr></table>
+ </div></div>
+ <div class="cadre apres"><div class="etiquette">Clic sur « Évaluateurs en retard » : la liste se déplie</div><div class="contenu pile">
+  <div class="accordeon"><span><b>Évaluateurs en retard</b> <span class="badge err">⚠ 14</span></span><span aria-hidden="true">▴</span></div>
+  <div class="cartev"><span><span class="coche on"></span><b>Camille DURAND</b></span><span class="badge att">1 sur 1 à terminer</span><div class="barre"><i style="width:0%"></i></div></div>
+  <div class="cartev"><span><span class="coche on"></span><b>Emmanuel MULLER</b></span><span class="badge att">1 sur 1 à terminer</span><div class="barre"><i style="width:0%"></i></div></div>
+  <div class="cartev"><span><span class="coche"></span><b>François FRANCOIS</b></span><span class="badge att">2 sur 2 à terminer</span><div class="barre"><i style="width:0%"></i></div></div>
+  <div class="actions" style="justify-content:space-between"><span class="btn n">Tout sélectionner</span><span class="btn p">Relancer les évaluateurs sélectionnés (2)</span></div>
+  <p class="legende">Relance réservée à la RH, une par évaluateur et par jour.</p></div></div>
+</div>
+<div class="duo" style="margin-top:14px">
+ <div class="cadre apres"><div class="etiquette">Clic sur « Filtres »</div><div class="contenu pile">
+  <b>Entretiens de la campagne</b>
+  <div class="barreoutils"><span class="recherche">🔍 Rechercher une personne…</span><span class="btn n">Filtres <span class="chip">1</span></span></div>
+  <div class="carte"><div class="ligne"><span class="pastille">Service : Achats ▾</span><span class="pastille">Évaluateur : tous ▾</span></div></div>
+  <div class="ligne"><span class="chip">Service : Achats ✕</span><small class="legende">3 entretiens</small></div></div></div>
+ <div class="cadre apres"><div class="etiquette">Ce qui change pour « Filtres »</div><div class="contenu">
+  <p class="meta">Le bouton « Filtres » n'est plus au bout de la ligne du titre : il est collé à la recherche, juste au-dessus du tableau, comme dans les listes de Recrutement. Le titre « Entretiens de la campagne » est seul sur sa ligne.</p></div></div>
+</div>
+
+<h2 class="ecran">7. Mes objectifs, collaborateur (remarques 38, 39)</h2>
+<div class="duo">
+ <div class="cadre"><div class="etiquette">Avant</div><div class="contenu">
+  <div class="obj"><div class="ligne"><b>Réduire le délai de recrutement</b><span class="badge att">En cours</span></div><div class="zone">zone blanche d'environ 200 px</div><span class="btn">Mettre à jour</span> + bloc « Suivi de l'objectif » toujours ouvert</div>
+ </div></div>
+ <div class="cadre apres"><div class="etiquette">Après</div><div class="contenu">
+  <div class="obj"><div class="ligne"><b>Réduire le délai de recrutement</b><span class="badge att">● En cours</span></div>
+   <p class="meta">Poids 30 % · échéance 31/03/2027</p>
+   <div class="jalons"><i class="on"></i><i class="on"></i><i></i><i></i></div><p class="legende">Avancement : 2 jalons sur 4</p>
+   <div class="actions"><span class="btn n">Mettre à jour</span></div></div>
+ </div></div>
+</div>
+<p class="legende">La zone blanche est remplacée par la progression de l'objectif. « Mettre à jour » ouvre le formulaire à la demande (plus de bloc permanent).</p>
+
+<h2 class="ecran">8. Succession et Formulaires (remarques 10, 11, 18, 19, 20)</h2>
+<div class="cadre apres"><div class="etiquette">Après</div><div class="contenu pile">
+ <div class="ligne"><b style="font-size:18px">Plan de succession</b><span class="ligne"><span class="btn n">Télécharger le PDF</span></span></div>
+ <div class="carte"><div class="ligne"><b>Responsable achats</b><span class="badge att">⚠ Sans successeur retenu</span></div><div class="actions"><span class="btn p">Désigner un successeur</span><span class="btn n" aria-label="Autres actions">⋯</span></div><p class="legende">« Retirer le poste clé » passe dans le menu ⋯, avec confirmation.</p></div>
+ <div class="ligne"><span class="btn n">+ Poste clé</span><span class="legende">le champ s'ouvre à la demande</span></div>
+ <hr style="border:0;border-top:1px solid var(--bord)">
+ <div class="ligne"><span class="pastille">Famille : Toutes ▾</span><span class="pastille">Type : Tous ▾</span><span class="btn p">Nouveau modèle</span></div>
+ <p class="legende">Formulaires : filtres à gauche avec libellés, action de création seule à droite ; la colonne Type n'affiche un badge que pour l'exception (non annuel) ; une action par ligne (Ouvrir), le reste dans le menu.</p>
+</div></div>
+
+<h2 class="ecran">9. Panneau d'entretien : titre compact et barre d'actions en pied (remarques 24, 26)</h2>
+<div class="duo">
+ <div class="cadre"><div class="etiquette">Avant</div><div class="contenu pile">
+  <div class="carte"><b>Entretien de Camille DURAND</b><p class="meta">3 cartes de métadonnées (≈ 76 px)…</p></div>
+  <div class="ligne"><span class="btn n">Fiche de préparation</span><span class="btn n">Programmer l'entretien</span></div>
+  <div class="carte"><b>Sections 1 à 5</b> (≈ 420 px plus bas)</div>
+  <div class="actions"><span class="btn">Enregistrer</span><span class="btn p">Soumettre</span></div><p class="legende">en fin de défilement seulement</p>
+ </div></div>
+ <div class="cadre apres"><div class="etiquette">Après (v2)</div>
+  <div class="tiroir"><div class="entete9"><h3>Entretien de <span class="nom">Camille DURAND</span></h3><span class="pastille">Mi-année 2026 · Brouillon · évaluateur : toi</span></div>
+   <div class="corps"><b>1. Bilan de l'année</b><p class="meta">Sections 1 à 5 visibles dès l'ouverture, sans les boutons au milieu.</p></div>
+   <div class="pied"><span class="ligne" style="gap:8px"><span class="btn n">Fiche de préparation</span><span class="btn n">Programmer l'entretien</span></span><span class="ligne" style="gap:8px"><span class="btn n">Enregistrer</span><span class="btn p">Soumettre</span></span></div></div>
+ </div>
+</div>
+<p class="legende">Décision d'Éloïse : dans ce lot. Les mêmes boutons et les mêmes actions serveur : seule leur position change (barre fixe en pied du tiroir). Aucun droit ni règle ne change : « Soumettre » reste visible seulement quand le serveur l'autorise (droits relus côté serveur).</p>
+
+<h2 class="ecran">À garder tel quel (selon la critique)</h2>
+<p class="note">La grille de créneaux de « Programmer l'entretien » ; le tableau de « Mon équipe » (avec les corrections de l'écran 4) ; les sections 1 à 5 du panneau d'entretien ; le Pilotage (écran à montrer en premier au jury).</p>
+
+<div class="q"><b>Décisions d'Éloïse (29/12/2026)</b>
+<ol>
+<li><b>En-tête :</b> comme Recrutement (option A). Retenu.</li>
+<li><b>Phrases d'explication :</b> supprimées ; si l'écran est bien fait, il n'en a pas besoin. Retenu.</li>
+<li><b>Barre d'actions du panneau d'entretien :</b> dans ce lot. Retenu (position seulement, droits inchangés).</li>
+</ol>
+<b>Points à regarder de près en recette UX :</b> le parcours en six étapes (écran 5), à 768 px et au clavier ; les listes « + n » de la 9-box (ouverture, fermeture, lecteur d'écran).</div>
+</div>
+</body>
+</html>

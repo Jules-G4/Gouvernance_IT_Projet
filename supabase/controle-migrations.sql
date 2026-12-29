@@ -1462,6 +1462,7 @@ migrations(mig, nom) as (
     ('20261218000100', '20261218000100_potentiel_corrections'),
     ('20261218000200', '20261218000200_journal_departs_consultes'),
     ('20261228000100', '20261228000100_piloter_entretiens'),
+    ('20261228000200', '20261228000200_avis_interne'),
     ('20261214000053', '20261214000053_cdd_salarie_remplace'),
     ('20261214000054', '20261214000054_conge_n1_solde_annee_suivante'),
     ('20261215000059', '20261215000059_parcours_entretien_par_contrat'),

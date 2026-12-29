@@ -14,6 +14,7 @@ import PlateauEntretien from "./PlateauEntretien";
 import { plateauEntretien } from "@/lib/entretiens/plateau";
 import PagePlanification from "./PagePlanification";
 import PastilleStatut from "./PastilleStatut";
+import MenuActionsPortail from "./MenuActionsPortail";
 import { LIBELLE_PLANIFICATION } from "@/lib/entretiens/creneaux";
 import { carteAction, carteCreneauEvalue, carteCreneauRefuse } from "@/lib/entretiens/carte-action";
 
@@ -37,7 +38,7 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
   const colonnes: ColonneTableau[] = [
     ...(montrerEvalue ? [{ cle: "evalue", titre: "Personne évaluée" }] : []),
     ...(montrerEvaluateur ? [{ cle: "evaluateur", titre: "Évaluateur" }] : []),
-    { cle: "campagne", titre: "Campagne" }, { cle: "statut", titre: "Statut" }, ...(lignes.some((l) => l.planification) ? [{ cle: "planification", titre: "Planification" }] : []), { cle: "etape", titre: "Prochaine étape" }, ...(lignes.some((l) => l.pistes?.length) ? [{ cle: "pistes", titre: montrerEvalue ? "Pistes retenues" : "Mes pistes retenues" }] : []), ...(lignes.some((l) => l.dateEntretien) ? [{ cle: "date", titre: "Date de l'entretien" }] : []), { cle: "ouvrir", titre: "" },
+    { cle: "campagne", titre: "Campagne" }, { cle: "statut", titre: "Statut" }, ...(lignes.some((l) => l.planification) ? [{ cle: "planification", titre: "Planification" }] : []), { cle: "etape", titre: "Prochaine étape" }, ...(lignes.some((l) => l.pistes?.length) ? [{ cle: "pistes", titre: montrerEvalue ? "Pistes retenues" : "Mes pistes retenues" }] : []), ...(lignes.some((l) => l.dateEntretien) ? [{ cle: "date", titre: "Date de l'entretien" }] : []), { cle: "ouvrir", titre: "Actions" },
   ];
   const avecRecherche = montrerEvalue && lignes.length >= 2;
   const base = separer ? lignes.filter((l) => (partie === "termines") === termine(l)) : lignes;
@@ -74,7 +75,7 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
         <>
           <Champ
             id={`${id}-recherche`} type="search" libelle="Chercher une personne" value={recherche} onChange={(e) => setRecherche(e.target.value)}
-            aide="Début d'un nom, d'un prénom, d'un matricule, d'un service ou d'un évaluateur. Les lignes affichées sont déjà celles que tu peux voir." autoComplete="off" maxLength={50}
+            placeholder="Début d'un nom, d'un matricule, d'un service…" autoComplete="off" maxLength={50}
           />
           <p className="legende" role="status" aria-live="polite">{phraseResultats(visibles.length, lignes.length, recherche)}</p>
         </>
@@ -103,8 +104,8 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
             campagne: <>{l.campagne} <span className={s.meta}>({l.type})</span></>,
             statut: (
               <>
-                <PastilleStatut statut={l.statut} libelle={l.statutLibelle} />
-                {l.enRetard && <span className={s.retard}> En retard</span>}
+                {/* D-698 : une seule pastille par ligne, la plus urgente (le retard prime sur le statut) */}
+                {l.enRetard ? <Badge statut="erreur" icone="attention">En retard</Badge> : <PastilleStatut statut={l.statut} libelle={l.statutLibelle} />}
                 {l.notification && <p className="legende">{l.notification}</p>}
               </>
             ),
@@ -122,18 +123,26 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
             ) : "—",
             pistes: l.pistes?.length ? l.pistes.join(", ") : "—",
             date: l.dateEntretien ? `${dateFr(l.dateEntretien.slice(0, 10))} à ${l.dateEntretien.slice(11).replace(":", " h ")}` : "—",
-            ouvrir: (
-              <span className={s.actionsLigne}>
-                {l.evaluateurEstMoi && (l.statut === "brouillon" || l.statut === "en_cours") && <Bouton compact onClick={() => setProgramme({ id: l.id, nom: l.evalue })} aria-label={`Programmer l'entretien de ${l.evalue}`}>Programmer</Bouton>}
-                {l.evaluateurEstMoi && l.attenteVu && <RappelerSignature id={l.id} nom={l.evalue} dejaRappele={l.rappeleAujourdhui === true} />}
-                <Bouton variante="secondaire" compact onClick={() => setOuvert(l.id)} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton>
-              </span>
-            ),
+            ouvrir: (() => {
+              const peutProgrammer = l.evaluateurEstMoi && (l.statut === "brouillon" || l.statut === "en_cours");
+              const peutRappeler = l.evaluateurEstMoi && l.attenteVu;
+              const ouvrir = () => setOuvert(l.id);
+              // D-698 : une action principale + un menu « ⋯ » ; sans action principale, « Ouvrir » est le seul bouton (neutre)
+              return (
+                <span className={s.actionsLigne}>
+                  {peutProgrammer && <Bouton compact onClick={() => setProgramme({ id: l.id, nom: l.evalue })} aria-label={`Programmer l'entretien de ${l.evalue}`}>Programmer</Bouton>}
+                  {peutRappeler && <RappelerSignature id={l.id} nom={l.evalue} dejaRappele={l.rappeleAujourdhui === true} />}
+                  {peutProgrammer || peutRappeler
+                    ? <MenuActionsPortail libelle={`Autres actions pour l'entretien de ${l.evalue}`} entrees={[{ libelle: "Ouvrir l'entretien", onSelect: ouvrir }]} />
+                    : <Bouton variante="secondaire" compact onClick={ouvrir} aria-label={`Ouvrir l'entretien de ${l.evalue}`}>Ouvrir</Bouton>}
+                </span>
+              );
+            })(),
           },
         }))}
       /></div>}
       {programme && <PagePlanification entretienId={programme.id} evalueNom={programme.nom} onFermer={() => setProgramme(null)} apres={() => router.refresh()} />}
-      {ouvert && <PanneauEntretien id={ouvert} onFermer={() => setOuvert(null)} />}
+      {ouvert && <PanneauEntretien id={ouvert} nomPrevu={lignes.find((l) => l.id === ouvert)?.evalue} onFermer={() => setOuvert(null)} />}
     </>
   );
 }

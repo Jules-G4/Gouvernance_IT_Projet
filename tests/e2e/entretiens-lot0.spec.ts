@@ -82,7 +82,7 @@ test.describe("Talents : cases cliquables et non positionnés repliés (RG-ENT-3
     test(`${compte} : clic sur une case, non positionnés repliés`, async ({ page }) => {
       await seConnecter(page, compte as Compte);
       await page.goto("/entretiens?onglet=talents");
-      await expect(page.getByRole("heading", { name: "Grille 9-box" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Talents" })).toBeVisible();
       const voir = page.getByRole("button", { name: /^Voir la case/ }).first();
       await voir.click();
       await expect(page.getByRole("heading", { name: /^Personnes de la case/ })).toBeVisible();
