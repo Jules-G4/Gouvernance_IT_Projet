@@ -171,6 +171,8 @@ export const ECRAN = {
   // RG-GTA-181 (retour Marie-Lou 14/12) : recherche du motif et justificatif d'arrêt dès la saisie
   soldeAuTitre: "Mon solde à une date",
   soldeAuDate: "Solde au",
+  ouvrirSelecteurDate: "Ouvrir le calendrier",
+  dateHorsLimites: "Date invalide : choisis une date entre le 01/01/2026 et le 31/12/2027.",
   soldeInclureDemandes: "Tenir compte de mes demandes en attente",
   soldeDateInvalide: "Choisis une date à partir d'aujourd'hui.",
   soldesTitre: "Mes soldes",
@@ -187,8 +189,10 @@ export const ECRAN = {
   panneauAutreMotif: "Autre motif",
   panneauAutreMotifAide: "Arrêt maladie, famille, demi-journée…", // RG-GTA-199 : sous-titre de la carte « Autre motif »
   panneauTitre: "Demande d'absence", // RG-GTA-199
-  mouvementsTitre: "Solde, jours pris et jours réservés", // RG-GTA-201 : « Voir le détail » du solde
-  mouvementsLigne: (solde: string, pris: string, reserve: string) => `solde ${solde} · pris ${pris} · réservé ${reserve}`,
+  mouvementsTitre: "Acquis, jours pris, jours réservés et solde", // RG-GTA-201 : « Voir le détail » du solde
+  mouvementsLigne: (acquis: string, pris: string, reserve: string, solde: string) => `acquis ${acquis} · pris ${pris} · réservé ${reserve} · solde ${solde}`,
+  soldeAuTexte: (d: string) => `Soldes calculés au ${d}, demandes en attente déduites.`,
+  soldeRevenir: "Revenir à aujourd'hui",
   detailTitre: "Ma demande", // RG-GTA-200 : détail d'une absence déjà posée, ouvert au clic
   detailType: "Motif",
   detailPeriode: "Période",

@@ -5,7 +5,7 @@
  */
 import { ajouterJours, type DateIso } from "@/lib/absences/calendrier";
 import {
-  controlerJours, joursDeSemaine, lundiDe, natureDuJour, prevuDuJour, semaineDeclarable, totauxSemaine,
+  controlerJours, joursDeSemaine, lundiDe, natureDuJour, prevuDuJour, semaineConsultable, semaineDeclarable, totauxSemaine,
   type JourContexte, type JourEnregistre, type TotauxSemaine,
 } from "./feuille";
 import { regimeAu, type ContexteTT, type LigneTT, type PersonneTT } from "./services";
@@ -41,6 +41,8 @@ export interface JourVue {
 export interface FeuilleVue {
   semaine: DateIso; statut: StatutFeuille | "vierge"; motif: string | null; modifiable: boolean; jours: JourVue[]; totaux: TotauxSemaine;
   precedente: DateIso | null; suivante: DateIso | null;
+  /** RG-GTA-220 : semaine à venir, en lecture seule (le prévu seulement). */
+  aVenir: boolean;
 }
 
 async function contexteSemaine(c: ContexteFeuille, id: number, semaine: DateIso): Promise<{ p: NonNullable<Awaited<ReturnType<DepotFeuille["personne"]>>>; ctxJours: JourContexte[] } | null> {
@@ -68,18 +70,18 @@ function enVue(ctxJours: JourContexte[], f: FeuilleLigne | null): JourVue[] {
 /** Lecture de SA feuille (semaine courante par défaut). Hors des semaines déclarables : refus neutre. */
 export async function lireMaFeuille(c: ContexteFeuille, semaineDemandee?: unknown): Promise<FeuilleVue | Refus> {
   const semaine = semaineDemandee === undefined ? lundiDe(c.dateRef) : semaineDemandee;
-  if (!semaineDeclarable(semaine, c.dateRef)) return refuse;
+  if (!semaineConsultable(semaine, c.dateRef)) return refuse;
   const x = await contexteSemaine(c, c.moi.id, semaine);
   if (!x) return refuse;
+  const aVenir = semaine > lundiDe(c.dateRef);
   const f = await c.depot.feuille(c.moi.id, semaine);
   const jours = enVue(x.ctxJours, f);
-  const courante = lundiDe(c.dateRef);
   const prec = ajouterJours(semaine, -7), suiv = ajouterJours(semaine, 7);
   return {
-    semaine, statut: f?.statut ?? "vierge", motif: f?.statut === "a_corriger" ? f.motif : null, modifiable: !f || f.statut === "brouillon" || f.statut === "a_corriger",
+    semaine, statut: f?.statut ?? "vierge", motif: f?.statut === "a_corriger" ? f.motif : null, modifiable: !aVenir && (!f || f.statut === "brouillon" || f.statut === "a_corriger"), aVenir,
     jours,
     totaux: totauxSemaine(Object.fromEntries(jours.filter((j) => j.nature === "travail" && j.declare !== null).map((j) => [j.jour, { regime: j.regime, prevu: j.prevu!, conforme: j.conforme, declare: j.declare! }]))),
-    precedente: semaineDeclarable(prec, c.dateRef) ? prec : null, suivante: suiv <= courante ? suiv : null,
+    precedente: semaineConsultable(prec, c.dateRef) ? prec : null, suivante: semaineConsultable(suiv, c.dateRef) ? suiv : null,
   };
 }
 

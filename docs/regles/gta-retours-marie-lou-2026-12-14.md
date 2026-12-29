@@ -283,3 +283,22 @@ Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). 
 **Critères d'acceptation** : **Étant donné** un CP validé le 20/12/2026 par Adrien FRANCOIS et un CP refusé le 01/11/2026, **alors** le fil affiche « Validée par Adrien FRANCOIS le 20/12/2026 » avant « Refusée par … le 01/11/2026 ».
 **Non fait (à confirmer avec l'équipe de l'accueil)** : actions principales supplémentaires sur l'accueil. L'accueil est un module partagé, verrouillé par ses propres tests (raccourcis limités à 2 par rôle) ; les liens « Ma feuille de temps » et « Signaler » sont sur « Mes absences ».
 
+## Quinzième vague (29/12/2026) : retours de test de Marie-Lou (e-mail de 17 h 05)
+
+### RG-GTA-219 — « Aller à une date » et détail du solde
+**Statut** : Proposée
+**Validation** : demandé par Marie-Lou le 29/12 ; non validée par l'équipe
+**Source** : e-mail de Marie-Lou du 29/12 (points 1 et 2) ; RG-GTA-200, RG-GTA-201
+**Règle** :
+- L'icône calendrier de « Aller à une date » ouvre le sélecteur de date du navigateur. Une date tapée (JJ/MM/AAAA) amène au bon mois et sélectionne le jour (si la personne peut poser une absence). Date inexistante ou hors du 01/01/2026 – 31/12/2027 (ex. 06/01/2016) : refusée avec le message « Date invalide : choisis une date entre le 01/01/2026 et le 31/12/2027 ». Cliquer un jour met la date du champ à jour ; « Aujourd'hui » remet champ et vue sur aujourd'hui et efface la sélection.
+- « Voir le détail » affiche, pour CP et RTT : acquis · pris · réservé · solde. **Acquis = solde du fichier + jours pris** (demandes validées affichées sur 12 mois) : calcul d'affichage, sans acquisition légale (S-ABS-22).
+- « Solde au » recalcule les compteurs CP et RTT : solde du fichier moins les demandes en attente jusqu'à la date (date postérieure à aujourd'hui) ; « Revenir à aujourd'hui » les remet. Aucune projection d'acquisition de droits.
+**Critères d'acceptation** : **Étant donné** 1004 (CP 13,4 j, 3 jours CP en attente du 14 au 16/12/2026), **quand** il saisit le 31/12/2026 dans « Solde au », **alors** le compteur CP affiche 10,4 j ; **quand** il saisit 06/01/2016 dans « Aller à une date », **alors** message d'erreur et le calendrier ne bouge pas.
+**Simplification assumée** : l'« acquis » n'est pas l'acquisition légale (2,5 j ouvrables par mois, C. trav., art. L3141-3) mais solde + pris.
+
+### RG-GTA-220 — Feuille de temps : total en direct, heures du jour conforme, semaine suivante
+**Statut** : Proposée
+**Source** : e-mail de Marie-Lou du 29/12 (point 3) ; RG-GTA-208 à 213
+**Règle** : le total de la semaine se recalcule en direct pendant la saisie. Un jour « conforme » affiche les plages (ou journée) réalisées, pas le mot « Conforme ». « Semaine suivante » est toujours proposée jusqu'à 4 semaines à venir : lecture seule (prévu seulement), impossible à enregistrer ni à envoyer ; seules les semaines passées ou en cours se déclarent.
+**Critères d'acceptation** : **Étant donné** 1001 le 13/01/2027, **quand** il ouvre la semaine du 18/01/2027, **alors** il voit le prévu en lecture seule ; l'enregistrement de cette semaine est refusé.
+
