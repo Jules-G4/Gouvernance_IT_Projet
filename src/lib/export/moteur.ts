@@ -14,7 +14,7 @@ import { correspondFiltre, trierPar, type Sens, type ValeurTri } from "@/lib/tab
 import { construireCsv } from "./csv";
 import { construireXlsx, type Cellule, type ColonneFeuille, type Feuille } from "./xlsx";
 
-export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mois" | "import-avertissements" | "import-historique-rejets" | "import-historique" | "absences" | "candidats" | "entretiens"
+export type TableauId = "collaborateurs" | "absents-semaine" | "jours-absence-mois" | "import-avertissements" | "import-historique-rejets" | "import-historique" | "absences" | "candidats" | "entretiens" | "objectifs"
   | "stats-tout" | "stats-offres" | "stats-delais" | "stats-conversion" | "stats-sources" | "stats-mois" | "tdb-effectifs";
 
 /** RG-GTA-104 / 108 et RG-EXP-01 : les 9 tableaux exportables et leur nom de fichier. */
@@ -29,6 +29,8 @@ export const TABLEAUX: Record<TableauId, { slug: string; titre: string; /** D-21
   absences: { slug: "absences", titre: "Demandes d'absence", fichier: "Demandes d'absence" },
   candidats: { slug: "candidats", titre: "Candidats d'une offre", fichier: "Candidats Recrutement" },
   entretiens: { slug: "entretiens", titre: "Entretiens d'une campagne", fichier: "Entretiens Campagne" },
+  // RG-ENT-95 (D-673) : suivi des objectifs de la ligne du manager ou de l'entreprise (RH) ; le nom du fichier ne porte ni nom de personne ni de campagne
+  objectifs: { slug: "suivi-objectifs", titre: "Suivi des objectifs", fichier: "Suivi des objectifs" },
   // D-140, RG-STA-06 : statistiques de recrutement, agrégats seulement (aucune donnée personnelle)
   "stats-tout": { slug: "statistiques-recrutement", titre: "Statistiques de recrutement", fichier: "Statistique Global Recrutement" },
   "stats-offres": { slug: "stats-candidatures-par-offre", titre: "Candidatures reçues par offre", fichier: "Statistique Candidatures reçues par offre Recrutement" },

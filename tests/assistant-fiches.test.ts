@@ -40,7 +40,7 @@ describe("Fiche 2 : Où retrouver un entretien ? (D-084)", () => {
     expect(col.texte).toBe("Ouvre Entretiens : tu y retrouves ton entretien.");
     expect(col.lignes).toEqual([]);
     const mgr = await demander("manager", "Où retrouver un entretien ?");
-    expect(mgr.lignes.join("|")).toContain("« À réaliser »");
+    expect(mgr.lignes.join("|")).toContain("« À faire »");
     expect(mgr.lignes.join("|")).toContain("« Mon équipe »");
     expect(mgr.lignes.join("|")).not.toContain("Campagnes");
     const rh = await demander("rh", "Où retrouver un entretien ?");
@@ -52,7 +52,7 @@ describe("Fiche 2 : Où retrouver un entretien ? (D-084)", () => {
     for (const qui of ["rhCollab", "managerCollab"] as Qui[]) expect((await demander(qui, "Où trouver mon entretien ?")).texte, qui).toBe("Ouvre Entretiens : tu y retrouves ton entretien.");
   });
   it("jamais un onglet absent : chaque onglet cité est visible (comparaison avec ongletsDisponibles)", async () => {
-    const citeIci = (lignes: string[]) => lignes.map((l) => /« (.+?) »/.exec(l)![1]);
+    const citeIci = (lignes: string[]) => lignes.flatMap((l) => { const m = /^« (.+?) »/.exec(l); return m ? [m[1]] : []; }); // la ligne « Ton propre entretien » (changer de vue) ne cite pas d'onglet (RG-ENT-28)
     const cas: { qui: Qui; estRh: boolean }[] = [{ qui: "manager", estRh: false }, { qui: "rh", estRh: true }];
     for (const { qui, estRh } of cas) {
       const p = PERSONNES[qui];

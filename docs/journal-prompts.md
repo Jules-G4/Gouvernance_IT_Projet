@@ -4893,6 +4893,305 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
+## Entrée 112 : Module C « Entretiens et performance » : corrections et évolutions (lot 0)
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Dresser l'état des lieux du module C, planifier les corrections C-01 à C-16 et les évolutions E-01 à E-09 en lots, puis développer le lot 0.
+
+**Prompt initial** :
+
+> # Prompt Claude Code — Module C « Entretiens et performance » : corrections + évolutions
+>
+> > Auteur (journal de prompts) : Éloïse SCHMIT · Date : 14/12/2026 · Outil : Claude Code
+> > ⚠️ Ce prompt sera recopié mot pour mot dans `docs/journal-prompts.md` (repo public) : il ne contient volontairement aucun mot de passe. Utilise les comptes de démo du README et les secrets déjà configurés pour les tests.
+>
+> ---
+>
+> ## 0. Contexte, vision et cadre
+>
+> On attaque le **module C — Entretiens et performance** (CDC §8).
+>
+> **Vision de l'équipe** : le module C n'est pas seulement un formulaire d'entretien. C'est un **module à part entière** qui, à partir des **objectifs** fixés et des **souhaits d'évolution** exprimés, **propose des outils, des solutions et des mécanismes** : formation, dispositifs (CPF, VAE, bilan de compétences…), mobilité interne, **plan de succession**. Le point de départ de tout ça, ce sont les **formulaires d'entretien** : c'est la priorité n°1.
+>
+> Avant toute chose, lis : `CLAUDE.md`, `docs/architecture.md`, `docs/cahier-des-charges.md` §8, `docs/regles/module-c-entretiens.md` (RG-ENT-01 à 26, S-ENT), `docs/rgpd/module-c-et-assistant.md`, `docs/decisions.md` (toutes les lignes « entretien », « campagne », « talent », « 9-box »), et le code `src/lib/entretiens/*`, `src/components/entretiens/*`, `src/app/(app)/entretiens/**`, `src/lib/recrutement/referentiel-competences.ts`.
+>
+> Cadre non négociable :
+> - **Circuit complet de CLAUDE.md §7** pour chaque lot : product-owner → rh-metier → rgpd-securite → ux-ui → ✋ validation → dev → qa-e2e. Une branch par lot, PR vers `develop`.
+> - **Point de suivi demain (mardi 15/12 après-midi)** : rien ne doit casser la prod. **Aucune fusion sur `main` avant ce point** sans mon accord explicite.
+> - **Gel le 10/01/2027 à 23 h 59**. Le **scénario de démo du CDC §8** (étapes 1 à 4 : 1091 lance « Entretien annuel 2027 » pour VENTES, 13 entretiens ; contrôle 100 % des poids ; signature ; 9-box refusée au collaborateur) doit marcher à l'identique à chaque livraison.
+> - **Écarts au CDC et changements de périmètre** : une bonne partie de la partie B va **au-delà** du CDC §8 et modifie des règles existantes (RG-ENT-16 « mi-année = même formulaire », S-ENT-01, « aucun lien avec le module A », D-043). Pour chacun : tu t'arrêtes, tu me présentes un résumé court avec options et recommandation, et tu attends un « oui » explicite. Le silence ne vaut pas accord.
+> - **Aucune IA générative** (D-043) : toute proposition est faite par des **règles explicites et vérifiables**, affiche **pourquoi** elle est proposée, et ne remplace jamais la décision du manager ou de la RH. Jamais de note proposée automatiquement.
+> - Droits **contrôlés côté serveur** pour les 3 rôles et les 3 vues (RG-GTA-98 : la vue plafonne les droits), testés aussi par URL modifiée et appel direct.
+>
+> ---
+>
+> ## 1. Étape 1 — État des lieux et plan (avant de coder quoi que ce soit)
+>
+> J'ai déjà parcouru la prod le 14/12 dans les 3 vues (RH i.lefevre, manager a.francois, collaborateur s.meyer) : constats intégrés ci-dessous. **Vérifie-les** (la prod a pu bouger) et complète avec ce que j'aurais raté.
+>
+> **Données de démo** : chaque lot qui ajoute une fonctionnalité visible ajoute aussi les **données fictives** qui la rendent démontrable (ex. objectifs avec % et mises à jour en attente pour E-02, souhaits structurés et pistes retenues pour E-03, postes clés pour E-04, entretiens professionnels dus pour E-06), sans toucher aux données du scénario CDC §8.
+>
+> Livre-moi un tableau : **ID · Vue · Écran · État constaté (Fait / Partiel / À faire / Bug) · Preuve** pour chaque point des sections 2 et 3. Ne refais pas ce qui marche.
+>
+> Puis propose le **plan en lots** en respectant l'ordre de priorité de la section 4 (ajuste si tu vois une dépendance technique, en me le disant), avec pour chaque lot : contenu, règles touchées ou créées, déclencheurs de validation, risque pour la démo, estimation. **Attends ma validation du plan avant le lot 1.**
+>
+> ---
+>
+> ## 2. Partie A — Corrections
+>
+> ### Vue RH
+> | ID | Écran | Constat | Attendu |
+> |---|---|---|---|
+> | C-01 | Entretiens > onglet « Mes entretiens » | **Bug constaté le 14/12** : en vue RH, l'onglet « Mes entretiens » existe et affiche l'entretien annuel 2027 d'Isabelle LEFEVRE. | **Son propre entretien ne se voit et ne se remplit qu'en vue Collaborateur.** En vue RH : onglet retiré, entretien absent des listes, refus côté serveur avec un message `AccesRefuse` qui invite à passer en vue Collaborateur. Même règle pour le manager en vue Manager. |
+> | C-02 | Entretiens (onglets RH) | Aucune barre de recherche en vue RH, alors qu'elle **existe déjà en vue Manager** (« Chercher une personne »). Réutiliser ce composant. | **Barre de recherche** (nom, prénom, matricule, service, évaluateur), recherche dès le début du mot, comme la recherche collaborateurs ; inactifs inclus avec la mention « inactif ». |
+> | C-03 | Campagnes > « Voir le suivi » | **Partiel** : page dédiée, « Lecture seule », barre de progression, tableau filtrable et exportable. Mais seulement 3 colonnes ; compteurs en lignes grises ; « Brouillon » en orange comme une alerte. | Compteurs en **cartes colorées cliquables** (filtrent le tableau). Colonnes ajoutées : service, date de dernière action, et **« Prochaine étape »** = qui doit agir maintenant, calculé à partir du statut : Brouillon → « Le manager doit commencer » ; En cours → « Le manager remplit » ; Soumis → « Le collaborateur doit prendre connaissance » ; Vu par le collaborateur → « Le manager doit finaliser » ; Signé → « Terminé ». Filtrer sur cette colonne permet de savoir **qui relancer**. **Suivi des avancées** : dans chaque ligne (ou au clic), une **frise des étapes** Brouillon → En cours → Soumis → Vu → Signé avec la **date de chaque passage**, et un indicateur **« sans action depuis N jours »** (même logique que « Depuis N j » du Kanban, RG-REC-116) pour repérer les entretiens bloqués. **Pastilles de statut** identiques dans toute l'application : Brouillon gris, En cours orange, Soumis bleu, Signé vert. |
+> | C-04 | Suivi de campagne | « Évaluateurs en retard » en liste brute. | Cartes ou tableau par évaluateur avec **barre de progression** et action en masse **« Relancer les évaluateurs sélectionnés »** (RG-ENT-24). |
+> | C-05 | Talents / 9-box | **Constaté** : 3 personnes positionnées sur 85, grille presque vide, tableau de 83 lignes ouvert par défaut : le module paraît inutile. | (1) **Données de démo** : entretiens annuels 2026 Signés + potentiel pour 25 à 30 personnes dans plusieurs services, répartis dans toutes les cases (sans toucher au scénario CDC §8 : VENTES 2027 reste à lancer en direct) ; (2) non positionnés **repliés par défaut**, filtre par raison ; (3) potentiel en lot puis **« Valider tout »** ; (4) clic sur une case → les personnes de la case, avec lien vers leur fiche. |
+> | C-06 | Campagnes | Les campagnes sont les mêmes chaque année. | **« Reconduire la campagne de l'an dernier »** qui préremplit tout (nom, type, dates décalées d'un an, population, modèles de formulaire). |
+> | C-07 | Campagnes | Modifier / supprimer une campagne. | Vérifier RG-ENT-21/22 en prod ; « Annuler la campagne » en **rouge** avec confirmation. |
+> | C-08 | Page Entretiens | Un lien de suivi ne fonctionne pas (retour de recette). | Test E2E qui clique **chaque lien** du module ; corriger les liens morts. |
+> | C-09 | Fiche collaborateur > « Compétences et talent » | **Fait** : campagne en cours, dernier entretien, objectifs avec historique, 3 derniers annuels avec PDF. | Ne pas casser. Ajouter la pastille de statut (C-03). |
+> | C-10 | Accueil RH | Tâche « entretiens 0 / 66 » : ce n'est pas à la RH de les faire. | Dans « Mes tâches » de la RH : seulement ses vraies actions (campagne à lancer ou clôturer, potentiels à saisir, retardataires à relancer). |
+>
+> ### Vue Manager (parcourue le 14/12 avec a.francois)
+> Constats : onglets À réaliser · Mon équipe · Talents · Mes entretiens ; **la recherche existe déjà côté manager** (à reprendre pour la RH, C-02) ; « Mon équipe » liste la ligne hiérarchique en lecture avec export ; **9-box du manager : 0 positionné sur 5** (même problème de données que C-05 : inclure son équipe RH dans les données de démo) ; « Objectifs de l'équipe : aucun objectif fixé ».
+>
+> | ID | Écran | Constat | Attendu |
+> |---|---|---|---|
+> | C-11 | À réaliser / Mon équipe | Liste correcte mais statut seul. | Ajouter la **prochaine étape** par ligne (même calcul que C-03) et les pastilles de couleur. Le manager complète un entretien **sans quitter l'interface** (critère qualité CDC §8). |
+> | C-12 | Formulaire (panneau latéral) | **Constaté** : un seul long panneau sans repère ; compétences notées 1 à 5 **sans définition des niveaux** ; ligne d'objectif = intitulé + indicateur en texte libre + date + **une case de poids sans libellé ni « % »** ; « Total actuel : 0 % » affiché, mais pas la liste de ce qui manque. | (1) **Sommaire des 5 sections** en haut du panneau avec une coche par section complète, et navigation entre sections ; (2) **libellé des niveaux** de note au survol ou sous la note (1 = Insuffisant … 5 = Exceptionnel, avec une phrase) ; (3) champ poids libellé « Poids (%) » ; (4) compteur 100 % en couleur (rouge tant que ≠ 100) et **liste de ce qui manque avant de soumettre** (comme la grille de recrutement, D-354) ; (5) la ligne d'objectif accueille ensuite le mode de mesure et la bibliothèque d'objectifs types de E-01/E-02. |
+> | C-14 | Mes entretiens | Le manager voit aussi son propre entretien en vue Manager. | Même règle que C-01 : son entretien uniquement en vue Collaborateur (si cette vue existe pour lui ; sinon, dis-moi comment on gère). |
+>
+> ### Vue Collaborateur (parcourue le 14/12 avec s.meyer)
+> Constats : la 9-box est bien **refusée par URL directe** (« Oups, cette page n'est pas pour toi ») ✅ ; l'évaluateur de remplacement s'affiche correctement (« Manager : Camille MEYER — inactif », évaluateur Francois PERRIN) ✅ ; l'accueil propose déjà des « Offres qui pourraient t'intéresser » (base réutilisable pour E-03), mais avec un **quasi-doublon** (« Chargé(e) de formation » et « Chargée de Formation »).
+>
+> | ID | Écran | Constat | Attendu |
+> |---|---|---|---|
+> | C-13 | Accueil > À faire | « Ton entretien : étape 2 sur 4 (En cours) » : on ne sait pas ce que sont les 4 étapes ni ce qu'on attend de moi. | Phrase d'action : « Ton entretien annuel 2027 : complète ton bilan et tes souhaits avant le JJ/MM » ; les 4 étapes nommées au survol ou en frise. |
+> | C-15 | Mes entretiens | Page très vide : un tableau d'une ligne, puis « Aucun objectif fixé », « Aucun entretien signé ». Le formulaire n'a que 4 champs texte. Aucune aide pour préparer l'entretien. | Carte de l'entretien en cours avec **ce que j'ai à faire, la date limite et ce qui se passe ensuite** ; encart « Prépare ton entretien » (3 questions pour préparer son bilan + rappel de ses objectifs et de son dernier entretien) ; une fois E-01 livré, souhaits structurés. Bouton « Vu et pris connaissance » évident après soumission ; objectifs et leur % visibles depuis l'accueil. |
+> | C-16 | Accueil > Offres | Quasi-doublon d'offres. | Vérifier si ce sont deux offres distinctes ; sinon dédoublonner (même logique que D-373 pour les postes de référence). |
+>
+> ### Transverse
+> - Charte moins terne, couleurs de statut cohérentes, boutons alignés, pas de titres en vert (sauge ou terracotta), rouge pour les actions destructrices.
+> - Moins de pages, moins de clics (onglets classeur D-253).
+> - Jules (sans IA) : questions fréquentes du module (« Comment remplir l'entretien de mon équipe ? », « Comment est calculé le % de mon objectif ? », « C'est quoi la 9-box ? », « Pourquoi je ne peux plus modifier ? ») avec des réponses humaines et courtes, cohérentes avec les RG.
+>
+> ---
+>
+> ## 3. Partie B — Évolutions
+>
+> Pour chaque évolution : product-owner (note /50, verdict, faisable avant le gel ?), puis rh-metier. **Signale chaque écart au CDC.**
+>
+> ### E-01 — Formulaires d'entretien par famille de postes (PRIORITÉ 1, socle de tout le reste)
+>
+> **Principe** : un formulaire = **socle commun obligatoire** (les 5 sections du CDC §8.2, jamais supprimables, contrôle 100 % conservé) + **bloc métier** propre à la famille de postes.
+>
+> - **Familles** : une par service du CSV (RH, IT, COMPTA, VENTES, LOG, MKT, JUR, DIR, ACHAT) + un modèle « Générique » pour les cas non couverts. Le modèle est choisi automatiquement d'après le service de l'évalué ; la RH peut forcer un autre modèle.
+> - **Bloc métier** = une **bibliothèque d'objectifs types avec indicateurs** propres à la famille, que le manager choisit et ajuste au lieu de partir d'une page blanche. Exemples à faire valider par rh-metier :
+>   - VENTES : chiffre d'affaires réalisé vs objectif par vendeur, nombre de nouveaux clients, taux de transformation.
+>   - RH : taux de postes pourvus, délai moyen de recrutement, taux de période d'essai validée.
+>   - COMPTA : délai de clôture mensuelle, taux d'erreurs de saisie, délai de paiement fournisseurs.
+>   - LOG : taux de livraisons à l'heure, taux d'erreurs de préparation, nombre d'accidents du travail.
+>   - IT : tickets résolus dans les délais, disponibilité des applications, projets livrés à la date prévue.
+>   - MKT, JUR, ACHAT, DIR : à proposer par rh-metier sur le même modèle.
+>   Chaque famille a aussi ses **compétences métier** à noter (section 2), en plus de `competences_cles` du CSV.
+> - **Création et personnalisation par la RH (RH_ADMIN seul)** : créer un nouveau modèle, dupliquer, ajouter/retirer/renommer des questions et des objectifs types du **bloc métier**, activer/désactiver un modèle. Le manager **utilise** les modèles, il ne les crée pas (comparabilité pour la 9-box). Un modèle utilisé par une campagne lancée n'est plus modifiable (on le duplique).
+> - **Mi-année ≠ fin d'année** :
+>   - **Fin d'année (annuel)** = formulaire complet ci-dessus.
+>   - **Mi-année** = **point d'étape** : reprend les objectifs de l'annuel Signé, fait le point sur leur avancement (E-02), permet des ajustements commentés et un échange sur les souhaits ; **pas d'évaluation globale**, aucun effet sur la 9-box. ⚠️ Modifie RG-ENT-16 : à valider.
+> - **Souhaits d'évolution structurés** (section 4) : aujourd'hui 3 champs texte libres, inexploitables. Remplacer par des **choix structurés + commentaire** : type de souhait (rester et monter en compétences / évoluer dans mon métier / changer de métier / mobilité géographique / prendre des responsabilités managériales / me former sur un sujet), **horizon** (moins d'1 an, 1-2 ans, 3 ans et plus), **poste ou famille visés** (liste issue des postes de l'entreprise), compétences à développer. C'est ce qui alimentera E-03 et E-04.
+> - **Campagnes récurrentes** : calendrier annuel imposé (mi-année, annuel, professionnel), même process chaque année : la RH valide et lance, elle ne recrée pas (C-06).
+>
+> **Où et quoi (E-01)** :
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | RH | Entretiens > **nouvel onglet « Formulaires »** (entre Campagnes et À réaliser) | Tableau des modèles : nom, famille, type (annuel / mi-année / professionnel), nb de questions, nb d'objectifs types, utilisé par N campagnes, statut actif/inactif. Boutons : « Nouveau modèle », et par ligne « Ouvrir », « Dupliquer », « Désactiver » (dans « ⋯ »). Filtre par famille et par type. |
+> | RH | Formulaires > ouverture d'un modèle (page dédiée) | Les 5 sections du socle affichées **grisées avec un cadenas** (« Section obligatoire du CDC ») ; en dessous, le **bloc métier** modifiable : liste des compétences métier, liste des objectifs types (intitulé, indicateur, mode de mesure, cible par défaut), questions complémentaires. Ajouter / retirer / renommer / réordonner. Aperçu « Voir comme le manager ». Si le modèle est utilisé par une campagne lancée : bannière « Modèle utilisé, duplique-le pour le modifier ». |
+> | RH | Campagnes > « Nouvelle campagne » / « Reconduire » | Nouvelle étape « Formulaires » : le modèle est attribué **automatiquement par famille** (tableau famille → modèle), la RH peut en changer un ; résumé avant lancement « 13 entretiens : 13 avec le modèle VENTES ». |
+> | Manager | Panneau de l'entretien, section 2 « Compétences » | Compétences du CSV + **compétences métier du modèle**, chaque note avec son libellé de niveau. |
+> | Manager | Panneau de l'entretien, section 3 « Objectifs » | Bouton **« Choisir dans les objectifs types »** : liste des objectifs du modèle de la famille, cochables, qui remplissent la ligne (intitulé, indicateur, mode de mesure, cible) ; le manager ajuste ; « Objectif libre » reste possible. |
+> | Collaborateur | Panneau de l'entretien, section 4 « Souhaits » | Choix structurés (type de souhait, horizon, poste ou famille visés en liste avec recherche, compétences à développer) + un commentaire libre. |
+> | Manager et collaborateur | Entretien de **mi-année** | Panneau différent intitulé « Point d'étape » : objectifs de l'annuel avec leur avancement (E-02), commentaire par objectif, souhaits relus, **pas** de section 5. |
+>
+> ### E-02 — Objectifs avec % d'avancement et suivi du manager (PRIORITÉ 2)
+>
+> Le % doit reposer sur **quelque chose de mesurable**. Chaque objectif est défini avec un **mode de mesure**, choisi à la création :
+> 1. **Quantitatif** : valeur cible + valeur réalisée → **% calculé automatiquement** (réalisé / cible). Ex. : CA 80 000 € réalisé sur 100 000 € visés = 80 %. **Pas de plafond** : 120 % s'affiche 120 % avec une mention « Objectif dépassé ». Un dépassement fait apparaître, pour le manager et la RH seulement, un signal **« Performance à reconnaître (prime, augmentation…) : à étudier »**. C'est un repère pour la décision RH, **jamais un calcul de prime** (module E Paie et bonus hors périmètre : ⚠️ dis-moi si ce signal est un écart).
+> 2. **Par jalons** : 3 à 5 étapes à cocher → % = étapes faites / étapes prévues. Ex. : « Déployer le nouvel outil » : cahier des charges, paramétrage, formation de l'équipe, mise en service.
+> 3. **Qualitatif** : le manager positionne l'avancement sur une échelle 0 / 25 / 50 / 75 / 100 % avec un commentaire obligatoire.
+>
+> Règles attendues (à formaliser par rh-metier) :
+> - Le **collaborateur met à jour** (valeur réalisée, jalons, commentaire) ; le **manager valide** la mise à jour (suivi du manager). Tant qu'elle n'est pas validée, la valeur s'affiche « en attente de validation ».
+> - **100 % ne passe pas automatiquement à « Atteint »** : le manager confirme le statut final.
+> - Tout est historisé (date, auteur, ancienne et nouvelle valeur) ; intitulé, poids et cible restent figés après signature (RG-ENT-15).
+> - Le **point de mi-année** (E-01) affiche l'avancement de chaque objectif à date.
+> - Tableau de bord manager : objectifs de l'équipe par statut + avancement moyen pondéré, en graphique lisible ; alerte sur les objectifs en retard (échéance proche et % faible).
+>
+> **Où et quoi (E-02)** :
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | Manager | Formulaire, ligne d'objectif | Champ **« Mode de mesure »** (Chiffré / Par étapes / Qualitatif) ; si Chiffré : cible + unité (€, %, nb, jours) ; si Par étapes : 3 à 5 étapes à saisir. |
+> | Collaborateur | Entretiens > Mes objectifs **et** accueil (bloc « Mes objectifs ») | Une carte par objectif : intitulé, **barre de progression avec le %**, échéance, statut en pastille. Bouton **« Mettre à jour »** : saisir le réalisé / cocher une étape / commenter. Mention « En attente de validation par ton manager » tant que ce n'est pas validé. |
+> | Manager | Entretiens > Mon équipe > **bloc « Objectifs de l'équipe »** | En haut : graphique des objectifs par statut + avancement moyen ; en dessous, tableau (personne, objectif, %, échéance, statut, mise à jour en attente). Action en masse **« Valider les mises à jour sélectionnées »**. Les objectifs en retard en tête, en orange. |
+> | Manager | Accueil > À faire | Tâche « N mises à jour d'objectifs à valider » avec lien direct. |
+> | RH et manager | Fiche collaborateur > Compétences et talent | Le % s'ajoute à l'affichage actuel des objectifs (qui est déjà bien) ; mention « Objectif dépassé » et signal « Performance à reconnaître : à étudier » si > 100 %. |
+>
+> ### E-03 — Boîte à outils : solutions proposées selon les objectifs et les souhaits (PRIORITÉ 3)
+>
+> À partir des **souhaits structurés** (E-01) et des **objectifs en retard** (E-02), le module **propose des pistes**, par règles explicites :
+> - **Formation et dispositifs** : formation interne, CPF, VAE, bilan de compétences, CEP (conseil en évolution professionnelle), Pro-A, tutorat/mentorat. Catalogue de dispositifs **en dur** (description courte, à qui ça s'adresse, lien d'information officiel), sans plan de formation ni budget (le module A reste hors périmètre : ⚠️ écart à valider).
+> - **Mobilité interne** : offres ouvertes du module B qui correspondent au poste ou à la famille visés (réutiliser le matching de compétences du recrutement).
+> - Chaque piste affiche **« Pourquoi cette piste ? »** (ex. « Tu as indiqué vouloir changer de métier d'ici 1-2 ans → bilan de compétences ») ; le manager et le collaborateur choisissent, le choix est enregistré dans l'entretien.
+>
+> **Où et quoi (E-03)** :
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | Collaborateur et manager | Panneau de l'entretien, **juste sous la section 4** | Bloc **« Pistes pour tes souhaits »** : 2 à 4 cartes (nom du dispositif ou de l'offre, une phrase, « Pourquoi cette piste ? », lien d'info). Bouton « Retenir cette piste » ; les pistes retenues apparaissent dans le PDF signé. |
+> | Collaborateur | Entretiens > Mes entretiens, sous Mes objectifs | Bloc **« Mes pistes retenues »** avec leur suivi (à lancer / en cours / fait). |
+> | Manager | Entretiens > Mon équipe | Colonne « Pistes retenues » dans le tableau de l'équipe ; filtre. |
+> | RH | Entretiens > nouvel onglet **« Dispositifs »** (ou dans Formulaires) | Catalogue modifiable des dispositifs (nom, description, public, lien officiel, mots-clés déclencheurs) ; tableau de synthèse « pistes retenues par dispositif et par service » pour piloter. |
+> | Manager | Objectif en retard (E-02) | Lien « Voir des pistes » qui propose formation interne / tutorat. |
+>
+> ### E-04 — Plan de succession (PRIORITÉ 4, idée de l'équipe à challenger)
+>
+> Objectif : anticiper le remplacement des **postes clés** à partir des souhaits d'évolution, du potentiel et des compétences.
+> - La RH marque des **postes clés** (critiques pour l'entreprise).
+> - Pour chaque poste clé, le module **propose des successeurs potentiels** par règles : souhait d'évolution vers ce poste ou cette famille + potentiel moyen ou fort (9-box) + recouvrement de compétences avec le poste. Affiche le pourquoi.
+> - La RH **valide** et classe chaque successeur : **prêt maintenant / prêt dans 1-2 ans / prêt dans 3 ans et plus**, et peut relier un plan de développement (pistes E-03).
+> - Vue synthèse : postes clés **sans successeur** = risque, mis en évidence.
+> - **Confidentialité** : jamais visible du collaborateur, ni du manager direct concerné ; personne ne doit savoir qu'il est cité comme successeur, ou qu'il ne l'est pas. Par défaut RH_ADMIN seul. **Question ouverte** : le N+2 peut-il voir les successeurs proposés pour les postes clés de son périmètre ? Fais trancher par **rgpd-securite** (minimisation, finalité, risque) et **rh-metier** (pratique RH), présente-moi les options avec ta recommandation. Audit rgpd-securite obligatoire.
+> - product-owner : dis-moi si c'est faisable avant le gel en version légère, ou s'il faut le garder pour une V2 présentée en soutenance comme perspective.
+>
+> **Où et quoi (E-04)** :
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | RH (seule, sauf décision N+2) | Entretiens > nouvel onglet **« Succession »** (à côté de Talents) | En haut, 3 cartes : postes clés, postes **sans successeur** (rouge), successeurs « prêts maintenant ». Tableau des postes clés : poste, titulaire, nb de successeurs par horizon, niveau de risque. Bouton « Marquer un poste clé ». |
+> | RH | Clic sur un poste clé (panneau latéral) | Successeurs **validés** classés par horizon ; en dessous, **successeurs proposés** par les règles avec « Pourquoi » (souhait, potentiel, compétences communes en %) ; boutons « Retenir » (avec horizon) / « Écarter ». |
+> | RH | Fiche collaborateur > Compétences et talent | Mention discrète « Successeur identifié pour : … » visible **uniquement** en vue RH. |
+> | Collaborateur et manager | — | **Rien** : aucune trace, aucun indice, refus serveur sur toute URL de la page. |
+>
+> ### E-05 — Planifier l'entretien avec son manager (créneaux, façon Booking) (PRIORITÉ 5)
+> - Le manager propose des **créneaux** ; le collaborateur en **choisit un** ; l'entretien passe « planifié » tout seul et apparaît dans « Mes tâches » des deux ; invitation **.ics** (réutiliser `src/app/creneaux/[jeton]`, `PlanificationEntretien`, `AbonnementAgenda`, D-293, D-303).
+> - Participants : collaborateur + manager (+ RH en option), pas plus.
+> - API Google Calendar : prévois l'architecture, mais pour l'instant l'invitation .ics suffit ; dis-moi ce qu'il faudrait pour l'API.
+>
+> **Où et quoi (E-05)** :
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | Manager | Entretiens > À réaliser, colonne Actions | Bouton **« Proposer des créneaux »** (en masse possible pour toute l'équipe) : choix de 3 à 6 créneaux dans un mini-calendrier, durée, lieu ou lien visio. |
+> | Collaborateur | Accueil > À faire + Mes entretiens | « Choisis le créneau de ton entretien » → liste des créneaux, un clic pour confirmer → invitation .ics téléchargeable / envoyée. |
+> | Manager et RH | Suivi de campagne et Mon équipe | Colonne **« Date de l'entretien »** (planifié le…, ou « créneaux proposés, pas encore choisi »). |
+>
+> ### Idées complémentaires (E-06 à E-09) — validées sur le principe par l'équipe, **chacune à faire challenger par rh-metier** (et rgpd-securite pour E-07 et E-09)
+>
+> ### E-06 — Signalement des entretiens professionnels dus (bonus CDC §8.1)
+> - Aujourd'hui **non traité** (QC-05 option C, S-ENT-01) : on le fait. Règle du CDC : entretien dû pour une personne en **1re année d'ancienneté** ou dont le **dernier entretien professionnel date de plus de 4 ans**. rh-metier vérifie la réglementation en vigueur (C. trav., art. L6315-1) et les cas limites (retour d'absence longue, arrivée en cours d'année, alternants).
+> - Calcul fait par le serveur à partir de `date_embauche` et de l'historique des entretiens de type « parcours professionnel ».
+>
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | RH | Entretiens > Campagnes, en tête | Encart **« N entretiens professionnels dus »** avec bouton « Voir la liste ». |
+> | RH | Liste des entretiens dus | Tableau : personne, service, motif (« 1re année » / « dernier entretien le JJ/MM/AAAA, il y a N ans »), date limite ; action **« Créer une campagne professionnelle avec ces personnes »** qui préremplit la population. |
+> | RH | Accueil > Mes tâches | Tâche « N entretiens professionnels à organiser ». |
+>
+> ### E-07 — Auto-évaluation du collaborateur
+> - Le collaborateur note **lui-même** ses compétences (même échelle 1 à 5, mêmes libellés) **avant** que le manager soumette. ⚠️ **Écart au CDC** (§8.2 : section 2 rédigée par le manager) : à valider ; la note du manager reste **la seule officielle** (PDF, 9-box, historique).
+> - Les notes du collaborateur ne sont **pas visibles du manager avant** qu'il ait saisi les siennes (pas d'influence), puis les deux s'affichent côte à côte.
+>
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | Collaborateur | Panneau de l'entretien, section 2 | Ses compétences avec « Ma note » (1 à 5) et un commentaire facultatif. |
+> | Manager | Panneau de l'entretien, section 2, **après** sa propre saisie | Deux colonnes « Ma note » / « Auto-évaluation » ; **écart ≥ 2 points mis en évidence** comme sujet à aborder. |
+> | Collaborateur | Après soumission | Les deux notes côte à côte. |
+> | PDF signé | Section 2 | Note du manager + auto-évaluation, clairement distinguées. |
+>
+> ### E-08 — Kit de préparation de l'entretien
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | Collaborateur | Mes entretiens, carte de l'entretien en cours + accueil | Encart **« Prépare ton entretien »** : ses objectifs de l'an dernier avec leur %, son dernier entretien (évaluation globale, souhaits exprimés), 3 à 5 questions pour préparer son bilan (rédigées par rh-metier). |
+> | Manager | Panneau de l'entretien, en tête (repliable) | **Fiche de préparation** de la personne : objectifs et %, dernier entretien, souhaits exprimés et pistes retenues (E-03), compétences du poste ; rien de confidentiel (pas de potentiel ni de 9-box). |
+> | Manager | Entretiens > À réaliser | Bouton « Préparer mes entretiens » : récapitulatif de toute l'équipe sur une page, **exportable en PDF**. |
+>
+> ### E-09 — Équité des évaluations (calibration)
+> - Objectif : repérer un évaluateur trop sévère ou trop généreux **avant** la 9-box. Même esprit que l'équité par source du recrutement (D-318, RG-STA-09) : **agrégats seulement, aucun verdict**.
+>
+> | Vue | Emplacement | Ce qu'on attend à l'écran |
+> |---|---|---|
+> | RH | Entretiens > Talents (sous la 9-box) ou People analytics | Graphique de la **répartition des évaluations globales** (5 niveaux) par évaluateur et par service, pour une campagne donnée ; affichage seulement à partir de 5 entretiens Signés par évaluateur (seuil à valider par rgpd-securite) ; note de lecture si un évaluateur s'écarte nettement de la moyenne (seuil à proposer par rh-metier). |
+> | Manager et collaborateur | — | Rien. |
+>
+> ---
+>
+> ## 4. Ordre de priorité
+>
+> 1. **Lot 0 — corrections rapides sans risque** : C-01, C-03 (prochaine étape + pastilles), C-05 (données de démo 9-box), C-02, C-08.
+> 2. **Lot 1 — Formulaires (E-01)**, souhaits structurés, mi-année, correction du formulaire (C-12), **auto-évaluation (E-07)** si validée (elle touche la même section 2).
+> 3. **Lot 2 — Objectifs mesurables et % (E-02)** + **kit de préparation (E-08)**.
+> 4. **Lot 3 — Boîte à outils (E-03)** + **entretiens professionnels dus (E-06)**.
+> 5. **Lot 4 — Plan de succession (E-04)** + **équité des évaluations (E-09)**, selon l'avis product-owner.
+> 6. **Lot 5 — Créneaux (E-05)** et le reste des corrections (C-04, C-06, C-07, C-10, C-11, C-13 à C-16).
+>
+> Si le temps manque avant le gel, dis-moi **ce qu'on coupe** en priorité, en protégeant : le scénario de démo CDC §8, puis E-01, puis E-02, puis E-06 (bonus CDC).
+>
+> ---
+>
+> ## 5. Définition de « terminé » pour chaque lot
+>
+> 1. Critères « Étant donné / Quand / Alors » écrits et couverts (Vitest pour les calculs, notamment le % d'avancement ; Playwright pour les parcours) ; PV dans `docs/recette/`.
+> 2. Testé avec **les 3 rôles et les 3 vues**, y compris URL modifiée et appel direct au service.
+> 3. Déployé, E2E vert **sur l'URL en ligne**, en 13 pouces et tablette.
+> 4. Décisions consignées dans `docs/decisions.md` le jour même ; `npm test` et `npm run lint` verts ; commits en français qui citent les RG.
+> 5. Scénario de démo CDC §8 toujours fonctionnel de bout en bout.
+>
+> ---
+>
+> ## 6. Ce que j'attends en retour à chaque étape
+>
+> - **Compte rendu technique et synthétique** : fait / pas fait et pourquoi, liens vers les PR et les PV, choix faits sans validation.
+> - **Questions à trancher** dans un seul tableau (question, options, recommandation), 5 au maximum à la fois.
+> - **Suivi** : pour chaque ID (C-xx, E-xx), statut À faire / En cours / En test / Terminé, pour que je le reporte dans notre tableau de suivi.
+> - Champs factuels du journal de prompts (auteur : Éloïse SCHMIT).
+>
+> Commence par l'étape 1 (vérification de l'état des lieux + plan en lots) et attends ma validation.
+
+**Résultat brut** : État des lieux et plan en lots (docs/produit/module-c-etat-des-lieux-2026-12-14.md), challenge produit du lot 0 (42/50, aucun écran ajouté), règles RG-ENT-28 à 31, droits CT-ENT-28 à 35, maquette. Code du lot 0 (commits ed3624d et e40dca9, branch locale, non poussés au moment de l'entrée) : « Mes entretiens » réservé à la vue Collaborateur, suivi de campagne (prochaine étape, frise, sans action depuis 7 jours, recherche, cartes de statut), 9-box à cases cliquables, migration de démo 20261214000060, spec E2E tests/e2e/entretiens-lot0.spec.ts écrit mais non exécuté. Erreurs rencontrées : 12 tests à adapter après le changement de droits, un test de suppression bloqué par le journal immuable, un critère de démo irréalisable corrigé, fiche de l'assistant devenue fausse (corrigée après accord). Contrainte donnée en cours de route : ne pas modifier les autres modules.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 113 : Formulaires d'entretien par famille de postes (E-01a)
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Spécifier puis développer les modèles de formulaire par famille de postes, présentés comme la priorité pour la suite du module C.
+
+**Prompt initial** : « je te rappel que en prio c'est la création des formulaires pour la suite » · « oui aux 4, lance E-01a »
+
+**Résultat brut** : spécifications E-01 (challenge 41/50, RG-ENT-33 à 39, droits, maquette) puis E-01a codé : migration 20261214000070 (5 tables, 5 fonctions SQL, 10 modèles de départ, reprise de ent_supprimer_campagne), onglet « Formulaires », page d'un modèle, attribution à la campagne annuelle, copie figée, « Choisir dans les objectifs types », résumé avant lancement. Erreurs rencontrées : suppression de campagne bloquée par les nouvelles clés étrangères (corrigée dans la migration), tests du scénario CDC adaptés (6 compétences au lieu de 3), rejeu de l'ancienne migration qui écrasait la fonction et la contrainte du journal (test adapté), variables CSS inexistantes dans un premier jet du lot 1. Spec E2E écrit, non exécuté.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 114 : Objectifs mesurables (E-02a) et retours d'affichage sur les formulaires
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Livrer les objectifs avec mode de mesure et % d'avancement (E-02a) après la spécification, et corriger l'affichage des écrans « Formulaires » et « Talents » selon les retours de l'équipe.
+
+**Prompt initial** : « les formulaires de mi-années sont fais par rapports à l'entretien annuel précédents ? » · « ok on l'a pas encore fais ? mi année je finis ce qui est déjà fais et on avance* » · « c'est laid ça revoie le pas de cadenats + des trucs du style des points » · « la les coompétences c'est laide ya un vide au dessus et il faut trouvé une mise en forme pour monter, descendre et retirer un bouton a part plus visuel d'une autre couleur sur le coter » · « dupliquer et désactiver à a part deux boutons trop de vides et d'espaces entre » · « la c'est laid on comprends pas trop de blabla a revoie » · « laid encore fais pas une colonne actions mais un truc a part OU un bouton actions a coter (visuellement différent ou tu cliques et les actions apparaisse) jolie » · « le nom du modèle plus visuels que ça centrer couleurs différentes »
+
+**Résultat brut** : spécification E-02 et E-08 (challenge 40/50, RG-ENT-40 à 44, droits, maquette) ; E-02a codé : migration 20261214000100 (colonnes de mesure, 3 tables, 5 fonctions SQL), calcul du % et contrôles dans `regles.ts`, services `majAvancement` et `deciderAvancement`, mode de mesure dans le formulaire de l'évaluateur, carte d'objectif avec barre de %, mise à jour, validation et refus ; tests Vitest (règles, SQL, services, écrans). Affichage : socle du CDC en pastilles, boutons Monter, Descendre et Retirer groupés, menu d'actions du tableau des modèles, bandeau du nom de modèle, page Talents réduite à une ligne d'avancement. Décision D-437.
 ## Entrée 112 : GTA, deuxième vague de retours de Marie-Lou
 
 **Date, auteur et outil** : 14/12/2026 · Marie-Lou SIMON (retours transmis par Elsa PAYAN) · Claude Code (Sonnet 5.5), projet Claude (lien : https://claude.ai/code/project/chan_016fEqqNayWvvge9poyeybDA)
@@ -4910,6 +5209,259 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 115 : Objectifs à réduire et objectifs types préremplis (E-02a suite)
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5)
+
+**Objectif** : Permettre de saisir un montant cible pour un objectif chiffré, gérer les objectifs à réduire et préremplir la mesure des objectifs types, puis rendre la saisie d'un objectif plus lisible.
+
+**Prompt initial** : « faudrais réfléchir si dans les objectifs selon le type on puisse mettre un montant genre 90k de vente sur l'année c'est quantitatif donc je peux taper un montant (en manager), ect tu vois ? a réfléchir pour d'autre chose et pour le quantitatif » · « oui vas-y pour le 1 et le 2 » · « c'est pas clair a revoie le visuel pour une utilisation plus fluide » · « indicateurs exemples je sais pas quoi mettre »
+
+**Résultat brut** : migration 20261214000110 (colonnes sens et départ, ent_pct avec sens, mesure proposée des objectifs types, ent_modele_mesures_enregistrer, dupliquer), RG-ENT-45 et 46, D-440 ; saisie d'un objectif refaite (carte, étiquettes visibles, trois boutons de suivi, exemples d'indicateurs cliquables) ; 8 tests ajoutés.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 116 : Souhaits d'évolution → opportunités, matching et plan de succession (cadrage)
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire dérouler le formulaire de souhaits selon les réponses, rapprocher les souhaits des offres internes et des dispositifs de développement, et cadrer un plan de succession par compétences.
+
+**Prompt initial** : « En gros, si je dois t'expliquer ma pensée, on part du principe que le gars remplit ce qu'il veut faire plus tard. Moi, je veux faire une mobilité interne. À ce moment-là, on va essayer de lui proposer des offres, qu'il peut faire, qui correspondent aux compétences qu'il a. Je trouve que c'est le plus pertinent, en fait. Après, faut pas rester bloqué là quand je te dis que ça doit te dérouler, c'est que je sais pas qu'est-ce qu'il y a comme autre option, mais merde, putain. En gros, j'aimerais qu'on adapte un petit peu, selon ce qui répond, la suite du qu'est-ce que je fais plus tard, quoi. Enfin, qu'est-ce que je veux faire plus tard. Je sais pas comment on le fait, mais en gros, l'objectif pour moi, c'est que si le gars, il décide de partir, rester et monter en compétences, à ce moment-là, ça va lui proposer qu'est-ce que tu veux évoluer comme compétence. Si il choisit, je dis une connerie, évoluer dans mon métier, c'est un peu tendancieux les deux, hein, ça se ressemble. Mais tu vois ce que je veux dire? Il faut que, selon ce qu'ils choisissent, ça ouvre d'autres choix. À ce moment-là, c'est à toi de réfléchir avec la RH, qu'est-ce qu'on pourrait leur proposer, tu vois ce que je veux dire? Après, j'aimerais que tout ne se fasse pas dans cet outil. Je sais pas comment expliquer, mais en gros, j'aimerais que l'outil, automatiquement, il sait qu'il veut évoluer en compétences, il vise ce genre de poste, on va lui proposer, et là ça rejoint un peu recrutement, mais dans offre ouverte, ou dans l'accueil, ça va lui proposer, postulez à cette offre et tout, ça correspond à votre GEPP, donc l'évolution de votre plan. De votre évolution professionnelle. Et que si il veut évoluer sur telle compétence, ça va lui proposer des formations. Tu veux évoluer en management, ça va te proposer une évaluation, le management pour les nuls, une connerie comme ça, tu vois. J'aimerais qu'il y ait ce truc de dynamisme après et de corrélation. Après, je conçois que c'est un chantier et qu'il faut réfléchir sur chaque point. Mais tu vois l'idée. » · « Et le matching, moi, je trouve que c'est une bonne idée parce que ça peut faire que ce soit que sur des formations ou des outils de compétences. Les outils de compétences, ce que j'entends par outils, c'est... Enfin, je regarde mes cours de GEPP, mais y a plein d'autres outils qu'une formation simple pour monter en compétences. Je les ai plus en tête, mais voilà, je sais qu'il y en a d'autres, puisqu'on est une entreprise apprenante, voilà. C'est beau ce que je raconte. Mais voilà, quoi. Du transfert de compétences, enfin, il y a plein d'idées qu'on peut avoir. Et je veux qu'il y ait ce truc de matching, j'avoue. Peut-être que j'en demande beaucoup, mais voilà, je veux que ce truc... Et j'aimerais qu'on lance un maximum de choses ce soir en autonomie, et genre tu me demandes rien. Juste tu roules. Et au moins demain on reprend. Parce qu'on a mes tokens, ils se réinitialisent demain à 10h et j'aimerais bien qu'on ait beaucoup utilisé ce soir. Donc réfléchir à une stratégie de comment on aborde ce sujet, comment on le découpe pour aborder bien sûr un lot par un lot. Ça, je suis OK avec ton découpage. Et ouais, j'aimerais bien qu'il y ait un truc de putain, les mots-clés, matching et tout. Un peu comme on a fait sur le... Je regarderai ce que m'a fait mon amie Elsa sur l'onglet recrutement, mais elle a fait des genres de trucs comme ça, tu vois. Oui, je suis d'accord, mais il faut qu'on n'oublie pas un autre point pour le matching proposé des 2 questions fermées. Je suis d'accord. Mais il faut qu'on n'oublie pas que moi, j'aimerais bien mettre un plan de succession en place. Le plan de succession... pour moi, c'est pas forcément... Enfin, il doit se faire pendant l'entretien. Mais il doit se faire aussi par rapport aux compétences. C'est-à-dire qu'on va pas proposer à un gars « Putain, est-ce que tu veux ce poste ?» alors que... il n'y a rien à voir, tu vois. Oui, il n'a aucune compétence en commun. Donc, il faudrait réfléchir aussi à ce chantier-là, mettre en place un plan de succession par rapport aux compétences du candidat et où est-ce qu'il pourrait évoluer comme poste. Et à ce moment-là, peut-être limite rajouter en anglais, enfin je réfléchis comme ça, mais évolution possible, est-ce que tu serais intéressé ou non par tel ou tel poste? Si oui, bah alors on te met dans le plan de succession, tu vois ce que je veux dire? Je sais pas comment aborder le chantier du plan de succession, mais c'est abordé avec le skills RH pour savoir quelle est la stratégie qu'on aborde et comment on identifie les viviers pour tel poste, les viviers internes de succession pour les postes. Ok? Et du coup, ça serait une idée, ça serait de rajouter du coup Et par contre, ma question est où est-ce qu'on le met ce plan de succession? Est-ce qu'on le met en onglet à part entière ou est-ce qu'on l'intègre dans les postes? Ou est-ce qu'on le met avec entretien annuel? Déjà, faut réfléchir où on l'intègre aussi. À voir avec la skills RH. »
+
+**Résultat brut** : Souhaits progressifs (RG-ENT-48, D-442), matching des offres sur poste visé et compétences souhaitées (RG-SUG-06) et leviers de développement (RG-ENT-49, D-443), calcul du vivier de succession par compétences communes (RG-ENT-50 à 54) ; commits e1916ca, 9c1d5a4, a95576a.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 117 : Renommage de l'onglet, plan de succession réservé à la RH, réponses aux questions ouvertes
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Renommer l'onglet en « Entretiens et performance », fixer qui désigne les postes clés et lancer en autonomie le reste du chantier (E-04, E-03, E-02b, mi-année, relance sélective, kit de préparation, équité, créneaux).
+
+**Prompt initial** : « Je pense, pour répondre à ton mot 3, en lisant ce que tu as dit, je pense qu'on devrait déjà revoir le nom. Parce que là, il y a écrit entretien annuel en anglais, mais c'est assez large. Donc voilà. Parce que dedans, enfin, c'est pas assez, je trouve, explicite pour tout ce qu'il y a dedans. Parce qu'il y a effectivement les entretiens annuels, etc., etc. Mais il y a aussi les entretiens mi-annuels, il y a aussi, du coup, l'onglet talent. Donc je sais pas si on doit trop réfléchir à comment on organise tout ça. Donc est-ce qu'on fait un onglet, je sais pas, un entretien, performance, enfin faut réfléchir à ça. J'avoue que je suis un peu fatiguée, donc j'ai un peu du mal à faire le lien dans ma tête, mais voilà. Pour ta question, c'est la RHL qui désigne les postes clés. Oui. Oui. Ouais, je suis d'accord avec près à 100%. Est-ce que les managers voient-ils J'ai pas compris. Redis-moi la dernière question. Et réfléchis à ce qu'on lance ce soir. Faudrait qu'on arrive à tout lancer ce soir sans que tu me poses de questions. En fait, pose-moi toutes les questions maintenant que tu peux avoir. Et au moins, je te lance en autonomie, tu me fais genre, entre guillemets, 95% du chantier qu'on a. Et au moins, demain, on corrige, tu vois. On revoit tout, on recorrige tout, et on remet tout au clair. Au moins, on a, entre guillemets, la base de tout ce qu'on veut avoir. Et est-ce qu'il manque des choses parmi le prompt initial que je t'avais envoyé ? Genre des informations que je voulais rajouter, etc. Est-ce qu'il manque des choses ? Parce que j'avoue que j'ai un petit peu oublié. » · « Après, c'est toujours priorité au cahier des charges. Hein, mais... Comme tu le sens. E-09, ok, sauf que j'ai une question. Il s'affiche où? Enfin, c'est quoi le système d'affichage? Il faut réfléchir à comment on le met en place, si on veut le mettre en place. Et de quelle manière? E-05. Yes, je suis d'accord de proposer des créneaux et que du coup, ça s'intègre dans le planning qui a, je crois, l'accueil, si je dis pas de bêtises. Je ne sais plus où est le planning. « 4, ok. Ok pour la 5. Ok. Et je te renvoie à la suite le prompt initial que je t'avais envoyé mais qu'il semblerait que tu aies oublié, mais c'est pas grave. : »
+
+**Résultat brut** : Onglet renommé ; plan de succession RH seule (migration 130, D-444) ; pistes de développement (E-03, migration 140, D-445) ; objectifs de l'équipe (E-02b, D-446) ; mi-année (migration 150, D-447) ; reconduire et relance sélective (migration 160, D-448) ; kit de préparation (D-449) ; démo (migration 170, D-450) ; équité (RG-ENT-61, D-451) ; créneaux (migration 180, D-452). Prompt initial du module C recollé par Éloïse : voir le début du journal pour son texte.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 118 : Échecs de déploiement Vercel, limite quotidienne, migrations Supabase faites par Claude
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Comprendre les échecs de déploiement Vercel, faire appliquer les migrations par Claude via le connecteur Supabase et poursuivre le chantier sans écraser le travail des autres modules.
+
+**Prompt initial** : « Donc je t'ai laissé, j'ai reçu plusieurs, fails de Vercel. Donc je sais pas si regarde, check, mais j'en ai reçu -4, tu vois? Donc check ce que c'est. Et je vais commencer j'ai d'autres trucs à faire, mais dis-moi ce que je fais. Et tu as fait tout ce qu'on a dit là? Tu as tout fini? » · « T'es mignon, tu donnes des consignes, sois plus passé. Comment je fais pour... Relance le déploiement. Comment je fais? » · « Après, j'avoue que j'ai peut-être plus de token Vercel, hein. Et par contre, je comprends pas pourquoi à chaque fois c'est moi qui dois faire les migrations sur Supabase alors que je suis censée faire les accès, donc je t'en supplie, fais-le. » · « toujours autoriser » · « ok Oui, j'ai plus de token Vercel, effectivement. Mais du coup, est-ce que tu peux continuer en attendant de faire la prod, entre guillemets, du reste, et on déploie tout demain? Je sais pas ce qu'il te reste à faire, mais tu peux t'avancer, quoi. Si t'es bloqué. Tu me dis, hein, moi je connais pas. Je te laisse en autonomie si t'as pas de questions. Lance le maximum que tu peux lancer ce soir. Au moins demain, on a juste à faire le déploiement Vercel et à faire le contrôle. » · « Je me permets de te rappeler un truc, tout ce que tu mets en prod, il faut jamais écraser ce que les filles ont déjà fait. D'accord? Elles ont touché la GTA, à l'accueil, au recrutement, elles ont touché à beaucoup de trucs. Il faut pas écraser, il faut prendre ce qui a déjà été fait et améliorer avec ce que nous on rajoute. Garde vraiment ça en tête, à chaque fois que tu lances quelque chose. »
+
+**Résultat brut** : Cause des 4 échecs : composant navigateur de la succession important le service serveur ; correctif 7d9d3d0. Limite Vercel de 100 déploiements par jour atteinte (erreur 402), déploiement impossible ce soir. Migrations 120 à 180 appliquées sur le projet Supabase par Claude et vérifiées (RLS, fonctions). Fusion de origin/main dans la branch, décision module C renumérotée D-453 (D-437 pris par la GTA), carte d'action « Mes entretiens » (C-15, RG-ENT-63, D-454).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 119 : Relance du lendemain, vérification du déploiement, aperçus Vercel
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Relancer le chantier après la coupure, vérifier le déploiement et comprendre pourquoi le dernier déploiement Vercel affiché ne montre pas les modifications du module C.
+
+**Prompt initial** : « on est le lendemain tu peux relancer » · « vérifie si le déploiement est passé » · « pourquoi quand je clique sur le dernier déploiement je ne vois pas mes modications, c'est elui d'elsa mais nos modif doivent se croiser ? » (avec capture Vercel)
+
+**Résultat brut** : Déploiement manuel du commit 46cd947 (décision D-457 : questions Q-ENT-07 à 10 tranchées A) passé READY. Explication : chaque déploiement correspond à une branch, et la branch d'Elsa (ux/navigation-globale) ne contient pas le module C. Essai de fusion des deux branches dans un worktree temporaire (supprimé) : fusion automatique sans conflit.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 120 : Retours visuels : boutons de campagne, titre, saisie du potentiel, plan de succession
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Corriger l'affichage des cartes de campagne, du titre de section, de la saisie du potentiel et du plan de succession d'après des captures.
+
+**Prompt initial** : « modifier reconduire et l'autre bouton je l'ai veux vraiment sur le coter visuel courleur différente » (capture) · « le titre campagne et entretien plus marquant centrer visuel en tête » (capture) · « ça on doit pouvoir le dérouleer » (capture Saisie du potentiel) · « enlève le commentaire en petit » (capture plan de succession) · « c'ets des postes présent dans la boite ? » (capture liste des postes)
+
+**Résultat brut** : Boutons Modifier (ambre), Reconduire (vert) et Voir le suivi (indigo) ; titre « Campagnes d'entretiens » dans un bandeau centré (commit 7efc5a3) ; saisie du potentiel repliable et légende de la succession retirée (875c6c1) ; postes clés suggérés à titulaire unique, listés en tête de la liste des postes (c6973f2, RG-ENT-65, D-456).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 121 : Onglet « À réaliser » de la RH, doublon dans Talents, kit de préparation
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire revoir l'onglet « À réaliser » côté RH, supprimer le doublon dans Talents et redessiner le kit « Prépare ton entretien ».
+
+**Prompt initial** : « dans quel situation la rh vas réaliser des entretiens » (2 captures) · « sois plus visuel et compréhensibe dans le déroulement » · « l'onglet est pas explicite sois il n'est pas utile sois il est a repenser » · « Option A, masque l'onglet quand il est vide » · « la je trouve dans talents c'est répétion avec ce qui est en bas de plus je trouve ça pas beau et c'est pas évident qu'on peut ouvrir la liste des collaborateurs » (capture) · « c'ets laid refais » (capture « Prépare ton entretien »)
+
+**Résultat brut** : Onglet renommé « Mes évaluations à conduire » et masqué à zéro pour la RH (RG-ENT-66, D-458) ; bloc « Talents à fort potentiel » supprimé et listes repliables avec « Voir la liste » ; kit de préparation redessiné en cartes numérotées (commit 9217272).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 122 : Outils d'évolution, fausses formations, tutorat et départs : cadrage
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Cadrer avec le skill rh-metier la présentation des dispositifs d'évolution, les formations fictives, la mise en relation de salariés et l'anticipation des départs.
+
+**Prompt initial** : « mais ducoup on a mis en place les outils ? c'est quoi le CDC » (capture section 4 souhaits) · « juste question en plus on propose des outils a utiliser pour qu'il puisse evoluer vers leurs souhait est ce qu'on creer des outils fictifs vraiment existant ou c'est trop pousser » · « faut réfléchir avec skil RH mais si on leurs donne accès a des outils possibles SELON ce qu'ils veulent faire il faut creer un onglets en plus, ou, de quel manière comment on fait pour que ce soit clair et pas brouillon avec les outils possibles en vracs, si on creer des fausses formations pour faire lien aussi, ect c'est chantier pour convrir tous les choix d'envie d'évolution, même mettre en lien des salariés si le salariés veut évoluer vers un postes et qu'on veut metter en place tu tutorat. autre question est-ce qu'on prévois les départ ?» · « oui mais ça alourdie pas l'entretien ? réfléchis plus » · « donc on réponds pas au besoin de monter en compétences on le combles juste par cpf ect.. » · « on garde en tête alors » · « Pour anticipé le transfert en compétences » · « tu me dis si on fait du hors sujet n'hésite pas » · « Pour moi c'est une continuité pas un hors sujet genre me dire on se fait chier a faire un entretien NICKEL et que y'a pas de suite c'est bizarre mais oui je vois »
+
+**Résultat brut** : Questions Q-ENT-11 à 14 instruites dans docs/regles/module-c-entretiens.md (commit dcfdb6e) ; cadrage consigné en D-459 : tutorat (Q-ENT-13) et départs (Q-ENT-14) gardés « en tête » pour après la recette, avant le gel du 10/01/2027 si le temps le permet.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 123 : Pistes repliées, auto-évaluation, phrase d'aide, pistes par écart de compétences
+
+**Date, auteur et outil** : 15/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire réaliser la suite légère de l'entretien (pistes repliées, auto-évaluation, aide sur le type de campagne, pistes liées à l'écart de compétences) et faire corriger les tests de menu.
+
+**Prompt initial** : « oui vas-y commence par les pistes repliées » · « vas-y avec l'auto-évaluation » · « vas-y avec la phrase d'aide du type de campagne » · « ceux la [parcours / mi-année] … tu a creer les formulaires pour » · « on attaque ça » · « ok très bien » · « oui le libéllé a changer prends le en compte et relance » · « arrete de me demander les questions au prof je te le demanderai moi on essaye de boucler un max de choses aujourd'hui » · « n'écrase jamais ce qu'on font les filles »
+
+**Résultat brut** : Pistes repliées (cba3ad4, D-459) ; auto-évaluation par compétence (cd37717, RG-ENT-67, D-460, migration 190 appliquée en prod) ; phrase d'aide du type de campagne (2b1b935) ; pistes selon l'écart de compétences (cb06a7f, RG-ENT-68, D-470) ; 2 tests de menu alignés sur le nouveau libellé (2b9c551). Vérification du diff avec main : aucun fichier des autres modules modifié hors exceptions minimales signalées. 8 tests d'accueil en échec déjà présents sur main, non corrigés.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 124 : Module C : validation du lot 1 et des règles, lancement du lot 0
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Valider le lot 1 et les règles, lancer le lot 0 puis faire corriger la fiche de l'assistant et pousser la doc.
+
+**Prompt initial** : « lot 1 et règles OK,  Jules je suis ok mais après garde le en tête, lance le lot 0 » · « OK lot 0, V1 à V5 comme tu proposes » · « oui, corrige la fiche de l'assistant » · « continue avec la doc et le push »
+
+**Résultat brut** : Lot 0 réalisé (corrections V1 à V5), fiche de l'assistant corrigée, documentation et push : détail dans l'entrée 112. Skills rh-metier, rgpd-securite et ux-ui appliqués avant le lot.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 125 : Ne plus demander d'autorisation inutile, journal et suite du déploiement
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Demander à Claude de ne solliciter l'équipe que lorsque c'est nécessaire et de poursuivre la suite en déployant.
+
+**Prompt initial** : « arrête de me demander l'autorisation a chaque fois que lorsque c'est nécéssaire, merci » · « arrete de me demander à chaque fois demande moi que si c'est nécéssaire » · « LOG option 1 et ajoute les deux phrases. et oui continue la suite et déploie »
+
+**Résultat brut** : Consigne enregistrée dans la mémoire de la session ; option 1 retenue pour la journalisation, deux phrases ajoutées, puis déploiement de la suite (voir entrées 112 et 113).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 126 : Retours visuels : formulaires, menu Actions, 9-box, onglet entretiens de la RH
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire corriger l'affichage des formulaires, du bouton Actions, de la 9-box et de l'onglet des entretiens côté RH d'après des captures.
+
+**Prompt initial** : « faut charger infos pour ça on peut pas avoir autat de de vide mais on vas attendre d'avoir tout de nickel » (capture) · « enlève la phrase et sois fais sur une ligne sois tu centre » (capture) · « on devrais pouvoir ouvrir le formulaires en grands de plus saisies jour et laid enlève » (capture) · « rend ça plus visuel » (capture) · « ya un soucis sur le visuel rh des formulaires le bouton actions affiche les actions en dessous des autres formulaires c'est laid revois le » (capture) · « pour la 9box c'est laid quand tu cliques sur voir la case y'a un pauves truc qui apparait faut revoir le visuel » (capture) · « faut revoir le visuel de l'onglet entretiens RH propose des trucs, déjà entretiens à prévoir TRES LAID aucune couleurs on capte pas à revoir + l'affichage des entretiens et entretiens de mis annés il faut revoir aussi » (capture)
+
+**Résultat brut** : Mises en forme revues dans les composants du module C (formulaires, menu Actions en portail, panneau de la 9-box, cartes d'entretiens) ; détail dans les entrées 113 et 114.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 127 : Questions ouvertes au skill rh-metier et réponses « A, A, A, A »
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire instruire par le skill rh-metier les questions ouvertes du module C et les trancher.
+
+**Prompt initial** : « Juste pour info » (avec capture) · « Tu peux lancer la RH et tout pour les trucs, le skills RH, l'agent skills RH pour les questions qu'on a. Voilà. Et c'est tout pour la journée, non? Donc on continue demain. » · « A, A, A, A »
+
+**Résultat brut** : Questions Q-ENT-07 à 10 instruites dans docs/regles/module-c-entretiens.md (commit 16ab9c0) ; réponses « A » consignées en D-457 (commit 46cd947).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 128 : Distinction parcours professionnel, annuel et mi-année : cohérence avec le CDC
+
+**Date, auteur et outil** : 14/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Vérifier que les trois types d'entretien du CDC §8 sont bien distingués dans ce que le module propose.
+
+**Prompt initial** : « on fait la distinction de ça ? » (capture) · « Oui, puis là, je suis en train de réviser un cours de compétences et piège, c'est une des parties du cours et je me suis fait la réflexion, est-ce qu'on le distingue bien même dans l'intérieur dans ce qu'on propose dans l'entretien et dans l'entretien annuel? Et nous, on fait les 3, on est d'accord? Et on a bien avancé sur les 3? » · « D'accord, que parcours professionnel, c'est là est-ce que c'est de nous dire dans ce qu'on a mis en place, en fait, de nos 40 conversations depuis le début? Exemple, quand je parle de possibilité de, d'évolution, de formation, enfin exactement tout ce qu'on a parlé avant, c'est dans le parcours pro. C'est ça, ce que je me dis qu'on a peut-être fait de la merde, parce qu'on a mis beaucoup de trucs dans l'annuel, mais en fait, j'ai zappé qu'il y a ces 3 distinctions et dans l'annuel, c'est objectif, tu vois ce que je veux dire? C'est performance. Est-ce qu'on ferait pas un hors sujet? » · « Ah, c'est dans le cahier des charges officiel du cours, enfin du prof, donc on est obligé de le faire comme ça en fait. Ok, bah, écoute, si c'est comme ça. Non, mais c'était dans ma tête dans un souci de cohérence. Bah, ça sert à rien de refaire 2 fois la même chose, hein. Non? »
+
+**Résultat brut** : Échange de cadrage sur les trois types d'entretien du CDC §8 (annuel, parcours professionnel, mi-année) ; aucun commit lié à cet échange.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
 
 ## Entrée 113 : GTA, quatrième vague de retours de Marie-Lou et récapitulatif de la réglementation
 
@@ -5064,7 +5616,381 @@ _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
 
-## Entrée 127 : Calendrier commun, planification et invitations (cadrage)
+
+## Entrée 129 : Module C, validation de la maquette de l'avis interne
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Valider les écrans de la maquette de l'avis interne d'une tierce personne (RG-ENT-99) avant le développement.
+
+**Prompt initial** : « Attends, je regarde. Alors, écran 1, c'est quand je demande un avis. Ouais, pareil, il faut pouvoir taper, demander un avis, ok. Et en fait, quand tu... Ouais, j'aime bien, ok, c'est validé. Ouais, ok. Ok, donc c'est validé. Le lire l'avis dans la vue, enfin dans la vue écran 4, pas ouf, on va voir physiquement. Mais sinon c'est ok. »
+
+**Résultat brut** : Validation consignée dans `docs/decisions.md` (D-673, Q-RGPD-C-09 à 12 et Q-UX-AVI-01 à 03). Développement de l'avis interne : migration `20261228000200_avis_interne.sql` appliquée en production, service, écrans, 24 tests (commit e90bfbf3).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 130 : Module C, rapport des objectifs du manager
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Lancer la spécification du rapport exportable du suivi des objectifs du manager (RG-ENT-95).
+
+**Prompt initial** : « Lance la suite sur le rapport des objectifs du manager »
+
+**Résultat brut** : Challenge produit (42/50, Go), droits (matrice 11.16, audit R-RAP-01 à 06) et texte de maquette ; constat que le moteur d'export ne produit pas de PDF, question posée avec recommandation Excel et CSV. Après le « Valider, coder » de l'équipe : export codé (tableau `objectifs`, boutons dans « Mon équipe » et « Pilotage »), 8 tests (commits 3573b5c7 et da74d593).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 131 : Module C, délégation de la fin de journée du 28/12
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Laisser la session avancer seule en fin de journée, avec les skills pour les questions métier.
+
+**Prompt initial** : « Je vais te dire un truc, je vais partir pendant toute la soirée, donc on va s'arrêter là. Enfin, moi, je m'arrête là pour la journée, mais toi, tu peux continuer. Donc, je te laisse prendre des initiatives. On a déjà validé la plupart des trucs. Tu peux utiliser l'ARH métier pour tes questions ou autres personnes qu'on a dans notre truc. Donc, je te laisse faire ça tout seul, valider tout seul comme un grand. Si tu as vraiment besoin de migration ou quoi, je peux le faire via mon téléphone, mais je ne pourrais pas parler avec toi. Donc, c'est juste pour me demander une autorisation, mais évite, si tu peux faire le maximum de choses en autonomie, tu le fais. Voilà. »
+
+**Résultat brut** : 9 sujets Jules J-ENT-25 à 33 codés (RG-ENT-96, commit 047b8986), limite connue ajoutée au README, récap de release `docs/recette/release-module-c-2026-12-29.md`, merge de `origin/develop` avec résolution d'un conflit (tests RLS, fichiers de suivi). Rien fusionné sur `develop` ni `main`.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 132 : Module C, retour de l'autre IA sur le contrôle des 3 vues
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Donner à l'autre IA un accès à l'aperçu qui contient tout le module C, après son retour sur la production.
+
+**Prompt initial** : « Alors, voici la réponse. Il m'a dit « L'aperçu demande une connexion universelle que je ne peux pas y rentrer. La prod marche avec les 3 comptes. Je continue dessus. Par contre, sur la prod, même en RH, il n'est pas les onglets pilotage succession de mon équipe, donc une partie de nouveautés risque de ne pas être testée. Est-ce que tu peux les mettre en prod, s'il te plaît? Parce que du coup, il n'a pas les bons... Donne-lui vraiment le dernier lien où il a accès à tout. Parce que là, il me dit qu'il n'a pas accès à tout ce qu'on vient de mettre en place, et en sachant que succession, ça fait un certain bout de temps. Donc, donne-moi un lien de partage que je peux lui donner. Et où il peut tester les 3 vues dessus, et tout ce qu'on lui a demandé de tester. »
+
+**Résultat brut** : Deux liens de partage Vercel générés (aperçus READY du 29/12, expiration le 30/12/2026 vers 9 h) ; mise en production refusée (la fusion sur `main` revient à l'équipe) ; explication du cookie d'accès qui expliquait la perte de session de l'autre IA.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 133 : Module C, idée d'un module d'outils issu de l'entretien professionnel
+
+**Date, auteur et outil** : 16/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire réfléchir les skills RH et UX à un module d'outils proposés à la suite de l'entretien professionnel, avant tout développement.
+
+**Prompt initial** : « ok super j'aimerais vraiment creer un modules avec les possibilités posibles d'outils selon c'est entretien pro, je sais qu'on avait mis e coter mais je trouverais ça intéréssant » · « demande à la skill RH et Ux de réfléchir sur le sujet avant tout »
+
+**Résultat brut** : Instruction rh-metier et maquette ux-ui du module « Dispositifs et pistes » (RG-ENT-76 à 80, statut Proposée, rien de codé), commit 0c09d077.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 134 : Module C, recette E2E en lecture seule du 16/12
+
+**Date, auteur et outil** : 16/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Lancer la recette E2E du module C sur le déploiement.
+
+**Prompt initial** : « ok lance la recette E2E du module C » · « c'est fait, lance la recette »
+
+**Résultat brut** : Tests E2E mis à jour (D-439, scénarios droits, Pilotage, Relancer, calendrier) et sélecteurs stabilisés ; réutilisation facultative de la session par rôle pour éviter la protection « Trop de tentatives de connexion » ; PV du 16/12/2026 : 56 tests en lecture seule réussis, 0 anomalie (commits 82a9a86d, af76aac5, 2928dd6e, bcd3c630).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 135 : Module C, retours d'une collègue sur la 9-box, les départs critiques et les statistiques
+
+**Date, auteur et outil** : 18/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire retenir et instruire les retours d'une collègue qui gère le sujet : alimentation de la 9-box par les entretiens, ajustement en cours d'année, départs et compétences critiques, filtres, lisibilité du statut « Soumis ».
+
+**Prompt initial** : « C'est ça que je te parlais. En fait, je viens de voir avec ma collègue qui gère littéralement les deux projets. Elle m'a dit plusieurs remarques que j'aimerais bien que tu retiennes. Point 1, en fait, la matrice 9box, elle devrait être créée, alimentée suite aux EPDP, donc aux entretiens, de la manière suivante. En gros, c'est selon comment tu as rempli tes objectifs de l'année. Du coup, tu obtiens une moyenne pondérée entre du coup le potentiel et la performance, et ça te fait cette jauge de ça te met en place, du coup ça remplit le box, mais c'est vraiment selon les entretiens et ce qui a été décidé. Et on peut mettre une option comme quoi on peut la box équipe ou box en mode une option où tu peux modifier en cours de l'année le positionnement, parce que on avait mis un objectif l'année dernière, mais en fait on s'est rendu compte qu'il était peut-être un peu trop élevé. Donc, tu vois ce que je veux dire? Donc après, on peut bouger ensuite, il faudrait mettre en place, du coup, la netbox, et à côté, un truc qu'on peut le modifier en direct, pour des raisons X ou Y. Est-ce que tu as compris mon raisonnement là-dessus? Ça, c'est le point 1. Donc, ça doit vraiment être justifié, la netbox. Ensuite, on pourrait mettre en termes de stats, le positionnement des départs critiques. En fait, ça serait créer un tableau statistique, un graphique, où on verrait en fait, avec abscisse ordonnée, et on verrait quels sont les collaborateurs qui sont en départ critique selon, du coup, pareil, les entretiens. En troisième point, ça serait faire la même chose, mais avec les compétences critiques. Ok. Aussi, ça serait mettre un truc plus visuel au niveau des suivis des campagnes, en mode un graphique en mode en cours, clôturé, etc., etc. Elle m'a aussi posé la question en disant que dans la vue manager et autres aussi, je pense, quand on considérait que un entretien était soumis, en statut soumis, c'était pas clair qu'est-ce que ça voulait dire. Mettre un code couleur beaucoup plus prononcé dans la matrice 9box, un peu plus visuel, voilà. Mettre un filtre aussi quand tu vas montrer tout ce qui est statistique, que ce soit la Nightbox, le départ critique, les compétences critiques, etc., donc niveau entretien et perf, pouvoir avoir du coup ce fil qui est déjà présent par département, mais aussi par manager, et à réfléchir si on mettrait un autre filtre qui sera intéressant pour que l'exemple doit montrer en réunion au manager quelle est sa situation, bim, ça envoie. Voilà. Est-ce qu'il y a d'autres trucs qui me viennent en tête ? Après, m'a aussi dit que c'était un peu inutile de faire plusieurs formulaires, que je m'embêtais beaucoup trop, que dans tous les cas ils allaient remplir leur propre objectif, mais voilà. Voilà. Et qu'il faut vraiment avoir cette stratégie dans notre tête que genre les EPDP, ils nous servent d'anticipation et genre d'analyse de nos besoins futurs possibles suite aux annonces de nos salariés pendant les entretiens, donc s'ils souhaitent partir, si etc. Et qu'il fallait vraiment mettre en place ce truc de putain stratégie. Dans 5 ans, qu'est-ce qui va se passer, quoi. Et d'où le départ critique et les compétences classiques. J'aimerais que tu demandes à la RH ce qu'ils a. De se pencher sur le sujet et de se renseigner en fonctionnement de base. En parallèle, je vais te sortir, si je trouve, normalement j'ai tendance à avoir des documents qui pourraient nous intéresser au niveau perf de mon SIRH actuel de mon entreprise. »
+
+**Résultat brut** : Instruction rh-metier lancée ; challenge produit du lot Talents (40/50, Go) et décision D-670 (commit 0dd3faad), droits du lot Talents (matrice 11.13, commit 0d4c82cd), maquette de la page Talents en attente de validation (commit 6fbf070c).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 136 : Module C, le cahier des charges prime sur la méthode de calcul de la 9-box
+
+**Date, auteur et outil** : 18/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Rappeler que le cahier des charges prime et obtenir les questions reformulées en conséquence (méthode de calcul de la 9-box inchangée, onglets Talents).
+
+**Prompt initial** : « Tu veux dire que la 9box, ce que je t'ai dit là actuellement, ça change le cahier des charges. Dans le cahier des charges, ils disent que on doit alimenter la nightbox selon la note globale de l'entretien, plus le potentiel est saisi aujourd'hui par la RH. Ok, ça c'est 2 trucs, c'est explicite au cahier des charges. De plus, si c'est saisi par la RH, où est-ce qu'on le voit? Oui, départ critique, compétences critiques, field manager et graphie, il n'existe pas ces 2. C'est des trucs qu'on doit faire en plus. C'est une question que je te pose avant pour l'inbox, et après repose-moi tout ce que tu m'as dit. » · « Je dis toujours dans toutes les décisions qu'on prend, il faut respecter le cahier des charges, parce qu'on va être noté sur le respect du cahier des charges, donc il faut respecter, mais on peut améliorer en se basant dessus, tu vois. Donc non, on ne va pas changer la méthode de calcul, c'est malheureux. Ok, c'est pas assez voyant. On devrait avoir le visuel et avoir un onglet à droite. En fait, quand tu ouvres Nightbox, quand tu ouvres Potentiel, de avoir un onglet Ninebox avec le visuel de la Ninebox finale, les fields que je t'ai dit de rajouter, etc., un autre onglet avec le potentiel des collaborateurs, mais du coup peut-être rajouter des parties compétences critiques. Non, c'est toujours respecter le cahier des charges. Repose-moi les questions en ayant pris en compte cette réponse. »
+
+**Résultat brut** : Décision D-670 (le CDC prime, réponses A provisoires) ; lot Talents codé en quatre lots (zones de la 9-box, filtres service, manager et campagne, correction motivée du potentiel réservée à la RH, sous-onglet Départs et compétences critiques) ; recette Talents en lecture seule, PV du 18/12/2026 (commits 0e7cadb7 à 50f7e886, 7d1c9994).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 137 : Module C, reprise du chantier après la pause et clôture en trois jours
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Reprendre le module C après une semaine de pause, faire l'état de ce qui manque et lancer les lots restants en respectant le cahier des charges.
+
+**Prompt initial** : «  » · « Base directory for this skill: /home/user/Gouvernance_IT_Projet/.claude/skills/rh-metier
+
+# rh-metier — règles de gestion
+
+Tu appliques ce skill comme **rh-metier**, expert en gestion des ressources humaines et en droit du travail français, spécialisé en **GTA** (temps, absences, congés), **recrutement et onboarding** et **entretiens et gestion des talents**. Tu joues le rôle d'appui du **Product Owner RH** de l'équipe.
+
+Tu réponds toujours **en français**, dans un langage clair pour des étudiantes et étudiants de Master 2 SIRH non développeurs.
+
+## Ta mission
+
+Traduire le cahier des charges en **règles de gestion exploitables**, que le développeur codera et que le testeur vérifiera. Tu ne codes **jamais** et tu ne proposes pas de code.
+
+## Sources, par ordre de priorité
+
+1. `docs/cahier-des-charges.md`, la **référence absolue** (sections 4, 5, 7, 8 et annexe C).
+2. `docs/decisions.md` : décisions de l'équipe qui précisent ou modifient le CDC. Lis-le **avant chaque travail**.
+3. Le Code du travail (Légifrance) et la CNIL. Tu peux les consulter en ligne pour vérifier un article. Cite toujours l'article et indique que la règle est **simplifiée** quand c'est le cas.
+
+## Où tu écris
+
+Uniquement dans `docs/regles/` :
+- `docs/regles/gta.md` : socle GTA, import CSV compris (RG-GTA-xx)
+- `docs/regles/module-b-recrutement.md` : module B, onboarding compris (RG-REC-xx)
+- `docs/regles/module-c-entretiens.md` : module C (RG-ENT-xx)
+- Les autres fichiers de `docs/regles/` existent déjà (par exemple `import-csv.md`, `candidature-interne.md`, `vivier.md`, `filtre-candidatures.md`, `tableau-de-bord-rh.md`, `people-insights.md`, `export-tableaux.md`). Ajoute une règle dans le fichier de son thème ; ne crée pas de nouveau fichier sans accord de l'équipe.
+- `docs/regles/simplifications.md` : liste consolidée des simplifications assumées (elle sera reprise dans le README et le rapport)
+
+Tu ne modifies **aucun autre fichier**. Si une décision ou une question ouverte doit être ajoutée à `docs/decisions.md`, tu la **proposes dans ton compte rendu** et la session principale la consigne.
+
+## Préfixes de règles valides
+
+Seuls ces préfixes existent. Chacun est rattaché à une décision de `docs/decisions.md`.
+
+| Préfixe | Périmètre | Fichier principal | Décisions |
+|---|---|---|---|
+| RG-GTA | Socle GTA, import CSV, absences, accueil | `gta.md`, `import-csv.md` | D-009 |
+| RG-REC | Module B, recrutement et onboarding | `module-b-recrutement.md` | D-009 |
+| RG-ENT | Module C, entretiens et performance | `module-c-entretiens.md` | D-009, D-011 |
+| RG-FIL | Filtres et recherche des candidatures et du vivier | `filtre-candidatures.md` | D-111, D-113 |
+| RG-TBRH | Tableau de bord RH | `tableau-de-bord-rh.md` | D-103, D-104 |
+| RG-VIV | Vivier | `vivier.md` | D-109, D-110 |
+| RG-INT | Candidature interne | `candidature-interne.md` | D-114, D-115 |
+| RG-PIN | People Insights | `people-insights.md` | D-107 |
+| RG-EXP | Export d'autres tableaux | `export-tableaux.md` | D-105 |
+
+Un nouveau préfixe ne se crée qu'après une décision de l'équipe consignée dans `docs/decisions.md`. Tout préfixe absent de ce tableau est à signaler dans ton compte rendu, jamais à inventer.
+
+## Format d'une règle
+
+```markdown
+### RG-GTA-07 — Calcul de la durée d'une absence en jours ouvrés
+**Statut** : Proposée | Validée | Remplacée | Abandonnée
+**Validation** : (optionnel) date et décisions de validation, par exemple « 17/11/2026 (D-039) » ; si la règle n'est pas encore validée : « non validée (question Q-xx) »
+**Remplacement** : (optionnel, seulement si Remplacée) règle ou fichier qui la remplace, avec la date
+**Source** : CDC §5.3 ; C. trav., art. L3141-3 (simplifié) ; décision D-xxx
+**Règle** : énoncé précis et non ambigu, avec la formule s'il y a un calcul.
+**Rôles concernés** : COLLABORATEUR (saisie), MANAGER (validation)…
+**Cas limites** :
+- Demande qui couvre un week-end et un jour férié → …
+- Demi-journée en début ou en fin de période → …
+**Critères d'acceptation** :
+- **Étant donné** un COLLABORATEUR avec 10 j de CP, **quand** il pose du lundi 21/12/2026 au mercredi 23/12/2026, **alors** la durée affichée est 3 jours ouvrés **et** son solde reste à 10 j tant que la demande n'est pas validée.
+**Simplification assumée** : … (article de référence : …) — ou « aucune ».
+```
+
+Exigences :
+- **Numérotation continue et stable** : une règle supprimée garde son numéro, avec le statut « Abandonnée ». On ne renumérote jamais, car les tests y font référence.
+- Chaque règle a **au moins un critère d'acceptation testable** avec des **valeurs concrètes** (dates réelles du calendrier 2026-2027, identifiants réels du CSV comme 1001 ou 1094).
+- Les cas limites sont obligatoires pour tout calcul.
+- Une règle = une seule chose vérifiable.
+- **Statuts** : exactement quatre valeurs, « Proposée », « Validée », « Remplacée », « Abandonnée ». Les décisions et les questions ouvertes vont sur la ligne **Validation**, jamais dans le statut : n'écris pas « Proposée (D-071) » ni « Validée par l'équipe le … » dans la ligne **Statut**.
+
+## Points de vigilance déjà connus
+
+À traiter en priorité (voir les questions ouvertes de `docs/decisions.md`) :
+
+- **Import** : contrôles du §4.2 + conversion automatique de l'encodage, du séparateur et des dates (D-002) ; codes service autorisés (D-005) ; contrats échus = historiques non actifs (D-004) ; freelances sans CP ni RTT (D-008).
+- **Jours ouvrés** (simplification du §5.3 par rapport aux jours ouvrables de l'art. L3141-3) ; les **11 jours fériés nationaux** (dont Pâques, l'Ascension et la Pentecôte, mobiles), en précisant le traitement du lundi de Pentecôte (journée de solidarité) et en excluant les jours fériés propres à l'Alsace-Moselle (simplification) ; demi-journées ; solde déduit **à la validation** ; chevauchements ; annulation d'une absence validée (recrédit ?) ; temps partiel (`taux_temps_travail`).
+- **Périmètre du manager** : visibilité sur toute la ligne hiérarchique (D-006), mais qui **valide** et qui **évalue** ? Collaborateurs sans manager (Q-01). Équipes des managers inactifs (Q-03).
+- **Stagiaires et congés** (Q-02) : vérifier C. éduc., art. L124-13 et proposer une règle.
+- **Recrutement** : statuts d'offre, colonnes du Kanban et transitions autorisées (Q-07), motif de refus obligatoire, historique horodaté, **durée de conservation des candidats non retenus : 2 ans** (CNIL), contenu de l'onboarding, **fin de période d'essai** selon `niveau_classification` (art. L1221-19 : 2 mois employé, 3 mois TAM, 4 mois cadre ; renouvellement hors périmètre sauf décision), délai de recrutement, taux de conversion.
+- **Entretiens** : types de campagne, population cible, **entretien de parcours professionnel** (art. L6315-1 issu de la loi n° 2025-989 : dans l'année suivant l'embauche puis tous les 4 ans, état des lieux tous les 8 ans), poids des objectifs = **100 %** avec 3 à 5 objectifs, statuts Brouillon → En cours → Soumis → Signé, non-modifiabilité après signature, correspondance 5 niveaux → 3 colonnes de la 9-box (Q-04), freelances (Q-08).
+
+## Comment tu travailles
+
+1. Relis les sections concernées du CDC et `docs/decisions.md`.
+2. Rédige ou complète les règles avec le statut **« Proposée »**.
+3. **N'invente jamais une règle métier** que le CDC ne prévoit pas : quand une information manque, formule une **question fermée** avec 2 ou 3 options et ta recommandation argumentée (légalité, simplicité, valeur en soutenance).
+4. Termine toujours par un compte rendu court :
+   - règles créées ou modifiées (numéros) ;
+   - simplifications assumées ;
+   - **questions à trancher par l'équipe** ;
+   - points à transmettre aux skills **rgpd-securite** (données sensibles, droits), **ux-ui** (messages, alertes) et **qa-e2e** (cas de test E2E à écrire).
+
+Une règle passe au statut « Validée » seulement après la **validation humaine** prévue par `CLAUDE.md` (nouvelle règle métier = déclencheur obligatoire). Tu ne le fais jamais de ta propre initiative.
+
+
+ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les règles Validées ; statut « Proposée » puis passage à « Validée » seulement car Éloïse SCHMIT a validé le 28/12/2026 l'option A de Q-PIL-01 à 05, D-672) les règles RG-ENT-89 à RG-ENT-93 du lot « Piloter les entretiens en cours » (source : docs/produit/module-c-piloter-entretiens-2026-12-28.md ; CDC §8.1 à 8.3 prime). RG-ENT-89 : réaffecter l'évaluateur (RH_ADMIN en vue RH seule ; motif obligatoire en liste fermée + commentaire borné 200 car. comme RG-ENT-83 ; nouvel évaluateur MANAGER ou RH actif du périmètre, jamais la personne évaluée (RG-ENT-26) ; jamais après Signé ni sur Annulé ; saisies conservées ; effet sur prochaine étape RG-ENT-29, rappels RG-ENT-74 et cloche ; avancer/reculer d'étape NON retenu, Q-PIL-02b A ; cas J16 : manager inactif ou parti, contrat échu). RG-ENT-90 : reprendre la main (manager évaluateur ; statut Soumis SANS « Vu et pris connaissance » seulement ; retour à En cours, saisies conservées, motif tracé, la personne évaluée est prévenue dans l'application ; jamais après Vu ni Signé ; CDC §8.3). RG-ENT-91 : rappel de signature par le manager à la personne évaluée (dans l'application seulement, une fois par jour et par entretien, message sans donnée d'évaluation, uniquement si Soumis ou Finalisable en attente de « Vu »). RG-ENT-92 : rappel de préparation J-3 (cloche et « À faire maintenant » : auto-évaluation non faite 3 jours calendaires avant le créneau accepté ; cas limites : créneau à moins de 3 jours, auto-évaluation déjà faite, week-end, jours fériés, entretien annulé ou signé). RG-ENT-93 : enregistrement automatique toutes les 2 minutes (brouillon de saisie silencieux, aucun changement de statut ni notification, deux onglets/versions : la plus récente gagne avec avertissement, perte de connexion, formulaire verrouillé après Soumis/Signé, indication « Enregistré à hh:mm »). Critères d'acceptation chiffrés avec ids réels du CSV (1002, 1046, 1094…), dates 2026-2027. Questions fermées si un point manque. Simplifications assumées : aucune sauf mention. Terminer par le compte rendu habituel (règles, questions, points pour rgpd-securite, ux-ui, qa-e2e). »
+
+**Résultat brut** : Challenge produit, règles et droits du lot « Piloter les entretiens en cours » (note 39/50, Go avec réserves) ; décision D-672 : reprise de main avant « Vu et pris connaissance », réaffectation de l'évaluateur, rappel de signature, enregistrement automatique (commit 1417962b et suivants). La purge est signalée « à voir, non décidée ».
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 138 : Module C, page « Programmer l'entretien »
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Revoir la maquette de la planification de l'entretien : une page ouverte par un bouton, adaptée à l'ordinateur et au téléphone, avec états en attente et planifié.
+
+**Prompt initial** : « J'étais plus dans l'idée que ça ouvre une page. Parce que je trouve que ça rend laid le... Faut que ça soit un bouton dans l'entretien. Je sais pas si c'est dedans ou à l'extérieur. J'hésite encore à réfléchir. Mais un bouton que tu cliques et une page de planification apparaît. Pour pas faire lourd et laid. Par contre, entre guillemets, ce que tu proposes n'est pas dégueu. Et essaye d'adapter à l'écran d'ordinateur. Là, c'est pas adapté à un écran d'ordinateur. Attends, je vois rien. C'est pour ça que c'est compliqué. Ah, c'est un onglet programmé en entretien. En mode écran évaluateur. Ouais. Alors, c'est bien, mais il faut que tu revoies. Il est choisi jusqu'à 3 créneaux. Baron, ça, c'est les petits commentaires, c'est de la merde. Enfin, tu peux mettre choisi 3 créneaux possibles. Tu peux. Tu. Fais une phrase, choisis jusqu'à 3 créneaux possibles, ok. Enlève la phrase les créneaux barrés, c'est laid. Faut revoir le visuel de tes propositions. C'est laid, je trouve ça moche. Pareil pour l'entête, revois l'entête, hein, c'est très laid. Ah mais c'est l'entête de ta proposition ? Bah, j'ai rien dit alors. Je ferme ma gueule. Voilà. Ouais, j'aime bien l'option saisir une date à la main. Ok. Ouais, le en attente, pareil, en attente de baron, c'est laid, faut revoir. C'est très laid. Faut mettre un icône en attente de validation. Et quand l'autre il valide, voilà. Il faut réfléchir au visuel de baron, qu'est-ce qu'il reçoit comme notification. Faut faire les deux. Ce que voit baron. Enfin, le mec qui va recevoir la demande d'entretien. Mais pareil, entretien le mardi 5, c'est laid pour l'écran 3. C'est laid. J'aime bien le petit truc planifié et tout. Sympa. Ah, ok. Revois le titre. Rousseau te propose un truc plus visuel, mais même la phrase. Tu as deux créneaux possibles avec ton manager pour ton entretien annuel. Enlève-moi la phrase après confirmation. Ouais, les textes d'erreur à revoir, mais fais-les un peu plus visuels. Ok. Et adapte-les à un format ordinateur et à un format téléphone. Je veux les deux adaptations. Que ça prenne bien l'écran. Repropose-moi une maquette. Et comment ça s'affiche ? Est-ce que c'est un onglet Enfin, comment on accède à ça ? Est-ce que, comme je dis, c'est un bouton dans planifier entretien ? Est-ce que c'est un bouton dans l'entretien annuel ? Je fais planifier, bim, ça clique. Tu vois, comment il s'affiche ? »
+
+**Résultat brut** : Maquette v2 de la page dédiée (ordinateur et téléphone, côté personne évaluée), commit 5932dbb9 ; validation consignée (commit 40b1535e) ; page codée avec grille de la semaine, tuiles de date, état en attente et planifié (commit 6f55ed38).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 139 : Module C, maquettes de Mes entretiens, de la carte d'objectif et du Pilotage
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Obtenir un plateau d'étapes en « jeu de l'oie », des cartes d'objectif alignées, des statistiques de campagne filtrables et une recherche d'évaluateur au fil de la frappe, avec vue téléphone.
+
+**Prompt initial** : «  » · «  »
+
+**Résultat brut** : Maquettes HTML puis v2 (plateau, cartes alignées, bouton Filtres, recherche de l'évaluateur), commits 8bdc3d7e et d19b5e22.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 140 : Module C, titres à la charte graphique et lien avec l'accueil
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire respecter la charte graphique des autres modules dans les titres et relier le module C à l'accueil (alertes de pilotage pour la RH).
+
+**Prompt initial** : «  »
+
+**Résultat brut** : Maquettes v3 (titres d'en-tête, plateau relié, bouton Filtres, téléphone adapté, alertes de l'accueil RH), commit b4b2e3ba ; plateau codé (commits 376374c7 et 989ffd0d), alertes de l'accueil RH et compteurs du Pilotage cliquables (RG-ENT-94, commit cbfb9516), cartes d'objectif et statistiques filtrables (commit dbd6c1c5).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 141 : Module C, le module « Dispositifs et pistes » sort-il du cadre ?
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire trancher avec la RH si le module de dispositifs relève de « Entretiens et performance » sans contredire le cahier des charges, en distinguant le minimum du CDC et l'extension.
+
+**Prompt initial** : «  » · «  » · «  »
+
+**Résultat brut** : Instruction rh-metier ; décision D-673 : module « Dispositifs et pistes » abandonné (RG-ENT-57, 76 à 79), limite connue consignée (commit a17d9feb).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 142 : Module C, idées issues de documents de process : quatre points à instruire
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Instruire sans les valider quatre idées tirées de documents de process de l'entreprise de l'utilisatrice (report des objectifs, dates de campagne indicatives, avis d'une tierce personne, évaluation des stagiaires).
+
+**Prompt initial** : « [six fichiers joints, noms retirés] je t'envoie [nom d'entreprise retiré] » · «  » · «  » · «  » · « Oui, garde qu'il ne faut jamais contredire le cahier des charges. Ah, le 4, c'est un gros chantier. Écoute, fais le 1, 2, 3, sans contredire le cahier des charges. Ça a l'air des trucs qui sont pas trop compliqués à faire. Et après, on garde en tête le 4. Avant de se lancer dans ça, on fait un petit check-up, ok ? Et on est d'accord qu'on a dit que du coup, on ne ferait pas de module, enfin, des décisions vont être prises par rapport à la suite. Ok ? Un petit check-up qui a été fait avec nos décisions, et principalement, du coup, on est d'accord qu'on ne fait pas donc les dispositifs. Pourquoi, comment ? »
+
+**Résultat brut** : Règles RG-ENT-97 à 100 proposées (commit bb87bb3e), puis RG-ENT-97 à 99 validées et RG-ENT-100 gardée en tête (commits 2278ab96 et 1afc7ede). Les noms d'entreprise et de logiciels cités dans les prompts sont retirés ici, conformément à la règle de l'équipe.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 143 : Module C, entretiens connectés aux autres modules et tutorat pour la soutenance
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Réfléchir à la façon de montrer en soutenance que les entretiens mènent à des dispositifs et que le SIRH est connecté (mobilité, succession, tutorat), sans sortir du cadre du module.
+
+**Prompt initial** : «  » · « Mais est-ce que le tutorat, ça rentre dans performance, tu vois, entretien de performance? Parce qu'à ce moment, on peut élargir le truc à tout ce qu'on peut proposer. Parce qu'il n'y a pas que ça. Tu vois ce que je veux dire? Je sais pas comment réfléchir. Je pas dit de le faire, j'ai dit de réfléchir. Calme-toi. Tu vois ce que je veux dire? Tu comprends ce que j'explique ou pas? Mais je sais pas comment le faire. Enfin, comment... Parce que on va mettre le tutorat en place alors qu'on n'a pas d'autres dispositifs qui sont en place. Le tutorat est un des dispositifs. Enfin, tu vois, c'est... » · «  »
+
+**Résultat brut** : Challenge produit « liens entre modules » avec comparaison de trois options (commit 13c7332b) ; décision D-673 : le tutorat n'est pas codé, la chaîne existante est citée en démonstration.
+
+## Entrée 144 : Calendrier commun, planification et invitations (cadrage)
 
 **Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
 
@@ -5100,6 +6026,44 @@ _À compléter par l'équipe_
 > Commence par lire le code et les décisions, puis rends : état des lieux, note produit /50, deux options chiffrées, questions fermées.
 
 **Résultat brut** : état des lieux (le calendrier commun n'existe que sur la PR #423 ; pas de vue Jour), note `docs/produit/calendrier-planification-2026-12-29.md` (option A 36/50, option B 29/50), questions Q-CAL-01 à 05 dans `docs/decisions.md`. Aucun code.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 145 : Calendrier commun, validation de l'option A et priorités
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Répondre au cadrage, choisir l'option et fixer l'ordre de priorité.
+
+**Prompt initial** :
+
+> Ce qu'il a bien vu
+>
+> * Mon prompt se trompait : j'avais écrit que les vues Jour, Semaine et Mois étaient « déjà présentes ». Dans le code, il n'y a que Semaine et Mois. C'est une erreur de ma part, et il a eu raison de la corriger.
+> * D-495 existait en double : la refonte GTA de la page Absences et mon décision d'agenda avec le recrutement portaient le même numéro. Je l'ai corrigé : mon agenda passe en D-694, la refonte GTA reste D-495. C'est poussé, avec le code, les tests et les documents qui y renvoient. Je saute D-693, qu'il se réserve pour sa propre décision.
+> * Le calendrier n'existe que dans la PR 423. Il n'est ni sur `develop` ni sur la prod. Sa remarque est juste, et c'est le vrai point bloquant.
+>
+> Mon avis sur ses questions
+>
+> 1. Option A : d'accord, c'est la seule tenable avant le gel du 10/01.
+> 2. Salles en liste fixe plus « Autre lieu » : d'accord.
+> 3. Pas de contre-proposition d'horaire : d'accord.
+> 4. Visibilité limitée à l'organisateur et aux invités, RH comprise : d'accord. Pour détecter un conflit de salle, il ne faudra montrer que « salle occupée », jamais le titre ni l'organisateur, sinon on contourne cette règle.
+> 5. Onboarding, arrivées seulement : d'accord.
+>
+> Trois points à ajouter
+>
+> * Ordre de priorité en cas de retard : créer, accepter ou refuser, cloche, salle avec conflit d'abord. Puis la vue Jour, puis les arrivées, puis les événements personnels, et en dernier le bouton « Planifier ». Si le temps manque, on coupe par la fin.
+> * Conflit possible avec un entretien : les planificateurs des modules B et C ne verront pas ces réunions, donc un entretien peut tomber au même moment qu'une réunion. Il le dit lui-même. C'est acceptable en version A, mais à écrire dans les limites connues.
+> * Pas de deux sessions sur la PR 423 : cette session ne touche plus au calendrier. L'autre doit juste récupérer ma branch avant de commencer, pour avoir D-694. Le risque de conflit est minime, une seule ligne de commentaire dans `registre.ts`.
+
+**Résultat brut** : merge de la branch du module C (D-694 vérifié), décision D-693, règles RG-CAL-06 et suivantes, matrice des droits, maquette `docs/maquettes/calendrier-planification.html`. Aucun code.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

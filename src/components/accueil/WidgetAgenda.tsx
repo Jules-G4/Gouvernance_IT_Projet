@@ -63,6 +63,7 @@ export default async function WidgetAgenda({ params }: { params: Params }) {
   return (
     <Carte aria-labelledby="titre-agenda"><div className={s.widget}>
       <h2 id="titre-agenda">{equipe ? AGENDA.titreEquipe : AGENDA.titreMoi}</h2>
+      <a href="/calendrier" target="_blank" rel="noopener">Ouvrir le calendrier complet (nouvelle fenêtre)</a>
       <nav className={s.nav} aria-label={AGENDA.navigation}>
         <Link href={href(params, ajouterJours(du, -7))} scroll={false} className={s.lienIcone}><Icone nom="retour" taille={16} />{ECRAN.semainePrecedente}</Link>
         <strong>{ECRAN.semaineDu(du)}</strong>

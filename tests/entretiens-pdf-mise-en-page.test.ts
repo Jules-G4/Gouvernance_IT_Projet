@@ -28,9 +28,9 @@ describe("PDF d'entretien signé : mise en page (RG-ENT-10)", () => {
   });
   it("les intertitres du bilan ne sont pas sur la ligne du titre de section", () => {
     const pdf = Buffer.from(genererPdfEntretien(entretien("Bilan."), new Date("2027-02-17T10:00:00Z"))).toString("latin1");
-    const ligne = /([\d.]+) w 40 ([\d.]+) m 555 \2 l S[\s\S]*?\/F2 9 Tf 40 ([\d.]+) Td \(.valuateur\)/.exec(pdf);
-    // trait du titre « 1 — Bilan de l'année », puis intertitre « Évaluateur » 
+    // bandeau « 1 — Bilan de l'année » (texte indigo à 12 pt), puis intertitre « Évaluateur » : au moins 10 points d'écart
+    const ligne = /\/F2 12 Tf 52 ([\d.]+) Td \(1 . Bilan[\s\S]*?\/F2 9 Tf 40 ([\d.]+) Td \(.valuateur\)/.exec(pdf);
     expect(ligne).not.toBeNull();
-    expect(Number(ligne![2]) - Number(ligne![3])).toBeGreaterThanOrEqual(10);
+    expect(Number(ligne![1]) - Number(ligne![2])).toBeGreaterThanOrEqual(10);
   });
 });

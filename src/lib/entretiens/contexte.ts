@@ -9,7 +9,7 @@ import { texteCode } from "./messages";
 
 export { admin, contexteRec, idOpaque };
 export type { CtxRec };
-export type Refus = { statut: "refuse" };
+export type Refus = { statut: "refuse"; message?: string };
 export type Echec = { statut: "echec"; code: string; message: string; champs?: Record<string, string> };
 export const refuse: Refus = { statut: "refuse" };
 export const echec = (code: string, extra: { somme?: number; nombre?: number; valeur?: unknown; champ?: string; champs?: Record<string, string> } = {}): Echec => ({

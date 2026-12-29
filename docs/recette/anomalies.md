@@ -302,3 +302,11 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Obtenu** : le bouton est masqué au manager (test d'écran), mais l'action serveur reste ouverte : un manager rattaché peut remettre un fichier ou un lien sur une carte dont le candidat a fait effacer le CV (cartes non finales seulement ; `rec_definir_cv` refuse Refusé et Intégré). Comportement hérité du module B (RG-REC-18), non réexaminé pour les cartes du site. **Non rejoué avec une vraie session**
 - **Gravité** : **Majeure** (règle métier contraire à la matrice des droits ; devient Bloquante si l'équipe tient la matrice pour un droit)
 - **Statut** : Ouverte, **décision en attente** de l'équipe : restreindre ces deux actions au RH_ADMIN pour la source « Site carrière », ou accepter le comportement du module B et corriger la matrice
+
+### ANO-ENT-01 — Jules décrit un bouton « Ajuster » qui n'existe pas (sujet J-ENT-33)
+- **Date / testeur** : 29/12/2026 · recette externe finale du module C (autre IA), ligne 16 et 39
+- **Version testée** : aperçu Vercel du 29/12/2026
+- **Rôle / compte** : RH_ADMIN (Isabelle LEFEVRE), Jules « Comment corriger la position d'une personne dans la grille des talents ? »
+- **Obtenu** : la réponse disait « choisis Ajuster » alors que l'écran propose « Corriger » dans le sous-onglet de saisie réservé à la RH.
+- **Gravité** : Mineure
+- **Statut** : **Corrigée** (texte de J-ENT-33 ; tests des sujets Jules verts), à revérifier sur l'aperçu suivant.

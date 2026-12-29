@@ -163,7 +163,7 @@
 **Source** : RG-ENT-12, 18, 19, 26 ; RG-GTA-106 pt 2 ; CDC §8.
 **Règle** :
 1. **Colonnes exportées (RH_ADMIN et MANAGER)** : Campagne (nom), Type de campagne, Nom, Prénom, Service, Évaluateur (nom et prénom), **Statut** (Brouillon, En cours, Soumis, Signé, Non réalisé), Date de clôture de la campagne, **En retard** (Oui ou Non, RG-ENT-12).
-2. **Jamais exporté, pour aucun rôle, RH compris** : **potentiel** et **position dans la 9-box**, **évaluation et niveaux de notation** (5 niveaux), **notes et commentaires** de l'évaluateur ou de l'évalué, **objectifs et poids**, **souhaits**, **salaire**, date de naissance. **L'export ne contient que l'avancement, jamais le contenu.**
+2. **Exception validée le 28/12/2026 (D-673, RG-ENT-95)** : le rapport « Suivi des objectifs » exporte l'intitulé, le poids, l'échéance, l'avancement et le statut des objectifs (jamais les commentaires). **Hors ce rapport, jamais exporté, pour aucun rôle, RH compris** : **potentiel** et **position dans la 9-box**, **évaluation et niveaux de notation** (5 niveaux), **notes et commentaires** de l'évaluateur ou de l'évalué, **objectifs et poids**, **souhaits**, **salaire**, date de naissance. **L'export ne contient que l'avancement, jamais le contenu.**
 **Rôles concernés** : RH_ADMIN, MANAGER.
 **Cas limites** :
 - « En retard » = non Signé après la date de clôture (RG-ENT-12) : 1056 le 01/04/2027, évaluateur 1044 : « Oui ».

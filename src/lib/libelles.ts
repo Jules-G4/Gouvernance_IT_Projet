@@ -107,13 +107,14 @@ export const NAVIGATION = {
   collaborateurs: "Collaborateurs",
   equipe: "Équipe",
   absences: "Absences",
+  calendrier: "Calendrier",
   recrutement: "Recrutement",
   peopleAnalytics: "People analytics", // D-267 : entrée RH (effectifs, recrutement, People Insights)
   onboarding: "Onboarding/Offboarding", // D-250 : entrée de la barre latérale du RH (plus un onglet du recrutement)
   mesOffres: "Mes offres", // D-117 : entrée du manager (offres rattachées à lui, RG-REC-08)
   /** Vue Collaborateur : mêmes offres, nom plus parlant (Palier 1, Q2). */
   offresOuvertes: "Offres ouvertes",
-  entretiens: "Entretiens annuels", // D-235 : distinct des entretiens de recrutement
+  entretiens: "Entretiens et performance", // D-235 : distinct des entretiens de recrutement
   conges: "Congés",
   /** D-083 point 6 : portail collaborateur = « Mes absences » ; vues RH et Manager = « Absences » (à traiter, décisions, délégations). */
   absencesCollaborateur: "Mes absences",
@@ -921,6 +922,12 @@ export const EXPORT = {
   accessibleAbsences: "Exporter les demandes d'absence",
   accessibleCandidats: "Exporter les candidats de l'offre",
   accessibleEntretiens: "Exporter les entretiens de la campagne",
+  // RG-ENT-95 (D-673) : rapport du suivi des objectifs
+  objectifs: "Le fichier contient l'intitulé, le poids, l'échéance et l'avancement des objectifs. Il ne contient jamais de commentaire, d'évaluation, de potentiel ni de souhait.",
+  videObjectifs: "Aucun objectif signé dans ton équipe pour l'instant.",
+  videObjectifsRh: "Aucun objectif signé dans l'entreprise pour l'instant.",
+  accessibleObjectifs: "Exporter le suivi des objectifs de ton équipe (Excel ou CSV)",
+  accessibleObjectifsRh: "Exporter le suivi des objectifs de l'entreprise (Excel ou CSV)",
   compteur: "Ce compteur compte tous tes exports, pas seulement cette liste.", // M-EXP-24
   session: "Ta session a expiré. Reconnecte-toi pour continuer.", // M-CNX-07
   erreur: "L'export n'a pas pu aboutir (connexion interrompue). Rien n'a été téléchargé. Vérifie ta connexion, puis réessaie.", // M-EXP-06
@@ -1023,9 +1030,14 @@ export const FAIRE = {
   objectifsEnRetard: (n: number) => `Tu as ${n} ${pluriel(n, "objectif", "objectifs")} en retard.`,
   lienObjectifs: "Mettre à jour",
   entretiensATraiter: (n: number, enRetard: number) =>
-    `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter (entretiens annuels de ton équipe)${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
+    `Tu as ${n} ${pluriel(n, "entretien", "entretiens")} à traiter (annuels, mi-année et parcours de ton équipe)${enRetard > 0 ? `, dont ${enRetard} en retard` : ""}.`,
   relanceEntretiens: (n: number) => `Le service RH te relance : ${n} ${pluriel(n, "entretien", "entretiens")} en retard.`,
   lienEntretiens: "Voir les entretiens",
+  /** D-672 (RG-ENT-94) : alertes de pilotage du RH dans l'accueil, sans nom ni contenu d'entretien. */
+  entretiensADebloquer: (n: number) => `${n} ${pluriel(n, "entretien", "entretiens")} à débloquer : l'évaluateur n'est plus en poste.`,
+  lienADebloquer: "Changer d'évaluateur",
+  evaluateursEnRetard: (n: number) => `${n} ${pluriel(n, "évaluateur", "évaluateurs")} en retard sur une campagne dont la clôture est dépassée.`,
+  lienRelancerEvaluateurs: "Relancer",
   arretsAVerifier: (n: number) => (n > 1 ? `${n} arrêts à vérifier : justificatif non reçu ou non vérifié après 48 h.` : "1 arrêt à vérifier : justificatif non reçu ou non vérifié après 48 h."), // RG-GTA-166
   arretsAnomalie: (n: number) => (n > 1 ? `${n} arrêts maladie dépassent 184 jours continus : anomalie à traiter.` : "1 arrêt maladie dépasse 184 jours continus : anomalie à traiter."), // D-153
   paternitesNonAccolees: (n: number) => (n > 1 ? `${n} congés de paternité ne sont pas accolés au congé de naissance : anomalie à traiter.` : "1 congé de paternité n'est pas accolé au congé de naissance : anomalie à traiter."), // RG-GTA-175

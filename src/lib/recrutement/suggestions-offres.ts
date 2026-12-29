@@ -10,8 +10,11 @@
 import { normaliser } from "@/lib/recherche";
 
 export interface OffreSuggerable { id: string; intitule: string; codeService: string | null; competences: string[] }
-export interface ProfilSuggestion { competences: string[]; codeService: string | null; souhaits: string[] }
-export type Raison = { genre: "competence"; valeur: string } | { genre: "service" } | { genre: "souhait"; valeur: string };
+/** `structure` (RG-SUG-06) : souhaits structurés du dernier entretien — type de souhait, poste visé (liste de l'entreprise), compétences à développer (texte libre séparé par virgules ou points-virgules). */
+export interface SouhaitStructure { type: string | null; poste: string; competences: string }
+export interface ProfilSuggestion { competences: string[]; codeService: string | null; souhaits: string[]; structure?: SouhaitStructure | null }
+export type Raison = { genre: "competence"; valeur: string } | { genre: "service" } | { genre: "souhait"; valeur: string } | { genre: "poste_vise"; valeur: string } | { genre: "competence_souhaitee"; valeur: string };
+const TYPES_AVEC_POSTE = new Set(["evoluer_metier", "changer_metier", "responsabilites_manageriales"]);
 export interface Suggestion { offre: OffreSuggerable; raisons: Raison[] }
 
 export const MAX_SUGGESTIONS = 3;
@@ -29,6 +32,18 @@ export function raisonsPour(o: OffreSuggerable, p: ProfilSuggestion): Raison[] {
   const offreComp = new Map(o.competences.map((c) => [normaliser(c.trim()), c.trim()]));
   for (const c of p.competences) { const k = normaliser(c.trim()); if (k && offreComp.has(k)) r.push({ genre: "competence", valeur: offreComp.get(k)! }); }
   if (p.codeService && o.codeService === p.codeService) r.push({ genre: "service" });
+  const st = p.structure;
+  // RG-SUG-06 : poste visé (même intitulé, ou un mot significatif commun) et compétences à développer (égalité ou début de mot) ; jamais pour la mobilité géographique.
+  if (st && st.type && st.type !== "mobilite_geographique") {
+    if (TYPES_AVEC_POSTE.has(st.type) && st.poste.trim()) {
+      const memePoste = normaliser(o.intitule) === normaliser(st.poste);
+      const motCommun = motsUtiles([st.poste]).some((m) => commenceUnMot(o.intitule, m));
+      if (memePoste || motCommun) r.push({ genre: "poste_vise", valeur: st.poste.trim() });
+    }
+    const voulues = st.competences.split(/[,;\n]/).map((c) => c.trim()).filter(Boolean).slice(0, 10);
+    const trouvee = voulues.find((v) => { const k = normaliser(v); return o.competences.some((c) => { const n = normaliser(c.trim()); return n === k || n.startsWith(k) || k.startsWith(n); }); });
+    if (trouvee) r.push({ genre: "competence_souhaitee", valeur: trouvee });
+  }
   const mots = motsUtiles(p.souhaits);
   const vu = mots.find((m) => commenceUnMot(o.intitule, m) || o.competences.some((c) => commenceUnMot(c, m)));
   if (vu) r.push({ genre: "souhait", valeur: vu });
@@ -48,5 +63,7 @@ export function suggerer(offres: OffreSuggerable[], p: ProfilSuggestion, dejaCan
 export function texteRaison(r: Raison): string {
   if (r.genre === "competence") return `ta compétence « ${r.valeur} »`;
   if (r.genre === "service") return "ton service";
+  if (r.genre === "poste_vise") return `le poste que tu vises (« ${r.valeur} »)`;
+  if (r.genre === "competence_souhaitee") return `la compétence que tu veux développer (« ${r.valeur} »)`;
   return `ton souhait d'entretien (« ${r.valeur} »)`;
 }

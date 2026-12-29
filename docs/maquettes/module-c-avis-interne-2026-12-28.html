@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes (non codées) : avis interne d'une tierce personne</title>
+<!-- Maquette statique du 28/12/2026 (skill ux-ui), RG-ENT-99, D-673. Données fictives. Aucun script : rien n'est interactif. -->
+<style>
+:root{--papier:#FAF7F0;--surface:#fff;--doux:#F1ECE2;--action:#3F4C8C;--action-fonce:#27305C;--action-doux:#E4E8F5;--encre:#2A2622;--texte2:#62594F;--bord:#E2D7D0;--ok:#1F5F3A;--ok-fond:#E3F1E8;--att:#7A4A00;--att-fond:#FBEBCB;--err:#8A2B1D;--err-fond:#FBE6E1}
+*{box-sizing:border-box}
+body{margin:0;background:#ECE7DC;color:var(--encre);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+.page{max-width:1240px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 4px}
+h2.ecran{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--texte2);margin:36px 0 10px}
+.note{color:var(--texte2);margin:0 0 16px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;align-items:start}
+.seul{display:grid;grid-template-columns:minmax(0,760px);gap:24px}
+@media (max-width:1000px){.duo{grid-template-columns:1fr}}
+.cadre{container-type:inline-size;background:var(--papier);border:1px solid var(--bord);border-radius:14px;overflow:hidden}
+.cadre .etiquette{background:var(--doux);font-size:12px;color:var(--texte2);padding:4px 12px;border-bottom:1px solid var(--bord)}
+.cadre .contenu{padding:20px}
+.phone{max-width:390px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border-radius:10px;border:1px solid var(--action);background:#fff;color:var(--action-fonce);font:inherit;font-weight:600;cursor:pointer}
+.btn.p{background:var(--action);color:#fff}
+.lien{color:var(--action);text-decoration:underline;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+.badge{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.badge.att{background:var(--att-fond);color:var(--att)}.badge.ok{background:var(--ok-fond);color:var(--ok)}.badge.neutre{background:var(--doux);border:1px solid var(--bord)}
+.carte{background:var(--surface);border:1px solid var(--bord);border-radius:14px;padding:18px;margin-bottom:14px}
+.carte h3{margin:0 0 8px;font-size:18px}
+.tete{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--action-doux);color:var(--action-fonce);display:grid;place-items:center;font-weight:700;flex:none}
+.tete h3{margin:0;font-size:20px;line-height:1.2}.tete small{color:var(--texte2)}
+.barre{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label{display:block;font-weight:600;margin-bottom:4px}
+.saisie{width:100%;min-height:44px;border:1px solid var(--bord);border-radius:10px;padding:8px 12px;font:inherit;background:#fff}
+textarea.saisie{min-height:140px;resize:vertical}
+.compteur{color:var(--texte2);font-size:14px;text-align:right}
+.sugg{border:1px solid var(--bord);border-radius:10px;background:#fff;box-shadow:0 8px 20px rgba(42,38,34,.12);margin-top:4px;overflow:hidden}
+.sugg div{padding:10px 12px;display:flex;gap:10px;align-items:center;border-top:1px solid var(--bord)}.sugg div:first-child{border-top:0}
+.sugg div.on{background:var(--action-doux)}.sugg b{color:var(--action-fonce)}.sugg small{color:var(--texte2);margin-left:auto}
+.cloche{background:#fff;border:1px solid var(--bord);border-radius:14px;box-shadow:0 12px 32px rgba(42,38,34,.16);padding:6px 0;max-width:420px}
+.cloche .tit{padding:8px 16px;font-weight:700}
+.notif{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--bord);background:var(--action-doux)}
+.notif .ic{width:36px;height:36px;border-radius:50%;background:var(--action);color:#fff;display:grid;place-items:center;flex:none}
+.notif small{color:var(--texte2)}
+.lecture{border-left:4px solid var(--action);background:#fff;border-radius:0 10px 10px 0;padding:12px 16px;margin:0 0 12px;white-space:pre-line}
+.lecture h4{margin:0 0 6px;font-size:15px;color:var(--texte2)}
+.bandeau{display:flex;gap:10px;align-items:center;background:var(--doux);border:1px solid var(--bord);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.info{display:flex;gap:10px;align-items:center;color:var(--texte2);font-size:14px;padding:10px 0}
+.err{background:var(--err-fond);color:var(--err);border-radius:10px;padding:10px 14px;display:flex;gap:8px;align-items:center}
+details{border:1px solid var(--bord);border-radius:10px;background:#fff;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-att" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
+</svg>
+<div class="page">
+<h1>Module C : avis interne d'une tierce personne (maquettes)</h1>
+<p class="note">Maquettes statiques, rien n'est codé. Données fictives. Titres au gabarit des autres écrans (pas de pastille d'icône). Les étiquettes grises sont des annotations de la maquette.</p>
+<h2 class="ecran">1 · Demander un avis (évaluateur)</h2><div class="seul"><div class="cadre "><div class="etiquette">Écran 1 · Panneau de l'entretien, évaluateur (Brouillon ou En cours)</div><div class="contenu"><div class="tete"><div class="avatar">CD</div><div><h3>Entretien annuel 2026 · Claire DURAND</h3><small>Chargée de recrutement · évaluateur : Marc PAGE</small></div></div>
+<div class="carte" data-testid="avis-interne"><h3>Avis d'une autre personne</h3>
+<div class="barre"><button class="btn" data-testid="bouton-demander-avis"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg> Demander un avis</button></div>
+<div style="margin-top:14px;max-width:460px"><label for="av">À qui ?</label><input id="av" class="saisie" value="Hu" role="combobox" aria-expanded="true" aria-controls="ls1" data-testid="select-avis-personne">
+<div class="sugg" id="ls1" role="listbox"><div class="on" role="option"><b>Hu</b>go LEROY<small>Manager · Ventes</small></div><div role="option"><b>Hu</b>guette ROY<small>RH</small></div></div>
+<div class="barre" style="margin-top:12px"><button class="btn p" data-testid="avis-envoyer-demande"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg> Envoyer la demande</button><button class="lien">Annuler</button></div></div></div>
+<div class="carte" data-testid="avis-interne-attente"><h3>Avis d'une autre personne</h3>
+<div class="barre"><span class="badge att"><svg class="i" aria-hidden="true"><use href="#i-att"/></svg> Avis demandé à Hugo LEROY le 28/12</span><button class="lien" data-testid="avis-annuler">Annuler la demande</button></div></div></div></div></div>
+<h2 class="ecran">2 · La demande arrive dans la cloche</h2><div class="seul"><div class="cadre "><div class="etiquette">Écran 2 · Cloche de la personne sollicitée</div><div class="contenu"><div class="cloche" role="region" aria-label="Notifications"><div class="tit">Notifications</div>
+<div class="notif" data-testid="notif-avis"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span><div><strong>Avis demandé</strong><br>Marc PAGE te demande ton avis sur un entretien.<br><small>28/12/2026 · <a class="lien" href="#e3">Donner mon avis</a></small></div></div>
+<div class="notif" style="background:#fff"><span class="ic" style="background:var(--doux);color:var(--texte2)"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span><div><strong>Rappel</strong><br>Un entretien se clôture dans 7 jours.<br><small>21/12/2026</small></div></div></div></div></div></div>
+<h2 class="ecran">3 · Répondre (personne sollicitée)</h2><div class="duo"><div class="cadre "><div class="etiquette">Écran 3 · Vue limitée de la personne sollicitée (rien n'est modifiable)</div><div class="contenu"><div id="e3" class="tete"><div class="avatar">CD</div><div><h3>Avis sur l'entretien de Claire DURAND</h3><small>Entretien annuel 2026 · demandé par Marc PAGE</small></div></div>
+<div class="bandeau"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Tu ne vois que le bilan et les souhaits ; tu ne peux rien modifier.</span></div>
+<div class="lecture" data-testid="avis-bilan"><h4>Bilan de l'année (Claire DURAND)</h4>Cette année, j'ai mené 12 recrutements et réduit le délai moyen à 38 jours. J'ai appris à animer les entretiens collectifs.</div>
+<div class="lecture" data-testid="avis-souhaits"><h4>Souhaits d'évolution</h4>Évoluer dans mon métier · horizon 1 à 2 ans · poste visé : Responsable recrutement</div>
+<div style="margin-top:14px"><label for="com">Ton avis</label><textarea id="com" class="saisie" data-testid="avis-commentaire" maxlength="1000" aria-describedby="cpt">Claire anime très bien les entretiens collectifs ; je la verrais piloter un projet transverse.</textarea><div class="compteur" id="cpt">92 / 1 000</div></div>
+<div class="barre" style="margin-top:8px"><button class="btn p" data-testid="avis-envoyer"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg> Envoyer mon avis</button></div></div></div><div class="cadre phone"><div class="etiquette">Écran 3 bis · même vue sur téléphone, souhaits masqués hors ligne hiérarchique (Q-RGPD-C-11 B)</div><div class="contenu"><div class="tete"><div class="avatar">CD</div><div><h3>Avis sur l'entretien de Claire DURAND</h3><small>Entretien annuel 2026</small></div></div>
+<div class="bandeau"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Tu ne vois que le bilan ; tu ne peux rien modifier.</span></div>
+<div class="lecture"><h4>Bilan de l'année</h4>Cette année, j'ai mené 12 recrutements…</div>
+<label for="c2">Ton avis</label><textarea id="c2" class="saisie"></textarea><div class="compteur">0 / 1 000</div>
+<button class="btn p" style="width:100%;margin-top:8px"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg> Envoyer mon avis</button></div></div></div><div class="seul" style="margin-top:24px"><div class="cadre "><div class="etiquette">Écran 3 ter · états : avis envoyé, demande annulée, erreur</div><div class="contenu"><div class="barre" style="margin-bottom:12px"><span class="badge ok"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg> Avis envoyé le 29/12. Marc PAGE peut le lire.</span></div>
+<div class="barre" style="margin-bottom:12px"><span class="badge neutre"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg> Cette demande a été annulée : tu n'as plus rien à faire.</span></div>
+<div class="err" role="alert"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>L'avis n'a pas été envoyé : la personne évaluée a déjà fait « Vu et pris connaissance ». Rien n'a été enregistré.</span></div></div></div></div>
+<h2 class="ecran">4 · Lire l'avis (évaluateur seulement)</h2><div class="seul"><div class="cadre "><div class="etiquette">Écran 4 · Avis reçu, chez l'évaluateur seulement (replié par défaut, jamais dans le PDF)</div><div class="contenu"><div class="tete"><div class="avatar">CD</div><div><h3>Entretien annuel 2026 · Claire DURAND</h3><small>Chargée de recrutement · évaluateur : Marc PAGE</small></div></div><div class="carte" data-testid="avis-interne-recu"><h3>Avis d'une autre personne</h3>
+<div class="barre" style="margin-bottom:10px"><span class="badge ok"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg> Avis reçu de Hugo LEROY le 29/12</span></div>
+<details data-testid="avis-lecture"><summary>Lire l'avis</summary><div class="lecture" style="margin:10px 0 0">Claire anime très bien les entretiens collectifs ; je la verrais piloter un projet transverse.</div></details></div></div></div></div>
+<h2 class="ecran">5 · Information côté personne évaluée</h2><div class="seul"><div class="cadre "><div class="etiquette">Écran 5 · Entretien de la personne évaluée : une ligne d'information fixe (pas de nom, pas de date)</div><div class="contenu"><div class="tete"><div class="avatar">CD</div><div><h3>Mon entretien annuel 2026</h3><small>Évaluateur : Marc PAGE</small></div></div>
+<div class="carte"><h3>1 — Bilan de l'année</h3><textarea class="saisie" aria-label="Bilan" disabled>Cette année, j'ai mené 12 recrutements…</textarea>
+<div class="info" data-testid="info-avis"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Ton évaluateur peut demander l'avis d'un manager ou de la RH sur ton bilan.</span></div></div></div></div></div>
+</div>
+</body>
+</html>

@@ -224,8 +224,8 @@ export function FenetreConfirmation({
 
 /** Panneau latéral (fiche candidat, entretien) : même coque que la fenêtre de confirmation, à droite, 560 px (760 px si `large`). */
 export function PanneauLateral({
-  titre, sousTitre, children, libelleFermer, onFermer, large, fermerSurVoile, centre, actionsEntete, etiquette, tresLarge,
-}: { /** Fenêtre centrée élargie (fiche et grille côte à côte). */ tresLarge?: boolean; /** Étiquette (badge) affichée à côté du titre. */ etiquette?: ReactNode; /** Boutons affichés à gauche de la croix (action principale toujours visible). */ actionsEntete?: ReactNode; titre: string; sousTitre?: ReactNode; children: ReactNode; libelleFermer: string; onFermer: () => void; large?: boolean; fermerSurVoile?: boolean; /** D-183 : grande fenêtre centrée au lieu du panneau latéral (fiches de travail : candidat, grille). */ centre?: boolean }) {
+  titre, sousTitre, children, libelleFermer, onFermer, large, fermerSurVoile, centre, actionsEntete, etiquette, tresLarge, enteteCentree,
+}: { /** En-tête centré (titre et sous-titre au milieu, boutons à droite), qui reste en haut quand on fait défiler. */ enteteCentree?: boolean; /** Fenêtre centrée élargie (fiche et grille côte à côte). */ tresLarge?: boolean; /** Étiquette (badge) affichée à côté du titre. */ etiquette?: ReactNode; /** Boutons affichés à gauche de la croix (action principale toujours visible). */ actionsEntete?: ReactNode; titre: string; sousTitre?: ReactNode; children: ReactNode; libelleFermer: string; onFermer: () => void; large?: boolean; fermerSurVoile?: boolean; /** D-183 : grande fenêtre centrée au lieu du panneau latéral (fiches de travail : candidat, grille). */ centre?: boolean }) {
   const idTitre = useId();
   const refPanneau = useRef<HTMLDivElement>(null);
   const refFermer = useRef<HTMLButtonElement>(null);
@@ -233,7 +233,7 @@ export function PanneauLateral({
   return (
     <div className={cx(s.voile, !centre && s.voilePanneau)} onClick={fermerSurVoile ? (e) => { if (e.target === e.currentTarget) onFermer(); } : undefined}>
       <div ref={refPanneau} className={cx(s.fenetre, centre ? s.fenetreCentre : s.fenetrePanneau, centre && tresLarge && s.fenetreCentreLarge, !centre && large && s.fenetrePanneauLarge)} role="dialog" aria-modal="true" aria-labelledby={idTitre}>
-        <div className={s.fenetreEntete}>
+        <div className={cx(s.fenetreEntete, enteteCentree && s.fenetreEnteteCentree)}>
           <div className={s.fenetreTitres}>
             {etiquette ? <div className={s.fenetreTitreLigne}><h2 id={idTitre}>{titre}</h2>{etiquette}</div> : <h2 id={idTitre}>{titre}</h2>}
             {sousTitre}

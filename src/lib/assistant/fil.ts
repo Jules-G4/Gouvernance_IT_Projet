@@ -24,7 +24,8 @@ export interface Echange {
 export function epurerFil(fil: readonly Echange[]): Echange[] {
   return fil
     .filter((x) => !!x.memoire && (x.etat === "ok" || x.etat === "restaure"))
-    .map((x) => (x.memoire!.donnees ? { id: x.id, question: x.question, etat: "restaure" as const, memoire: x.memoire } : x));
+    // J03 : pendant l'échange, la bulle garde les mots tapés ; une fois le tiroir fermé, seule la question de la liste fermée subsiste (D-101)
+    .map((x) => (x.memoire!.donnees ? { id: x.id, question: x.memoire!.question, etat: "restaure" as const, memoire: x.memoire } : { ...x, question: x.memoire!.question }));
 }
 
 /** Ce qui peut être écrit dans l'onglet : des CODES seulement (ANO-QA-05) ; jamais un texte de réponse. */

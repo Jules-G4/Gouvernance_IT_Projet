@@ -54,7 +54,7 @@ export default function DemandeFormulaire({ salaries }: { /** D-428 : équipe du
           <Selecteur id="d-service" libelle="Service (facultatif)" value={v.codeService} onChange={(e) => maj("codeService", e.target.value)} erreur={erreurs.codeService}>
             <option value="">À choisir</option>{CODES_SERVICE.map((c) => <option key={c} value={c}>{c}</option>)}
           </Selecteur>
-          <Champ id="d-nb" type="number" libelle="Nombre de postes" obligatoire value={v.nbPostes} onChange={(e) => maj("nbPostes", e.target.value)} erreur={erreurs.nbPostes} />
+          <Champ id="d-nb" type="number" min={1} max={20} libelle="Nombre de postes" aide="Entre 1 et 20." obligatoire value={v.nbPostes} onChange={(e) => maj("nbPostes", e.target.value)} erreur={erreurs.nbPostes} />
           <Selecteur id="d-contrat" libelle="Type de contrat (facultatif)" value={v.typeContrat} onChange={(e) => maj("typeContrat", e.target.value)} erreur={erreurs.typeContrat}>
             <option value="">À choisir</option>{TYPES_CONTRAT.map((c) => <option key={c} value={c}>{c}</option>)}
           </Selecteur>
