@@ -44,3 +44,6 @@ Ensemble de 100 règles RG-ENT (numérotation continue, aucun trou) : 51 « Vali
 - `docs/rgpd/matrice-droits.md` : 22 lignes PIL-01 à 12 et AVI-01 à 10 disaient « À coder » alors qu'elles sont codées, testées et en démonstration → « Codée et testée le 28/12/2026 ».
 - `docs/regles/module-c-entretiens.md` : trois bandeaux de section périmés corrigés (section Dispositifs → abandonnée ; RG-ENT-81 à 88 → statuts à jour ; RG-ENT-97 à 100 → statuts à jour). Aucune règle modifiée.
 - Rien n'a été **supprimé** : les documents d'idées abandonnées restent comme trace, marqués comme tels. Le journal de prompts n'est pas touché.
+
+## 8. Validation groupée (D-692, 29/12/2026)
+Sur demande d'Éloïse SCHMIT, 39 règles passent de « Proposée » à « Validée » (RG-ENT-01 à 15, 17 à 26, 50 à 54, 61 à 68, 72), critère : codée, testée, en démonstration. L'ancienne mention de validation est conservée sur chaque règle. Restent « Proposée » : RG-ENT-80 (dépend de la purge, non décidée) et RG-ENT-100 (non développée). Aucune règle n'est modifiée, seul le statut change.

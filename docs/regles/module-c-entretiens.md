@@ -58,7 +58,8 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 ## 3. Règles de gestion
 
 ### RG-ENT-01 — Création d'une campagne
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.1.
 **Règle** : seul le RH_ADMIN crée une campagne avec : un **nom** (obligatoire, ex. « Entretien annuel 2027 »), un **type** (annuel d'évaluation / parcours professionnel / mi-année), une **date de début**, une **date de clôture** strictement postérieure au début, et une **population** (tous / un service / un type de contrat). Le service est l'un des 9 codes autorisés (D-005). Tant qu'elle n'est pas lancée, la campagne n'a aucun entretien.
 **Rôles concernés** : RH_ADMIN.
@@ -73,8 +74,8 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 **Simplification assumée** : aucune.
 
 ### RG-ENT-02 — Population cible et personnes exclues
-**Statut** : Proposée
-**Validation** : non validée (hypothèse Q-08 option A, QC-03 option A)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (hypothèse Q-08 option A, QC-03 option A)
 **Source** : CDC §8.1 ; D-004, D-008, D-021, D-024 ; Q-08, QC-03.
 **Règle** : au lancement, la population = les collaborateurs **actifs** du filtre choisi, **moins** : les **freelances** (non évalués : un prestataire n'est pas subordonné, C. trav., art. L8221-6, simplifié) et les **stagiaires** (non salariés). Les **alternants** et les CDD, CDI actifs sont inclus. Les inactifs (contrats échus) ne sont jamais inclus (D-024). La liste est **figée au lancement** : une personne qui devient active ensuite n'est pas ajoutée.
 **Rôles concernés** : RH_ADMIN (lance), système.
@@ -88,7 +89,8 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 **Simplification assumée** : S-ENT-02.
 
 ### RG-ENT-03 — Génération des entretiens
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.1.
 **Règle** : au lancement, l'application crée **un seul entretien par personne ciblée et par campagne**, au statut **Brouillon**, avec l'évalué, l'évaluateur (RG-ENT-04) et les dates de la campagne. Une campagne lancée ne peut pas l'être une seconde fois (pas de doublons).
 **Rôles concernés** : RH_ADMIN, système.
@@ -101,8 +103,8 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 **Simplification assumée** : aucune.
 
 ### RG-ENT-04 — Désignation de l'évaluateur
-**Statut** : Proposée
-**Validation** : non validée (hypothèse QC-01 option A)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (hypothèse QC-01 option A)
 **Source** : CDC §8.1 (« son `id_manager` comme évaluateur ») ; D-006, D-012, D-023, D-024, D-029, D-031 ; RG-GTA-72, 73 ; Q-01.
 **Règle** : l'évaluateur est le **même calcul que le valideur des absences** (RG-GTA-72, hors exception Maladie) : manager direct si **actif et MANAGER ou RH_ADMIN** ; sinon on remonte au premier manager actif au-dessus ; sinon (sans manager ou chaîne sans valideur possible) le **RH_ADMIN désigné du code service** (RG-GTA-73). L'évaluateur est **figé à la génération**, sauf cas de RG-ENT-14. Il ne peut jamais être l'évalué (D-031). Les autres managers de la ligne **voient** l'entretien sans l'évaluer.
 **Rôles concernés** : système ; MANAGER, RH_ADMIN (évaluateurs).
@@ -117,7 +119,8 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 **Simplification assumée** : S-ENT-03.
 
 ### RG-ENT-05 — Statuts du formulaire et transitions
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.2, §8.3 ; INC-RH-10.
 **Règle** : statuts **Brouillon → En cours → Soumis → Signé**, sans retour arrière.
 - Brouillon → En cours : à la **première saisie** enregistrée par l'évaluateur ou l'évalué.
@@ -134,8 +137,8 @@ Statut de fin hors parcours normal : « Non réalisé — départ » (RG-ENT-14)
 **Simplification assumée** : S-ENT-05.
 
 ### RG-ENT-06 — Qui remplit quoi (contrôlé côté serveur)
-**Statut** : Proposée
-**Validation** : non validée (hypothèse QC-06 option A)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (hypothèse QC-06 option A)
 **Source** : CDC §8.2, §8.3.
 **Règle** :
 
@@ -159,7 +162,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-04.
 
 ### RG-ENT-07 — Notation à 5 niveaux
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.2.
 **Règle** : la note d'une compétence est un entier de **1 à 5** (pas de décimale, pas de 0). L'évaluation globale est choisie parmi 5 libellés, qui correspondent à 1 Insuffisant, 2 À améliorer, 3 Atteint, 4 Dépasse les attentes, 5 Exceptionnel (valeur utilisée seulement pour **comparer** deux années, RG-ENT-17). L'évaluation globale est **saisie par l'évaluateur**, elle n'est pas une moyenne calculée.
 **Rôles concernés** : évaluateur.
@@ -172,7 +176,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : aucune.
 
 ### RG-ENT-08 — Objectifs N+1 : nombre, poids = 100 %, contrôles à la soumission
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.2 (« somme = 100 %, contrôlée »).
 **Règle** : à la **soumission** (et jamais à l'enregistrement), l'application contrôle : (a) **3 à 5 objectifs** ; (b) chaque objectif a un intitulé, un indicateur, une échéance et un poids **entier > 0** ; (c) **somme des poids = 100 % exactement** ; (d) toutes les compétences sont notées ; (e) l'évaluation globale est choisie. Si un contrôle échoue, le statut reste inchangé et le message cite la valeur : « La somme des poids fait 99 % : elle doit faire 100 %. »
 **Rôles concernés** : évaluateur.
@@ -188,8 +193,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : poids entiers seulement (S-ENT-06).
 
 ### RG-ENT-09 — Soumission, notification et double validation
-**Statut** : Proposée
-**Validation** : non validée (hypothèse QC-07 option A)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (hypothèse QC-07 option A)
 **Source** : CDC §8.3 ; D-046 point 4.
 **Règle** :
 1. À la soumission, l'évalué reçoit une **notification dans l'interface** (aucun courriel).
@@ -208,7 +213,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-07.
 
 ### RG-ENT-10 — Entretien Signé : non modifiable ; export PDF
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.3.
 **Règle** : un entretien **Signé** n'est modifiable par **personne** (évaluateur, évalué, RH_ADMIN), **y compris par un appel direct au serveur** : sections, objectifs, poids, notes, commentaires et potentiel lié ne changent plus. Exceptions : le **statut et le commentaire des objectifs** (RG-ENT-15). L'export **PDF** n'est proposé que pour un entretien Signé et présente un document officiel signable : nom de l'évalué et de l'évaluateur, type et campagne, contenu des sections, les **deux dates** de signature, mention « Document fictif ».
 **Rôles concernés** : tous (lecture, PDF), personne (modification).
@@ -222,8 +228,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-05.
 
 ### RG-ENT-11 — Entretien de parcours professionnel (formulaire allégé)
-**Statut** : Proposée
-**Validation** : non validée (INC-RH-06, D-046 point 4)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (INC-RH-06, D-046 point 4)
 **Source** : CDC §8, repère réglementaire ; C. trav., art. L6315-1 (loi n° 2025-989 du 24/10/2025), règle simplifiée.
 **Règle** : un entretien d'une campagne de type « parcours professionnel » ne contient **ni note de compétence, ni objectifs, ni évaluation globale**. Il contient : le bilan du parcours (texte des deux), les souhaits d'évolution et de formation (évalué), les actions de formation envisagées (évaluateur). Il suit les statuts et la double validation de RG-ENT-05 et 09 (« Soumis » sans contrôle de poids). Il **n'alimente jamais** l'historique des notes ni la 9-box.
 **Rôles concernés** : évaluateur, évalué.
@@ -236,7 +242,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-01.
 
 ### RG-ENT-12 — Suivi de campagne et retardataires
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.1.
 **Règle** : le tableau de suivi (RH_ADMIN) donne : nombre d'entretiens, **% complétés = entretiens Signés ÷ entretiens de la campagne** (hors « Non réalisé — départ »), la répartition par statut, la liste des **retardataires** (non Signés après la **date de clôture**, avec évaluateur et statut). Les managers concernés voient, dans leur interface, une **relance visuelle** (« Entretiens à traiter : n ») dès qu'il leur reste un entretien non Signé à évaluer, et un repère « En retard » après la clôture. Une campagne clôturée **n'empêche pas** de terminer un entretien commencé.
 **Rôles concernés** : RH_ADMIN (suivi), MANAGER évaluateur (relance).
@@ -250,7 +257,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-08.
 
 ### RG-ENT-13 — Étendue de lecture du manager
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : D-006 ; RG-GTA-95 à 98 ; process-par-module.md (étape 3 bis).
 **Règle** : un MANAGER **voit** (lecture) les entretiens de toute sa ligne hiérarchique (subordonnés directs et indirects) et le sien, mais ne **remplit, soumet et finalise** que ceux dont il est l'évaluateur (RG-ENT-04). En vue « Collaborateur » (RG-GTA-98), il ne voit que le sien.
 **Rôles concernés** : MANAGER.
@@ -264,8 +272,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : aucune.
 
 ### RG-ENT-14 — Changement de situation : manager, départ, absence de manager
-**Statut** : Proposée
-**Validation** : non validée (hypothèses QC-02 A, QC-11 A)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (hypothèses QC-02 A, QC-11 A)
 **Source** : D-012, D-023, D-024 ; RG-GTA-81, 82, 99 ; QC-02, QC-11.
 **Règle** :
 1. **Changement de manager** (réimport modifiant `id_manager`) ou **évaluateur devenu inactif** : l'évaluateur de tout entretien **non Signé** est **recalculé** (RG-ENT-04) et le changement est tracé (date, ancien et nouvel évaluateur). Un entretien **Signé** garde son évaluateur.
@@ -283,8 +291,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-09.
 
 ### RG-ENT-15 — Objectifs en cours d'année
-**Statut** : Proposée
-**Validation** : non validée (hypothèse QC-08 option A)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (hypothèse QC-08 option A)
 **Source** : CDC §8.4.
 **Règle** : les objectifs d'une personne sont ceux de son **dernier entretien annuel Signé** (affichés sur sa fiche). Pour chaque objectif : statut **Non démarré** (par défaut) / **En cours** / **Atteint** / **Non atteint**, commentaire, date de dernière mise à jour. L'évalué et l'évaluateur (ou le MANAGER de la ligne) peuvent mettre à jour statut et commentaire ; **chaque mise à jour est historisée** (date, auteur, ancien et nouveau statut). L'intitulé, l'indicateur, l'échéance et le poids ne changent plus. Dès qu'un nouvel entretien annuel est Signé, les anciens objectifs sont **clos** (dernier statut figé). Tableau de bord MANAGER : nombre d'objectifs de sa ligne par statut.
 **Rôles concernés** : COLLABORATEUR, MANAGER, RH_ADMIN (lecture).
@@ -310,7 +318,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-01.
 
 ### RG-ENT-17 — Historique des 3 derniers entretiens
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.5.
 **Règle** : sur la fiche, on affiche les **3 derniers entretiens annuels Signés** de la personne (campagne, date de signature, évaluation globale), du plus récent au plus ancien, avec pour chaque entretien l'**évolution** par rapport au précédent : ↑ (niveau supérieur), ↓ (niveau inférieur), = (identique), selon les valeurs 1 à 5 de RG-ENT-07. Moins de 3 entretiens : on affiche ceux qui existent. Les entretiens de parcours, de mi-année, non Signés ou « Non réalisés » n'y figurent pas.
 **Rôles concernés** : RH_ADMIN, MANAGER (sa ligne), COLLABORATEUR (le sien).
@@ -324,8 +333,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-10.
 
 ### RG-ENT-18 — Potentiel (axe Y)
-**Statut** : Proposée
-**Validation** : non validée (hypothèse QC-09 option A)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (hypothèse QC-09 option A)
 **Source** : CDC §8.5.
 **Règle** : le **RH_ADMIN seul** saisit le potentiel d'une personne : entier **1, 2 ou 3** (1 faible, 3 fort). Une **seule valeur** est conservée, avec la **date et l'auteur** de la dernière saisie. Aucun autre rôle ne peut saisir ni lire le potentiel d'un collaborateur (hors 9-box RG-ENT-19).
 **Rôles concernés** : RH_ADMIN.
@@ -338,8 +347,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-11.
 
 ### RG-ENT-19 — Matrice 9-box : correspondance et accès
-**Statut** : Proposée
-**Validation** : non validée (hypothèses Q-04 option A, QC-10 option A)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (hypothèses Q-04 option A, QC-10 option A)
 **Source** : CDC §8.5 ; D-042 (QS-02) ; Q-04, QC-10.
 **Règle** :
 - **Axe X (performance)** = évaluation globale du **dernier entretien annuel Signé** : Insuffisant et À améliorer → **faible (colonne 1)** ; Atteint → **moyen (colonne 2)** ; Dépasse les attentes et Exceptionnel → **fort (colonne 3)**.
@@ -360,7 +369,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 **Simplification assumée** : S-ENT-12.
 
 ### RG-ENT-20 — Nouvel arrivant issu du module B
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : D-071 ; RG-REC (conversion) ; RG-ENT-02.
 **Règle** : un collaborateur créé par conversion d'un candidat est un collaborateur comme les autres. Il est inclus dans une campagne **seulement si elle est lancée après sa création** et qu'il correspond à la population. Il **n'est pas ajouté** à une campagne déjà lancée. Aucun seuil d'ancienneté minimal n'est imposé : l'entretien annuel d'un arrivant récent est possible. Pour une campagne **parcours professionnel**, le RH_ADMIN le cible lui-même (pas de signalement, bonus exclu).
 **Rôles concernés** : RH_ADMIN.
@@ -378,7 +388,8 @@ Le serveur refuse toute écriture hors de ses sections. Avant « Soumis », l'é
 > États d'une campagne : **Brouillon** (créée, non lancée) → **Ouverte** (lancée, avant la clôture) → **Clôturée** (date de clôture dépassée) ; **Annulée** (RG-ENT-22). Ouverte et Clôturée se déduisent de la date.
 
 ### RG-ENT-21 — Modification d'une campagne
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.1 ; RG-ENT-01, 02, 10, 12 ; S-ENT-13.
 **Règle** : seul le **RH_ADMIN** (vue RH) modifie une campagne. Ce qui reste modifiable :
 
@@ -403,8 +414,8 @@ Les contrôles de RG-ENT-01 s'appliquent (clôture postérieure au début, nom u
 **Simplification assumée** : S-ENT-15.
 
 ### RG-ENT-22 — Suppression ou annulation d'une campagne
-**Statut** : Proposée
-**Validation** : non validée (hypothèse Q-ENT-A)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (hypothèse Q-ENT-A)
 **Source** : CDC §8.1, §8.3 ; RG-ENT-10, 12, 14, 17, 19 ; S-ENT-05, 14.
 **Règle** : **RH_ADMIN seul** (vue RH), après **confirmation explicite** qui rappelle le nombre d'entretiens, dont commencés et Signés (le serveur refuse l'appel sans confirmation).
 - **Suppression définitive** : permise **seulement si aucun entretien n'est commencé** (campagne Brouillon, ou lancée dont tous les entretiens sont encore en Brouillon). La campagne et ses entretiens vides disparaissent.
@@ -423,8 +434,8 @@ Les contrôles de RG-ENT-01 s'appliquent (clôture postérieure au début, nom u
 **Simplification assumée** : S-ENT-15.
 
 ### RG-ENT-23 — Saisie du potentiel en lot (page Talent)
-**Statut** : Proposée
-**Validation** : non validée (hypothèses Q-ENT-B, Q-ENT-C)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (hypothèses Q-ENT-B, Q-ENT-C)
 **Source** : CDC §8.5 ; RG-ENT-18, 19 ; D-031, D-042.
 **Règle** : le **RH_ADMIN seul**, en vue RH, sélectionne plusieurs personnes (au plus **50**) de la page Talent et saisit pour chacune une valeur 1, 2 ou 3, puis voit un **récapitulatif** (personne, ancienne valeur, nouvelle valeur) et **confirme une seule fois** : cette confirmation vaut « validation en lot ». **Il n'y a pas de statut intermédiaire** : chaque valeur confirmée est une saisie ordinaire de RG-ENT-18 (une valeur conservée, date, auteur). **Traitement partiel** : chaque ligne est jugée seule ; les valides sont enregistrées, les refusées sont listées dans un **rapport** (personne, motif). Sont refusées : sa propre ligne (D-031), personne inactive, valeur hors 1 à 3. Si le lot dépasse 50 lignes ou n'a aucune valeur, il est **refusé en entier**. Une trace d'audit est écrite **par personne** (auteur, date, ancienne et nouvelle valeur, identifiant du lot).
 **Rôles concernés** : RH_ADMIN.
@@ -438,7 +449,8 @@ Les contrôles de RG-ENT-01 s'appliquent (clôture postérieure au début, nom u
 **Simplification assumée** : S-ENT-11 (aucun historique **fonctionnel** des valeurs ; la trace d'audit est technique) ; S-ENT-16.
 
 ### RG-ENT-24 — Autres actions en masse (2 retenues)
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.1 ; RG-ENT-12, 20 ; S-ENT-07, 08.
 **Règle** :
 1. **Relancer les évaluateurs en retard** (RH_ADMIN, depuis le suivi de campagne Clôturée) : **une relance par évaluateur** (pas par entretien), indiquant le nombre d'entretiens non Signés ; affichée dans son interface et sa carte « À faire maintenant ». Maximum **une relance par évaluateur et par jour**. Aucun courriel.
@@ -456,7 +468,8 @@ Justification : l'action 1 réutilise la relance visuelle déjà prévue (RG-ENT
 **Simplification assumée** : S-ENT-08.
 
 ### RG-ENT-25 — Page Talent : tableau des « non positionnés »
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.5 ; RG-ENT-02, 18, 19.
 **Règle** : sous la grille, les personnes **sans les deux données** (dernier annuel Signé et potentiel) sont présentées en **tableau filtrable**, une ligne par personne, **lecture seule**. Population : actifs **évaluables** (hors freelances et stagiaires, RG-ENT-02) du périmètre de l'utilisateur. Accès **identique à la 9-box** : RH_ADMIN (vue RH) = toute l'entreprise ; MANAGER (vue manager) = **sa ligne (D-006), sans sa propre ligne** ; COLLABORATEUR = **jamais** (écran, données, appel direct). En vue « Collaborateur », le RH_ADMIN et le MANAGER n'y ont pas accès (RG-GTA-98).
 - **Colonnes fixes** : Nom, **Donnée manquante** (« Entretien signé », « Potentiel » ou « Les deux »).
@@ -475,7 +488,8 @@ Masquer une colonne est un confort ; c'est le **serveur** qui n'envoie pas les d
 **Simplification assumée** : S-ENT-12.
 
 ### RG-ENT-26 — Aucune fuite vers le collaborateur concerné
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Source** : CDC §8.5 ; RG-ENT-19 ; D-042.
 **Règle** : ni le **potentiel**, ni la **position 9-box**, ni son statut « non positionné », ni une **relance** ou une **action en masse** le concernant n'apparaissent dans une vue, une notification, un PDF ou une réponse du serveur destinés au collaborateur évalué, **y compris** la carte « À faire maintenant » et Jules. Les relances et les notifications d'annulation ne mentionnent que des **comptes** d'entretiens à l'évaluateur, jamais un potentiel.
 **Rôles concernés** : tous.
@@ -918,26 +932,31 @@ Aucune donnée n'est écrite : le kit est une lecture.
 > Origine : Éloïse SCHMIT, 14/12/2026 : « un plan de succession… par rapport aux compétences du candidat… on ne va pas proposer un poste à un gars qui n'a rien en commun… est-ce que tu serais intéressé ou non par tel poste ? Si oui, on te met dans le plan de succession ». Le calcul pur est codé et testé (`src/lib/entretiens/succession.ts`) ; **aucun écran ni donnée n'est créé avant validation** (nouvel écran et nouvelle règle = déclencheurs, CLAUDE.md §7).
 
 ### RG-ENT-50 — Poste clé et compétences du poste
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Règle** : la RH désigne des **postes clés** (intitulés existants dans l'entreprise). Les compétences d'un poste = union des `competences_cles` de ses titulaires actuels et des compétences de ses offres (sans casse ni accents).
 **Cas limites** : poste à un seul titulaire dont la fiche n'a pas de compétence → poste sans vivier (message explicite) ; titulaire parti ou en fin de contrat → poste signalé « à pourvoir bientôt ».
 **Critère** : **Étant donné** un poste dont deux titulaires ont « Paie » et « Excel, Droit social », **quand** on calcule ses compétences, **alors** on obtient Paie, Excel, Droit social.
 
 ### RG-ENT-51 — Vivier interne
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Règle** : le vivier d'un poste clé = collaborateurs actifs (hors freelances et stagiaires) qui ont **au moins 1 compétence en commun** avec le poste, hors titulaires et hors personnes ayant répondu « pas intéressé ». Niveau « prêt » si ≥ 60 % des compétences du poste sont couvertes, sinon « à développer » (avec la liste des compétences manquantes, qui alimente les leviers de RG-ENT-49). Tri : intéressés d'abord, puis taux de couverture.
 **Critère** : **Étant donné** un poste (Paie, Excel, Droit social) et 3 personnes dont l'une n'a aucune des trois, **quand** on calcule le vivier, **alors** cette personne n'y figure pas.
 
 ### RG-ENT-52 — Souhait exprimé (remplace la version « opt-in visible » du 14/12 au soir)
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Règle** : conformément au prompt initial (E-04), **personne ne doit savoir qu'il est cité comme successeur, ou qu'il ne l'est pas**. Le collaborateur n'est donc jamais interrogé sur un poste clé précis et ne voit aucune trace du plan. Les signaux utilisés sont ceux qu'il a déjà exprimés dans ses souhaits (RG-ENT-39) : poste ou famille visés, compétences à développer. Un souhait « pas de mobilité » ou l'absence de souhait n'exclut pas la personne, mais est affiché à la RH.
 
 ### RG-ENT-53 — Classement par la RH
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Règle** : les successeurs proposés par les règles (RG-ENT-51 complétée : souhait vers le poste ou sa famille, potentiel moyen ou fort, compétences communes en %) sont **retenus ou écartés par la RH**, qui les classe « prêt maintenant », « prêt dans 1 à 2 ans », « prêt dans 3 ans et plus ». Aucune décision automatique ; chaque proposition affiche son « pourquoi ». Un poste clé sans successeur retenu est en risque.
 
 ### RG-ENT-54 — Où et qui voit
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
 **Règle** : nouvel onglet **« Succession »** à côté de Talents, réservé au **RH_ADMIN** (prompt initial E-04). Ni le collaborateur, ni son manager direct, ni le manager en vue Manager ne voient la page, ses données ou la mention « successeur identifié » (refus serveur sur toute URL). **Question restante** : le N+2 peut-il voir les successeurs de son périmètre ? Recommandation rgpd-securite et rh-metier : **non** (minimisation, finalité de gestion RH, risque de fuite), la RH partage au besoin en réunion de revue des talents.
 **Droits** : RH_ADMIN uniquement (vue RH). Cas de contournement à tester : manager en vue Manager sur l'URL, collaborateur en appel direct du service, RH en vue Collaborateur.
 
@@ -999,8 +1018,8 @@ Aucune donnée n'est écrite : le kit est une lecture.
 ## E-09 — Équité des évaluations (D-451)
 
 ### RG-ENT-61 — Équité des évaluations par évaluateur
-**Statut** : Proposée
-**Validation** : non validée (prompt initial E-09 ; emplacement : section sous la 9-box de l'onglet Talents, accord d'Éloïse SCHMIT du 14/12/2026 pour avancer)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (prompt initial E-09 ; emplacement : section sous la 9-box de l'onglet Talents, accord d'Éloïse SCHMIT du 14/12/2026 pour avancer)
 **Source** : prompt initial E-09 ; RG-ENT-16 (dernier annuel signé) ; RGPD (aucune décision automatisée)
 **Règle** : section « Équité des évaluations » sous la 9-box, **RH_ADMIN en vue RH seulement**. Pour chaque évaluateur ayant signé **au moins 5** entretiens annuels (dernier annuel signé de chaque personne), on affiche le nombre d'entretiens, la répartition sur les 5 niveaux et la moyenne. Une note de lecture apparaît si la moyenne s'écarte d'**au moins 0,75 point** de la moyenne de l'ensemble (« plus généreusement » ou « plus sévèrement »). Les évaluateurs sous le seuil ne sont pas affichés (comptés en bas). Aucune action automatique : c'est un repère pour échanger avec l'évaluateur avant l'étalonnage.
 **Rôles concernés** : RH_ADMIN (vue RH). MANAGER et COLLABORATEUR : refus côté serveur, tracé.
@@ -1015,8 +1034,8 @@ Aucune donnée n'est écrite : le kit est une lecture.
 ## E-05 — Créneaux d'entretien (D-452)
 
 ### RG-ENT-62 — Proposer des créneaux, choisir, planifier
-**Statut** : Proposée
-**Validation** : non validée (prompt initial E-05 ; accord d'Éloïse SCHMIT du 14/12/2026 pour avancer, composants propres au module C)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (prompt initial E-05 ; accord d'Éloïse SCHMIT du 14/12/2026 pour avancer, composants propres au module C)
 **Source** : prompt initial E-05 ; RG-ENT-28 (propre entretien en vue Collaborateur)
 **Règle** : l'évaluateur (vue manager) propose **1 à 5 créneaux** (jour, heure de Paris, durée 30, 45, 60 ou 90 min, pas dans le passé) tant que l'entretien est en brouillon ou en cours. La personne évaluée en **choisit un** (vue Collaborateur) : l'entretien est alors « planifié » et la liste affiche la colonne « Date de l'entretien ». Une nouvelle proposition remplace les précédentes, choix compris (reprogrammation). L'invitation `.ics` (heure flottante, titre « Entretien · <autre personne> », aucun contenu d'évaluation) se télécharge par l'évaluateur et la personne évaluée seulement, jamais par la RH ni le manager de la ligne. Aucun envoi à un calendrier tiers : l'intégration Google Agenda directe n'est pas codée (il faudrait une application OAuth et le consentement de chaque personne).
 **Rôles concernés** : MANAGER (propose), COLLABORATEUR (choisit), RH_ADMIN (lecture de la date dans le suivi).
@@ -1032,8 +1051,8 @@ Aucune donnée n'est écrite : le kit est une lecture.
 ## C-15 — Carte d'action de « Mes entretiens » (D-454)
 
 ### RG-ENT-63 — Carte « à faire maintenant » de la personne évaluée
-**Statut** : Proposée
-**Validation** : non validée (prompt initial C-15 ; D-454)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (prompt initial C-15 ; D-454)
 **Règle** : en tête de « Mes entretiens » (vue Collaborateur), une carte présente l'entretien ouvert (brouillon, en cours ou soumis) dont la clôture est la plus proche : titre de la campagne, une phrase d'action (« Remplis ton bilan et tes souhaits… » ou, si l'entretien est soumis, « Ton entretien est prêt à lire… »), la date limite (avec « en retard » si dépassée) et un bouton qui ouvre l'entretien. Aucun contenu d'entretien. Aucune carte si tous les entretiens sont signés ou annulés.
 **Rôles concernés** : COLLABORATEUR (vue Collaborateur seulement, RG-ENT-28).
 **Critères d'acceptation** : **Étant donné** un entretien en cours clôturant le 01/02/2027 et un autre clôturant le 01/03/2027, **quand** la personne ouvre « Mes entretiens », **alors** la carte porte sur celui du 01/02/2027 avec « À faire avant le 1 février 2027 ».
@@ -1044,16 +1063,16 @@ Aucune donnée n'est écrite : le kit est une lecture.
 ## E-08 (suite) — Récapitulatif « Préparer mes entretiens » (D-455)
 
 ### RG-ENT-64 — PDF de préparation de l'évaluateur
-**Statut** : Proposée
-**Validation** : non validée (prompt initial E-08 ; D-455)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (prompt initial E-08 ; D-455)
 **Règle** : en vue Manager, « Mon équipe » propose « Préparer mes entretiens (PDF) » s'il reste des entretiens à traiter. Le PDF, calculé par le serveur et jamais conservé, contient un bloc par entretien ouvert (brouillon, en cours, soumis) **dont la personne connectée est l'évaluateur** : personne évaluée et poste, campagne, clôture, date de l'entretien (créneau choisi, sinon « à planifier »), statut, dernier annuel signé et souhait exprimé, objectifs de l'année avec avancement, compétences du poste. Jamais de potentiel, de 9-box ni d'évaluation chiffrée. Refusé en vue Collaborateur et en vue RH.
 **Rôles concernés** : MANAGER (évaluateur).
 **Critère d'acceptation** : **Étant donné** 1046 évaluateur de 3 entretiens ouverts, **quand** il télécharge le PDF, **alors** 3 blocs apparaissent, aucun mot « potentiel » ; **quand** 1042 (collaborateur) appelle la même adresse, **alors** refus neutre (404).
 **Simplification assumée** : 40 entretiens au plus par document.
 
 ### RG-ENT-65 — Postes clés suggérés à la RH
-**Statut** : Proposée
-**Validation** : non validée (D-456)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (D-456)
 **Règle** : dans le plan de succession (RH seule), la liste « Marquer un poste clé » place en tête, dans un groupe « Postes à titulaire unique (suggérés) », les intitulés tenus par une seule personne active et non encore marqués. Simple aide à la sélection : rien n'est marqué automatiquement, tous les postes restent proposés dans « Tous les postes ».
 **Rôles concernés** : RH_ADMIN.
 **Critère d'acceptation** : **Étant donné** un intitulé tenu par une seule personne active, **quand** la RH ouvre le plan, **alors** il figure dans le groupe suggéré et dans « Tous les postes » ; un intitulé tenu par 2 personnes n'est que dans « Tous les postes ».
@@ -1106,8 +1125,8 @@ Aucune règle « Validée » n'est modifiée. Ces 4 questions sont à trancher p
 - **Vers qa-e2e** : les critères Q-ENT-07 (modification refusée) et Q-ENT-08 (N+2 en lecture seule, succession refusée).
 
 ### RG-ENT-66 — Onglet « Mes évaluations à conduire » (RH)
-**Statut** : Proposée
-**Validation** : non validée (D-458)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (D-458)
 **Règle** : pour le RH_ADMIN en vue RH, l'ancien onglet « À réaliser » devient « Mes évaluations à conduire » : il liste les entretiens dont la personne connectée est l'évaluatrice (RG-ENT-04) et n'apparaît dans la barre d'onglets que s'il y en a au moins un, avec le nombre en pastille. Quand la RH est sur cet onglet (lien de l'accueil, relance), il reste visible même à zéro. Aucun droit ne change : les contrôles serveur sont ceux d'avant.
 **Rôles concernés** : RH_ADMIN (vue RH). Les managers gardent « Mon équipe », filtre « À faire » (D-439).
 **Critère d'acceptation** : **Étant donné** une RH sans entretien à son nom, **quand** elle ouvre « Entretiens », **alors** la barre affiche Campagnes, Formulaires, Talents, Succession ; **étant donné** 2 entretiens à son nom, **alors** « Mes évaluations à conduire » apparaît avec la pastille 2.
@@ -1152,8 +1171,8 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 - **Vers qa-e2e** : les critères Q-ENT-11, 13 et 14.
 
 ### RG-ENT-67 — Préparation du collaborateur par compétence (E-07)
-**Statut** : Proposée
-**Validation** : non validée (Q-ENT-07 option A, D-457 ; D-460)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (Q-ENT-07 option A, D-457 ; D-460)
 **Source** : écart assumé au CDC §8.2 (le collaborateur ne note pas) ; C. trav., art. L6315-1 (échange, pas de grille imposée).
 **Règle** : dans un entretien **annuel**, la personne évaluée peut, dès le brouillon et jusqu'à « Vu et pris connaissance », indiquer pour chaque compétence « À l'aise » ou « À développer », avec un commentaire facultatif de 500 caractères. **Ce n'est pas une note** : aucune valeur de 1 à 5, aucun effet sur la note du manager, l'évaluation globale, l'historique ni la 9-box. L'évaluateur et la RH la lisent **en lecture seule**, seulement quand l'entretien n'est plus un brouillon. Seule la personne évaluée écrit (contrôle serveur sur l'auteur) ; les autres types de campagne n'y ont pas droit.
 **Rôles concernés** : COLLABORATEUR (évalué, saisie), MANAGER (évaluateur, lecture), RH_ADMIN (lecture).
@@ -1164,8 +1183,8 @@ Aucune règle « Validée » n'est modifiée (RG-ENT-55 et 56 restent telles que
 **Simplification assumée** : non reprise dans le PDF signé (ce n'est pas une évaluation).
 
 ### RG-ENT-68 — Pistes orientées par l'écart de compétences (Q-ENT-12)
-**Statut** : Proposée
-**Validation** : non validée (D-459, Q-ENT-12 option A+ ; D-470)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (D-459, Q-ENT-12 option A+ ; D-470)
 **Source** : prolonge RG-ENT-55 (Validée, inchangée) ; art. L6315-1 (parcours professionnel).
 **Règle** : quand la personne évaluée a choisi un **poste visé** et un souhait « évoluer dans mon métier », « changer de métier », « prendre des responsabilités managériales » ou « rester et monter en compétences », le serveur calcule l'**écart** = compétences du poste visé (union des compétences des titulaires du poste et des offres de même intitulé) que la personne n'a pas dans sa fiche, sans casse ni accents. S'il y a un écart, les pistes **tutorat, mission transverse et formation interne** passent en tête, chacune avec le « pourquoi » : « Il te manque pour le poste visé : A, B, C » (3 compétences au plus). Le total reste de 4 pistes au plus. **Aucune fausse formation** : « formation interne » reste « à définir avec la RH ». Seuls des intitulés de compétence sont transmis, jamais de note ni de donnée d'une autre personne.
 **Rôles concernés** : COLLABORATEUR (évalué), MANAGER (évaluateur) ; la RH en lecture voit les pistes sans l'écart.
@@ -1370,8 +1389,8 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 
 
 ### RG-ENT-72 — Agenda « Programmer l'entretien » croisé avec les autres modules
-**Statut** : Proposée
-**Validation** : non validée (demande d'Éloïse SCHMIT du 15/12/2026 : « un bouton à part à côté du formulaire… ça ouvre l'agenda et on programme… l'agenda doit mettre s'il est dispo avec ses événements prévus + dire que l'autre n'est pas dispo »)
+**Statut** : Validée
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; mention antérieure : non validée (demande d'Éloïse SCHMIT du 15/12/2026 : « un bouton à part à côté du formulaire… ça ouvre l'agenda et on programme… l'agenda doit mettre s'il est dispo avec ses événements prévus + dire que l'autre n'est pas dispo »)
 **Source** : RG-ENT-62, RG-ENT-71 ; ajout de l'équipe (hors CDC §8) ; D-473
 **Règle** : un bouton « Programmer » (liste) et « Programmer avec l'agenda » (panneau de l'entretien) ouvre l'agenda de la semaine de l'**évaluateur** (lundi à vendredi, 8 h à 18 h, plages de 30 min). Pour les 90 prochains jours, il y voit : ses **absences validées** (GTA), ses **autres entretiens planifiés** (module C), ses **événements personnels** du calendrier de recrutement (module B), et la **personne évaluée « Indisponible »** quand elle a une absence validée ou un autre entretien planifié. Aucun titre, type d'absence ni motif n'est affiché (« Absence » ou « Occupé » pour soi, « Indisponible » pour l'autre). L'évaluateur clique les plages **libres** (1 à 5 créneaux, durée 30, 45, 60 ou 90 min) puis « Proposer ces créneaux ». Un créneau qui chevauche une plage occupée est signalé et ne peut pas être proposé. Côté personne évaluée, les créneaux en conflit avec son propre agenda sont signalés d'un avertissement. Accès réservé à l'évaluateur et à la personne évaluée de cet entretien ; calculé et relu côté serveur ; aucune écriture dans les autres modules.
 **Rôles concernés** : MANAGER (évaluateur), COLLABORATEUR (avertissements sur ses créneaux), RH_ADMIN (refusée, ne conduit pas l'entretien).
