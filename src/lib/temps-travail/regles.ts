@@ -69,7 +69,9 @@ export function rttACrediter(heuresHebdo: number, dateEffet: DateIso, dejaCredit
  * RG-GTA-205 : repos théoriques du forfait jours, à titre INDICATIF (le solde RTT du fichier reste le solde réel).
  * Jours de l'année − week-ends − 25 jours de CP − jours fériés tombant un jour ouvré − nombre de jours du forfait. Jamais négatif.
  */
-export function reposTheoriquesForfait(annee: number, joursForfait: number): number {
+export interface DetailRepos { jours: number; weekEnds: number; conges: number; feries: number; forfait: number; repos: number }
+/** RG-GTA-232 : le calcul des repos du forfait, terme par terme, pour l'expliquer à l'écran. */
+export function detailReposForfait(annee: number, joursForfait: number): DetailRepos {
   const debut = `${annee}-01-01`;
   const nb = (annee % 4 === 0 && (annee % 100 !== 0 || annee % 400 === 0)) ? 366 : 365;
   let weekEnds = 0, feriesOuvres = 0;
@@ -78,8 +80,9 @@ export function reposTheoriquesForfait(annee: number, joursForfait: number): num
     if (estWeekEnd(d)) weekEnds++;
     else if (estFerie(d)) feriesOuvres++;
   }
-  return Math.max(0, nb - weekEnds - CP_ANNUELS_JOURS_OUVRES - feriesOuvres - joursForfait);
+  return { jours: nb, weekEnds, conges: CP_ANNUELS_JOURS_OUVRES, feries: feriesOuvres, forfait: joursForfait, repos: Math.max(0, nb - weekEnds - CP_ANNUELS_JOURS_OUVRES - feriesOuvres - joursForfait) };
 }
+export const reposTheoriquesForfait = (annee: number, joursForfait: number): number => detailReposForfait(annee, joursForfait).repos;
 
 export interface RegimeEnVigueur {
   regime: Regime;
