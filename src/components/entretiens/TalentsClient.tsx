@@ -167,6 +167,8 @@ export default function TalentsClient({ grille, panneauInitial, sous, departs }:
   // La saisie reste repliée par défaut ; elle s'ouvre toute seule quand on coche des personnes dans les tableaux (le lot ne se cache jamais).
   useEffect(() => { if (nbLot > 0 && saisieRef.current) saisieRef.current.open = true; }, [nbLot]);
   const [caseOuverte, setCaseOuverte] = useState<[number, number] | null>(null);  // RG-ENT-31 : clic sur une case = ses personnes sous la grille
+  // Recette 3e passe (N7) : la liste s'ouvre sous la grille ; on la ramène dans le champ de vision à l'ouverture.
+  useEffect(() => { if (caseOuverte !== null) document.getElementById("titre-case")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [caseOuverte]);
   const basculer = (id: number) => setLot((l) => { if (id in l) { const { [id]: _retire, ...reste } = l; void _retire; return reste; } return Object.keys(l).length >= LOT_MAX ? l : { ...l, [id]: "" }; });
   /** RG-ENT-86 : les filtres vivent dans l'adresse ; le serveur relit et valide chaque valeur. */
   const aller = (chg: Record<string, string>) => {

@@ -862,3 +862,7 @@
 .tableFormulaires th, .tableFormulaires td { padding-inline: var(--jules-esp-2); }
 .tableFormulaires td:last-child { position: static; }
 @media (max-width: 1023px) { .defilant td > span, .defilant td > div > span:only-child { justify-self: start; } .defilant td { justify-items: start; } }
+
+/* Recette 3e passe (N6) : « Voir la liste › » reste sur une seule ligne, même quand le compteur a deux chiffres à 768 px. */
+.actionCase { white-space: nowrap; flex-shrink: 0; }
+.voirCase { flex-wrap: nowrap; }

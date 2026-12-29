@@ -5,7 +5,7 @@
  * L'état n'est jamais porté par la couleur seule : mot + icône. D-701 : départs en grand (RH : chaque case s'ouvre sur la liste des personnes, fiche en un clic),
  * compétences critiques en cartes (poste clé nommé, personnes en pastilles) ; rien à saisir (signaux calculés).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Badge, EtatVide } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -19,6 +19,7 @@ const initiales = (nom: string) => nom.split(/\s+/).map((m) => m[0] ?? "").join(
 
 export default function DepartsCompetences({ vue }: { vue: VueDeparts }) {
   const [ouverte, setOuverte] = useState<[Niveau, Niveau] | null>(null);
+  useEffect(() => { if (ouverte) document.getElementById("titre-case-depart")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [ouverte]);
   const liste = ouverte && vue.personnes ? vue.personnes[ouverte[0]][ouverte[1]] : null;
   const signalDe = new Map((vue.critiques ?? []).map((x) => [x.id, x.signal]));
   return (
