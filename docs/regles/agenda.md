@@ -31,7 +31,8 @@
 > Ordre de priorité (D-693), coupe par la fin : **1** réunions, réponses, cloche, salles (RG-CAL-06 à 13, 18) ; **2** vue Jour (14) ; **3** arrivées (15) ; **4** événements personnels (16) ; **5** « Planifier » un entretien (17).
 
 ### RG-CAL-06 — Créer une réunion
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Source** : D-693.
 **Règle** : toute personne connectée et active crée une réunion, dans toutes les vues. Titre obligatoire (1 à 100 caractères) ; date du jour ou future, au plus tard le 31/12/2027 ; heure de début et de fin par pas de 15 minutes, le même jour, fin après début (heure de Paris) ; lieu : aucun, une salle de la liste, ou « Autre lieu » (100 caractères) ; description facultative (255). L'organisateur est la personne connectée.
 **Critères d'acceptation** :
@@ -39,57 +40,69 @@
 - **Quand** la fin est 09:45 pour un début à 10:00, **alors** la création est refusée avec le champ en cause.
 
 ### RG-CAL-07 — Inviter
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : de 0 à 30 invités, parmi les collaborateurs actifs de l'entreprise (tous contrats), sans doublon ni l'organisateur. Aucun e-mail.
 **Critères** : un collaborateur inactif n'est pas proposé, et son identifiant envoyé directement au serveur est refusé.
 
 ### RG-CAL-08 — Répondre à une invitation
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : états « En attente », « Acceptée », « Refusée ». L'invité répond et peut changer sa réponse tant que la réunion n'a pas commencé ; pas de contre-proposition d'horaire. L'organisateur voit la réponse de chacun ; un invité voit l'organisateur, la liste des invités et **sa** réponse seulement.
 **Critères** : **Quand** 1002 accepte puis refuse avant le 07/01/2027 10:00, **alors** 1004 voit « Refusée » ; après 10:00 la réponse ne change plus.
 
 ### RG-CAL-09 — Modifier
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : l'organisateur seul, avant le début. Un changement de date ou d'heure remet toutes les réponses à « En attente » ; un changement de titre, lieu ou description les conserve. Un invité ajouté est « En attente » ; un invité retiré ne voit plus la réunion.
 **Critères** : **Étant donné** 1002 « Acceptée », **quand** 1004 passe le début à 14:00, **alors** 1002 est « En attente » et reçoit la notification.
 
 ### RG-CAL-10 — Annuler
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : l'organisateur seul, avant le début, après confirmation. La réunion reste visible des participants avec la mention « Annulée » ; la salle est libérée ; rien n'est modifiable ensuite.
 **Critères** : après annulation, la même salle est réservable sur le même créneau.
 
 ### RG-CAL-11 — Visibilité
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : une réunion est visible de son organisateur et de ses invités **seulement**, RH_ADMIN et ligne hiérarchique comprises ; « Mon équipe » ne l'ajoute pas. Une invitation refusée reste visible, marquée « Refusée ».
 **Critères** : 1091 (RH), non invitée, ne voit pas « Point paie », ni par l'adresse ni par appel direct.
 
 ### RG-CAL-12 — Salles et conflit de réservation
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : liste fixe de 4 salles fictives créée par migration (Salle Atlas, Salle Boréale, Salle Cyprès, Salle Dune) et « Autre lieu » ; pas d'écran de gestion. Conflit : même salle, créneaux qui se recouvrent (la fin à 11:00 et un début à 11:00 ne se recouvrent pas), réunions annulées exclues ; refus **en base**, sous verrou, à la création et à la modification. Message : « Salle occupée sur ce créneau », **sans titre, organisateur, invités ni horaire** de l'autre réunion. « Autre lieu » n'est pas contrôlé.
 **Critères** : Atlas réservée de 10:00 à 11:00 : 10:30-11:30 refusé ; 11:00-12:00 accepté.
 
 ### RG-CAL-13 — Cloche
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : lignes en nombres seuls, sans nom ni titre (D-540) : « N invitation(s) à une réunion à répondre » (réponses en attente, réunions non commencées) et « N réunion(s) annulée(s) » (réunions à venir annulées). Chaque ligne ouvre le calendrier à la date de la première.
 **Critères** : 1002 invité à deux réunions à venir lit « 2 invitations à une réunion à répondre » ; après une réponse, « 1 invitation ».
 
 ### RG-CAL-14 — Vue Jour
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : vues Jour, Semaine, Mois ; Jour = liste du jour triée par heure ; précédent et suivant d'un jour ; mêmes bornes 2026-2027.
 
 ### RG-CAL-15 — Arrivées (onboarding)
-**Statut** : Proposée
-**Règle** : « Arrivée · Poste » à la date d'arrivée, **sans nom** ; périmètre et lien repris du module Onboarding tel quel (RH : tous ; manager : ses dossiers) ; rien en vue Collaborateur ; pas d'échéance de checklist.
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
+**Règle** : « Arrivée · Poste » à la date d'arrivée, **sans nom** ; périmètre et lien repris du module Onboarding tel quel (RH : tous les dossiers, D-248 ; manager : les arrivées qu'il a à préparer sur ses offres, poste = intitulé de l'offre) ; rien en vue Collaborateur ; pas d'échéance de checklist.
 **Critères** : en vue Collaborateur, aucune arrivée même avec `?modules=arrivees`.
 
 ### RG-CAL-16 — Mes événements du recrutement (D-203)
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : les événements personnels du calendrier de recrutement apparaissent sous « Recrutement », pour leur **auteur seul** (vue RH ou manager), en lecture, avec un lien vers ce calendrier.
 
 ### RG-CAL-17 — Planifier un entretien
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : « Planifier » propose « Réunion », et, seulement si la page m'est ouverte, « Entretien annuel ou de parcours » (module C) et « Entretien de recrutement » (module B). Ce sont des liens vers les pages existantes : aucune saisie ni règle dupliquée.
 
 ### RG-CAL-18 — Conservation
-**Statut** : Proposée
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : une réunion, ses invités et ses réponses sont supprimés 12 mois après sa date (nettoyage à chaque nouvelle création) ; le journal (action, auteur, date, identifiant, sans titre ni description) est gardé 12 mois.

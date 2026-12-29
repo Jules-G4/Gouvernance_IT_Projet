@@ -6104,3 +6104,23 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 147 : Calendrier commun, maquette cliquable et développement
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Obtenir une maquette cliquable à commenter avant et pendant le développement.
+
+**Prompt initial** :
+
+> N'hésite pas à proposer une maquette physique, visuelle, avec tout comment ça marche, etc. Au moins, je te fais des commentaires en direct.
+
+**Résultat brut** : maquette `docs/maquettes/calendrier-planification-interactive.html` ; réunions, vue Jour, arrivées, « Planifier » et cloche codés ; migration `20261229000100` non appliquée ; `npm test` : 4 échecs antérieurs au chantier.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
