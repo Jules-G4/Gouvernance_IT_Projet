@@ -18,6 +18,10 @@ import { carteTalent, type CarteTalent } from "@/lib/entretiens/carte-talent";
 import { blocEntretiensFiche } from "@/lib/entretiens/objectifs";
 import { cookies } from "next/headers";
 import { COOKIE_PREFERENCES, lirePreferences } from "@/lib/preferences";
+import BlocTempsTravail from "@/components/temps-travail/BlocTempsTravail";
+import { contexteTempsTravail } from "@/lib/temps-travail/adaptateurs";
+import { lireTempsTravail } from "@/lib/temps-travail/services";
+import s from "../collaborateurs.module.css";
 import FicheClient from "./FicheClient";
 
 
@@ -57,5 +61,14 @@ export default async function FichePersonne({ id, pied }: { id: string; pied?: R
     entretiens = null;
     talent = null;
   }
-  return <FicheClient fiche={r.fiche} soi={r.fiche.id === c.ctx.moi.id} absences={absences} entretiens={entretiens} talent={talent} pied={pied} preferences={r.fiche.id === c.ctx.moi.id ? lirePreferences((await cookies()).get(COOKIE_PREFERENCES)?.value) : null} />;
+  // Bloc « Temps de travail » (RG-GTA-203 à 207) : APRÈS le contrôle du périmètre de la fiche ; alertes et historique pour le RH seulement (contrôlé dans le service).
+  let tempsTravail: React.ReactNode = null;
+  try {
+    const t = await contexteTempsTravail();
+    const bloc = t.etat === "actif" ? await lireTempsTravail(t.ctx, r.fiche.id, true) : null;
+    tempsTravail = bloc && t.etat === "actif" ? <BlocTempsTravail d={bloc} aujourdhui={t.ctx.dateRef} className={s.blocFiche} /> : null;
+  } catch {
+    tempsTravail = null;
+  }
+  return <FicheClient fiche={r.fiche} tempsTravail={tempsTravail} soi={r.fiche.id === c.ctx.moi.id} absences={absences} entretiens={entretiens} talent={talent} pied={pied} preferences={r.fiche.id === c.ctx.moi.id ? lirePreferences((await cookies()).get(COOKIE_PREFERENCES)?.value) : null} />;
 }
