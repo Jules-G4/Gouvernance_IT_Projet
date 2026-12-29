@@ -6072,3 +6072,35 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 146 : Calendrier commun, merge du module C et passage à la maquette
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Confirmer l'option A, autoriser le merge de la PR #423 sur `develop` et demander règles, droits et maquette avant le code.
+
+**Prompt initial** :
+
+> Merci pour l'état des lieux, il est solide. Éloïse SCHMIT valide l'OPTION A avec tes recommandations 2 à 5 :
+> 1. Version : A (minimale).
+> 2. Salles : liste fixe + « Autre lieu », sans écran de gestion. Pour détecter un conflit de salle, n'affiche jamais que « salle occupée » (ni titre, ni organisateur, ni invités), sinon on contourne la règle de visibilité.
+> 3. Pas de contre-proposition d'horaire : seulement accepter ou refuser.
+> 4. Visibilité d'une réunion : l'organisateur et les invités seulement, RH comprise.
+> 5. Onboarding dans la première version : oui, les arrivées seulement.
+> Ordre de priorité si le temps manque (on coupe par la fin) : (1) créer / modifier / annuler, accepter / refuser, cloche, salle avec conflit ; (2) vue Jour ; (3) arrivées d'onboarding ; (4) événements personnels du recrutement (D-203) ; (5) bouton « Planifier » vers les pages des modules B et C. Limite connue à écrire : les planificateurs d'entretien des modules B et C ne voient pas ces réunions, un entretien peut donc tomber sur le même créneau qu'une réunion.
+>
+> NUMÉROS : D-495 était attribué deux fois ; l'agenda commun avec le recrutement est renuméroté D-694 (commit poussé sur la branche de la PR 423 ; D-495 reste la refonte GTA). Prends D-693 pour tes décisions Q-CAL, puis D-695 et suivants. Regarde aussi les PR ouvertes avant de choisir un numéro (CLAUDE.md §13).
+>
+> LA PR 423 : Éloïse t'autorise à la fusionner sur develop toi-même (elle pilote le calendrier, l'équipe est d'accord, et ta fonctionnalité ne touche pas les autres modules). Avant de la fusionner, vérifie : PR ouverte, mergeable_state « clean », contrôles tiers verts (Vercel), aucune conversation de relecture ouverte. État au 29/12 à 10 h 59 UTC : 222 commits, 288 fichiers, base develop, mergeable clean, contrôles verts ; les 1 099 tests du module C, des exports, de Jules et des droits sur toutes les tables passent ; seules erreurs de type : celles du dossier .next périmé, sans rapport. Utilise une fusion avec commit de fusion (pas de squash, pas de rebase, pas de force-push) afin de garder l'historique. NE FUSIONNE PAS develop sur main : la release vers main reste faite par un membre de l'équipe (CLAUDE.md §13). Si quelque chose bloque (conflit, contrôle rouge, protection de branche qui exige une relecture), arrête-toi et dis-le à Éloïse au lieu de forcer.
+>
+> Ensuite : crée ta branche feature/... depuis develop à jour, enchaîne les règles (rh-metier), les droits (rgpd-securite, matrice AGE-xx dans docs/rgpd/matrice-droits.md, qui contient déjà AGE-01 à 04), puis la MAQUETTE (ux-ui), que tu soumets à Éloïse : aucun code d'écran avant sa validation. Ne modifie ni les règles ni les écrans des modules GTA, recrutement, entretiens, accueil : tu ajoutes un fournisseur et des écrans propres au calendrier. Le gel de l'application est le dimanche 10/01/2027 à 23 h 59 ; à partir du 01/01 seul le visuel est modifiable, donc le code et les droits doivent être livrés et testés avant le 31/12.
+
+**Résultat brut** : PR #423 mergée sur `develop` (commit `b485d614`), D-695, droits renumérotés AGE-06 à 13. Règles RG-CAL-06 à 18 et maquette déjà soumises. Aucun code.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

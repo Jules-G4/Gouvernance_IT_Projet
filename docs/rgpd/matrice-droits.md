@@ -722,14 +722,14 @@ Statut « Proposée ». Détail et contournements : `docs/rgpd/agenda-reunions.m
 
 | N° | Ressource / action | Organisateur | Invité | Toute autre personne (RH et ligne hiérarchique comprises) |
 |---|---|---|---|---|
-| REU-01 | Créer une réunion | — | — | Toute personne active (elle devient organisatrice) |
-| REU-02 | Lire titre, horaire, lieu, description, liste des invités | Oui | Oui | Non (introuvable) |
-| REU-03 | Lire les réponses | Toutes | La sienne | Non |
-| REU-04 | Modifier, annuler (avant le début) | Oui | Non | Non |
-| REU-05 | Répondre (avant le début) | Non | La sienne | Non |
-| REU-06 | Occupation d'une salle | « Salle occupée » seul | idem | idem |
-| REU-07 | Arrivées dans l'agenda | Périmètre du module Onboarding, sans nom ; rien en vue Collaborateur | | |
-| REU-08 | Événements D-203 dans l'agenda | Leur auteur seulement | | |
+| AGE-06 | Créer une réunion | — | — | Toute personne active (elle devient organisatrice) |
+| AGE-07 | Lire titre, horaire, lieu, description, liste des invités | Oui | Oui | Non (introuvable) |
+| AGE-08 | Lire les réponses | Toutes | La sienne | Non |
+| AGE-09 | Modifier, annuler (avant le début) | Oui | Non | Non |
+| AGE-10 | Répondre (avant le début) | Non | La sienne | Non |
+| AGE-11 | Occupation d'une salle | « Salle occupée » seul | idem | idem |
+| AGE-12 | Arrivées dans l'agenda | Périmètre du module Onboarding, sans nom ; rien en vue Collaborateur | | |
+| AGE-13 | Événements D-203 dans l'agenda | Leur auteur seulement | | |
 
 ## Historique du document
 
