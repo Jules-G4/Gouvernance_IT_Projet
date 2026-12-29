@@ -76,3 +76,18 @@ Réserves : ce chantier ne rapporte rien sur le socle GTA ; deux lieux de créat
 - **rh-metier** : qui peut inviter qui (recommandation : tout collaborateur actif invite toute personne active), réponse remise à zéro si l'horaire change, réunion passée non modifiable, départ d'un invité, titre d'une arrivée sans nom avant création de la fiche.
 - **rgpd-securite** : RLS et fonctions SQL ; journal sans titre ni description ; conservation recommandée 12 mois après la réunion ; la description libre ne doit porter ni motif d'absence, ni candidat, ni évaluation (mention sous le champ).
 - **ux-ui** : panneau, réponses en mot + icône, vue Jour, 13 pouces et tablette.
+
+## Complément du 29/12/2026 : « un emploi du temps façon Outlook »
+
+Demande d'Éloïse SCHMIT : bouton Filtres, visuel et fonctionnement proches du calendrier recrutement, inventaire de ce qu'on peut connecter.
+
+**Note : 42/50, Go** (clics 5, simplicité 4, valeur 5, CDC 4, RGPD 4, mobile 3, Jules 4, cohérence 5, modernité 4, soutenance 4). Aucun écran ajouté.
+
+| Lot | Contenu | Arbitrage |
+|---|---|---|
+| 1, avant le 31/12 | Bouton « Filtres » (replié) ; grille horaire Jour et Semaine, ligne « Journée », Mois en puces comme le recrutement ; glisser sur la grille pour créer une réunion | Recommandé |
+| 2, si le temps reste | « Occupé » à côté d'un invité (jamais le motif) ; accepter ou refuser depuis la case ; export `.ics` de mes réunions | « Occupé » révèle une absence ou une réunion à un non-habilité : décision requise |
+| 3, à décider | Entretiens de recrutement de mes offres même si je n'en suis pas interlocuteur ; dates limites d'offre ; fins de période d'essai (RH, manager) | Élargit les droits : règles à écrire |
+| Écarté | Récurrence, synchronisation Outlook / Teams, e-mails (D-116), contre-proposition d'horaire, gestion des salles, anniversaires (RGPD) | Trop long ou hors cadre |
+
+Connecté aujourd'hui (PR 499) : absences, entretiens module C et clôtures de campagne, entretiens de recrutement **dont je suis interlocuteur**, mes événements du recrutement, arrivées, jours fériés, réunions.
