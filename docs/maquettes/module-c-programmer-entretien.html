@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette v2 (non codée) : Programmer l'entretien</title>
+<!-- Maquette statique v2 du 28/12/2026 (skill ux-ui), après retours d'Éloïse SCHMIT. Données fictives. Le script ne sert qu'à afficher chaque écran en format ordinateur ET téléphone. RG-ENT-62, 71, 72. À valider avant tout code. -->
+<style>
+:root{--papier:#FAF7F0;--surface:#fff;--doux:#F1ECE2;--action:#3F4C8C;--action-fonce:#27305C;--action-doux:#E4E8F5;--encre:#2A2622;--texte2:#62594F;--bord:#E2D7D0;--ok:#1F5F3A;--ok-fond:#E3F1E8;--att:#7A4A00;--att-fond:#FBEBCB;--err:#8A2B1D;--err-fond:#FBE6E1}
+*{box-sizing:border-box}
+body{margin:0;background:#ECE7DC;color:var(--encre);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+.page{max-width:1240px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 4px}
+h2.ecran{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--texte2);margin:40px 0 10px}
+.note{color:var(--texte2);margin:0 0 16px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;align-items:start}
+@media (max-width:1000px){.duo{grid-template-columns:1fr}}
+.cadre{container-type:inline-size;background:var(--papier);border:1px solid var(--bord);border-radius:14px;overflow:hidden}
+.cadre .etiquette{background:var(--doux);font-size:12px;color:var(--texte2);padding:4px 12px;border-bottom:1px solid var(--bord)}
+.cadre .contenu{padding:20px}
+.phone{max-width:390px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* éléments communs */
+.fil{display:flex;gap:8px;align-items:center;color:var(--texte2);font-size:14px;margin-bottom:12px}
+.lien{color:var(--action);text-decoration:underline;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border-radius:10px;border:1px solid var(--action);background:#fff;color:var(--action-fonce);font:inherit;font-weight:600;cursor:pointer}
+.btn.p{background:var(--action);color:#fff}
+.badge{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.badge.todo{background:var(--doux);border:1px solid var(--bord)}.badge.att{background:var(--att-fond);color:var(--att)}.badge.ok{background:var(--ok-fond);color:var(--ok)}
+.carte{background:var(--surface);border:1px solid var(--bord);border-radius:14px;padding:18px}
+/* en-tête de page */
+.tete{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--action-doux);color:var(--action-fonce);display:grid;place-items:center;font-weight:700;flex:none}
+.tete h3{margin:0;font-size:20px;line-height:1.2}.tete small{color:var(--texte2)}
+.tete .etat{margin-left:auto}
+@container (max-width:600px){.tete .etat{margin-left:0;width:100%}.contenu{padding:14px!important}}
+/* mise en page planification */
+.plan{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:16px}
+@container (max-width:760px){.plan{grid-template-columns:1fr}}
+.consigne{font-size:18px;font-weight:600;margin:0 0 10px}
+.durees{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.durees span{min-height:40px;padding:0 14px;border:1px solid var(--bord);border-radius:999px;display:inline-flex;align-items:center;background:#fff}
+.durees .on{background:var(--action-doux);border-color:var(--action);font-weight:700;color:var(--action-fonce)}
+.sem{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.sem .fl{width:44px;height:44px;border:1px solid var(--bord);border-radius:10px;background:#fff;display:grid;place-items:center;color:var(--action)}
+.jours{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.jour{text-align:center}.jour b{display:block;font-size:13px;color:var(--texte2);margin-bottom:6px}
+.cr{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;margin-bottom:6px;border-radius:10px;border:1px solid var(--bord);background:#fff;font:inherit;font-size:14px}
+.cr.on{background:var(--action);color:#fff;border-color:var(--action);font-weight:700}
+.cr.vide{background:transparent;border-color:transparent;color:#B9AFA3}
+@container (max-width:600px){.jours{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.cr{font-size:12px;padding:0}}
+/* propositions */
+.prop h4{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.compteur{background:var(--action-doux);color:var(--action-fonce);border-radius:999px;padding:1px 10px;font-size:13px}
+.ligne{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--bord);border-radius:12px;background:#fff;margin-bottom:8px}
+.tuile{width:52px;border-radius:10px;overflow:hidden;text-align:center;border:1px solid var(--bord);flex:none;background:#fff}
+.tuile i{display:block;background:var(--action);color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:1px 0;letter-spacing:.05em}
+.tuile b{display:block;font-size:20px;line-height:1.3}
+.ligne .txt{flex:1;min-width:0}.ligne .txt strong{display:block}.ligne .txt span{color:var(--texte2);font-size:14px}
+.ligne .x{width:36px;height:36px;border-radius:50%;border:1px solid var(--bord);background:#fff;display:grid;place-items:center;color:var(--texte2)}
+.libre{border:2px dashed var(--bord);border-radius:12px;padding:14px;text-align:center;color:var(--texte2);font-size:14px;margin-bottom:8px}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:14px;align-items:stretch}
+.actions .lien{text-align:center;min-height:36px}
+/* attente et planifié */
+.centre{text-align:center;padding:26px 12px}
+.rond{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px}
+.rond svg{width:42px;height:42px}
+.rond.att{background:var(--att-fond);color:var(--att)}.rond.ok{background:var(--ok-fond);color:var(--ok)}.rond.err{background:var(--err-fond);color:var(--err)}.rond.vide{background:var(--doux);color:var(--texte2)}
+.centre h4{margin:0 0 4px;font-size:20px}.centre p{margin:0 0 10px;color:var(--texte2)}
+.choix-att{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.puce{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--bord);border-radius:12px;padding:8px 14px}
+.grand{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+.grand .tuile{width:84px}.grand .tuile i{font-size:13px;padding:3px 0}.grand .tuile b{font-size:34px;line-height:1.2}
+.grand .heure{text-align:left}.grand .heure strong{font-size:26px;display:block;line-height:1.1}.grand .heure span{color:var(--texte2)}
+/* accès */
+.liste .rang{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--bord);flex-wrap:wrap}
+.liste .rang:first-child{border-top:0}.liste .rang .txt{flex:1;min-width:160px}
+.panneau-ent{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:14px;margin-top:14px}
+.panneau-ent .barre{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* notification */
+.cloche{background:#fff;border:1px solid var(--bord);border-radius:14px;box-shadow:0 12px 32px rgba(42,38,34,.16);padding:6px 0;max-width:420px}
+.cloche .tit{padding:8px 16px;font-weight:700;display:flex;justify-content:space-between}
+.notif{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--bord);background:var(--action-doux)}
+.notif .ic{width:36px;height:36px;border-radius:50%;background:var(--action);color:#fff;display:grid;place-items:center;flex:none}
+.notif small{color:var(--texte2)}
+/* choix côté personne évaluée */
+.choisir{display:flex;gap:14px;align-items:center;border:2px solid var(--bord);border-radius:14px;padding:14px;background:#fff;margin-bottom:10px;min-height:76px}
+.choisir.on{border-color:var(--action);background:var(--action-doux)}
+.choisir .rad{width:22px;height:22px;border-radius:50%;border:2px solid var(--action);flex:none}
+.choisir.on .rad{background:radial-gradient(var(--action) 45%,transparent 50%)}
+.choisir strong{display:block;font-size:18px}
+.erreurs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@container (max-width:600px){.erreurs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-att" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-g" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-d" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></symbol>
+</svg>
+<div class="page">
+<h1>Programmer l'entretien : maquette v2</h1>
+<p class="note">Maquette statique, rien n'est codé. Chaque écran est montré sur ordinateur (à gauche) et sur téléphone (à droite). Données fictives : entretien annuel 2026, évaluateur ROUSSEAU, personne évaluée BARON.</p>
+
+<h2 class="ecran">0 · Comment on y accède : un bouton, une page de planification</h2>
+<div class="duo" data-ecran="acces"></div>
+
+<h2 class="ecran">1 · Évaluateur : la page de planification (état « À planifier »)</h2>
+<div class="duo" data-ecran="e1"></div>
+
+<h2 class="ecran">2 · Évaluateur : en attente de la réponse de BARON</h2>
+<div class="duo" data-ecran="e2"></div>
+
+<h2 class="ecran">3 · Ce que BARON reçoit : la notification</h2>
+<div class="duo" data-ecran="e3"></div>
+
+<h2 class="ecran">4 · Ce que BARON voit : « Choisis ta date »</h2>
+<div class="duo" data-ecran="e4"></div>
+
+<h2 class="ecran">5 · Évaluateur et BARON : entretien planifié</h2>
+<div class="duo" data-ecran="e5"></div>
+
+<h2 class="ecran">6 · Messages d'erreur et états vides</h2>
+<div class="duo" data-ecran="e6"></div>
+
+<h2 class="ecran">Questions pour toi</h2>
+<ol>
+<li><strong>Accès :</strong> je te propose le bouton à <strong>deux endroits qui ouvrent la même page</strong> : sur la ligne de l'entretien dans la liste, et en haut du formulaire de l'entretien. Ça te va, ou un seul des deux ?</li>
+<li>La page s'ouvre en <strong>plein écran avec « ← Retour à l'entretien »</strong> (pas une fenêtre par-dessus). OK ?</li>
+<li>Les créneaux occupés sont simplement absents de la grille (tiret). OK ?</li>
+</ol>
+</div>
+
+<!-- Les écrans : un modèle par écran, affiché deux fois (ordinateur, téléphone). Le script ne fait que copier le modèle. -->
+<template id="t-acces"><div class="contenu">
+  <div class="liste carte">
+    <strong>Mes entretiens à réaliser</strong>
+    <div class="rang"><span class="avatar">BA</span><div class="txt"><strong>BARON</strong><br><span class="note">Entretien annuel 2026</span></div><span class="badge todo">À planifier</span><button class="btn p"><svg class="i"><use href="#i-cal"/></svg>Programmer</button><button class="btn">Ouvrir</button></div>
+    <div class="rang"><span class="avatar">LE</span><div class="txt"><strong>LEROY</strong><br><span class="note">Entretien annuel 2026</span></div><span class="badge ok"><svg class="i"><use href="#i-ok"/></svg>Planifié le 06/01</span><button class="btn">Ouvrir</button></div>
+  </div>
+  <p class="note" style="margin:14px 0 6px">… ou depuis l'entretien lui-même, en haut du formulaire :</p>
+  <div class="panneau-ent"><div class="barre"><strong>Entretien de BARON</strong><span class="badge todo">À planifier</span><button class="btn p" style="margin-left:auto"><svg class="i"><use href="#i-cal"/></svg>Programmer l'entretien</button></div><p class="note" style="margin:10px 0 0">Sections 1 à 5 du formulaire en dessous…</p></div>
+</div></template>
+
+<template id="t-e1"><div class="contenu">
+  <div class="fil"><button class="lien"><svg class="i" style="vertical-align:middle"><use href="#i-g"/></svg>Retour à l'entretien</button></div>
+  <div class="tete"><span class="avatar">BA</span><div><h3>Programmer l'entretien de BARON</h3><small>Entretien annuel 2026 · Évaluateur : toi</small></div><span class="badge todo etat"><svg class="i"><use href="#i-cal"/></svg>À planifier</span></div>
+  <div class="plan">
+    <div class="carte">
+      <p class="consigne">Choisis jusqu'à 3 créneaux possibles.</p>
+      <div class="durees"><span>30 min</span><span class="on">45 min</span><span>60 min</span></div>
+      <div class="sem"><button class="fl" aria-label="Semaine précédente"><svg class="i"><use href="#i-g"/></svg></button><strong>Semaine du 04/01/2027</strong><button class="fl" aria-label="Semaine suivante"><svg class="i"><use href="#i-d"/></svg></button></div>
+      <div class="jours">
+        <div class="jour"><b>Lun 04</b><button class="cr">9 h</button><button class="cr vide">—</button><button class="cr">14 h</button></div>
+        <div class="jour"><b>Mar 05</b><button class="cr on">10 h</button><button class="cr">11 h</button><button class="cr">14 h</button></div>
+        <div class="jour"><b>Mer 06</b><button class="cr vide">—</button><button class="cr">10 h</button><button class="cr">14 h</button></div>
+        <div class="jour"><b>Jeu 07</b><button class="cr">9 h</button><button class="cr on">10 h</button><button class="cr">14 h</button></div>
+        <div class="jour"><b>Ven 08</b><button class="cr">9 h</button><button class="cr">10 h</button><button class="cr vide">—</button></div>
+      </div>
+    </div>
+    <div class="carte prop">
+      <h4>Tes propositions <span class="compteur">2 sur 3</span></h4>
+      <div class="ligne"><div class="tuile"><i>MAR</i><b>05</b></div><div class="txt"><strong>Mardi 5 janvier</strong><span>10 h – 10 h 45</span></div><button class="x" aria-label="Retirer ce créneau"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="ligne"><div class="tuile"><i>JEU</i><b>07</b></div><div class="txt"><strong>Jeudi 7 janvier</strong><span>10 h – 10 h 45</span></div><button class="x" aria-label="Retirer ce créneau"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="libre">Un 3e créneau si tu veux (facultatif)</div>
+      <div class="actions"><button class="btn p"><svg class="i"><use href="#i-send"/></svg>Envoyer à BARON</button><button class="lien">Saisir une date à la main</button></div>
+    </div>
+  </div>
+</div></template>
+
+<template id="t-e2"><div class="contenu">
+  <div class="fil"><button class="lien"><svg class="i" style="vertical-align:middle"><use href="#i-g"/></svg>Retour à l'entretien</button></div>
+  <div class="tete"><span class="avatar">BA</span><div><h3>Programmer l'entretien de BARON</h3><small>Entretien annuel 2026 · Évaluateur : toi</small></div><span class="badge att etat"><svg class="i"><use href="#i-att"/></svg>En attente de validation</span></div>
+  <div class="carte centre" style="margin-top:16px">
+    <div class="rond att"><svg class="i"><use href="#i-att"/></svg></div>
+    <h4>En attente de validation de BARON</h4>
+    <p>Il ou elle a reçu tes deux propositions.</p>
+    <div class="choix-att">
+      <div class="puce"><div class="tuile" style="width:44px"><i>MAR</i><b style="font-size:16px">05</b></div><span>10 h – 10 h 45</span></div>
+      <div class="puce"><div class="tuile" style="width:44px"><i>JEU</i><b style="font-size:16px">07</b></div><span>10 h – 10 h 45</span></div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn">Modifier mes créneaux</button><button class="lien">Saisir une date à la main</button></div>
+  </div>
+</div></template>
+
+<template id="t-e3"><div class="contenu">
+  <p class="note">Dans la cloche de BARON :</p>
+  <div class="cloche"><div class="tit"><span><svg class="i" style="vertical-align:middle"><use href="#i-bell"/></svg> Notifications</span><span class="badge ok" style="font-size:12px">1 nouvelle</span></div>
+    <div class="notif"><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span><div><strong>Choisis la date de ton entretien annuel</strong><br><small>ROUSSEAU te propose 2 créneaux · à l'instant</small></div></div></div>
+  <p class="note" style="margin-top:16px">Et dans « À faire maintenant » de son accueil :</p>
+  <div class="carte" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="rond att" style="width:48px;height:48px;margin:0"><svg class="i" style="width:24px;height:24px"><use href="#i-cal"/></svg></span><div style="flex:1;min-width:180px"><strong>Choisis la date de ton entretien</strong><br><span class="note">2 créneaux possibles avec ton manager</span></div><button class="btn p">Choisir ma date</button></div>
+</div></template>
+
+<template id="t-e4"><div class="contenu">
+  <div class="fil"><button class="lien"><svg class="i" style="vertical-align:middle"><use href="#i-g"/></svg>Retour à mes entretiens</button></div>
+  <div class="tete"><span class="avatar">RO</span><div><h3>Choisis ta date avec ROUSSEAU</h3><small>Entretien annuel 2026</small></div><span class="badge att etat"><svg class="i"><use href="#i-att"/></svg>À choisir</span></div>
+  <div class="carte" style="margin-top:16px;max-width:640px">
+    <p class="consigne">Tu as deux créneaux possibles avec ton manager pour ton entretien annuel.</p>
+    <div class="choisir on"><span class="rad"></span><div class="tuile"><i>MAR</i><b>05</b></div><div><strong>Mardi 5 janvier</strong><span class="note">10 h – 10 h 45</span></div></div>
+    <div class="choisir"><span class="rad"></span><div class="tuile"><i>JEU</i><b>07</b></div><div><strong>Jeudi 7 janvier</strong><span class="note">10 h – 10 h 45</span></div></div>
+    <div class="actions"><button class="btn p"><svg class="i"><use href="#i-ok"/></svg>Confirmer ce créneau</button><button class="lien">Aucun ne me convient</button></div>
+  </div>
+</div></template>
+
+<template id="t-e5"><div class="contenu">
+  <div class="tete"><span class="avatar">BA</span><div><h3>Entretien de BARON</h3><small>Entretien annuel 2026</small></div><span class="badge ok etat"><svg class="i"><use href="#i-ok"/></svg>Planifié</span></div>
+  <div class="carte centre" style="margin-top:16px">
+    <div class="rond ok"><svg class="i"><use href="#i-ok"/></svg></div>
+    <div class="grand"><div class="tuile"><i>MARDI</i><b>05</b></div><div class="heure"><strong>10 h 00</strong><span>janvier 2027 · 45 min</span></div></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn p"><svg class="i"><use href="#i-cal"/></svg>Voir dans l'agenda</button><button class="lien">Changer la date</button></div>
+  </div>
+</div></template>
+
+<template id="t-e6"><div class="contenu">
+  <div class="erreurs">
+    <div class="carte centre"><div class="rond vide"><svg class="i"><use href="#i-cal"/></svg></div><h4>Aucun créneau libre</h4><p>Aucun créneau libre cette semaine.</p><button class="btn">Voir la semaine suivante</button></div>
+    <div class="carte centre"><div class="rond err"><svg class="i"><use href="#i-alert"/></svg></div><h4>Ce créneau vient d'être pris</h4><p>Choisis-en un autre.</p><button class="btn p">Voir les créneaux</button></div>
+  </div>
+</div></template>
+
+<script>
+/* Affichage seulement : copie chaque écran en format ordinateur et en format téléphone. */
+document.querySelectorAll('[data-ecran]').forEach(function(zone){
+  var m=document.getElementById('t-'+zone.dataset.ecran).innerHTML;
+  zone.innerHTML='<div class="cadre"><div class="etiquette">Ordinateur</div>'+m+'</div><div class="cadre phone"><div class="etiquette">Téléphone</div>'+m+'</div>';
+});
+</script>
+</body>
+</html>

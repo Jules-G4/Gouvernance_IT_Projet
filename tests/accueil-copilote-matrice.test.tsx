@@ -27,7 +27,7 @@ const h = (vue: "collaborateur" | "manager" | "rh", carte: CarteFaire | null) =>
 describe.each(["collaborateur", "manager", "rh"] as const)("Accueil copilote, vue %s", (vue) => {
   it("rien à faire : phrase d'humour de Jules, Jules bravo, bloc d'aide conservé ; le bloc « À faire » n'est plus affiché", () => {
     const x = h(vue, ETATS.rien);
-    expect(vue === "rh" ? x.includes("Tes tâches sont à jour.") : VARIANTES.toutFait.some((p) => x.includes(p.replace(/'/g, "&#x27;")))).toBe(true); // PR 427 : intro propre à la vue RH
+    expect(vue === "rh" ? x.includes("Ta liste « À faire maintenant » est à jour.") : VARIANTES.toutFait.some((p) => x.includes(p.replace(/'/g, "&#x27;")))).toBe(true); // PR 427 : intro propre à la vue RH
     expect(x).toContain("saute de joie");
     expect(x).toContain('aria-labelledby="titre-aide"');
     expect(x).not.toContain("titre-faire-maintenant");

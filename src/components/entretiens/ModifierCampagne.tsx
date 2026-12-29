@@ -9,6 +9,7 @@ import { actionModifierCampagne } from "@/app/(app)/entretiens/actions";
 import { Banniere, Bouton, Champ, Selecteur } from "@/components/ui/base";
 import type { CampagneVue } from "@/lib/entretiens/campagnes";
 import { LIBELLE_TYPE, TYPES_CAMPAGNE } from "@/lib/entretiens/regles";
+import { AIDE_DATE_CLOTURE } from "@/lib/entretiens/modeles-campagne";
 import s from "./entretiens.module.css";
 
 const SERVICES = ["RH", "IT", "COMPTA", "VENTES", "LOG", "MKT", "JUR", "DIR", "ACHAT"];
@@ -47,7 +48,7 @@ export default function ModifierCampagne({ campagne: k, onFini }: { campagne: Ca
       )}
       {brouillon && <Champ id={`mod-debut-${k.id}`} type="date" libelle="Date de début" value={f.debut} onChange={(x) => setF({ ...f, debut: x.target.value })} erreur={champs.debut} />}
       <Champ id={`mod-cloture-${k.id}`} type="date" libelle="Date de clôture" value={f.cloture} onChange={(x) => setF({ ...f, cloture: x.target.value })} erreur={champs.cloture}
-        aide={brouillon ? undefined : "Elle ne peut pas être avant aujourd'hui. Repousser une campagne clôturée la rouvre ; les entretiens signés gardent leurs dates."} />
+        aide={brouillon ? AIDE_DATE_CLOTURE : `${AIDE_DATE_CLOTURE} Elle ne peut pas être avant aujourd'hui. Repousser une campagne clôturée la rouvre ; les entretiens signés gardent leurs dates.`} />
       {brouillon && (
         <Selecteur id={`mod-pop-${k.id}`} libelle="Population" value={f.population} onChange={(x) => setF({ ...f, population: x.target.value, valeur: "" })}>
           <option value="tous">Tous les collaborateurs</option><option value="service">Un service</option><option value="contrat">Un type de contrat</option>

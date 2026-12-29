@@ -7,3 +7,6 @@ import type { ReactNode } from "react";
 export default function LayoutRecrutement({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
+
+// D-662 : l'analyse du CV par IA (tâche de fond après la réponse, ou relance manuelle) peut durer jusqu'à une minute.
+export const maxDuration = 60;

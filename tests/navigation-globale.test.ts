@@ -9,13 +9,13 @@ for (const role of ["RH_ADMIN", "MANAGER", "COLLABORATEUR"] as const) {
   const chemins = bureau.map((e) => e.href);
   test(role + " conserve son périmètre et son ordre", () => {
     expect(chemins).toEqual(role === "RH_ADMIN"
-      ? ["/", "/recrutement", "/onboarding", "/people-analytics", "/absences", "/entretiens", "/collaborateurs"]
+      ? ["/", "/recrutement", "/onboarding", "/people-analytics", "/absences", "/entretiens", "/calendrier", "/collaborateurs"]
       : role === "MANAGER"
-        ? ["/", "/absences", "/recrutement", "/entretiens", "/collaborateurs"]
-        : ["/", "/absences", "/recrutement", "/entretiens"]);
+        ? ["/", "/absences", "/recrutement", "/entretiens", "/calendrier", "/collaborateurs"]
+        : ["/", "/absences", "/recrutement", "/entretiens", "/calendrier"]);
   });
   test(role + " conserve les libellés et les compteurs sur mobile", () => {
-    expect(mobile).toEqual(bureau.filter((e) => !["/onboarding", "/people-analytics"].includes(e.href)));
+    expect(mobile).toEqual(bureau.filter((e) => !["/onboarding", "/people-analytics", "/calendrier"].includes(e.href)));
     expect(mobile.length).toBeLessThanOrEqual(5);
     expect(mobile.find((e) => e.href === "/absences")?.compteur).toBe(role === "COLLABORATEUR" ? undefined : 3);
     expect(mobile.find((e) => e.href === "/collaborateurs")?.compteur).toBe(role === "RH_ADMIN" ? 2 : undefined);
@@ -29,6 +29,6 @@ for (const role of ["RH_ADMIN", "MANAGER", "COLLABORATEUR"] as const) {
 test("Les titres RH sont regroupés et le suivi des imports reste rattaché à Collaborateurs", () => {
   const rh = entreesLaterales("RH_ADMIN", null);
   const { talents, pilotage, gestion } = NAVIGATION.groupes;
-  expect(rh.map((e) => e.groupe)).toEqual([undefined, talents, talents, pilotage, gestion, gestion, gestion]);
+  expect(rh.map((e) => e.groupe)).toEqual([undefined, talents, talents, pilotage, gestion, gestion, gestion, gestion]);
   expect(estActive("/collaborateurs", "/imports", rh.map((e) => e.href))).toBe(true);
 });

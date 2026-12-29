@@ -78,7 +78,7 @@ const trouver = (carte: CarteFaire | null, id: string) => lignesDe(carte).find((
 
 /** Un refus (rappel d'ordre 2, jamais une information) ou un entretien prêt à lire. */
 const reponseAttendue = (carte: CarteFaire | null): boolean =>
-  lignesDe(carte).some((l) => l.id === "entretien-a-lire" || (l.id.startsWith("rappel-") && !l.information && l.ordre === 2));
+  lignesDe(carte).some((l) => l.id === "entretien-a-lire" || l.id.startsWith("rappel-creneaux-") || (l.id.startsWith("rappel-") && !l.information && l.ordre === 2));
 
 /**
  * `texteSolde` : texte existant de l'accueil collaborateur (solde, ou texte sans solde pour freelance et stagiaire).
