@@ -828,3 +828,8 @@
 /* Recette 29/12 (A7) : le commentaire du suivi d'objectif prend la place restante au lieu d'être coupé (« Objectif attein »). */
 .suiviPanneau .actions { flex-wrap: wrap; align-items: flex-end; }
 .suiviPanneau .actions > :nth-child(2) { flex: 1 1 14rem; min-width: 12rem; }
+
+/* Recette 29/12 (remarques 10 et 11) : « Nouveau modèle » à droite, séparé des filtres ; Nom et Type ne se coupent plus sur deux lignes. */
+.barreModeles { align-items: flex-end; gap: var(--jules-esp-4); }
+.barreModeles .creerModele { margin-left: auto; }
+.sansCoupure { white-space: nowrap; }
