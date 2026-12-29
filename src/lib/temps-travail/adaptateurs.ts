@@ -57,3 +57,82 @@ export async function contexteTempsTravail(): Promise<ContexteTTServeur> {
   if (c.etat !== "actif") return c.etat === "erreur" ? { etat: "erreur" } : { etat: c.etat };
   return { etat: "actif", ctx: { moi: c.ctx.moi, vue: c.ctx.vue, dateRef: c.ctx.dateRef, depot: creerDepot() } };
 }
+
+// ---------------------------------------------------------------------------
+// Feuille de temps (RG-GTA-208 à 213)
+// ---------------------------------------------------------------------------
+import { ajouterJours, type DateIso } from "@/lib/absences/calendrier";
+import type { ContexteFeuille, DepotFeuille, FeuilleLigne } from "./feuille-services";
+
+const enFeuille = (r: Record<string, unknown>): FeuilleLigne => ({
+  id: String(r.id), idCollaborateur: Number(r.id_collaborateur), semaine: String(r.semaine), statut: r.statut as FeuilleLigne["statut"],
+  jours: (r.jours ?? {}) as FeuilleLigne["jours"], envoyeeLe: r.envoyee_le ? String(r.envoyee_le) : null, motif: r.motif ? String(r.motif) : null,
+});
+const COLS_FEUILLE = "id, id_collaborateur, semaine, statut, jours, envoyee_le, motif";
+
+function creerDepotFeuille(): DepotFeuille {
+  const base = creerDepot();
+  return {
+    async personne(id) {
+      const p = await base.personne(id);
+      if (!p) return null;
+      const { data, error } = await admin().from("collaborateurs").select("id_manager, prenom, nom").eq("id_collaborateur", id).maybeSingle();
+      if (error) throw erreurService(error, "personne feuille");
+      return { ...p, idManager: data?.id_manager ?? null, prenom: String(data?.prenom ?? ""), nom: String(data?.nom ?? "") };
+    },
+    historique: (id) => base.historique(id),
+    async joursDeConge(id, debut, fin) {
+      const { data, error } = await admin().from("demandes_absence").select("date_debut, date_fin, type_absence")
+        .eq("id_collaborateur", id).eq("statut", "validee").neq("type_absence", "TELETRAVAIL").lte("date_debut", fin).gte("date_fin", debut).limit(200);
+      if (error) throw erreurService(error, "conges feuille");
+      const jours = new Set<DateIso>();
+      for (const d of data ?? []) {
+        for (let j = String(d.date_debut) as DateIso; j <= String(d.date_fin); j = ajouterJours(j, 1)) if (j >= debut && j <= fin) jours.add(j);
+      }
+      return [...jours];
+    },
+    async feuille(id, semaine) {
+      const { data, error } = await admin().from("feuilles_temps").select(COLS_FEUILLE).eq("id_collaborateur", id).eq("semaine", semaine).maybeSingle();
+      if (error) throw erreurService(error, "feuilles_temps");
+      return data ? enFeuille(data) : null;
+    },
+    async feuillePar(id) {
+      const { data, error } = await admin().from("feuilles_temps").select(COLS_FEUILLE).eq("id", id).maybeSingle();
+      if (error) throw erreurService(error, "feuilles_temps");
+      return data ? enFeuille(data) : null;
+    },
+    async enregistrer(a) {
+      const { data, error } = await admin().rpc("ft_enregistrer", { p_collab: a.id, p_semaine: a.semaine, p_jours: a.jours, p_envoyer: a.envoyer });
+      if (error || !data || typeof data !== "object") throw erreurService(error, "rpc ft_enregistrer");
+      const r = data as { ok?: boolean; code?: string; statut?: FeuilleLigne["statut"] };
+      return { ok: r.ok === true, code: r.code, statut: r.statut };
+    },
+    async aValider(idManager) {
+      let q = admin().from("collaborateurs").select("id_collaborateur, prenom, nom");
+      q = idManager === null ? q.is("id_manager", null) : q.eq("id_manager", idManager);
+      const { data: equipe, error: e1 } = await q.limit(500);
+      if (e1) throw erreurService(e1, "equipe feuille");
+      const ids = (equipe ?? []).map((x) => x.id_collaborateur);
+      if (!ids.length) return [];
+      const { data, error } = await admin().from("feuilles_temps").select(COLS_FEUILLE).eq("statut", "envoyee").in("id_collaborateur", ids).order("semaine", { ascending: true }).limit(200);
+      if (error) throw erreurService(error, "feuilles_temps");
+      const noms = new Map((equipe ?? []).map((x) => [x.id_collaborateur, x] as const));
+      return (data ?? []).map((r) => ({ ...enFeuille(r), prenom: String(noms.get(r.id_collaborateur)?.prenom ?? ""), nom: String(noms.get(r.id_collaborateur)?.nom ?? "") }));
+    },
+    async decider(a) {
+      const { data, error } = await admin().rpc("ft_decider", { p_id: a.id, p_auteur: a.auteur, p_action: a.action, p_motif: a.motif });
+      if (error || !data || typeof data !== "object") throw erreurService(error, "rpc ft_decider");
+      const r = data as { ok?: boolean; code?: string };
+      return { ok: r.ok === true, code: r.code };
+    },
+  };
+}
+
+export type ContexteFeuilleServeur = { etat: "actif"; ctx: ContexteFeuille } | { etat: "anonyme" } | { etat: "inactif" } | { etat: "erreur" };
+
+/** Contexte de la feuille de temps : session, rôle et statut actif relus en base, vue relue côté serveur, date du jour à Paris. */
+export async function contexteFeuille(): Promise<ContexteFeuilleServeur> {
+  const c = await contexteAbsences();
+  if (c.etat !== "actif") return c.etat === "erreur" ? { etat: "erreur" } : { etat: c.etat };
+  return { etat: "actif", ctx: { moi: c.ctx.moi, vue: c.ctx.vue, dateRef: c.ctx.dateRef, depot: creerDepotFeuille() } };
+}
