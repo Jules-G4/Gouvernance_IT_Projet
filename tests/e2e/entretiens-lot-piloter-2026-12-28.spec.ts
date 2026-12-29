@@ -72,6 +72,6 @@ test.describe("« Mes entretiens » : plateau de l'entretien en cours", () => {
     await expect(plateau.getByRole("heading", { name: /Mon parcours/ })).toBeVisible();
     await expect(plateau.getByTestId("case-programmation")).toBeVisible();
     await expect(plateau.getByTestId("case-signature")).toBeVisible();
-    await expect(plateau.getByText("Tu es ici").first()).toBeVisible();
+    await expect(plateau.getByText("En cours").first()).toBeVisible();
   });
 });

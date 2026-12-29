@@ -44,4 +44,11 @@ describe("plateau de l'entretien (D-672)", () => {
     expect(c.find((x) => x.id === "programmation")?.sous).toBe("À planifier");
     expect(JSON.stringify(c)).not.toMatch(/bilan|note|potentiel/i);
   });
+  it("D-698 : une étape « Fait » sans date ne dit jamais « À planifier » ni « Date à fixer » (retour du 29/12/2026, remarque 37)", () => {
+    const c = plateauEntretien({ ...base, dateEntretien: null, statut: "soumis" });
+    expect(c.find((x) => x.id === "programmation")).toMatchObject({ etat: "fait", sous: "Entretien programmé" });
+    expect(c.find((x) => x.id === "entretien")).toMatchObject({ etat: "fait", sous: "Entretien réalisé" });
+    const avant = plateauEntretien({ ...base, dateEntretien: null, statut: "en_cours" });
+    expect(avant.find((x) => x.id === "programmation")?.sous).toBe("À planifier");
+  });
 });

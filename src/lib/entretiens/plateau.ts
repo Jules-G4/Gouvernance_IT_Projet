@@ -31,9 +31,9 @@ export function plateauEntretien(d: DonneesPlateau): CasePlateau[] {
   };
   const acteur: Record<CasePlateau["id"], "evaluateur" | "evalue" | "tous"> = { programmation: "evaluateur", preparation: "evalue", entretien: "tous", redaction: "evaluateur", relecture: "evalue", signature: "evaluateur" };
   const base: Omit<CasePlateau, "etat" | "qui">[] = [
-    { id: "programmation", titre: "Programmation", sous: date ? `Date choisie : ${dateCourte(date)}` : "À planifier" },
+    { id: "programmation", titre: "Programmation", sous: date ? `Date choisie : ${dateCourte(date)}` : fait.programmation ? "Entretien programmé" : "À planifier" },
     ...(d.annuel ? [{ id: "preparation" as const, titre: "Préparation", sous: fait.preparation ? "Préparation faite" : "Ressenti par compétence" }] : []),
-    { id: "entretien", titre: "Entretien", sous: date ? `${dateCourte(date)} à ${heure(date)}` : "Date à fixer" },
+    { id: "entretien", titre: "Entretien", sous: date ? `${dateCourte(date)} à ${heure(date)}` : fait.entretien ? "Entretien réalisé" : "Date à fixer" },
     { id: "redaction", titre: "Rédaction", sous: d.role === "evaluateur" ? "Formulaire à compléter" : `${d.autre} rédige` },
     { id: "relecture", titre: "Relecture", sous: "Vu et pris connaissance" },
     { id: "signature", titre: "Signature", sous: signe ? "Entretien signé" : "Entretien à signer" },

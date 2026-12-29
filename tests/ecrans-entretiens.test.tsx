@@ -54,7 +54,9 @@ describe("Onglets par rôle et par vue (une seule entrée de menu)", () => {
 describe("Listes et campagnes", () => {
   it("liste : statut, retard, notification de la personne évaluée", () => {
     const h = renderToString(<ListeEntretiens lignes={[{ id: "a", evalue: "Julie MORIN", evalueId: 1042, service: "VENTES", evaluateur: "Olivier BERTRAND", campagne: "Entretien annuel 2027", type: "Annuel d'évaluation", statut: "soumis", statutLibelle: "Soumis", enRetard: true, prochaineEtape: "Le manager doit finaliser", joursSansAction: 9, notification: "Ton entretien est prêt à lire" }]} vide="Rien" montrerEvaluateur />);
-    for (const t of ["Julie MORIN", "Olivier BERTRAND", "Soumis", "En retard", "Ton entretien est prêt à lire"]) expect(h).toContain(t);
+    // D-698 : une seule pastille par ligne, le retard prime sur le statut
+    for (const t of ["Julie MORIN", "Olivier BERTRAND", "En retard", "Ton entretien est prêt à lire"]) expect(h).toContain(t);
+    expect(h).not.toContain("Soumis");
     expect(renderToString(<ListeEntretiens lignes={[]} vide="Aucun entretien à réaliser pour l'instant." />)).toContain("Aucun entretien à réaliser");
   });
   it("campagnes : avancement en % et mention des retards", () => {
