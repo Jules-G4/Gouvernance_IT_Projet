@@ -56,7 +56,7 @@ label{display:block;font-weight:600;margin:10px 0 4px}.c{width:100%;border:1px s
 .e.attente{background:#fff;border:2px dashed;opacity:.9}.e.attente.ab{border-color:#1B4668}.e.attente.en{border-color:#7A4A00}.e.attente.re{border-color:#3F4C8C}
 #cloche.urgent{background:#A33A1E;border-color:#A33A1E;color:#fff;animation:pouls 1.6s infinite}@keyframes pouls{0%{box-shadow:0 0 0 0 #a33a1e99}70%{box-shadow:0 0 0 12px #a33a1e00}100%{box-shadow:0 0 0 0 #a33a1e00}}
 @media(prefers-reduced-motion:reduce){#cloche.urgent{animation:none}}
-#mc button.u{background:#FBE4E0;border-left:5px solid #A33A1E;font-weight:700;margin-bottom:4px}
+#mc button.u small{font-weight:400}#mc{width:340px;max-width:92vw}#mc button.u{background:#FBE4E0;border-left:5px solid #A33A1E;font-weight:700;margin-bottom:4px}
 /* journée entière : bandeau plein, sans heure */
 .lig.tout{background:var(--s2);border-bottom:3px double #8C7C72}.tout .e{border:0;border-radius:999px;color:#fff;font-weight:600;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tout .e small{display:none}
 .tout .e.ab,.pleine.ab{background:#1B4668;color:#fff}.tout .e.ar,.pleine.ar{background:#7A2A14;color:#fff}.tout .e.fe,.pleine.fe{background:#62594F;color:#fff}
@@ -121,7 +121,7 @@ const MOD=[["abs","ab","☖","Absences","#1B4668"],["ent","en","↻","Entretiens
 const AUJ="2027-01-04";
 const init=()=>({choix:null,refus:false,qui:"Manon",vue:"Semaine",date:AUJ,equipe:false,filtres:MOD.map(m=>m[0]),n:3,reunions:[
  {id:1,org:"Manon",titre:"Point paie",date:"2027-01-07",debut:"10:00",fin:"11:00",lieu:"Salle Atlas",desc:"Préparer la clôture de janvier.",inv:{Hugo:"Acceptée",Sarah:"En attente"}},
- {id:2,org:"Sarah",titre:"Revue d’équipe",date:"2027-01-08",debut:"09:00",fin:"09:30",lieu:"Salle Boréale",desc:"",inv:{Manon:"En attente",Hugo:"En attente"}}]});
+ {id:2,org:"Sarah",titre:"Revue d’équipe",date:"2027-01-08",debut:"09:00",fin:"09:30",lieu:"Salle Boréale",desc:"",inv:{Manon:"En attente",Hugo:"En attente","Léa":"En attente"}}]});
 let S=init(),panneau=null;
 const CRENEAUX=[{d:"2027-01-06",h:"14:00",f:"15:00"},{d:"2027-01-08",h:"11:00",f:"12:00"}];
 const AUTRES=[
@@ -181,15 +181,19 @@ function rendre(){
  else if(S.vue==="Semaine")$("cal").innerHTML=grille(jours);
  else $("cal").innerHTML=`<div class="grille ${S.vue==="Mois"?"mois":"sem"}">${jours.map(j=>{const l=evenements(j);return `<div class="j ${j===AUJ?"auj":""} ${S.vue==="Mois"&&j.slice(0,7)!==S.date.slice(0,7)?"hors":""} ${l.length?"":"vide"}"><h3>${fr(j,{weekday:"short",day:"numeric"})}</h3>${l.map(e=>carte(e)).join("")}</div>`}).join("")}</div>`;
  const att=aRepondre();
- const nbAtt=att.filter(x=>x.id).length+(att.some(x=>x.slot!==undefined)?1:0);
- const n=notifs().filter(x=>!x.t.includes("répondre"));if(nbAtt)n.unshift({t:`${nbAtt} invitation${nbAtt>1?"s":""} à répondre`,u:true});
- $("cloche").classList.toggle("urgent",att.length>0);$("nb").textContent=nbAtt?nbAtt+" à répondre":n.length;$("cloche").setAttribute("aria-label",`Cloche, ${n.length} notification(s)`);
- $("mc").innerHTML=n.length?n.map(x=>`<button class="${x.u?"u":""}" ${x.u?"data-invit":`data-notif="${x.d}"`}>${x.t} →</button>`).join(""):"<button disabled>Rien de nouveau</button>";
- $("accueil").innerHTML=S.accueil?`<div class="accueil"><h2>Accueil · À faire maintenant</h2>${att.length?`<div class="ligne"><span><b>${nbAtt} invitation${nbAtt>1?"s":""} à répondre</b></span><button class="b p" data-invit>Répondre</button></div>`:'<div class="ligne">Tout est à jour.</div>'}</div>`:"";
+ const inv=invitations(),nbAtt=inv.length;
+ const n=[...inv.map(x=>({u:true,cle:x.cle,t:`<span>${esc(x.titre)}<br><small>${esc(x.sous)}</small></span>`})),...notifs().filter(x=>!x.t.includes("répondre"))];
+ $("cloche").classList.toggle("urgent",nbAtt>0);$("nb").textContent=nbAtt?nbAtt+" à répondre":n.length;$("cloche").setAttribute("aria-label",`Cloche, ${n.length} notification(s)`);
+ $("mc").innerHTML=n.length?n.map(x=>`<button class="${x.u?"u":""}" ${x.u?`data-invit="${x.cle}"`:`data-notif="${x.d}"`}>${x.t}${x.u?"<br><b>À répondre →</b>":" →"}</button>`).join(""):"<button disabled>Rien de nouveau</button>";
+ $("accueil").innerHTML=S.accueil?`<div class="accueil"><h2>Accueil · À faire maintenant</h2>${inv.length?inv.map(x=>`<div class="ligne"><span><b>${esc(x.titre)}</b><br><small>${esc(x.sous)}</small></span><button class="b p" data-invit="${x.cle}">Répondre</button></div>`).join(""):'<div class="ligne">Tout est à jour.</div>'}</div>`:"";
  rendrePanneau();
 }
 function aRepondre(){const l=mesReunions().filter(r=>r.org!==moi()&&!r.annulee&&r.inv[moi()]==="En attente").map(r=>({id:r.id,t:r.titre,d:r.date,h:r.debut,f:r.fin,org:r.org}));
  if(moi()==="Léa"&&S.choix===null&&!S.refus)CRENEAUX.forEach((c,i)=>l.push({slot:i,t:"Entretien avec Manon (créneau proposé)",d:c.d,h:c.h,f:c.f}));return l}
+function invitations(){const court=d=>fr(d,{weekday:"short",day:"numeric",month:"short"}),l=[];
+ if(moi()==="Léa"&&S.choix===null&&!S.refus)l.push({cle:"e",titre:"Invitation à un entretien avec Manon",sous:`${CRENEAUX.length} créneaux disponibles : ${CRENEAUX.map(c=>court(c.d)+" "+c.h).join(" ou ")}`});
+ for(const x of aRepondre().filter(x=>x.id))l.push({cle:"r"+x.id,titre:`${x.t} · invitation de ${x.org}`,sous:`${court(x.d)}, ${x.h}–${x.f}`});
+ return l}
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3200)}
 const heures=[...Array(48)].map((_,i)=>{const m=8*60+i*15;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")});
 const opts=(l,v)=>l.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("");
@@ -208,12 +212,12 @@ function rendrePanneau(){
   ${panneau.err?`<div class="err" role="alert">⚠ ${panneau.err}</div>`:""}
   <div class="act"><button class="b" data-x>Fermer</button><button class="b p" data-save>${f.qui.length?"Inviter et enregistrer":"Enregistrer"}</button></div></div></div>`}
  else if(panneau.type==="invit"){
-  const reus=aRepondre().filter(x=>x.id),sl=moi()==="Léa"&&S.choix===null&&!S.refus;
+  const reus=aRepondre().filter(x=>"r"+x.id===panneau.cle),sl=panneau.cle==="e"&&moi()==="Léa"&&S.choix===null&&!S.refus;
   const quand=x=>`${fr(x.d,{weekday:"long",day:"numeric",month:"long"})}, ${x.h}–${x.f}`;
-  c.innerHTML=tete(reus.length+(sl?1:0)>1?"Tes invitations":"Ton invitation")+
-  (sl?`<div class="invit en"><small>↻ ENTRETIENS ET PERFORMANCE</small><h3>Manon te propose un entretien</h3><div class="aide">Choisis la date qui te convient.</div>${CRENEAUX.map((x,i)=>`<label class="choix"><input type="radio" name="sl" value="${i}" ${(panneau.sel??0)===i?"checked":""}> ${quand(x)}</label>`).join("")}<div class="act"><button class="b d" data-aucun>✕ Refuser</button><button class="b p" data-ok>✓ Accepter</button></div></div>`:"")+
+  c.innerHTML=tete(sl?"Invitation à un entretien":reus[0]?reus[0].t:"Ton invitation")+
+  (sl?`<div class="invit en"><small>↻ ENTRETIENS ET PERFORMANCE</small><h3>Manon te propose un entretien</h3><div class="aide">${CRENEAUX.length} créneaux disponibles : choisis la date qui te convient.</div>${CRENEAUX.map((x,i)=>`<label class="choix"><input type="radio" name="sl" value="${i}" ${(panneau.sel??0)===i?"checked":""}> ${quand(x)}</label>`).join("")}<div class="act"><button class="b d" data-aucun>✕ Refuser</button><button class="b p" data-ok>✓ Accepter</button></div></div>`:"")+
   reus.map(x=>{const r=S.reunions.find(y=>y.id===x.id);return `<div class="invit"><small>◎ RÉUNION</small><h3>${esc(r.titre)}</h3><div>${r.org} t’invite<br>${quand(x)}${r.lieu!=="Aucun"?"<br>"+esc(r.lieu==="Autre lieu"?r.autre||"Autre lieu":r.lieu):""}</div>${r.desc?`<p class="aide">${esc(r.desc)}</p>`:""}<div class="act"><button class="b d" data-vite="${r.id}|Refusée">✕ Refuser</button><button class="b p" data-vite="${r.id}|Acceptée">✓ Accepter</button></div></div>`}).join("")+
-  (!sl&&!reus.length?"<p>✓ Tu as répondu à toutes tes invitations.</p>":"")+"</div></div>"}
+  (!sl&&!reus.length?"<p>✓ Réponse envoyée.</p>":"")+"</div></div>"}
  else if(panneau.type==="reu"){const r=S.reunions.find(x=>x.id===panneau.id),org=r.org===moi(),passee=r.date<AUJ;
   const st=v=>`<span class="st ${v==="Acceptée"?"ok":v==="Refusée"?"non":"att"}">${v==="Acceptée"?"✓":v==="Refusée"?"✕":"…"} ${v}</span>`;
   c.innerHTML=tete(r.titre)+`<p>${fr(r.date,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}, ${r.debut}–${r.fin}<br>${esc(r.lieu==="Aucun"?"":r.lieu==="Autre lieu"?r.autre||"Autre lieu":r.lieu)}</p><p>${esc(r.desc)}</p>${r.annulee?'<p><span class="st non">✕ Annulée</span></p>':""}`+
@@ -252,12 +256,12 @@ document.addEventListener("click",ev=>{
  else if(t.id==="auj")S.date=AUJ;
  else if(t.id==="prec"||t.id==="suiv"){const s=t.id==="prec"?-1:1;if(S.vue==="Mois"){const x=D(S.date.slice(0,8)+"01");x.setUTCMonth(x.getUTCMonth()+s);S.date=iso(x)}else S.date=plus(S.date,s*(S.vue==="Jour"?1:7))}
  else if(t.id==="voir"){S.accueil=!S.accueil}
- else if(t.hasAttribute("data-invit")){panneau={type:"invit"};$("mc").hidden=true}
- else if(t.hasAttribute("data-ok")){S.choix=+document.querySelector("[name=sl]:checked").value;rendre();return toast("Entretien accepté.")}
- else if(d.vite){const [id,v]=d.vite.split("|");S.reunions.find(r=>r.id===+id).inv[moi()]=v;rendre();return toast(v==="Acceptée"?"Réunion acceptée.":"Réunion refusée.")}
+ else if(t.hasAttribute("data-invit")){panneau={type:"invit",cle:d.invit};$("mc").hidden=true}
+ else if(t.hasAttribute("data-ok")){S.choix=+document.querySelector("[name=sl]:checked").value;panneau=null;rendre();return toast("Entretien accepté.")}
+ else if(d.vite){const [id,v]=d.vite.split("|");if(panneau?.type==="invit")panneau=null;S.reunions.find(r=>r.id===+id).inv[moi()]=v;rendre();return toast(v==="Acceptée"?"Réunion acceptée.":"Réunion refusée.")}
  else if(d.slot){S.choix=+d.slot;panneau=null;rendre();return toast("Créneau confirmé. L’autre est retiré de ton calendrier.")}
- else if(t.hasAttribute("data-aucun")){S.refus=true;if(panneau?.type!=="invit")panneau=null;rendre();return toast("Réponse envoyée : ton manager proposera d’autres dates.")}
- else if(d.ev){const e=JSON.parse(d.ev);e.d=e.d||(e.slot!==undefined?CRENEAUX[e.slot].d:e.d);panneau=e.attente&&(e.m==="reu"||moi()==="Léa")?{type:"invit",sel:e.slot}:e.m==="reu"?{type:"reu",id:e.id}:{type:"autre",e}}
+ else if(t.hasAttribute("data-aucun")){S.refus=true;panneau=null;rendre();return toast("Réponse envoyée : ton manager proposera d’autres dates.")}
+ else if(d.ev){const e=JSON.parse(d.ev);e.d=e.d||(e.slot!==undefined?CRENEAUX[e.slot].d:e.d);panneau=e.attente&&(e.m==="reu"||moi()==="Léa")?{type:"invit",sel:e.slot,cle:e.m==="reu"?"r"+e.id:"e"}:e.m==="reu"?{type:"reu",id:e.id}:{type:"autre",e}}
  else if(t.hasAttribute("data-x"))panneau=null;
  else if(t.hasAttribute("data-save"))return enregistrer();
  else if(d.inv){lire();document.querySelector("[data-save]").textContent=panneau.f.qui.length?"Inviter et enregistrer":"Enregistrer";return}
