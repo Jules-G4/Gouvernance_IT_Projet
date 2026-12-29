@@ -10,7 +10,6 @@
  */
 import { useRef, useState, type ReactNode } from "react";
 import { Carte, LienBouton } from "@/components/ui/base";
-import { Icone } from "@/components/ui/Icone";
 import PanneauDemande, { type DonneesPanneau } from "./PanneauDemande";
 import { ECRAN, dateFr } from "@/lib/absences/ecrans";
 import { DATE_MAX, DATE_MIN, type DateIso } from "@/lib/absences/calendrier";
@@ -35,8 +34,12 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
   const [moisDepart, setMoisDepart] = useState<DateIso | undefined>(undefined);
   const [cleMois, setCleMois] = useState(0);
   // « Aller à une date » et « Aujourd'hui » : un simple déplacement d'affichage, jamais une sélection de jours
-  const allerA = (d: DateIso | "") => {
+  // RG-GTA-219 : le champ suit le jour cliqué ; une date saisie ou choisie amène au bon mois et sélectionne le jour (si la personne peut poser)
+  const [dateChamp, setDateChamp] = useState<DateIso>(aujourdhui);
+  const allerA = (d: DateIso | "", selectionner = false) => {
     if (!d || d < DATE_MIN || d > DATE_MAX) return;
+    setDateChamp(d);
+    if (selectionner && peutPoser && d >= ((panneau ? DATE_MIN : aujourdhui) as string)) { setDetail(null); setDebut(d); setFin(""); }
     setMoisDepart(d); setCleMois((n) => n + 1); setJourSemaine(d); setAnnee(Number(d.slice(0, 4)));
   };
   const onglets = useRef<(HTMLButtonElement | null)[]>([]);
@@ -46,6 +49,7 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
   const choisir = (j: DateIso) => {
     if (!peutPoser) return;
     setDetail(null);
+    setDateChamp(j);
     if (!debut || (debut && fin) || j < debut) { setDebut(j); setFin(""); } else setFin(j);
   };
   const clavier = (e: React.KeyboardEvent, i: number) => {
@@ -69,12 +73,10 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
         ))}
       </div>
       <div className={s.allerA}>
-        <label className={s.champDate}>
-          <span className="sr-only">{ECRAN.allerADate}</span>
-          <ChampDateFr valeur={vue === "semaine" ? jourSemaine : moisDepart ?? aujourdhui} onDate={allerA} />
-          <Icone nom="calendrier" />
-        </label>
-        <button type="button" className={s.boutonAujourdhui} onClick={() => allerA(aujourdhui)}>{ECRAN.aujourdhuiBouton}</button>
+        <div className={s.champDate} role="group" aria-label={ECRAN.allerADate}>
+          <ChampDateFr valeur={dateChamp} onDate={(d) => allerA(d, true)} />
+        </div>
+        <button type="button" className={s.boutonAujourdhui} onClick={() => { allerA(aujourdhui); setDebut(""); setFin(""); setDetail(null); }}>{ECRAN.aujourdhuiBouton}</button>
       </div>
       </div>
       <div className={soldes || panneauVisible || detail ? s.avecPanneau : undefined}>
@@ -82,7 +84,7 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
         {vue === "mois" && (
           <Calendrier
             key={`${moisDepart ?? "mois"}-${cleMois}`} unSeulMois debut={debut} fin={fin} premierJour={peutPoser && panneau ? DATE_MIN as DateIso : aujourdhui} aujourdhui={aujourdhui} marques={marques} moisDepart={moisDepart}
-            onAbsence={ouvrirDetail} onChange={(a, b) => { if (peutPoser) { setDetail(null); setDebut(a); setFin(b); } }}
+            onAbsence={ouvrirDetail} onChange={(a, b) => { if (peutPoser) { setDetail(null); setDebut(a); setFin(b); if (a) setDateChamp(a as DateIso); } }}
           />
         )}
         {vue === "semaine" && (

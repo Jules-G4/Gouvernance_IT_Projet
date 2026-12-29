@@ -71,6 +71,7 @@ export const FT = {
   aCorriger: (m: string) => `Ton manager te renvoie la feuille : ${m}`,
   enregistree: "Brouillon enregistré.",
   envoyee: "Semaine envoyée à ton manager.",
+  aVenir: "Semaine à venir : le prévu seulement. Tu pourras la déclarer quand elle aura commencé.",
   nonModifiable: "Cette feuille est envoyée ou validée : elle n'est plus modifiable.",
   session: "Ta session a expiré. Reconnecte-toi.",
   erreur: "L'opération n'a pas abouti. Réessaie.",

@@ -9,7 +9,7 @@ import { Bouton, Carte } from "@/components/ui/base";
 import { actionEnregistrerFeuille } from "@/app/(app)/absences/feuille/actions";
 import { FT } from "@/lib/libelles-temps-travail";
 import type { FeuilleVue, JourVue } from "@/lib/temps-travail/feuille-services";
-import type { ForfaitJour, PlagesJour } from "@/lib/temps-travail/feuille";
+import { totauxSemaine, type ForfaitJour, type PlagesJour } from "@/lib/temps-travail/feuille";
 import { dateFr, heuresTexte, joursTexte, nomDuJour, plagesTexte } from "./feuille-format";
 import s from "./feuille.module.css";
 
@@ -37,9 +37,15 @@ export default function FeuilleClient({ v }: { v: FeuilleVue }) {
     setErreur(r.statut === "session" ? FT.session : r.statut === "refuse" ? FT.refus : FT.erreur);
   }
 
+  // RG-GTA-220 : total recalculé en direct à partir de la saisie, sans attendre l'enregistrement
+  const totaux = totauxSemaine(Object.fromEntries(travail.flatMap((j) => {
+    const e = etat[j.jour];
+    const declare = e.conforme ? j.prevu : e.declare;
+    return declare === null || j.prevu === null ? [] : [[j.jour, { regime: j.regime, prevu: j.prevu, conforme: e.conforme, declare }]];
+  })));
   const horaire = travail.some((j) => j.regime === "horaire");
   const forfait = travail.some((j) => j.regime === "forfait_jours");
-  const ecartH = v.totaux.realiseHeures - v.totaux.prevuHeures;
+  const ecartH = totaux.realiseHeures - totaux.prevuHeures;
 
   const cellulePrevu = (j: JourVue) => j.nature !== "travail" ? (j.nature === "ferie" ? FT.ferie : FT.conge)
     : j.regime === "horaire" ? ((j.prevu as PlagesJour).length ? plagesTexte(j.prevu as PlagesJour) : FT.aucunPrevu) : libForfait(j.prevu as ForfaitJour);
@@ -56,8 +62,9 @@ export default function FeuilleClient({ v }: { v: FeuilleVue }) {
         <strong>{FT.semaineDu(dateFr(v.semaine))}</strong>
         {v.suivante ? <Link href={`/absences/feuille?semaine=${v.suivante}`}>{FT.suivante}</Link> : <span />}
       </div>
+      {v.aVenir && <p className={s.gris}>{FT.aVenir}</p>}
       {v.motif && <p role="status" className={s.alerte}>{FT.aCorriger(v.motif)}</p>}
-      {!v.modifiable && <p className={s.alerte}>{FT.nonModifiable}</p>}
+      {!v.modifiable && !v.aVenir && <p className={s.alerte}>{FT.nonModifiable}</p>}
 
       {v.modifiable && travail.length > 0 && <div className={s.actions}><Bouton variante="secondaire" onClick={toutConforme}>{FT.conforme}</Bouton></div>}
 
@@ -85,7 +92,7 @@ export default function FeuilleClient({ v }: { v: FeuilleVue }) {
                     </div>
                   ) : (
                     <span className={s.saisie}>
-                      <span>{e.conforme ? FT.conformeJour : e.declare === null ? "—" : j.regime === "horaire" ? plagesTexte(e.declare as PlagesJour) : libForfait(e.declare as ForfaitJour)}</span>
+                      <span>{e.conforme ? (j.regime === "horaire" ? plagesTexte(j.prevu as PlagesJour) : libForfait(j.prevu as ForfaitJour)) : e.declare === null ? "—" : j.regime === "horaire" ? plagesTexte(e.declare as PlagesJour) : libForfait(e.declare as ForfaitJour)}</span>
                       <Bouton variante="secondaire" onClick={() => maj(j.jour, { edition: true, declare: e.declare ?? (j.prevu as PlagesJour | ForfaitJour), conforme: false })}>{FT.corriger}</Bouton>
                     </span>
                   )}
@@ -98,8 +105,8 @@ export default function FeuilleClient({ v }: { v: FeuilleVue }) {
       <Carte>
         <div className={s.carte}>
           <p className={s.total}>{FT.total}</p>
-          {horaire && <p>{FT.totalHeures(heuresTexte(v.totaux.prevuHeures), heuresTexte(v.totaux.realiseHeures))}{Math.abs(ecartH) > 0.04 ? ` · ${FT.ecart(heuresTexte(ecartH))}` : ""}</p>}
-          {forfait && <p>{FT.totalJours(joursTexte(v.totaux.prevuJours), joursTexte(v.totaux.realiseJours))}</p>}
+          {horaire && <p>{FT.totalHeures(heuresTexte(totaux.prevuHeures), heuresTexte(totaux.realiseHeures))}{Math.abs(ecartH) > 0.04 ? ` · ${FT.ecart(heuresTexte(ecartH))}` : ""}</p>}
+          {forfait && <p>{FT.totalJours(joursTexte(totaux.prevuJours), joursTexte(totaux.realiseJours))}</p>}
           <p className={s.gris}>{FT.notePasHeuresSup}</p>
           {message && <p role="status" className={s.retour}>{message}</p>}
           {erreur && <p role="alert" className={s.retour}>{erreur}</p>}

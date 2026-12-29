@@ -93,7 +93,10 @@ describe("RG-GTA-211 à 213 : services", () => {
   });
   it("semaine future ou non lundi : refus neutre", async () => {
     const { c } = fabrique("COLLABORATEUR", "collaborateur", 1001);
-    expect(await lireMaFeuille(c, "2027-01-18")).toEqual({ statut: "refuse" });
+    // RG-GTA-220 : la semaine suivante se consulte (prévu seulement, non modifiable) ; au-delà de 4 semaines : refus ; jamais d'écriture dans le futur
+    expect(await lireMaFeuille(c, "2027-01-18")).toMatchObject({ aVenir: true, modifiable: false });
+    expect(await lireMaFeuille(c, "2027-03-01")).toEqual({ statut: "refuse" });
+    expect(await enregistrerMaFeuille(c, "2027-01-18", toutConforme, false)).toEqual({ statut: "refuse" });
     expect(await enregistrerMaFeuille(c, "2027-01-12", toutConforme, false)).toEqual({ statut: "refuse" });
   });
   it("le manager direct voit la feuille envoyée, la valide ; un autre manager ou un collaborateur est refusé", async () => {
