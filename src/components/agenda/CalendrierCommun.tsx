@@ -81,6 +81,7 @@ function Grille({ jours, evenements, aujourdhui, base, lienJour }: { jours: read
           <div className={s.etiquetteJournee}>Toute la journée</div>
           {jours.map((j) => (
             <ul key={j} aria-label={`${jourLong(j)} : toute la journée`}>
+              <li className={s.videJour}><Link href={`${base}&reunion=nouvelle&jour=${j}`} prefetch={false} scroll={false} className={s.creerJour} aria-label={`Planifier une réunion le ${jourLong(j)}`} /></li>
               {evenementsDuJour(evenements, j).filter((e) => !e.heure).map((e) => {
                 const href = lienDe(e, base);
                 const contenu = <><span className="sr-only">{LIBELLE_MODULE[e.module]} : </span>{e.titre}</>;
@@ -94,7 +95,7 @@ function Grille({ jours, evenements, aujourdhui, base, lienJour }: { jours: read
             {heures.map((h) => <span key={h} className={c.heureAxe} style={{ top: (h - plage.debut) * HAUTEUR_HEURE + (h === plage.debut ? 8 : 0) }}>{String(h).padStart(2, "0")}:00</span>)}
           </div>
           {jours.map((j) => (
-            <ColonneJour key={j} jour={j} debutHeure={plage.debut} finHeure={plage.fin} base={base} actif={j >= aujourdhui} className={c.colonneJour} libelle={`${jourLong(j)} (glisser pour créer une réunion)`}>
+            <ColonneJour key={j} jour={j} debutHeure={plage.debut} finHeure={plage.fin} base={base} actif className={c.colonneJour} libelle={`${jourLong(j)} (glisser pour créer une réunion)`}>
               {heures.map((h) => <div key={h} className={c.ligneHeure} style={{ top: (h - plage.debut) * HAUTEUR_HEURE }} />)}
               {voies(horaires.filter((x) => x.e.debut === j)).map(({ creneau: x, voie, nbVoies }) => {
                 const p = positionVerticale(x, plage);
@@ -175,7 +176,7 @@ export default function CalendrierCommun({ vue, date, modules, equipe, peutVoirE
             const evs = evenementsDuJour(evenements, j);
             return (
               <div key={j} role="gridcell" className={`${s.case} ${j.startsWith(mois) ? "" : s.horsMois} ${j === aujourdhui ? s.aujourdhui : ""}`} aria-current={j === aujourdhui ? "date" : undefined}>
-                {j >= aujourdhui && <Link href={`${base}&reunion=nouvelle&jour=${j}`} prefetch={false} scroll={false} className={s.creerJour} aria-label={`Planifier une réunion le ${jourLong(j)}`} />}
+                <Link href={`${base}&reunion=nouvelle&jour=${j}`} prefetch={false} scroll={false} className={s.creerJour} aria-label={`Planifier une réunion le ${jourLong(j)}`} />
                 <span className={s.numero}>{Number(j.slice(8, 10))}</span>
                 <ul className={s.liste}>{evs.slice(0, 3).map((e) => <Puce key={e.id + j} e={e} base={base} />)}</ul>
                 {evs.length > 3 && <Link href={lienAgenda("semaine", j, modules, equipe)} prefetch={false} className={s.plus}>+ {evs.length - 3} autre{evs.length - 3 > 1 ? "s" : ""}</Link>}

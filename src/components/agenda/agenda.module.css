@@ -121,3 +121,24 @@ a.bloc:hover, a.bloc:focus-visible { outline: 2px solid var(--jules-action); z-i
 .creerJour:hover, .creerJour:focus-visible { background: var(--jules-action-doux); opacity: 0.45; }
 .case .liste, .case .plus { position: relative; }
 .case .numero { pointer-events: none; }
+
+/* D-702 : toute case d'un jour ouvre « Nouvelle réunion » ; sur téléphone, le mois est une grille de points de couleur au-dessus de la liste. */
+.journee ul { position: relative; min-height: 28px; }
+.journee li.videJour { position: absolute; inset: 0; }
+.journee li.videJour > a { height: 100%; padding: 0; border-radius: 0; background: transparent; }
+.journee li.videJour > a:hover, .journee li.videJour > a:focus-visible { background: var(--jules-action-doux); }
+.journee li:not(.videJour) { position: relative; }
+@media (max-width: 47.99em) {
+  .grille { display: grid; }
+  .case { min-height: 52px; padding: 2px; }
+  .case .liste { flex-direction: row; flex-wrap: wrap; gap: 3px; pointer-events: none; }
+  .puceLien { width: 9px; height: 9px; padding: 0; border-radius: 50%; background: var(--jules-action) !important; }
+  .puceLien > * { display: none; }
+  .puce[data-module="absences"] .puceLien { background: var(--jules-information-texte) !important; }
+  .puce[data-module="entretiens"] .puceLien { background: var(--jules-attention-texte) !important; }
+  .puce[data-module="recrutement"] .puceLien { background: var(--jules-succes-texte) !important; }
+  .puce[data-module="arrivees"] .puceLien { background: var(--jules-terracotta-fonce) !important; }
+  .puce[data-module="feries"] .puceLien { background: var(--jules-texte-2) !important; }
+  .puce[data-attente="1"] .puceLien { background: var(--jules-blanc) !important; }
+  .case .plus { display: none; }
+}

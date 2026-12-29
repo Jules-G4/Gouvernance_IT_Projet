@@ -100,8 +100,8 @@
 ### RG-CAL-17 — Planifier une réunion
 **Statut** : Validée
 **Validation** : 29/12/2026, Éloïse SCHMIT (D-696, modifiée par D-702)
-**Règle** : depuis le calendrier, on ne crée que des réunions : bouton « Planifier une réunion », clic sur un jour du mois ou glisser sur la grille (jours à venir). Les entretiens se planifient dans les pages de leurs modules, sans lien ici. La liste des personnes à inviter n'apparaît qu'après la première lettre tapée.
-**Critères** : **étant donné** un jour à venir, **quand** je clique le vide de sa case, **alors** « Nouvelle réunion » s'ouvre à cette date ; **quand** je clique « Fermer », le panneau disparaît aussitôt.
+**Règle** : depuis le calendrier, on ne crée que des réunions : bouton « Planifier une réunion », clic sur n'importe quel jour (mois, y compris sur téléphone où le mois est une grille de points de couleur) ou sur la grille horaire. Un jour passé ouvre aussi la fenêtre, avec le lendemain d'aujourd'hui comme date proposée et un message. Les entretiens se planifient dans les pages de leurs modules, sans lien ici. La liste des personnes à inviter n'apparaît qu'après la première lettre tapée.
+**Critères** : **étant donné** un jour (à venir ou passé), **quand** je clique le vide de sa case, **alors** « Nouvelle réunion » s'ouvre (à cette date si elle est à venir, sinon au lendemain avec un message) ; **quand** je clique « Fermer », le panneau disparaît aussitôt.
 
 ### RG-CAL-18 — Conservation
 **Statut** : Validée

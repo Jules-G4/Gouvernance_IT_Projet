@@ -9,6 +9,7 @@ import { actionAnnulerReunion, actionEnregistrerReunion, actionRepondreReunion }
 import { Badge, Banniere, Bouton, Champ, Selecteur, ZoneTexte } from "@/components/ui/base";
 import ChoixPersonne from "@/components/ui/ChoixPersonne";
 import { PanneauLateral } from "@/components/ui/interactifs";
+import { ajouterJours } from "@/lib/absences/calendrier";
 import { jourLong } from "@/lib/agenda/regles";
 import { AUTRE_LIEU, LIBELLE_REPONSE, messageReunion, SANS_LIEU, type Reponse, type ReunionVue } from "@/lib/agenda/reunions-regles";
 import type { ReponseReunion } from "@/lib/agenda/reunions";
@@ -25,8 +26,11 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
   const [modifier, setModifier] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  // D-702 : un clic sur un jour passé ouvre quand même la fenêtre ; la date proposée est alors le lendemain d'aujourd'hui (on ne planifie pas dans le passé)
+  const passe = nouvelle && !!depart?.jour && depart.jour < aujourdhui ? depart.jour : null;
+  const demain = ajouterJours(aujourdhui, 1);
   const [f, setF] = useState({
-    titre: reunion?.titre ?? "", jour: reunion?.jour ?? depart?.jour ?? (date > aujourdhui ? date : aujourdhui), debut: reunion?.debut ?? depart?.debut ?? "10:00", fin: reunion?.fin ?? depart?.fin ?? "11:00",
+    titre: reunion?.titre ?? "", jour: reunion?.jour ?? (passe ? demain : depart?.jour) ?? (date > aujourdhui ? date : aujourdhui), debut: reunion?.debut ?? depart?.debut ?? "10:00", fin: reunion?.fin ?? depart?.fin ?? "11:00",
     lieu: reunion?.salle ?? (reunion?.autreLieu ? AUTRE_LIEU : SANS_LIEU), autre: reunion?.autreLieu ?? "", description: reunion?.description ?? "",
     invites: reunion?.invites.map((i) => i.id) ?? ([] as number[]),
   });
@@ -55,6 +59,7 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
         {!nouvelle && !reunion && <p>{messageReunion("AGENDA_INTROUVABLE")}</p>}
         {formulaire && (
           <form className={s.formulaire} onSubmit={(e) => e.preventDefault()}>
+            {passe && f.jour === demain && <Banniere statut="attention">{`Le ${jourLong(passe)} est passé : la date proposée est demain. Change-la si besoin.`}</Banniere>}
             <Champ id="reu-titre" libelle="Titre" value={f.titre} onChange={champ("titre")} maxLength={100} obligatoire />
             <div className={s.creneau}>
               <Champ id="reu-date" libelle="Date" type="date" aide="" value={f.jour} min={aujourdhui} max="2027-12-31" onChange={champ("jour")} />
