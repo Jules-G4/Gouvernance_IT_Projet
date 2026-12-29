@@ -86,3 +86,26 @@ export const FT = {
   renvoyeeOk: "Feuille renvoyée à corriger.",
   notePasHeuresSup: "Un écart avec le prévu n'est pas une heure supplémentaire : aucune heure supplémentaire n'est calculée.",
 } as const;
+
+/** Signalement de charge, de repos ou de déconnexion (RG-GTA-214 à 217). Tutoiement (D-094). */
+export const SIG = {
+  titre: "Signaler une charge ou un repos",
+  lien: "Signaler (charge, repos)",
+  titreRecus: "Signalements de l'équipe",
+  intro: "Dis à ton manager si ta charge est trop forte, si tu manques de repos ou si tu n'arrives pas à te déconnecter. Seuls ton manager et, sans manager, le RH lisent le message.",
+  natures: { charge: "Charge de travail trop forte", repos: "Repos insuffisant", deconnexion: "Difficulté à me déconnecter" } as Record<string, string>,
+  nature: "Ce que tu signales",
+  message: "Message (facultatif, 500 caractères au plus)",
+  envoyer: "Envoyer le signalement",
+  envoye: "Signalement envoyé.",
+  historique: "Mes signalements",
+  aucun: "Aucun signalement.",
+  aucunRecu: "Aucun signalement reçu.",
+  etats: { nouveau: "Envoyé", pris_en_compte: "Pris en compte" } as Record<string, string>,
+  prendre: "Prendre en compte",
+  pris: "Signalement pris en compte.",
+  nonMedical: "Ce message n'est pas un avis médical. Pour une urgence, contacte le RH.",
+  session: "Ta session a expiré. Reconnecte-toi.",
+  erreur: "L'opération n'a pas abouti. Réessaie.",
+  refus: "Tu n'as pas le droit de faire cela.",
+} as const;

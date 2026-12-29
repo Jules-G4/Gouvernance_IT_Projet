@@ -136,3 +136,61 @@ export async function contexteFeuille(): Promise<ContexteFeuilleServeur> {
   if (c.etat !== "actif") return c.etat === "erreur" ? { etat: "erreur" } : { etat: c.etat };
   return { etat: "actif", ctx: { moi: c.ctx.moi, vue: c.ctx.vue, dateRef: c.ctx.dateRef, depot: creerDepotFeuille() } };
 }
+
+// ---------------------------------------------------------------------------
+// Signalements de charge, de repos ou de déconnexion (RG-GTA-214 à 217)
+// ---------------------------------------------------------------------------
+import type { ContexteSignalement, DepotSignalement, SignalementLigne } from "./signalements";
+
+const enSignalement = (r: Record<string, unknown>): SignalementLigne => ({
+  id: String(r.id), idCollaborateur: Number(r.id_collaborateur), nature: r.nature as SignalementLigne["nature"],
+  message: r.message ? String(r.message) : null, statut: r.statut as SignalementLigne["statut"], creeLe: String(r.cree_le),
+});
+const COLS_SIG = "id, id_collaborateur, nature, message, statut, cree_le";
+
+function creerDepotSignalement(): DepotSignalement {
+  const f = creerDepotFeuille();
+  return {
+    personne: (id) => f.personne(id),
+    async mes(id) {
+      const { data, error } = await admin().from("signalements_temps").select(COLS_SIG).eq("id_collaborateur", id).order("cree_le", { ascending: false }).limit(20);
+      if (error) throw erreurService(error, "signalements_temps");
+      return (data ?? []).map(enSignalement);
+    },
+    async creer(a) {
+      const { data, error } = await admin().rpc("st_creer", { p_collab: a.id, p_nature: a.nature, p_message: a.message });
+      if (error || !data || typeof data !== "object") throw erreurService(error, "rpc st_creer");
+      const r = data as { ok?: boolean; code?: string };
+      return { ok: r.ok === true, code: r.code };
+    },
+    async signalement(id) {
+      const { data, error } = await admin().from("signalements_temps").select(COLS_SIG).eq("id", id).maybeSingle();
+      if (error) throw erreurService(error, "signalements_temps");
+      return data ? enSignalement(data) : null;
+    },
+    async recus(idManager) {
+      let q = admin().from("collaborateurs").select("id_collaborateur, prenom, nom");
+      q = idManager === null ? q.is("id_manager", null) : q.eq("id_manager", idManager);
+      const { data: equipe, error: e1 } = await q.limit(500);
+      if (e1) throw erreurService(e1, "equipe signalements");
+      const ids = (equipe ?? []).map((x) => x.id_collaborateur);
+      if (!ids.length) return [];
+      const { data, error } = await admin().from("signalements_temps").select(COLS_SIG).in("id_collaborateur", ids).order("cree_le", { ascending: false }).limit(100);
+      if (error) throw erreurService(error, "signalements_temps");
+      const noms = new Map((equipe ?? []).map((x) => [x.id_collaborateur, x] as const));
+      return (data ?? []).map((r) => ({ ...enSignalement(r), prenom: String(noms.get(r.id_collaborateur)?.prenom ?? ""), nom: String(noms.get(r.id_collaborateur)?.nom ?? "") }));
+    },
+    async prendreEnCompte(a) {
+      const { data, error } = await admin().rpc("st_prendre_en_compte", { p_id: a.id, p_auteur: a.auteur });
+      if (error || !data || typeof data !== "object") throw erreurService(error, "rpc st_prendre_en_compte");
+      const r = data as { ok?: boolean; code?: string };
+      return { ok: r.ok === true, code: r.code };
+    },
+  };
+}
+
+export async function contexteSignalement(): Promise<{ etat: "actif"; ctx: ContexteSignalement } | { etat: "anonyme" } | { etat: "inactif" } | { etat: "erreur" }> {
+  const c = await contexteAbsences();
+  if (c.etat !== "actif") return c.etat === "erreur" ? { etat: "erreur" } : { etat: c.etat };
+  return { etat: "actif", ctx: { moi: c.ctx.moi, vue: c.ctx.vue, dateRef: c.ctx.dateRef, depot: creerDepotSignalement() } };
+}
