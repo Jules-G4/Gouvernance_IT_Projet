@@ -7,7 +7,7 @@ import { useState } from "react";
 import BadgeStatut from "@/components/absences/BadgeStatut";
 import s from "@/components/absences/absences.module.css";
 import { JulesState } from "@/components/jules/Jules";
-import { FT } from "@/lib/libelles-temps-travail";
+import { FT, SIG } from "@/lib/libelles-temps-travail";
 import { Bouton, Carte, EnTetePage, LienBouton, Tableau } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
@@ -154,7 +154,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   return (
     <div className={s.pile}>
       <div className={s.enteteGta}>
-        <EnTetePage titre={ECRAN.absences} actions={<>{peutPoser ? <Bouton type="button" icone="ajouter" pleineLargeurMobile onClick={ouvrirDemande}>{ECRAN.poser}</Bouton> : null}<LienBouton href="/absences/feuille" variante="secondaire" pleineLargeurMobile>{FT.lien}</LienBouton></>} />
+        <EnTetePage titre={ECRAN.absences} actions={<>{peutPoser ? <Bouton type="button" icone="ajouter" pleineLargeurMobile onClick={ouvrirDemande}>{ECRAN.poser}</Bouton> : null}<LienBouton href="/absences/feuille" variante="secondaire" pleineLargeurMobile>{FT.lien}</LienBouton><LienBouton href="/absences/signalements" variante="secondaire" pleineLargeurMobile>{SIG.lien}</LienBouton></>} />
         {blocSoldes}
       </div>
 

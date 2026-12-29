@@ -63,6 +63,8 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "temps_travail",
   // GTA (D-705, RG-GTA-208 à 213) : feuilles de temps hebdomadaires, écrites par les fonctions SQL ft_enregistrer et ft_decider (service_role seulement) après contrôle des droits ; aucun droit pour anon ni authenticated.
   "feuilles_temps",
+  // GTA (D-706, RG-GTA-214 à 217) : signalements de charge ou de repos, écrits par les fonctions SQL st_creer et st_prendre_en_compte (service_role seulement).
+  "signalements_temps",
   "postes_cles",
   "succession_decisions",
   "succession_historique",
