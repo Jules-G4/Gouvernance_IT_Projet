@@ -44,7 +44,9 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   const [demandeOuverte, setDemandeOuverte] = useState(false);
   const salarie = d.soldes.cp !== null;
   // RG-GTA-218 : fil privé = mes demandes décidées, de la plus récente à la plus ancienne (données déjà chargées pour la personne connectée).
-  const fil = [...d.aVenir, ...d.historique].filter((l) => l.decideLe && (l.statut === "validee" || l.statut === "refusee" || l.statut === "annulee")).sort((a, b) => b.decideLe!.localeCompare(a.decideLe!));
+  // RG-GTA-228 : une demande en attente apparaît aussi, avec « Demande envoyée le… » (au lieu de « Aucune décision »).
+  const dateFil = (l: (typeof d.aVenir)[number]) => (l.statut === "en_attente" ? l.envoyeeLe : l.decideLe) ?? "";
+  const fil = [...d.aVenir, ...d.historique].filter((l) => (l.statut === "en_attente" && l.envoyeeLe && !l.indisponibilite) || (l.decideLe && (l.statut === "validee" || l.statut === "refusee" || l.statut === "annulee"))).sort((a, b) => dateFil(b).localeCompare(dateFil(a)));
 
   const confirmerAction = async () => {
     if (!confirmer) return;
@@ -223,7 +225,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
                 {fil.map((l) => (
                   <li key={l.id}>
                     <Link href={`/absences/demande/${l.id}`}>{libelleType(l.type)} · {periodeCourte(l)}</Link>
-                    <span className={s.meta}>{FIL.ligne(FIL.statuts[l.statut] ?? l.statut, l.statut === "validee" && circuitRh(l.type) ? null : l.decideur, dateSeule(l.decideLe!))}</span>
+                    <span className={s.meta}>{l.statut === "en_attente" ? FIL.envoyee(dateSeule(l.envoyeeLe!)) : FIL.ligne(FIL.statuts[l.statut] ?? l.statut, l.statut === "validee" && circuitRh(l.type) ? null : l.decideur, dateSeule(l.decideLe!))}</span>
                   </li>
                 ))}
               </ol>

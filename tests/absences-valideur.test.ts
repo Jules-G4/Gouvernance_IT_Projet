@@ -7,25 +7,25 @@ import { personnes } from "./aides-absences";
 
 const J = "2026-12-15";
 const P = personnes();
-const valideur = (id: number, type: "CP" | "Maladie" = "CP", jour = J, m = P) => calculerValideur(m.get(id)!, type, m, jour);
+const valideur = (id: number, type: "CP" | "Maladie" = "CP", jour = J, m = P) => calculerValideur(m.get(id)!, type, m, jour, true);
 const idsDe = (id: number, type: "CP" | "Maladie" = "CP") => valideur(id, type).ids;
 
 describe("Valideur unique : cas réels (RG-GTA-72)", () => {
   it("RG-GTA-72 : 1004 → 1002 (manager direct actif)", () => {
     expect(valideur(1004)).toMatchObject({ ids: [1002], via: "manager" });
   });
-  it("RG-GTA-72 : 1001 et 1003 → 1094 (1006 inactif, la remontée le traverse, D-032)", () => {
-    expect(idsDe(1001)).toEqual([1094]);
-    expect(idsDe(1003)).toEqual([1094]);
+  it("RG-GTA-72, 225 : 1001 et 1003 → RH désigné 1091 (manager 1006 inactif : on ne remonte plus, D-713)", () => {
+    expect(idsDe(1001)).toEqual([1091]);
+    expect(idsDe(1003)).toEqual([1091]);
   });
-  it("RG-GTA-72 : 1005 → 1094 (1007 inactif)", () => {
-    expect(idsDe(1005)).toEqual([1094]);
+  it("RG-GTA-72, 225 : 1005 → 1091 (manager 1007 inactif)", () => {
+    expect(idsDe(1005)).toEqual([1091]);
   });
-  it("RG-GTA-72 : 1069, 1071, 1072, 1074 (LOG) → 1094 (1061 inactif)", () => {
-    for (const id of [1069, 1071, 1072, 1074]) expect(idsDe(id), String(id)).toEqual([1094]);
+  it("RG-GTA-72, 225 : 1069, 1071, 1072, 1074 (LOG) → 1091 (manager 1061 inactif)", () => {
+    for (const id of [1069, 1071, 1072, 1074]) expect(idsDe(id), String(id)).toEqual([1091]);
   });
-  it("RG-GTA-72 : 1031, 1034, 1036 (COMPTA) → 1094 (1035 inactif) ; 1088, 1090 (JUR) → 1094 (1089 inactif)", () => {
-    for (const id of [1031, 1034, 1036, 1088, 1090]) expect(idsDe(id), String(id)).toEqual([1094]);
+  it("RG-GTA-72, 225 : 1031, 1034, 1036 (COMPTA) → 1091 (manager 1035 inactif) ; 1088, 1090 (JUR) → 1091 (manager 1089 inactif)", () => {
+    for (const id of [1031, 1034, 1036, 1088, 1090]) expect(idsDe(id), String(id)).toEqual([1091]);
   });
   it("RG-GTA-72 : 1002 → 1094 ; 1099 → 1096 (freelance MANAGER conservé, risque signalé) ; 1030 → 1021", () => {
     expect(idsDe(1002)).toEqual([1094]);
@@ -40,13 +40,13 @@ describe("Valideur unique : cas réels (RG-GTA-72)", () => {
   it("RG-GTA-72 : 1094 n'est PAS le valideur de 1004 (il voit sa ligne mais ne valide pas)", () => {
     expect(idsDe(1004)).not.toContain(1094);
   });
-  it("RG-GTA-72 : la remontée traverse un manager de profil COLLABORATEUR (QA-16 A)", () => {
+  it("RG-GTA-72, 225 : un manager de la fiche de profil COLLABORATEUR ne valide pas : RH désigné, sans remonter (remplace QA-16 A)", () => {
     const m = personnes({ 1002: { profil: "COLLABORATEUR" } });
-    expect(calculerValideur(m.get(1004)!, "CP", m, J).ids).toEqual([1094]);
+    expect(calculerValideur(m.get(1004)!, "CP", m, J, true).ids).toEqual([1091]);
   });
-  it("RG-GTA-81 : le valideur est recalculé : manager devenu inactif le 04/01/2027 → 1094", () => {
+  it("RG-GTA-81, 225 : le valideur est recalculé : manager devenu inactif le 04/01/2027 → RH désigné 1091", () => {
     const m = personnes({ 1002: { dateFin: "2026-12-31" } });
-    expect(calculerValideur(m.get(1004)!, "CP", m, "2027-01-04").ids).toEqual([1094]);
+    expect(calculerValideur(m.get(1004)!, "CP", m, "2027-01-04", true).ids).toEqual([1091]);
     expect(calculerValideur(m.get(1004)!, "CP", m, "2026-12-30").ids).toEqual([1002]);
   });
   it("RG-GTA-81 : un réimport qui change id_manager de 1004 en 1016 → 1016, plus 1002", () => {
@@ -138,8 +138,9 @@ describe("Auto-validation interdite (RG-GTA-74, D-031)", () => {
     expect(droitDeTraiter(1014, 1014, v, [d], P, "2026-12-21")).toEqual({ droit: "aucun", raison: "propre_demande" });
     expect(droitDeTraiter(1093, 1014, v, [d], P, "2026-12-21")).toEqual({ droit: "valideur" });
   });
-  it("RG-GTA-72, 86 : 1094 voit la demande de 1001 (son valideur) mais pas celle de 1004 (valideur 1002)", () => {
-    expect(droitDeTraiter(1094, 1001, valideur(1001), [], P, J)).toEqual({ droit: "valideur" });
+  it("RG-GTA-72, 86, 225 : 1091 traite la demande de 1001 (manager inactif, RH désigné) ; 1094 ne traite ni celle de 1001 ni celle de 1004 (valideur 1002)", () => {
+    expect(droitDeTraiter(1091, 1001, valideur(1001), [], P, J)).toEqual({ droit: "valideur" });
+    expect(droitDeTraiter(1094, 1001, valideur(1001), [], P, J)).toMatchObject({ droit: "aucun" });
     expect(droitDeTraiter(1094, 1004, valideur(1004), [], P, J)).toMatchObject({ droit: "aucun" });
     expect(droitDeTraiter(1002, 1004, valideur(1004), [], P, J)).toEqual({ droit: "valideur" });
     expect(droitDeTraiter(1002, 1001, valideur(1001), [], P, J)).toMatchObject({ droit: "aucun" });
@@ -200,5 +201,12 @@ describe("Droit de lire une demande (QR-23, PA-08)", () => {
   });
   it("une personne inactive ne lit rien", () => {
     expect(peutLireDemande(1004, "COLLABORATEUR", false, 1004, "en_attente", v, [], P, J)).toBe(false);
+  });
+});
+
+describe("RG-GTA-72 conservé hors absences : la remontée reste le comportement par défaut (tableau de bord, entretiens)", () => {
+  it("RG-GTA-72 : sans l'option, 1001 (manager 1006 inactif) remonte à 1094 ; avec sansRemontee (RG-GTA-225) : RH désigné 1091", () => {
+    expect(calculerValideur(P.get(1001)!, "CP", P, J).ids).toEqual([1094]);
+    expect(calculerValideur(P.get(1001)!, "CP", P, J, true).ids).toEqual([1091]);
   });
 });

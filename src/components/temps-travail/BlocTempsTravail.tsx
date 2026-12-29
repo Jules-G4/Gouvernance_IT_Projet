@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { Bouton, Carte, Champ, Choix } from "@/components/ui/base";
-import { actionEnregistrerTempsTravail } from "@/app/(app)/collaborateurs/temps-travail-actions";
+import { actionEnregistrerTempsTravail, actionReglerN1 } from "@/app/(app)/collaborateurs/temps-travail-actions";
 import { TT } from "@/lib/libelles-temps-travail";
 import type { Plages } from "@/lib/temps-travail/regles";
 import type { BlocTempsTravail as Donnees, LigneTT } from "@/lib/temps-travail/services";
@@ -15,7 +15,7 @@ const fr = (iso: string) => iso.split("-").reverse().join("/");
 const nomRegime = (r: string) => (r === "horaire" ? TT.horaire : TT.forfaitJours);
 const resume = (p: Plages | null) => (p ? Object.keys(p).sort().map((j) => `${TT.jours[j]} ${p[j].map(([a, b]) => `${a}-${b}`).join(", ")}`) : []);
 
-export default function BlocTempsTravail({ d, aujourdhui, className }: { d: Donnees; aujourdhui: string; className?: string }) {
+export default function BlocTempsTravail({ d, aujourdhui, className, n1 = null }: { d: Donnees; aujourdhui: string; className?: string; /** RG-GTA-226 : compteur N+1 (RH seulement), null sinon. */ n1?: number | null }) {
   const v = d.vigueur;
   const [ouvert, setOuvert] = useState(false);
   const [regime, setRegime] = useState<"horaire" | "forfait_jours">(v.regime);
@@ -33,6 +33,16 @@ export default function BlocTempsTravail({ d, aujourdhui, className }: { d: Donn
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
 
+  const [n1Valeur, setN1Valeur] = useState(n1 === null ? "" : String(n1).replace(".", ","));
+  const [n1Motif, setN1Motif] = useState("");
+  const [n1Retour, setN1Retour] = useState<string | null>(null);
+  async function regler(e: React.FormEvent) {
+    e.preventDefault();
+    setN1Retour(null);
+    const r = await actionReglerN1(d.idCollaborateur, n1Valeur, n1Motif);
+    setN1Retour(r.statut === "ok" ? TT.n1Ok : r.statut === "echec" ? r.message : r.statut === "session" ? TT.session : r.statut === "refuse" ? TT.refus : TT.erreur);
+    if (r.statut === "ok") setN1Motif("");
+  }
   const majPlage = (j: string, i: number, val: string) => setPlages((p) => ({ ...p, [j]: p[j].map((x, k) => (k === i ? val : x)) }));
 
   async function valider(e: React.FormEvent) {
@@ -124,6 +134,17 @@ export default function BlocTempsTravail({ d, aujourdhui, className }: { d: Donn
               <Bouton type="submit" disabled={envoi}>{TT.enregistrer}</Bouton>
               <Bouton variante="secondaire" type="button" onClick={() => setOuvert(false)}>{TT.annuler}</Bouton>
             </div>
+          </form>
+        )}
+        {d.peutModifier && n1 !== null && (
+          <form onSubmit={regler} aria-label={TT.n1Titre}>
+            <h3>{TT.n1Titre}</h3>
+            <div className={s.ligneChamps}>
+              <Champ id="n1-valeur" libelle={TT.n1Valeur} value={n1Valeur} onChange={(e) => setN1Valeur(e.target.value)} inputMode="decimal" />
+              <Champ id="n1-motif" libelle={TT.n1Motif} value={n1Motif} onChange={(e) => setN1Motif(e.target.value)} maxLength={255} />
+              <Bouton type="submit" variante="secondaire" compact>{TT.n1Regler}</Bouton>
+            </div>
+            {n1Retour && <p role="status">{n1Retour}</p>}
           </form>
         )}
         {d.historique.length > 0 && (

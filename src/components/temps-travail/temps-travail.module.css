@@ -11,3 +11,4 @@
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .retour { margin: 0; }
 @media (max-width: 720px) { .ligneJour { grid-template-columns: 1fr 1fr; } .ligneJour > span { grid-column: 1 / -1; } }
+.ligneChamps { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: end; }

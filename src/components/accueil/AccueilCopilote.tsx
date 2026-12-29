@@ -48,7 +48,7 @@ export interface PropsAccueilCopilote {
 const destinations: Record<VueAccueil, string[]> = {
   rh: ["/recrutement/offres/nouvelle", "/recrutement/calendrier", "/recrutement/vivier"],
   manager: ["/recrutement/demandes/nouvelle", "/recrutement/calendrier", "/collaborateurs"],
-  collaborateur: ["/absences/nouvelle", "/recrutement/mes-candidatures", "/parrainage"],
+  collaborateur: ["/absences/nouvelle", "/absences/feuille", "/absences/signalements", "/recrutement/mes-candidatures", "/parrainage"],
 };
 
 function actionsAccueil(vue: VueAccueil, carte: CarteFaire | null) {
@@ -60,7 +60,7 @@ function actionsAccueil(vue: VueAccueil, carte: CarteFaire | null) {
   const raccourcis = destinations[vue]
     .filter((href) => href !== priorite?.lien.href)
     .flatMap((href) => pages.filter((page) => page.href === href))
-    .slice(0, 2);
+    .slice(0, vue === "collaborateur" ? 3 : 2); // RG-GTA-229 : demande d'absence, feuille de temps, signalement
   return { priorite, raccourcis };
 }
 
