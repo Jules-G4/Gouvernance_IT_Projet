@@ -32,6 +32,8 @@ F["GTA"] = [
 ("Feuille de temps hebdomadaire : prévu et réalisé, « Conforme au planning », envoi au manager, validation ou renvoi avec motif", "En cours", "-", "Tous, Manager", "D-705, RG-GTA-208 à 213", "Lot 3 ; migration 20261229000200 ; sans pointage ni heures supplémentaires"),
 ("Signalement de charge, de repos ou de déconnexion au manager (message facultatif, prise en compte)", "En cours", "-", "Tous, Manager", "D-706, RG-GTA-214 à 217", "Lot 4 ; migration 20261229000300"),
 ("Fil privé « Fil de mes demandes » sur Mes absences (décisions datées)", "En cours", "-", "Tous", "D-707, RG-GTA-218", "Lot 5 ; actions principales de l'accueil non faites (module partagé)"),
+("Aller à une date, détail du solde (acquis, pris, réservé, solde) et « Solde au » qui recalcule", "En cours", "-", "Collaborateur", "D-711, RG-GTA-219", "Retours de test du 29/12"),
+("Feuille de temps : total en direct, heures du jour conforme, semaine suivante", "En cours", "-", "Tous", "D-711, RG-GTA-220", "Retours de test du 29/12"),
 ("Détail du solde (solde, pris, réservé) et agenda de l'équipe depuis « À faire » vide", "En prod", "-", "Collaborateur, Manager", "D-691, RG-GTA-201, RG-GTA-202", "Lot 2"),
 ("Solde négatif bloqué dès la saisie ; congé N+1 décompté sur solde_cp_n1", "En prod", "-", "Collaborateur", "RG-GTA-184, 190, D-435", "Remise à zéro de solde_cp_n1 à la nouvelle année : À valider par l'agent RH"),
 ("Relance du valideur à 7 jours ; solde à une date ; PJ d'arrêt à la saisie", "En prod", "-", "Manager, Collaborateur", "RG-GTA-181, 182, 183", "Paramètres (7 j, 184 j, 48 h, rétroactivité 2 ans) : « à valider agent RH »"),

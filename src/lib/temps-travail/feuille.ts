@@ -103,3 +103,11 @@ export function semaineDeclarable(semaine: unknown, aujourdhui: DateIso): semain
   const courante = lundiDe(aujourdhui);
   return semaine <= courante && semaine >= ajouterJours(courante, -7 * DELAI_SEMAINES_PASSEES);
 }
+
+export const SEMAINES_A_VENIR = 4;
+/** RG-GTA-220 : semaine consultable (lecture) : lundi, de 8 semaines en arrière à 4 semaines en avant ; seule une semaine passée ou en cours se déclare. */
+export function semaineConsultable(semaine: unknown, aujourdhui: DateIso): semaine is DateIso {
+  if (typeof semaine !== "string" || !estDateIso(semaine) || jourSemaineIso(semaine) !== 1) return false;
+  const courante = lundiDe(aujourdhui);
+  return semaine <= ajouterJours(courante, 7 * SEMAINES_A_VENIR) && semaine >= ajouterJours(courante, -7 * DELAI_SEMAINES_PASSEES);
+}
