@@ -6184,3 +6184,23 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 151 : Calendrier, 2e passe de contrôle externe
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Traiter le rapport de la 2e passe de recette externe.
+
+**Prompt initial** :
+
+> (fichier joint sans texte : « Recette_Calendrier_2e_passe.pdf »)
+
+**Résultat brut** : puces d’absence sur deux lignes (ANO-CAL-08), pastille du jour au-dessus du fond de focus ; répétition du module dans le nom accessible non reproduite.
+
+**Problèmes identifiés** : _À compléter par l’équipe_
+
+**Prompt affiné** : _À compléter par l’équipe_
+
+**Résultat final** : _À compléter par l’équipe_
+
+**Apprentissage** : _À compléter par l’équipe_

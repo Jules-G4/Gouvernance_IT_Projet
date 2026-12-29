@@ -348,3 +348,8 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
 - **Gravité** : Majeure
 - **Statut** : **Corrigée** (D-710), à revérifier sur l'aperçu.
+
+### ANO-CAL-08 — Puces d'absence coupées avant « Absent(e) » (mois et semaine)
+- **Date / testeur** : 29/12/2026 · contrôle externe (2e passe), aperçu de la PR 499
+- **Gravité** : Mineure
+- **Statut** : **Corrigée** (nom puis statut sur deux lignes), à revérifier sur l'aperçu.

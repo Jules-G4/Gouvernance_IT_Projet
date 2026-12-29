@@ -155,3 +155,10 @@ a.bloc:hover, a.bloc:focus-visible { outline: 2px solid var(--jules-action); z-i
 @media (min-width: 48em) { .videGrille { display: block; } }
 .aujourdhui { outline: 0; }
 .aujourdhui .numero { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); }
+
+/* D-710, 2e passe de contrôle : nom et statut d'absence sur deux lignes ; pastille du jour au-dessus du fond de focus. */
+.deuxLignes { display: inline-flex; flex-direction: column; vertical-align: top; max-width: calc(100% - 16px); line-height: 1.25; }
+.deuxLignes > span:not(:global(.sr-only)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.journee .deuxLignes { display: flex; max-width: 100%; }
+.journee li > *:has(.deuxLignes) { border-radius: var(--jules-radius-petit); }
+.case .numero { position: relative; z-index: 1; }

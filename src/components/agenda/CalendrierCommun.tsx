@@ -45,12 +45,19 @@ function Evenement({ e, avecModule, base }: { e: EvenementAgenda; avecModule?: b
   );
 }
 
+/** D-710 (ANO-CAL-08) : une absence « Nom : statut » passe sur deux lignes dans les cases étroites, pour que le statut reste lisible. */
+function Libelle({ module, texte }: { module: ModuleAgenda; texte: string }) {
+  const i = module === "absences" ? texte.indexOf(" : ") : -1;
+  if (i < 0) return <>{texte}</>;
+  return <span className={s.deuxLignes}><span>{texte.slice(0, i)}</span><span className="sr-only"> : </span><span>{texte.slice(i + 3)}</span></span>;
+}
+
 /** Case du mois : une puce d'une ligne avec l'icône du module (jamais la couleur seule), le détail en infobulle. */
 function Puce({ e, base }: { e: EvenementAgenda; base: string }) {
   const texte = `${e.heure ? `${e.heure} ` : ""}${e.titre}`;
   const titre = `${LIBELLE_MODULE[e.module]} : ${e.titre}${e.etat ? ` (${e.etat})` : ""}${e.debut !== e.fin ? ` (du ${jourCourt(e.debut)} au ${jourCourt(e.fin)})` : ""}`;
   const href = lienDe(e, base);
-  const contenu = <><Icone nom={ICONE_MODULE[e.module]} taille={12} /> <span className="sr-only">{LIBELLE_MODULE[e.module]} : </span><span className={e.annule ? s.annule : undefined}>{texte}</span></>;
+  const contenu = <><Icone nom={ICONE_MODULE[e.module]} taille={12} /> <span className="sr-only">{LIBELLE_MODULE[e.module]} : </span><span className={e.annule ? s.annule : undefined}><Libelle module={e.module} texte={texte} /></span></>;
   return (
     <li className={s.puce} data-module={e.module} data-attention={e.attention ? "1" : undefined} data-attente={e.attente ? "1" : undefined}>
       {href ? <Link href={href} title={titre} prefetch={false} scroll={false} className={s.puceLien}>{contenu}</Link> : <span title={titre} className={s.puceLien}>{contenu}</span>}
@@ -84,7 +91,7 @@ function Grille({ jours, evenements, aujourdhui, base, lienJour }: { jours: read
               <li className={s.videJour}><Link href={`${base}&reunion=nouvelle&jour=${j}`} prefetch={false} scroll={false} className={s.creerJour} aria-label={`Planifier une réunion le ${jourLong(j)}`} /></li>
               {evenementsDuJour(evenements, j).filter((e) => !e.heure).map((e) => {
                 const href = lienDe(e, base);
-                const contenu = <><span className="sr-only">{LIBELLE_MODULE[e.module]} : </span>{e.titre}</>;
+                const contenu = <><span className="sr-only">{LIBELLE_MODULE[e.module]} : </span>{jours.length > 1 ? <Libelle module={e.module} texte={e.titre} /> : e.titre}</>;
                 return <li key={e.id} data-module={e.module}>{href ? <Link href={href} prefetch={false} scroll={false} title={e.titre}>{contenu}</Link> : <span title={e.titre}>{contenu}</span>}</li>;
               })}
             </ul>
