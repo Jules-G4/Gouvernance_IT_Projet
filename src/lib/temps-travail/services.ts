@@ -48,6 +48,15 @@ function enVigueur(h: LigneTT[], jour: DateIso): LigneTT | null {
   return l[0] ?? null;
 }
 
+/** Régime en vigueur un jour donné (dernier enregistrement dont la date d'effet est atteinte), sinon régime par défaut (RG-GTA-203). Partagé avec la feuille de temps. */
+export function regimeAu(p: PersonneTT, h: LigneTT[], jour: DateIso): RegimeEnVigueur {
+  const l = enVigueur(h, jour);
+  const defaut = regimeParDefaut(p.niveauClassification, p.taux);
+  return l
+    ? { regime: l.regime, heuresHebdo: l.heuresHebdo, plages: l.plages, joursForfait: l.joursForfait, accordCollectif: l.accordCollectif, conventionIndividuelle: l.conventionIndividuelle, parDefaut: false }
+    : { regime: defaut.regime, heuresHebdo: defaut.heuresHebdo, plages: defaut.plages, joursForfait: null, accordCollectif: false, conventionIndividuelle: false, parDefaut: true };
+}
+
 /** Lecture du bloc. Le périmètre de la fiche doit avoir été contrôlé par l'appelant ; sans droit de lecture (non RH, autre personne que soi sans périmètre vérifié) : null. */
 export async function lireTempsTravail(c: ContexteTT, idFiche: number, perimetreVerifie: boolean): Promise<BlocTempsTravail | null> {
   if (!perimetreVerifie && !estRh(c) && idFiche !== c.moi.id) return null;
@@ -55,10 +64,7 @@ export async function lireTempsTravail(c: ContexteTT, idFiche: number, perimetre
   if (!p) return null;
   const h = await c.depot.historique(idFiche);
   const l = enVigueur(h, c.dateRef);
-  const defaut = regimeParDefaut(p.niveauClassification, p.taux);
-  const vigueur: RegimeEnVigueur = l
-    ? { regime: l.regime, heuresHebdo: l.heuresHebdo, plages: l.plages, joursForfait: l.joursForfait, accordCollectif: l.accordCollectif, conventionIndividuelle: l.conventionIndividuelle, parDefaut: false }
-    : { regime: defaut.regime, heuresHebdo: defaut.heuresHebdo, plages: defaut.plages, joursForfait: null, accordCollectif: false, conventionIndividuelle: false, parDefaut: true };
+  const vigueur = regimeAu(p, h, c.dateRef);
   const rh = estRh(c);
   const annee = Number(c.dateRef.slice(0, 4));
   const indicatif = vigueur.regime === "forfait_jours" && vigueur.joursForfait !== null

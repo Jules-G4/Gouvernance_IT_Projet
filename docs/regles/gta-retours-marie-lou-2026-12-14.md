@@ -209,3 +209,67 @@ Sources : prompt de Marie-Lou du 24/12 ; réponses du 29/12 (FJ-01, REG-01, REG-
 - **Étant donné** le RH, **quand** il enregistre une date d'effet passée, **alors** l'enregistrement est refusé avec un message.
 - **Étant donné** un manager ou un collaborateur, **quand** il appelle l'action d'enregistrement, **alors** le refus est neutre.
 
+## Douzième vague (29/12/2026) : feuille de temps hebdomadaire (lot 3)
+
+Sources : prompt de Marie-Lou du 24/12 (« Planning et feuille de temps… ») ; réponses du 29/12 (ordre de livraison, « toujours sans pointage ni badgeur »). Le CDC ne prévoit ni planning ni feuille de temps : extension choisie par l'équipe, sans écart au CDC (aucun solde CP ou RTT n'est touché par la feuille, D-705).
+
+### RG-GTA-208 — Prévu et réalisé, « Conforme au planning »
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : prompt du 24/12 ; RG-GTA-203 (le prévu vient du régime)
+**Règle** : chaque semaine (lundi au vendredi), la personne voit par jour le prévu (plages du régime horaire, ou « journée » au forfait jours) et le réalisé, avec le total de la semaine. « Conforme au planning » reprend le prévu pour tous les jours à déclarer ; sinon elle corrige les plages et pauses des jours concernés (régime horaire : deux plages au plus par jour) ou choisit journée, demi-journée ou aucun (forfait jours, sans horaires ni heures). Pas de pointage ni de badgeur : la personne déclare. Le prévu est figé à l'enregistrement : une modification ultérieure du planning n'écrase jamais ce qui a été déclaré. Un écart avec le prévu n'est pas une heure supplémentaire : aucune heure supplémentaire n'est calculée.
+**Rôles concernés** : tout rôle, pour SA feuille seulement
+**Cas limites** : semaine future ou de plus de 8 semaines en arrière : refus ; plages qui se chevauchent ou fin avant début : refus.
+**Critères d'acceptation** :
+- **Étant donné** un Employé à 35 h, **quand** il clique « Conforme au planning » puis envoie la semaine du 11/01/2027, **alors** réalisé = prévu = 35 h.
+- **Étant donné** la même personne, **quand** elle corrige le mardi 12/01 en 9 h-12 h 30 et 14 h-19 h, **alors** le réalisé est 36 h 30 pour 35 h prévues, sans heure supplémentaire.
+
+### RG-GTA-209 — Jours fériés et congés validés
+**Statut** : Proposée
+**Règle** : un jour férié affiche « Férié » ; un jour couvert par une absence validée (hors télétravail) affiche « Congé » : il ne se déclare pas et ne compte pas comme temps travaillé. Le type de l'absence n'est jamais montré (D-099, D-151).
+**Critères d'acceptation** : **Étant donné** un CP validé le mercredi 13/01/2027, **alors** ce jour affiche « Congé » et le réalisé de la semaine est de 28 h.
+**Simplification assumée** : une demi-journée d'absence rend la journée entière « Congé ».
+
+### RG-GTA-210 — Totaux
+**Statut** : Proposée
+**Règle** : total des heures (régime horaire) et total des jours (forfait jours), jamais mélangés ; fériés et congés comptent 0.
+
+### RG-GTA-211 — Envoi, brouillon et verrouillage
+**Statut** : Proposée
+**Règle** : la personne enregistre un brouillon ou envoie sa semaine à son manager. Rien n'est confirmé automatiquement. Une feuille envoyée ou validée n'est plus modifiable (un second clic sur « Envoyer » est refusé) ; une feuille « à corriger » redevient modifiable et se renvoie. Écriture par fonction SQL réservée au serveur.
+**Critères d'acceptation** : **Étant donné** une feuille envoyée, **quand** la personne tente de l'enregistrer de nouveau, **alors** refus « déjà envoyée ».
+
+### RG-GTA-212 — Décision du manager
+**Statut** : Proposée
+**Règle** : le manager direct (vue manager) voit les feuilles envoyées de son équipe directe (prévu et réalisé par jour), les valide, ou les renvoie à corriger avec un motif obligatoire (255 caractères). Sans manager, la décision revient au RH_ADMIN en vue RH. Jamais sur sa propre feuille ; un autre manager, un collaborateur ou le RH en vue manager reçoivent un refus neutre. Le droit est recalculé sur le serveur.
+**Critères d'acceptation** : **Étant donné** la feuille de 1001 envoyée, **quand** le manager 1002 la renvoie sans motif, **alors** refus ; avec le motif « Jeudi à revoir », la feuille passe « à corriger » et 1001 lit ce motif.
+
+### RG-GTA-213 — Accès
+**Statut** : Proposée
+**Règle** : « Ma feuille de temps » est un lien de la page « Mes absences » ; « Feuilles de temps » est un onglet des vues manager et RH. Chacun ne lit et n'écrit que sa propre feuille ; l'identité n'est jamais envoyée par le navigateur.
+
+## Treizième vague (29/12/2026) : signalement de charge, de repos ou de déconnexion (lot 4)
+
+Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). Le CDC ne prévoit pas ce signalement : extension choisie par l'équipe, sans écart au CDC (aucun solde touché, D-706).
+
+### RG-GTA-214 — Envoi d'un signalement
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : prompt du 24/12 ; C. trav., art. L4121-1 (obligation de sécurité de l'employeur, simplifié)
+**Règle** : toute personne peut signaler à son manager direct une charge de travail trop forte, un repos insuffisant ou une difficulté à se déconnecter, avec un message facultatif de 500 caractères au plus. Aucune durée légale n'est contrôlée ; ce n'est pas un avis médical.
+**Cas limites** : nature inconnue : refus ; message de 501 caractères : refus ; plus de 5 signalements en 24 h : refus « réessaie demain ».
+**Critères d'acceptation** : **Étant donné** 1001, **quand** il signale « Charge de travail trop forte » avec le message « Trop de dossiers », **alors** le signalement apparaît dans « Mes signalements » avec l'état « Envoyé ».
+
+### RG-GTA-215 — Destinataire et lecture
+**Statut** : Proposée
+**Règle** : le message n'est lu que par le manager direct (vue manager) ou, pour une personne sans manager, par le RH_ADMIN en vue RH. Ni un autre manager, ni le RH pour une personne qui a un manager, ni un collaborateur. Donnée sensible (RGPD) : le message peut révéler une situation personnelle ; il n'est jamais journalisé dans les logs techniques.
+**Critères d'acceptation** : **Étant donné** le signalement de 1001 (manager 1002), **alors** 1002 le voit ; 1050 (manager d'une autre équipe) ne le voit pas et ne peut pas le prendre en compte.
+
+### RG-GTA-216 — Prise en compte
+**Statut** : Proposée
+**Règle** : le destinataire marque le signalement « Pris en compte » (une seule fois) ; la personne voit l'état changer. Jamais pour son propre signalement.
+
+### RG-GTA-217 — Accès
+**Statut** : Proposée
+**Règle** : lien « Signaler (charge, repos) » sur « Mes absences » ; onglet « Signalements » pour manager et RH. Écriture par fonctions SQL réservées au serveur ; table sans politique RLS (accès par le serveur après contrôle des droits).
+
