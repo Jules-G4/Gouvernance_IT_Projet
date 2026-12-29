@@ -1,6 +1,6 @@
-# Module C épuré (maquette v2 du 29/12/2026) : à valider avant tout code
+# Module C épuré (maquette v3 du 29/12/2026) : à valider avant tout code
 
-**Statut** : proposition v2, après les retours d'Éloïse du 29/12/2026 (skill ux-ui). **Source** : critique de design externe du 29/12/2026 (40 remarques, lecture seule). **Maquette** : `module-c-epure-2026-12-29.html`. **Périmètre** : module C seulement ; rien n'est codé ; validation d'Éloïse SCHMIT requise (nouveau parcours visuel, CLAUDE.md §7 déclencheur 4).
+**Statut** : proposition v3 (v2 + écrans « 1 bis », « 3 bis » et « 6 bis » : titres, clic sur « + n », clics du suivi de campagne), après les retours d'Éloïse du 29/12/2026 (skill ux-ui). **Source** : critique de design externe du 29/12/2026 (40 remarques, lecture seule). **Maquette** : `module-c-epure-2026-12-29.html`. **Périmètre** : module C seulement ; rien n'est codé ; validation d'Éloïse SCHMIT requise (nouveau parcours visuel, CLAUDE.md §7 déclencheur 4).
 
 ## Ce qui change (cinq lots, zéro onglet de plus)
 
@@ -33,6 +33,13 @@
 - **Suivi de campagne** : bouton « Actions » inchangé ; phrase « lecture seule » supprimée ; les quatre cartes d'avant reviennent (82 · 49 % · 42 · 11 j) ; la barre est étiquetée « Signés 40 / 82 » ; « 14 évaluateurs en retard » devient une ligne dépliable claire, séparée de « Filtres » (qui reste sur la ligne de la liste).
 - **Phrases d'explication** : supprimées (Q-UX-EPU-02 = oui).
 - **Panneau d'entretien** : barre d'actions fixe en pied dans ce lot (Q-UX-EPU-03 = oui) ; seule la position des boutons change, droits et actions serveur inchangés.
+
+## Précisions du 29/12/2026 (retours sur la v2)
+
+- **« + n » de la 9-box** : le clic ouvre le panneau « Personnes de la case » qui existe déjà (aujourd'hui via « Voir la liste ») ; chaque nom y est cliquable vers la fiche collaborateur (droits inchangés).
+- **Fiche collaborateur** : le bloc « Entretiens et objectifs » (lecture seule) réutilise `ObjectifsBloc`, donc la nouvelle progression des objectifs s'y affichera ; à vérifier en recette après le développement.
+- **Suivi de campagne** : « évaluateurs en retard » déplie la liste existante (avancement par évaluateur, relance RH) ; « Filtres » ouvre le panneau service/évaluateur existant au-dessus de la liste (écran 6 bis).
+- **Titres** : un seul bandeau lavande par page ; sous-pages avec « Retour » + titre de l'objet + actions à droite (écran 1 bis).
 
 ## Points pour le développement et la recette
 
