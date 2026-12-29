@@ -1,5 +1,5 @@
 /**
- * Écran d'invitation (D-701, RG-CAL-20), SERVEUR uniquement : relit la seule invitation demandée, parmi celles de la personne connectée.
+ * Écran d'invitation (D-706, RG-CAL-20), SERVEUR uniquement : relit la seule invitation demandée, parmi celles de la personne connectée.
  * Réunion : organisateur ou invité (RG-CAL-11). Entretien : créneaux proposés à la personne évaluée (RG-ENT-71), jamais en vue de gestion.
  */
 import { contexteRec, vueDeGestion } from "@/lib/entretiens/contexte";

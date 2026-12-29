@@ -7,7 +7,7 @@ Date : 29/12/2026. Rédigé par la session « calendrier » à la demande d'Élo
 
 - Branch `feature/add_meeting_planning_to_shared_calendar`, [PR 499](https://github.com/Jules-G4/Gouvernance_IT_Projet/pull/499) vers `develop`, **non mergée**.
 - Décisions : D-693 (option A), D-695 (merge de la PR 423 sur `develop`), D-696 (maquette et RG-CAL-06 à 18 validées, avant les retouches ci-dessous).
-- Migration `20261229000100_agenda_reunions.sql` **non appliquée** en production.
+- Migration `20261229000300_agenda_reunions.sql` **non appliquée** en production.
 - Codé dans la PR : réunions (créer, modifier, annuler, inviter, accepter, refuser), 4 salles avec conflit, vue Jour, filtres, arrivées sans nom, événements personnels du recrutement, bouton « Planifier », cloche en nombres.
 - Tests : `lint` OK ; 4627 passés, 4 échecs déjà présents avant le chantier. E2E écrit, non lancé. Écrans réels non vus dans un navigateur.
 - Échéances : code livré et testé avant le 31/12 ; à partir du 01/01 visuel seulement ; gel le 10/01/2027 à 23 h 59.

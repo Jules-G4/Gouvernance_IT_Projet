@@ -1,5 +1,5 @@
 /**
- * RG-CAL-13 (D-693, D-701) : lignes de la cloche pour les réunions. Une ligne NOMMÉE par invitation (titre, personne qui invite, date) ; les annulations restent un nombre.
+ * RG-CAL-13 (D-693, D-706) : lignes de la cloche pour les réunions. Une ligne NOMMÉE par invitation (titre, personne qui invite, date) ; les annulations restent un nombre.
  * Les créneaux d'entretien sont annoncés par le module C (D-699) : jamais de seconde ligne ici. Une panne ne dégrade jamais l'accueil.
  */
 import type { LigneFaire } from "@/lib/accueil-faire-maintenant";

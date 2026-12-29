@@ -315,7 +315,7 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Date / testeur** : 29/12/2026 · Éloïse SCHMIT, aperçu de la PR 499
 - **Obtenu** : le panneau reste affiché après « Fermer ». Reproduit : la fermeture attendait la fin du recalcul du calendrier.
 - **Gravité** : Mineure
-- **Statut** : **Corrigée** (D-702), à revérifier sur l'aperçu.
+- **Statut** : **Corrigée** (D-707), à revérifier sur l'aperçu.
 
 ### ANO-CAL-02 — Déconnexions pendant l'utilisation
 - **Date / testeur** : 29/12/2026 · Éloïse SCHMIT, aperçu de la PR 499

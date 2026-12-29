@@ -62,7 +62,7 @@ export default function Cloche() {
   if (lignes === null) return null;
   const actions = lignes.filter((l) => !l.information);
   const infos = lignes.filter((l) => l.information);
-  // D-701 : une invitation sans réponse (réunion, ou créneaux d'entretien D-699) rend la cloche rouge et dit « N à répondre »
+  // D-706 : une invitation sans réponse (réunion, ou créneaux d'entretien D-699) rend la cloche rouge et dit « N à répondre »
   const aRepondre = actions.filter((l) => /^(reunion-invitation-|reunions-autres$|rappel-creneaux-(?!refuses))/.test(l.id)).length;
   const ligne = (l: LigneCloche) => (
     <li key={l.id} className={s.clocheLigne}>

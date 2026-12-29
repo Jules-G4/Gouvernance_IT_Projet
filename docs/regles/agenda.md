@@ -77,7 +77,7 @@
 
 ### RG-CAL-13 — Cloche
 **Statut** : Validée
-**Validation** : 29/12/2026, Éloïse SCHMIT (D-696, modifiée par D-701)
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696, modifiée par D-706)
 **Règle** : une ligne par invitation à une réunion sans réponse et à venir : « Titre · invitation de Prénom Nom : jour, début–fin », 5 lignes au plus puis un nombre ; réunions annulées : un nombre seul. La cloche devient rouge et dit « N à répondre » (réunions et créneaux d'entretien). Les créneaux d'entretien sont annoncés par le module C (D-699), jamais une seconde fois.
 **Critères** : **étant donné** une invitation de Manon à « Point », **quand** l'invité ouvre la cloche, **alors** la ligne porte « Point · invitation de Manon » et ouvre l'écran d'invitation ; après réponse, elle disparaît.
 
@@ -99,7 +99,7 @@
 
 ### RG-CAL-17 — Planifier une réunion
 **Statut** : Validée
-**Validation** : 29/12/2026, Éloïse SCHMIT (D-696, modifiée par D-702)
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696, modifiée par D-707)
 **Règle** : depuis le calendrier, on ne crée que des réunions : bouton « Planifier une réunion », clic sur n'importe quel jour (mois, y compris sur téléphone où le mois est une grille de points de couleur) ou sur la grille horaire. Un jour passé ouvre aussi la fenêtre, avec le lendemain d'aujourd'hui comme date proposée et un message. Les entretiens se planifient dans les pages de leurs modules, sans lien ici. La liste des personnes à inviter n'apparaît qu'après la première lettre tapée.
 **Critères** : **étant donné** un jour (à venir ou passé), **quand** je clique le vide de sa case, **alors** « Nouvelle réunion » s'ouvre (à cette date si elle est à venir, sinon au lendemain avec un message) ; **quand** je clique « Fermer », le panneau disparaît aussitôt.
 
@@ -110,13 +110,13 @@
 
 ### RG-CAL-19 — Grille horaire et réponse attendue
 **Statut** : Validée
-**Validation** : 29/12/2026, Éloïse SCHMIT (D-701)
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-706)
 **Règle** : à partir de 48 em, jour et semaine en grille horaire avec une ligne « Toute la journée » distincte ; en dessous, liste par jour. Un événement sans durée connue occupe une heure. Une réunion sans ma réponse et un créneau d'entretien proposé sont en pointillés. Glisser sur la grille ouvre « Nouvelle réunion » à cet horaire. Filtres repliés derrière « Filtres ».
 **Critères** : **étant donné** un créneau proposé non choisi, **alors** il est en pointillés ; une fois choisi, il devient plein et les autres créneaux ne sont plus affichés.
 
 ### RG-CAL-20 — Écran d'invitation
 **Statut** : Validée
-**Validation** : 29/12/2026, Éloïse SCHMIT (D-701)
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-706)
 **Règle** : ne montre que l'invitation demandée, relue parmi celles de la personne connectée. Réunion : Refuser ou Accepter. Entretien (personne évaluée, hors vue de gestion) : choisir un créneau et Accepter, ou refuser tous les créneaux avec un motif facultatif de 200 caractères (RG-ENT-71, actions du module C inchangées).
 **Critères** : **étant donné** l'identifiant d'une invitation d'une autre personne, **alors** l'écran répond « Tu as déjà répondu, ou cette invitation n'existe plus. »
 

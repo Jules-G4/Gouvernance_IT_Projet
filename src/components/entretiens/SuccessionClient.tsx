@@ -3,6 +3,7 @@
  * Plan de succession (RG-ENT-50 à 54, D-443) : RH_ADMIN seul. Postes clés, successeurs retenus par horizon, propositions par règles avec leur « pourquoi ».
  * Le navigateur n'envoie que des choix (intitulé, personne, décision, horizon) ; droits et calculs sont côté serveur.
  */
+import MenuActionsPortail from "./MenuActionsPortail";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionDeciderSuccesseur, actionMarquerPosteCle } from "@/app/(app)/entretiens/actions";
@@ -48,7 +49,7 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
   const cle = (p: PosteCle, id: number) => `${p.intitule}|${id}`;
   return (
     <div className={c.pileSuccession}>
-      <div className={c.enteteCampagnes}><h2>Plan de succession</h2>{vue.postes.length > 0 && <a className={`${ui.bouton} ${ui.secondaire}`} href="/entretiens/succession/pdf" download>Télécharger le PDF</a>}</div>
+      <div className={c.ligneTitreSection}><h2>Plan de succession</h2>{vue.postes.length > 0 && <a className={`${ui.bouton} ${ui.secondaire}`} href="/entretiens/succession/pdf" download>Télécharger le PDF</a>}</div>
       <div className={c.statsSuccession}>
         <CarteCompteur titre="Postes clés" chiffre={vue.synthese.postesCles} />
         <CarteCompteur titre="Sans successeur" chiffre={vue.synthese.sansSuccesseur} statut={vue.synthese.sansSuccesseur > 0 ? "erreur" : "succes"} />
@@ -89,7 +90,7 @@ export default function SuccessionClient({ vue }: { vue: VueSuccession }) {
             </div>
             <div className={c.actionsPosteCle}>
               <Badge statut={p.risque ? "erreur" : "succes"}>{p.risque ? "Sans successeur retenu" : `${p.retenus.length} successeur${p.retenus.length > 1 ? "s" : ""} retenu${p.retenus.length > 1 ? "s" : ""}`}</Badge>
-              <Bouton variante="discretDanger" compact onClick={() => agir(() => actionMarquerPosteCle(p.intitule, false))}>Retirer le poste clé</Bouton>
+              <MenuActionsPortail libelle={`Autres actions pour le poste ${p.intitule}`} entrees={[{ libelle: "Retirer le poste clé", danger: true, onSelect: () => { if (window.confirm(`Retirer le poste clé « ${p.intitule} » ? Les successeurs retenus pour ce poste seront retirés.`)) void agir(() => actionMarquerPosteCle(p.intitule, false)); } }]} />
             </div>
           </header>
           {p.sansCompetence && <p className="legende">Aucune compétence connue pour ce poste : impossible de proposer des successeurs. Ajoute des compétences dans la fiche des titulaires ou dans une offre.</p>}

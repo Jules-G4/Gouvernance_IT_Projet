@@ -125,10 +125,10 @@
 .voirCase[aria-pressed="true"] .actionCase, .voirCase[aria-pressed="true"] .libelleCase { color: inherit; }
 .jetonsCase { display: flex; flex-wrap: wrap; gap: var(--jules-esp-1); align-content: flex-start; }
 .voirCase:hover { background: var(--jules-action-doux); }
-.voirCase[aria-pressed="true"] { background: var(--jules-action); color: var(--jules-blanc); }
+.voirCase[aria-pressed="true"] { background: transparent; color: inherit; }
 .nombreCase { font-size: var(--jules-t-xl, 1.5rem); font-weight: 800; line-height: 1; }
 .voirCase:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
-.caseActive { border: 2px solid var(--jules-action); background: var(--jules-action-doux); }
+.caseActive { outline: 2px solid var(--jules-action); outline-offset: -2px; }
 .personnesCase { border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-carte); padding: var(--jules-esp-4); background: var(--jules-blanc); display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 
 .parcoursDus { margin: 0 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); padding: 8px 12px; }
@@ -265,7 +265,8 @@
 .avancementCampagne { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .barreCampagne { height: 10px; border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); overflow: hidden; }
 .barreCampagne span { display: block; height: 100%; background: var(--jules-action); border-radius: var(--jules-radius-pilule); }
-.chiffresCampagne { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.chiffresCampagne { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--jules-esp-2) var(--jules-esp-3); }
+.chiffresCampagne > :last-child { margin-left: auto; }
 .chiffresCampagne strong { font-size: var(--jules-t-md); }
 .pastilleRetard { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-erreur-fond); color: var(--jules-erreur-texte); font-weight: var(--jules-poids-action); font-size: var(--jules-t-sm); }
 .pastilleOk { padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: var(--jules-t-sm); }
@@ -309,14 +310,18 @@
 .barreTalent span { display: block; height: 100%; background: var(--jules-action); border-radius: var(--jules-radius-pilule); }
 
 /* Bandeau Talents en couleur franche, avec le total en grand */
-.enteteTalents { background: var(--jules-action); border-left: 0; color: var(--jules-blanc); box-shadow: none; }
-.titreTalents h2 { color: var(--jules-blanc); font-size: var(--jules-t-xl, 1.75rem); font-weight: 800; letter-spacing: -0.01em; }
+.enteteTalents { background: var(--jules-action-doux); border-left: 0; color: var(--jules-action-doux-texte); box-shadow: none; }
+.enteteTalents h2 { margin: 0; color: var(--jules-action-doux-texte); font-size: var(--jules-t-xl, 1.75rem); font-weight: 800; letter-spacing: -0.01em; }
 .sousTitreTalents { color: var(--jules-blanc); opacity: 0.9; }
-.totalTalents { margin: 0 auto 0 0; display: flex; align-items: baseline; gap: var(--jules-esp-2); padding: var(--jules-esp-2) var(--jules-esp-4); background: var(--jules-blanc); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-carte); }
+.totalTalents { margin: 0; display: flex; align-items: baseline; gap: var(--jules-esp-2); padding: var(--jules-esp-2) var(--jules-esp-4); background: var(--jules-blanc); color: var(--jules-action-doux-texte); border-radius: var(--jules-radius-carte); }
 .totalTalents strong { font-size: 2rem; line-height: 1; font-weight: 800; color: var(--jules-action); }
 .totalTalents span { font-size: var(--jules-t-md); font-weight: var(--jules-poids-action); }
 .totalTalents small { font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
-.enteteTalents label { color: var(--jules-blanc); }
+.nomLien { color: var(--jules-action); text-decoration: underline; font-weight: var(--jules-poids-action); }
+/* D-701 : dans les cases de la 9-box, les noms sont un texte courant (petit, gris, normal) ; le lien se révèle au survol et au focus. */
+.jetonsCase .nomLien { color: var(--jules-texte-2); text-decoration: none; font-weight: 400; font-size: var(--jules-t-sm); }
+.jetonsCase .nomLien:hover, .jetonsCase .nomLien:focus-visible { color: var(--jules-action); text-decoration: underline; }
+.plusCase { min-height: 32px; padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-pilule); background: var(--jules-blanc); color: var(--jules-action); font: inherit; font-weight: 700; font-size: var(--jules-t-sm); cursor: pointer; }
 
 /* Plan de succession (RH seule) : cartes de poste clé à bande d'état */
 .pileSuccession { display: flex; flex-direction: column; gap: var(--jules-esp-4); min-width: 0; }
@@ -393,10 +398,8 @@
 .ligneCreneau { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: flex-end; }
 
 /* Carte de campagne : trois actions de couleurs distinctes (retour d'Éloïse 15/12/2026), contrastes AA via les jetons de la charte */
-.actions .btnModifier { background: var(--jules-attention-fond); color: var(--jules-attention-texte); border-color: var(--jules-attention-texte); }
-.actions .btnModifier:hover { background: var(--jules-attention-texte); color: var(--jules-blanc); }
-.actions .btnReconduire { background: var(--jules-succes-fond); color: var(--jules-succes-texte); border-color: var(--jules-succes-texte); }
-.actions .btnReconduire:hover { background: var(--jules-succes-texte); color: var(--jules-blanc); }
+/* D-698 : Modifier et Reconduire sans couleur (secondaire neutre) ; Voir le suivi reste l'unique bouton plein */
+.actions .btnModifier, .actions .btnReconduire { min-width: 7.5rem; }
 .actions .btnSuivi { background: var(--jules-action); color: var(--jules-blanc); border-color: var(--jules-action); }
 .actions .btnSuivi:hover { background: var(--jules-action-survol); color: var(--jules-blanc); }
 
@@ -765,35 +768,20 @@
 /* Plateau « jeu de l'oie » (D-672, maquette validée) : serpentin sur ordinateur, trait vertical continu sur petit écran. */
 .plateau { background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: 14px; padding: var(--jules-esp-5); }
 .plateauTitre { margin: 0 0 var(--jules-esp-4); }
-.cheminPlateau { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(172px, auto); list-style: none; margin: 0; padding: 0 20px 0 0; position: relative; }
-.casePlateau { position: relative; padding: 0 var(--jules-esp-2); text-align: center; }
-.casePlateau:nth-child(4) { grid-column: 3; grid-row: 2; }
-.casePlateau:nth-child(5) { grid-column: 2; grid-row: 2; }
-.casePlateau:nth-child(6) { grid-column: 1; grid-row: 2; }
-.casePlateau::before { content: ""; position: absolute; top: 30px; height: 4px; background: var(--jules-bordure); z-index: 1; display: none; }
-.casePlateau:nth-child(2)::before, .casePlateau:nth-child(3)::before { display: block; left: calc(-50% + 32px); width: calc(100% - 64px); }
-.casePlateau:nth-child(5)::before, .casePlateau:nth-child(6)::before { display: block; right: calc(-50% + 32px); width: calc(100% - 64px); }
-.casePlateau[data-etat="fait"]::before, .casePlateau[data-etat="ici"]::before { background: var(--jules-succes-texte); }
-.casePlateau:nth-child(3)::after { content: ""; position: absolute; top: 30px; left: calc(50% + 32px); right: -20px; height: 172px; border: 4px solid var(--jules-bordure); border-left: 0; border-radius: 0 30px 30px 0; z-index: 1; }
-.casePlateau:nth-child(3)[data-etat="fait"]::after { border-color: var(--jules-succes-texte); }
-.rondCase { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto var(--jules-esp-2); display: grid; place-items: center; background: var(--jules-surface-2); border: 3px solid var(--jules-bordure); color: var(--jules-texte-2); position: relative; z-index: 2; }
-.casePlateau[data-etat="fait"] .rondCase { background: var(--jules-succes-fond); border-color: var(--jules-succes-texte); color: var(--jules-succes-texte); }
-.casePlateau[data-etat="ici"] .rondCase { background: var(--jules-action); border-color: var(--jules-action); color: var(--jules-papier); box-shadow: 0 0 0 6px var(--jules-action-doux); }
-.texteCase b { display: block; font-size: var(--jules-t-action); }
+/* D-698 (maquette v4 validée le 29/12/2026) : une seule rangée d'étapes numérotées, lue de gauche à droite ; l'étape en cours = cadre + pastille « En cours » */
+.cheminPlateau { display: grid; grid-template-columns: repeat(var(--cases, 6), minmax(0, 1fr)); gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
+.casePlateau { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--jules-esp-1); padding: var(--jules-esp-3); text-align: left; background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: 12px; min-height: 120px; }
+.casePlateau[data-etat="ici"] { border: 2px solid var(--jules-action); background: var(--jules-action-doux); }
+.rondCase { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--jules-surface-2); border: 1px solid var(--jules-bordure); color: var(--jules-texte-2); font-weight: 700; font-size: var(--jules-t-sm); }
+.casePlateau[data-etat="fait"] .rondCase { background: var(--jules-succes-texte); border-color: var(--jules-succes-texte); color: var(--jules-blanc); }
+.casePlateau[data-etat="ici"] .rondCase { background: var(--jules-action); border-color: var(--jules-action); color: var(--jules-papier); }
+.texteCase b { display: block; font-size: var(--jules-t-action); overflow-wrap: anywhere; hyphens: auto; }
 .texteCase small { display: block; color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
 .quiCase { display: inline-block; margin-top: var(--jules-esp-1); font-size: var(--jules-t-xs); font-weight: 700; border-radius: 999px; padding: 1px var(--jules-esp-3); background: var(--jules-surface-2); }
 .casePlateau[data-etat="ici"] .quiCase { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); }
-.pionCase { position: absolute; top: -16px; left: 50%; transform: translateX(4px); z-index: 3; background: var(--jules-brun); color: var(--jules-papier); font-size: var(--jules-t-xs); font-weight: 700; border-radius: 999px; padding: 2px var(--jules-esp-2); }
-@media (max-width: 760px) {
-  .cheminPlateau { grid-template-columns: 1fr; grid-auto-rows: auto; padding: 0; }
-  .casePlateau, .casePlateau:nth-child(n) { grid-column: auto; grid-row: auto; display: flex; gap: var(--jules-esp-3); align-items: center; text-align: left; padding: 5px 0; min-height: 56px; }
-  .rondCase { margin: 0; flex: none; width: 46px; height: 46px; }
-  .texteCase { flex: 1; min-width: 0; }
-  .casePlateau::before, .casePlateau:nth-child(n)::before { display: block; left: 21px; right: auto; top: auto; bottom: 50%; width: 4px; height: 100%; margin-bottom: 23px; }
-  .casePlateau:first-child::before { display: none; }
-  .casePlateau:nth-child(3)::after { display: none; }
-  .pionCase { position: static; transform: none; margin-left: auto; flex: none; }
-}
+.pionCase { background: var(--jules-attention-fond); color: var(--jules-attention-texte); font-size: var(--jules-t-xs); font-weight: 700; border-radius: 999px; padding: 2px var(--jules-esp-2); }
+@media (max-width: 900px) { .cheminPlateau { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .cheminPlateau { grid-template-columns: 1fr; } }
 
 /* Statistiques filtrables du suivi de campagne (D-672, maquette validée) */
 .statsSuivi { display: grid; gap: var(--jules-esp-4); }
@@ -814,6 +802,7 @@
 
 /* Carte d'objectif alignée (D-672, maquette validée) : titre puis badges poids / échéance, toujours à gauche ; « Historique » + pastille ronde du nombre. */
 .carteObjectif .enteteObjectif { flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+.carteObjectif .enteteObjectif .titreObjectif { flex: 0 0 auto; }
 .badgesObjectif { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); justify-content: flex-start; }
 .compteHistorique { min-width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--jules-action); color: var(--jules-papier); font-size: var(--jules-t-xs); font-weight: 700; }
 
@@ -825,3 +814,55 @@
 
 /* RG-ENT-99 : avis d'une tierce personne (carte de l'évaluateur, vue limitée de la personne sollicitée) */
 .avisLigne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-2); }
+
+/* D-698 (suivi de campagne) : barre « Signés », accordéon « Évaluateurs en retard », recherche et Filtres sur une ligne au-dessus du tableau */
+.legendeBarre { margin: 0; display: flex; justify-content: space-between; color: var(--jules-texte-2); font-size: var(--jules-t-sm); }
+.groupeSuivi > summary { display: flex; align-items: center; gap: var(--jules-esp-2); min-height: 52px; padding: 0 var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-left: 5px solid var(--jules-erreur-texte); border-radius: 12px; font-weight: 700; cursor: pointer; }
+.barreOutilsSuivi { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--jules-esp-3); }
+.barreOutilsSuivi > :first-child { flex: 1 1 14rem; }
+
+/* D-698 : nom variable des titres en pastille (distinct du titre) ; barre d'actions fixe du panneau d'entretien */
+.nomPastille { display: inline-block; background: var(--jules-blanc); color: var(--jules-action); border: 1px solid var(--jules-action); border-radius: var(--jules-radius-pilule); padding: 0 var(--jules-esp-3); font-weight: 800; }
+.barreActionsPied { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(-1 * var(--jules-esp-4)); padding: var(--jules-esp-3) var(--jules-esp-4); background: var(--jules-blanc); border-top: 1px solid var(--jules-bordure-carte); box-shadow: 0 -8px 12px -10px rgba(0, 0, 0, 0.25); }
+
+.ligneTitreSection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-2) var(--jules-esp-4); }
+.ligneTitreSection h2 { margin: 0; }
+
+/* Recette 29/12 (A7) : le commentaire du suivi d'objectif prend la place restante au lieu d'être coupé (« Objectif attein »). */
+.suiviPanneau .actions { flex-wrap: wrap; align-items: flex-end; }
+.suiviPanneau .actions > :nth-child(2) { flex: 1 1 14rem; min-width: 12rem; }
+
+/* Recette 29/12 (remarques 10 et 11) : « Nouveau modèle » à droite, séparé des filtres ; Nom et Type ne se coupent plus sur deux lignes. */
+.barreModeles { align-items: flex-end; gap: var(--jules-esp-4); }
+.barreModeles .creerModele { margin-left: auto; }
+.sansCoupure { white-space: nowrap; }
+
+/* D-701 (Talents épuré) : pastille du total sur la ligne des filtres, noms en pastilles dans le tableau des compétences critiques. */
+.totalTalentsPastille { margin-left: auto; align-self: flex-end; }
+.pastilleNom { display: inline-block; margin: 0 var(--jules-esp-1) var(--jules-esp-1) 0; padding: 1px var(--jules-esp-3); border-radius: 999px; background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); font-size: var(--jules-t-sm); white-space: nowrap; }
+
+/* D-701 : « + n » discret, liste des départs par case, cartes de compétences critiques. */
+.plusCase { border-color: transparent; background: transparent; min-height: 28px; padding: 0 var(--jules-esp-2); }
+.plusCase:hover, .plusCase:focus-visible { text-decoration: underline; }
+.caseDepart { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.caseDepart:focus-visible { outline: 2px solid var(--jules-action); outline-offset: 2px; }
+.listeNoms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0 var(--jules-esp-4); }
+.listeNoms li { padding: var(--jules-esp-2) 0; border-bottom: 1px solid var(--jules-bordure-douce); }
+.nomLienDiscret { color: inherit; text-decoration: none; }
+.nomLienDiscret:hover, .nomLienDiscret:focus-visible { color: var(--jules-action); text-decoration: underline; }
+.cartesCompetences { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: var(--jules-esp-3); }
+.carteCompetenceCritique { display: flex; flex-direction: column; gap: var(--jules-esp-3); padding: var(--jules-esp-4); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-carte); }
+.carteCompetenceCritique h4 { margin: 0; font-size: var(--jules-t-lg); }
+.libelleCarte { margin: 0; display: flex; flex-direction: column; gap: var(--jules-esp-1); }
+.libelleCarte > span:first-child { font-size: var(--jules-t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--jules-texte-2); }
+.pastillesNoms { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
+.pastilleNom i { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-style: normal; font-size: 11px; font-weight: 700; }
+
+/* Recette 2e passe (29/12) : N2 le bouton « Ouvrir » (colonne collée à droite) ne recouvre plus le badge « Actif » ; N1 en cartes (< 1024 px) les pastilles gardent la largeur de leur libellé. */
+.tableFormulaires th, .tableFormulaires td { padding-inline: var(--jules-esp-2); }
+.tableFormulaires td:last-child { position: static; }
+@media (max-width: 1023px) { .defilant td > span, .defilant td > div > span:only-child { justify-self: start; } .defilant td { justify-items: start; } }
+
+/* Recette 3e passe (N6) : « Voir la liste › » reste sur une seule ligne, même quand le compteur a deux chiffres à 768 px. */
+.actionCase { white-space: nowrap; flex-shrink: 0; }
+.voirCase { flex-wrap: nowrap; }

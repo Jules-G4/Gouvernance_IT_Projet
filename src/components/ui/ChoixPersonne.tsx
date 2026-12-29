@@ -27,7 +27,7 @@ export function proposerPersonnes(options: readonly OptionPersonne[], texte: str
 export default function ChoixPersonne({ id, libelle, options, value, onChange, erreur, aide, obligatoire, placeholder = "Écris les premières lettres d'un nom…", disabled, apresSaisie }: {
   id: string; libelle: string; options: readonly OptionPersonne[]; value: string; onChange: (id: string) => void;
   erreur?: string | null; aide?: string; obligatoire?: boolean; placeholder?: string; disabled?: boolean;
-  /** D-702 : ne rien proposer tant que rien n'est tapé (par défaut, la liste s'ouvre dès le clic). */
+  /** D-707 : ne rien proposer tant que rien n'est tapé (par défaut, la liste s'ouvre dès le clic). */
   apresSaisie?: boolean;
 }) {
   const idListe = useId();

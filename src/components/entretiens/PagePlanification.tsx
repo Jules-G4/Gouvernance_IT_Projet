@@ -21,6 +21,8 @@ function Tuile({ jour, petit }: { jour: string; petit?: boolean }) {
   return <span className={`${c.tuileDate} ${petit ? c.tuilePetite : ""}`} aria-hidden="true"><i>{a.mois}</i><b>{a.jour}</b></span>;
 }
 
+const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
 export default function PagePlanification({ entretienId, evalueNom, onFermer, apres }: { entretienId: string; evalueNom: string; onFermer: () => void; apres: () => Promise<void> | void }) {
   const aujourdhui = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const [lundi, setLundi] = useState(() => lundiDe(new Date().toISOString().slice(0, 10)));
@@ -93,7 +95,7 @@ export default function PagePlanification({ entretienId, evalueNom, onFermer, ap
   const entete = (
     <div className={c.tetePage}>
       <span className={c.avatarPage} aria-hidden="true">{initiales(evalueNom)}</span>
-      <div><h2 ref={titre} tabIndex={-1} id="titre-planification" className={c.titrePage}>Programmer l&apos;entretien de {evalueNom}</h2><p className="legende">{campagne ? `${campagne} · ` : ""}Évaluateur : toi</p></div>
+      <div><h2 ref={titre} tabIndex={-1} id="titre-planification" className={c.titrePage}>Programmer l&apos;entretien de <span className={c.nomPastille}>{evalueNom}</span></h2><p className="legende">{campagne ? `${campagne} · ` : ""}Évaluateur : toi</p></div>
       <span className={`${c.etatPage} ${planif === "planifie" ? c.etatOk : planif === "a_proposer" || planif === "refuse" ? c.etatNeutre : c.etatAtt}`} data-testid="etat-planification"><Icone nom={planif === "planifie" ? "coche" : planif === "a_proposer" || planif === "refuse" ? "calendrier" : "historique"} taille={18} />{LIB[planif]}</span>
     </div>
   );
@@ -132,11 +134,11 @@ export default function PagePlanification({ entretienId, evalueNom, onFermer, ap
               <strong>Semaine du {dateFr(jours[0])}</strong>
               <button type="button" className={c.flecheSemaine} aria-label="Semaine suivante" onClick={() => setLundi((l) => decalerJours(l, 7))}><Icone nom="suivant" taille={18} /></button>
             </div>
-            {occupations === null ? <p className="legende" role="status">Chargement de l&apos;agenda…</p> : (
+            {occupations === null ? <div className={c.grilleSemaine} style={{ minHeight: "28rem" }} aria-busy="true"><p className="legende" role="status">Chargement de l&apos;agenda…</p></div> : (
               <div className={c.grilleSemaine} role="group" aria-label="Créneaux de la semaine">
                 {jours.map((j, i) => (
                   <div key={j} className={c.colJour}>
-                    <b>{JOURS_COURTS[i]} {dateFr(j).slice(0, 2)}</b>
+                    <b>{JOURS_COURTS[i]} {dateFr(j).slice(0, 2)}{i === 0 || j.endsWith("-01") ? ` ${MOIS_COURTS[Number(j.slice(5, 7)) - 1]}` : ""}</b>
                     {DEMI_HEURES.map((hh) => {
                       const nom = `${NOMS[i]} ${dateFr(j)} à ${h(hh)}`;
                       if (estChoisi(j, hh)) return <button key={hh} type="button" className={`${c.cr} ${c.crOn}`} aria-pressed="true" aria-label={`Retirer le créneau du ${nom}`} onClick={() => basculer(j, hh)}>{h(hh)}</button>;

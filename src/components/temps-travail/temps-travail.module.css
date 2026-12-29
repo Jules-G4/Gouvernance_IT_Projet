@@ -1,0 +1,13 @@
+/* RG-GTA-203 à 207 : bloc « Temps de travail ». Couleurs et espacements : jetons du thème uniquement. */
+.bloc { display: flex; flex-direction: column; gap: 12px; }
+.alertes { margin: 0; padding: 12px 16px; border-radius: 10px; background: var(--jules-attention-fond); color: var(--jules-attention-texte); display: flex; flex-direction: column; gap: 6px; list-style: none; }
+.jours { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.histo { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
+.note { font-size: .9rem; opacity: .85; margin: 0; }
+.formulaire { display: flex; flex-direction: column; gap: 12px; }
+.ligneJour { display: grid; grid-template-columns: 7rem repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.ligneJour input { min-width: 0; min-height: 44px; }
+.choixRegime { display: flex; gap: 16px; flex-wrap: wrap; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.retour { margin: 0; }
+@media (max-width: 720px) { .ligneJour { grid-template-columns: 1fr 1fr; } .ligneJour > span { grid-column: 1 / -1; } }

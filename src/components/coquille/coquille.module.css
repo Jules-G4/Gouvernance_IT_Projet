@@ -250,3 +250,6 @@ button.pastilleVue:focus-visible, .declencheurBande:focus-visible, .choixVue:foc
     box-shadow: inset 3px 0 0 var(--jules-action);
   }
 }
+
+/* Recette 2e passe (29/12, N5) : en tablette la cloche est à gauche de l'en-tête ; le panneau ne sort plus de l'écran (position fixe, bord droit à 8 px). */
+@media (max-width: 1023px) { .clocheListe { position: fixed; right: var(--jules-esp-2); left: auto; top: 64px; width: min(340px, calc(100vw - 16px)); } }

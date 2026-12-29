@@ -6115,7 +6115,7 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 
 > N'hésite pas à proposer une maquette physique, visuelle, avec tout comment ça marche, etc. Au moins, je te fais des commentaires en direct.
 
-**Résultat brut** : maquette `docs/maquettes/calendrier-planification-interactive.html` ; réunions, vue Jour, arrivées, « Planifier » et cloche codés ; migration `20261229000100` non appliquée ; `npm test` : 4 échecs antérieurs au chantier.
+**Résultat brut** : maquette `docs/maquettes/calendrier-planification-interactive.html` ; réunions, vue Jour, arrivées, « Planifier » et cloche codés ; migration `20261229000300` non appliquée ; `npm test` : 4 échecs antérieurs au chantier.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

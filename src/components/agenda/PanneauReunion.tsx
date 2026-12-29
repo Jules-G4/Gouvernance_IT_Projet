@@ -26,7 +26,7 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
   const [modifier, setModifier] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  // D-702 : un clic sur un jour passé ouvre quand même la fenêtre ; la date proposée est alors le lendemain d'aujourd'hui (on ne planifie pas dans le passé)
+  // D-707 : un clic sur un jour passé ouvre quand même la fenêtre ; la date proposée est alors le lendemain d'aujourd'hui (on ne planifie pas dans le passé)
   const passe = nouvelle && !!depart?.jour && depart.jour < aujourdhui ? depart.jour : null;
   const demain = ajouterJours(aujourdhui, 1);
   const [f, setF] = useState({
@@ -35,7 +35,7 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
     invites: reunion?.invites.map((i) => i.id) ?? ([] as number[]),
   });
   const champ = (cle: "titre" | "jour" | "debut" | "fin" | "lieu" | "autre" | "description") => (e: { target: { value: string } }) => { setF({ ...f, [cle]: e.target.value }); setErreur(null); };
-  // D-702 : le panneau disparaît au clic, sans attendre que le serveur ait recalculé le calendrier
+  // D-707 : le panneau disparaît au clic, sans attendre que le serveur ait recalculé le calendrier
   const [ferme, setFerme] = useState(false);
   const fermer = () => { setFerme(true); router.push(retour, { scroll: false }); };
 

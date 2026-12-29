@@ -1,6 +1,6 @@
 "use client";
 /**
- * Écran d'invitation (D-701, RG-CAL-20) : ce qu'on me propose, puis Refuser et Accepter côte à côte.
+ * Écran d'invitation (D-706, RG-CAL-20) : ce qu'on me propose, puis Refuser et Accepter côte à côte.
  * Entretien : mêmes actions que le module C (RG-ENT-71), sans règle nouvelle ; « Refuser » porte sur tous les créneaux, motif facultatif.
  */
 import { useRouter } from "next/navigation";

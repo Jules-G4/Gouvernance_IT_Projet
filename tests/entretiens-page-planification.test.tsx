@@ -45,7 +45,7 @@ describe("premier rendu de la page « Programmer l'entretien »", () => {
     expect(r).toContain('role="dialog"');
     expect(r).toContain('aria-modal="true"');
     expect(r).toContain('aria-labelledby="titre-planification"');
-    expect(r).toContain("Programmer l&#x27;entretien de Éric BARON");
+    expect(r).toContain("Programmer l&#x27;entretien de"); expect(r).toContain("Éric BARON");   // D-698 : le nom est dans une pastille
     expect(r).toContain("Retour à l&#x27;entretien");
     expect(r).toContain("Chargement…");
     expect(r).toContain('data-testid="page-planification"');

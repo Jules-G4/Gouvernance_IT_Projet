@@ -24,7 +24,9 @@ const MANQUES: Record<string, string> = { "entretien manquant": "Entretien manqu
 
 const LIBELLE_POTENTIEL_COURT = ["1 — faible", "2 — moyen", "3 — fort"];
 
-const Jeton = ({ p }: { p: PersonneBox }) => <span title={`${p.prenom} ${p.nom}`}><Badge statut="neutre">{p.prenom} {p.nom[0]}.</Badge></span>;
+/** D-698 : le nom est un lien souligné vers la fiche (les droits de la fiche restent contrôlés par le serveur). */
+const Jeton = ({ p }: { p: PersonneBox }) => <Link href={`/collaborateurs/${p.id}`} className={c.nomLien} title={`${p.prenom} ${p.nom}`}>{p.prenom} {p.nom[0]}.</Link>;
+const NB_NOMS_CASE = 3;
 
 /** Saisie du potentiel : un état par personne (valeur choisie et message), un seul tableau commun. */
 function TableauPotentiel({ saisie, lot, basculer }: { saisie: NonNullable<Grille["saisie"]>; lot: Record<number, string>; basculer: (id: number) => void }) {
@@ -165,6 +167,8 @@ export default function TalentsClient({ grille, panneauInitial, sous, departs }:
   // La saisie reste repliée par défaut ; elle s'ouvre toute seule quand on coche des personnes dans les tableaux (le lot ne se cache jamais).
   useEffect(() => { if (nbLot > 0 && saisieRef.current) saisieRef.current.open = true; }, [nbLot]);
   const [caseOuverte, setCaseOuverte] = useState<[number, number] | null>(null);  // RG-ENT-31 : clic sur une case = ses personnes sous la grille
+  // Recette 3e passe (N7) : la liste s'ouvre sous la grille ; on la ramène dans le champ de vision à l'ouverture.
+  useEffect(() => { if (caseOuverte !== null) document.getElementById("titre-case")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [caseOuverte]);
   const basculer = (id: number) => setLot((l) => { if (id in l) { const { [id]: _retire, ...reste } = l; void _retire; return reste; } return Object.keys(l).length >= LOT_MAX ? l : { ...l, [id]: "" }; });
   /** RG-ENT-86 : les filtres vivent dans l'adresse ; le serveur relit et valide chaque valeur. */
   const aller = (chg: Record<string, string>) => {
@@ -180,13 +184,8 @@ export default function TalentsClient({ grille, panneauInitial, sous, departs }:
   for (const p of grille.nonPositionnes) noms[p.id] = `${p.prenom} ${p.nom}`;
   return (
     <div className={c.pile}>
-      <div className={c.enteteTalents}>
-        <div className={c.titreTalents}>
-          <h2>Grille 9-box</h2>
-          <p className={c.sousTitreTalents}>Performance et potentiel, en un coup d&apos;œil</p>
-        </div>
-        <p className={c.totalTalents} aria-hidden="true"><strong>{positionnes}</strong><span>{`sur ${total}`}</span><small>positionnés</small></p>
-        <form onSubmit={(e) => e.preventDefault()} className={c.filtresTalents} aria-label="Filtres">
+      <div className={c.ligneTitreSection}><h2>Talents</h2></div>
+      <form onSubmit={(e) => e.preventDefault()} className={c.filtresTalents} aria-label="Filtres">
           <Selecteur id="filtre-service" libelle="Service" largeur="auto" defaultValue={grille.filtre ?? ""} onChange={(x) => aller({ service: x.target.value })}>
             <option value="">Tous les services</option>
             {grille.services.map((v) => <option key={v}>{v}</option>)}
@@ -204,20 +203,18 @@ export default function TalentsClient({ grille, panneauInitial, sous, departs }:
             </Selecteur>
           )}
           {(grille.filtre || grille.filtreManager != null || grille.filtreCampagne) && <button type="button" className={c.fermerCase} onClick={() => routeur.push("/entretiens?onglet=talents")}>Réinitialiser</button>}
-        </form>
-      </div>
+          <span className={c.totalTalentsPastille}><Badge statut="neutre" icone={null}>{`${positionnes} sur ${total} positionnés`}</Badge></span>
+      </form>
       <div role="tablist" aria-label="Vues de la page Talents" className={c.sousOnglets}>
         <button type="button" role="tab" id="tab-boite" aria-selected={vueSous === "boite"} className={c.sousOnglet} onClick={() => aller({ sous: "" })}>9-box</button>
         {grille.saisie != null && <button type="button" role="tab" id="tab-potentiel" aria-selected={vueSous === "potentiel"} className={c.sousOnglet} onClick={() => aller({ sous: "potentiel" })}>Potentiel</button>}
-        {peutDeparts && <button type="button" role="tab" id="tab-departs" aria-selected={vueSous === "departs"} className={c.sousOnglet} onClick={() => aller({ sous: "departs" })}>Départs et compétences critiques</button>}
+        {peutDeparts && <button type="button" role="tab" id="tab-departs" aria-selected={vueSous === "departs"} className={c.sousOnglet} onClick={() => aller({ sous: "departs" })}>Départs et compétences</button>}
       </div>
       {vueSous === "boite" && (
       <>
       <section className={c.introTalent} aria-label="Avancement de la grille">
-        <div className={c.avancementBloc}>
-          <p className={c.avancementTalent} role="status"><strong>{positionnes} {positionnes > 1 ? "collaborateurs positionnés" : "collaborateur positionné"} sur {total}</strong> · page confidentielle</p>
-          <div className={c.barreTalent} aria-hidden="true"><span style={{ width: `${total > 0 ? Math.round((positionnes * 100) / total) : 0}%` }} /></div>
-        </div>
+        {/* D-099 / D-698 : le total n'est dit qu'une fois à l'écran (pastille du bandeau) ; la phrase complète reste pour les lecteurs d'écran */}
+        <p className="sr-only" role="status"><strong>{positionnes} {positionnes > 1 ? "collaborateurs positionnés" : "collaborateur positionné"} sur {total}</strong> · page confidentielle</p>
         <details className={c.aideTalent}>
           <summary>Comment ça marche ?</summary>
           <p>Un entretien annuel signé donne la performance ; le service RH saisit le potentiel (1 faible, 2 moyen, 3 fort). La personne apparaît alors dans la grille 9-box. Sans l&apos;un des deux, elle reste dans « Non positionnés ».</p>
@@ -240,7 +237,7 @@ export default function TalentsClient({ grille, panneauInitial, sous, departs }:
                     <span className={c.libelleCase} aria-hidden="true">{gens.length > 1 ? "personnes" : "personne"}</span>
                     <span className={c.actionCase} aria-hidden="true">{active ? "Fermer ×" : "Voir la liste ›"}</span>
                   </button>
-                  <div className={c.jetonsCase}>{gens.map((p) => <Jeton key={p.id} p={p} />)}</div>
+                  <div className={c.jetonsCase}>{gens.slice(0, NB_NOMS_CASE).map((p) => <Jeton key={p.id} p={p} />)}{gens.length > NB_NOMS_CASE && <button type="button" className={c.plusCase} aria-label={`Voir les ${gens.length} personnes de la case`} onClick={() => setCaseOuverte([perf, pot])}>{`+ ${gens.length - NB_NOMS_CASE}`}</button>}</div>
                 </div>
               );
             })}
@@ -263,8 +260,7 @@ export default function TalentsClient({ grille, panneauInitial, sous, departs }:
               {grille.cases[caseOuverte[0]][caseOuverte[1]].map((p) => (
                 <li key={p.id} className={c.cartePersonne}>
                   <span className={c.avatarPersonne} aria-hidden="true">{`${p.prenom[0] ?? ""}${p.nom[0] ?? ""}`}</span>
-                  <span className={c.textesPersonne}><strong>{p.prenom} {p.nom}</strong><span className={c.meta}>{p.service}</span></span>
-                  <Link href={`/collaborateurs/${p.id}`} className={c.lienPersonne} aria-label={`Voir la fiche de ${p.prenom} ${p.nom}`}>Voir la fiche</Link>
+                  <span className={c.textesPersonne}><Link href={`/collaborateurs/${p.id}`} className={c.nomLien} aria-label={`Voir la fiche de ${p.prenom} ${p.nom}`}><strong>{p.prenom} {p.nom}</strong></Link><span className={c.meta}>{p.service}</span></span>
                 </li>
               ))}
             </ul>
@@ -294,7 +290,6 @@ export default function TalentsClient({ grille, panneauInitial, sous, departs }:
         <details ref={saisieRef} className={c.groupeSuivi} open>
           <summary><span>Saisir le potentiel</span>{nbLot > 0 && <span className={c.compteur}>{nbLot}</span>}<span className={c.voirListe}>Ouvrir</span></summary>
           <LotPotentiel lot={lot} noms={noms} onChange={setLot} onFini={() => {}} />
-          <p className="legende">Choisis 1 (faible), 2 (moyen) ou 3 (fort), puis clique sur « Enregistrer ».</p>
           <TableauPotentiel saisie={grille.saisie} lot={lot} basculer={basculer} />
         </details>
       )}
