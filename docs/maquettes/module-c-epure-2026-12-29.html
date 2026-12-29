@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maquettes (non codées) : module C épuré, 29/12/2026</title>
+<title>Maquettes (non codées) : module C épuré, v2 du 29/12/2026</title>
 <!-- Maquette statique du 29/12/2026 (skill ux-ui), après la critique de design externe (40 remarques). Données fictives. Aucun code d'écran avant validation d'Éloïse SCHMIT.
      Périmètre : module C seulement. En-tête aligné sur celui du module Recrutement (EnTetePage : onglets, puis un bandeau titre avec UNE action primaire). -->
 <style>
@@ -66,12 +66,20 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);verti
 .legende{font-size:12px;color:var(--texte2)}
 .q{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:14px;margin-top:10px}
 .sr{position:absolute;left:-9999px}
+.pastille.type{background:var(--action-doux);border-color:transparent;color:var(--action-fonce);font-weight:600}
+.plus{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--action);background:#fff;color:var(--action);font-weight:700;font-size:13px}
+.entete9{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--action-doux);border-radius:14px;padding:12px 16px}
+.entete9 h3{margin:0;font-size:20px;color:var(--action-fonce)}
+.stat{display:inline-flex;align-items:baseline;gap:6px;background:#fff;border:1px solid var(--bord);border-radius:12px;padding:6px 14px}.stat b{font-size:22px;color:var(--action-fonce)}.stat small{color:var(--texte2)}
+.pied{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-top:1px solid var(--bord);padding:10px 14px}
+.tiroir{border:1px solid var(--bord);border-radius:14px;overflow:hidden;background:var(--papier)}.tiroir .corps{padding:14px;min-height:150px}
+.pop{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:13px;margin-top:6px}
 </style>
 </head>
 <body>
 <div class="page">
 <h1>Module C épuré : maquettes à valider</h1>
-<p class="note">Critique externe du 29/12/2026 (40 remarques). Chaque écran : <b>avant</b> (ce qui existe) puis <b>après</b> (proposé). Statuts toujours en mot + icône, jamais la couleur seule. Aucun onglet ajouté. Rien n'est codé tant que tu n'as pas validé.</p>
+<p class="note">Critique externe du 29/12/2026 (40 remarques). Chaque écran : <b>avant</b> (ce qui existe) puis <b>après</b> (proposé). Statuts toujours en mot + icône, jamais la couleur seule. Aucun onglet ajouté. Rien n'est codé tant que tu n'as pas validé. <b>Version 2 :</b> retours d'Éloïse intégrés (pastilles gardées, 9-box, « + n » cliquables, chiffres du suivi, bouton Actions, barre d'actions du panneau).</p>
 
 <h2 class="ecran">1. En-tête du module (remarques 1, 2, 3, 12) : le même que Recrutement</h2>
 <p class="note">Recrutement : onglets en haut, puis UN bandeau avec le titre et UNE action primaire. Entretiens empile aujourd'hui titre, onglets, alerte, second bandeau.</p>
@@ -100,13 +108,13 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);verti
  </div></div>
  <div class="cadre apres"><div class="etiquette">Après</div><div class="contenu">
   <div class="carte"><div class="ligne"><h4>Entretien annuel 2027</h4><span class="badge ok">✓ Ouverte</span></div>
-   <p class="meta">Annuel d'évaluation · du 15/01/2027 au 31/03/2027 · tous les collaborateurs</p>
+   <p class="meta"><span class="pastille type">Annuel d'évaluation</span> <span class="pastille">Du 15/01/2027 au 31/03/2027</span> <span class="pastille">Tous les collaborateurs</span></p>
    <div class="ligne"><span><b>0 %</b> complétés (0 signés sur 66)</span><span class="badge ok">✓ Aucun retard</span></div>
    <div class="barre vide" style="margin-top:6px"></div>
    <div class="actions"><span class="btn n">Modifier</span><span class="btn n">Reconduire</span><span class="btn p">Voir le suivi</span></div></div>
  </div></div>
 </div>
-<p class="legende">Métadonnées en texte, séparées par des points (plus de fausses pastilles-filtres). Un seul bouton plein ; les deux autres : même largeur, contour neutre. L'état « en retard » garde sa pastille rouge avec le mot.</p>
+<p class="legende"><b>Retour d'Éloïse :</b> les pastilles (type, dates, population) sont gardées. Seuls changent : Modifier et Reconduire perdent leur couleur (contour neutre, même largeur) ; la progression passe sur sa propre ligne, avec l'état « Aucun retard » à droite. L'état « en retard » garde sa pastille rouge avec le mot.</p>
 
 <h2 class="ecran">3. Talents : grille 9-box (remarques 12, 13, 14)</h2>
 <div class="duo">
@@ -116,14 +124,15 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);verti
   <div class="box"><div class="case"><b>4</b> personnes<div class="noms">Chloé M., Adrien G., Stéphanie H., Lucas M.</div></div><div class="case"><b>8</b> personnes<div class="noms">Julie F., Clément N., Alice G. …</div></div><div class="case"><b>14</b> personnes<div class="noms">Patrick M., Hélène G. …</div></div>
   <div class="case vide">0 personne · neuf fois</div><div class="case vide">0 personne</div><div class="case vide">0 personne</div></div>
  </div></div>
- <div class="cadre apres"><div class="etiquette">Après</div><div class="contenu pile">
-  <div class="ligne"><b>Grille 9-box · 79 sur 85 positionnés</b></div>
+ <div class="cadre apres"><div class="etiquette">Après (v2)</div><div class="contenu pile">
+  <div class="entete9"><h3>Grille 9-box</h3><span class="stat"><b>79</b><small>sur 85 positionnés</small></span></div>
   <div class="ligne"><span class="pastille">Tous les services ▾</span><span class="pastille">Tous les managers ▾</span><span class="pastille">Dernier entretien signé ▾</span></div>
-  <div class="box"><div class="case"><b>4</b> <small>À accompagner</small><div class="noms">Chloé M., Adrien G., Stéphanie H. + 1</div></div><div class="case"><b>8</b> <small>Futur talent</small><div class="noms">Julie F., Clément N., Alice G. + 5</div></div><div class="case"><b>14</b> <small>Talent clé</small><div class="noms">Patrick M., Hélène G., David L. + 11</div></div>
+  <div class="box"><div class="case"><b>4</b> <small>À accompagner</small><div class="noms">Chloé M., Adrien G., Stéphanie H. <span class="plus">+ 1</span></div></div><div class="case"><b>8</b> <small>Futur talent</small><div class="noms">Julie F., Clément N., Alice G. <span class="plus">+ 5</span></div>
+   <div class="pop">Autres personnes : Sophie L., Aurélie L., Yannick B., Inès F., Anaïs C.</div></div><div class="case"><b>14</b> <small>Talent clé</small><div class="noms">Patrick M., Hélène G., David L. <span class="plus">+ 11</span></div></div>
   <div class="case vide"></div><div class="case vide"></div><div class="case vide"></div></div>
  </div></div>
 </div>
-<p class="legende">Un seul compteur (celui de la ligne titre), filtres sur une ligne, trois noms maximum puis « + n », cases vides sans texte. « Voir la liste » reste sur chaque case remplie. Potentiel : notice supprimée, un seul titre, une seule action par ligne (« Corriger » dans le menu de la ligne).</p>
+<p class="legende"><b>Retour d'Éloïse :</b> titre dans un bandeau (comme les autres écrans), « 79 sur 85 positionnés » en pastille-chiffre à part (dit une seule fois ; la ligne « 79 collaborateurs positionnés » du dessous disparaît) ; filtres et cases comme proposé ; « + 1 », « + 5 », « + 11 » sont des boutons : un clic ouvre la liste des autres noms (infobulle, fermée par Échap) ; trois noms maximum, cases vides sans texte. « Voir la liste » reste sur chaque case remplie. Potentiel : notice supprimée, un seul titre, une seule action par ligne (« Corriger » dans le menu de la ligne).</p>
 
 <h2 class="ecran">4. Mon équipe, manager (remarques 22, 23)</h2>
 <div class="duo">
@@ -165,16 +174,18 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);verti
   <div class="ligne"><b>Entretiens de mi-année 2026</b><span class="btn">Actions</span></div>
   <p class="meta">« Lecture seule : les managers mènent ces entretiens, tu ne les modifies pas. »</p>
   <div class="barre"><i style="width:49%"></i></div><p class="meta"><b>49 %</b> complétés (40 signés sur 82) · 42 en retard</p>
+  <div class="ligne"><span class="btn n">Évaluateurs en retard · 14 ▾</span></div><div class="ligne"><span class="btn n">Filtres</span></div>
   <div class="grille"><div class="chiffre"><b>82</b><small>Entretiens</small></div><div class="chiffre"><b>49 %</b><small>Signés</small></div><div class="chiffre retard"><b>42</b><small>En retard</small></div><div class="chiffre"><b>11 j</b><small>Délai moyen</small></div></div>
  </div></div>
- <div class="cadre apres"><div class="etiquette">Après</div><div class="contenu pile">
-  <div class="ligne"><b style="font-size:20px">Entretiens de mi-année 2026</b><span class="btn n">Actions ▾</span></div>
-  <div class="barre"><i style="width:49%"></i></div>
-  <div class="grille"><div class="chiffre"><b>82</b><small>Entretiens</small></div><div class="chiffre"><b>40</b><small>Signés (49 %)</small></div><div class="chiffre retard"><b>⚠ 42</b><small>En retard</small></div><div class="chiffre"><b>11 j</b><small>Délai moyen</small></div></div>
-  <div class="ligne"><span class="btn n">Filtres · 14 évaluateurs en retard</span></div>
+ <div class="cadre apres"><div class="etiquette">Après (v2)</div><div class="contenu pile">
+  <div class="ligne"><b style="font-size:20px">Entretiens de mi-année 2026</b><span class="btn">Actions</span></div>
+  <div class="grille"><div class="chiffre"><b>82</b><small>Entretiens</small></div><div class="chiffre"><b>49 %</b><small>Signés (40 sur 82)</small></div><div class="chiffre retard"><b>⚠ 42</b><small>En retard</small></div><div class="chiffre"><b>11 j</b><small>Délai moyen</small></div></div>
+  <div><div class="ligne"><small class="legende">Signés</small><small class="legende">40 / 82</small></div><div class="barre"><i style="width:49%"></i></div></div>
+  <div class="ligne"><span class="btn n">⚠ 14 évaluateurs en retard ▾</span></div>
+  <div class="ligne"><b>Entretiens de la campagne</b><span class="btn n">Filtres</span></div>
  </div></div>
 </div>
-<p class="legende">La barre n'a plus de chiffres (les cartes les portent). Une seule colonne « Avancement » dans le tableau. Un seul point d'entrée pour filtrer. La phrase « lecture seule » disparaît.</p>
+<p class="legende"><b>Retour d'Éloïse :</b> le bouton « Actions » reste comme avant ; la phrase « lecture seule » disparaît ; les quatre cartes d'avant reviennent (82 · 49 % · 42 · 11 j, le 49 % est bien visible). La barre est étiquetée « Signés » avec « 40 / 82 » : elle représente les signés, c'est dit sans phrase. Le texte « 49 % complétés… 42 en retard » du dessus est supprimé (c'était le doublon). « 14 évaluateurs en retard » devient une ligne dépliable claire, séparée de « Filtres » qui reste sur la ligne de la liste (plus de bouton « Filtres · 14 »).</p>
 
 <h2 class="ecran">7. Mes objectifs, collaborateur (remarques 38, 39)</h2>
 <div class="duo">
@@ -200,15 +211,32 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);verti
  <p class="legende">Formulaires : filtres à gauche avec libellés, action de création seule à droite ; la colonne Type n'affiche un badge que pour l'exception (non annuel) ; une action par ligne (Ouvrir), le reste dans le menu.</p>
 </div></div>
 
+<h2 class="ecran">9. Panneau d'entretien : titre compact et barre d'actions en pied (remarques 24, 26)</h2>
+<div class="duo">
+ <div class="cadre"><div class="etiquette">Avant</div><div class="contenu pile">
+  <div class="carte"><b>Entretien de Camille DURAND</b><p class="meta">3 cartes de métadonnées (≈ 76 px)…</p></div>
+  <div class="ligne"><span class="btn n">Fiche de préparation</span><span class="btn n">Programmer l'entretien</span></div>
+  <div class="carte"><b>Sections 1 à 5</b> (≈ 420 px plus bas)</div>
+  <div class="actions"><span class="btn">Enregistrer</span><span class="btn p">Soumettre</span></div><p class="legende">en fin de défilement seulement</p>
+ </div></div>
+ <div class="cadre apres"><div class="etiquette">Après (v2)</div>
+  <div class="tiroir"><div class="entete9"><h3>Entretien de Camille DURAND</h3><span class="pastille">Mi-année 2026 · Brouillon · évaluateur : toi</span></div>
+   <div class="corps"><b>1. Bilan de l'année</b><p class="meta">Sections 1 à 5 visibles dès l'ouverture, sans les boutons au milieu.</p></div>
+   <div class="pied"><span class="ligne" style="gap:8px"><span class="btn n">Fiche de préparation</span><span class="btn n">Programmer l'entretien</span></span><span class="ligne" style="gap:8px"><span class="btn n">Enregistrer</span><span class="btn p">Soumettre</span></span></div></div>
+ </div>
+</div>
+<p class="legende">Décision d'Éloïse : dans ce lot. Les mêmes boutons et les mêmes actions serveur : seule leur position change (barre fixe en pied du tiroir). Aucun droit ni règle ne change : « Soumettre » reste visible seulement quand le serveur l'autorise (droits relus côté serveur).</p>
+
 <h2 class="ecran">À garder tel quel (selon la critique)</h2>
 <p class="note">La grille de créneaux de « Programmer l'entretien » ; le tableau de « Mon équipe » (avec les corrections de l'écran 4) ; les sections 1 à 5 du panneau d'entretien ; le Pilotage (écran à montrer en premier au jury).</p>
 
-<div class="q"><b>Questions à trancher</b>
+<div class="q"><b>Décisions d'Éloïse (29/12/2026)</b>
 <ol>
-<li><b>En-tête :</b> A (recommandé) comme Recrutement, bandeau lavande avec titre et action ; B : titre simple sur fond crème, sans bandeau (proposition du critique, mais différent de Recrutement).</li>
-<li><b>Phrases d'explication supprimées</b> (lecture seule, mode d'emploi du potentiel, aide du champ de recherche) : on les retire toutes, sans les déplacer ? (recommandé : oui, la règle reste dans l'infobulle du bouton quand elle est utile).</li>
-<li><b>Panneau d'entretien :</b> barre d'actions fixe en pied (« Enregistrer », « Soumettre ») : on l'ajoute dans ce lot ou on le garde pour après le 31/12 ? (recommandé : après, car il touche les droits d'écriture du panneau).</li>
-</ol></div>
+<li><b>En-tête :</b> comme Recrutement (option A). Retenu.</li>
+<li><b>Phrases d'explication :</b> supprimées ; si l'écran est bien fait, il n'en a pas besoin. Retenu.</li>
+<li><b>Barre d'actions du panneau d'entretien :</b> dans ce lot. Retenu (position seulement, droits inchangés).</li>
+</ol>
+<b>Points à regarder de près en recette UX :</b> le parcours en six étapes (écran 5), à 768 px et au clavier ; les listes « + n » de la 9-box (ouverture, fermeture, lecteur d'écran).</div>
 </div>
 </body>
 </html>

@@ -1,6 +1,6 @@
-# Module C épuré (maquette du 29/12/2026) : à valider avant tout code
+# Module C épuré (maquette v2 du 29/12/2026) : à valider avant tout code
 
-**Statut** : proposition (skill ux-ui). **Source** : critique de design externe du 29/12/2026 (40 remarques, lecture seule). **Maquette** : `module-c-epure-2026-12-29.html`. **Périmètre** : module C seulement ; rien n'est codé ; validation d'Éloïse SCHMIT requise (nouveau parcours visuel, CLAUDE.md §7 déclencheur 4).
+**Statut** : proposition v2, après les retours d'Éloïse du 29/12/2026 (skill ux-ui). **Source** : critique de design externe du 29/12/2026 (40 remarques, lecture seule). **Maquette** : `module-c-epure-2026-12-29.html`. **Périmètre** : module C seulement ; rien n'est codé ; validation d'Éloïse SCHMIT requise (nouveau parcours visuel, CLAUDE.md §7 déclencheur 4).
 
 ## Ce qui change (cinq lots, zéro onglet de plus)
 
@@ -25,14 +25,19 @@
 | 34, 35 | Popover de la cloche et historique des notifications | Composants communs |
 | 44 (rapport précédent) | Cibles de 36 px du sélecteur de vue, du logo, de « Trier par » | Composants communs (design system) |
 
-## Questions fermées
+## Retours d'Éloïse intégrés (v2)
 
-- **Q-UX-EPU-01 (en-tête).** A (recommandé) : comme Recrutement (bandeau lavande avec titre et action). B : titre simple sur fond crème, sans bandeau (proposition du critique, mais différent de Recrutement).
-- **Q-UX-EPU-02.** Retirer toutes les phrases d'explication sans les déplacer (recommandé), la règle utile restant dans une infobulle ?
-- **Q-UX-EPU-03.** Barre d'actions fixe en pied du panneau d'entretien (remarque 26) : dans ce lot ou après le 31/12 ? Recommandé : après, car elle touche les droits d'écriture du panneau.
+- **Ok tel quel** : en-tête comme Recrutement (Q-UX-EPU-01 = A), rangée de six étapes (UX à regarder de près à 768 px), Mon équipe, Mes objectifs, Succession et Formulaires.
+- **Carte de campagne** : les pastilles (type, dates, population) sont **gardées** ; seuls Modifier et Reconduire perdent leur couleur.
+- **9-box** : titre dans un bandeau ; « 79 sur 85 positionnés » en pastille-chiffre à part, dit une seule fois (la ligne en doublon disparaît) ; filtres et cases comme proposé ; « + 1 », « + 5 », « + 11 » deviennent des boutons qui ouvrent la liste des autres noms.
+- **Suivi de campagne** : bouton « Actions » inchangé ; phrase « lecture seule » supprimée ; les quatre cartes d'avant reviennent (82 · 49 % · 42 · 11 j) ; la barre est étiquetée « Signés 40 / 82 » ; « 14 évaluateurs en retard » devient une ligne dépliable claire, séparée de « Filtres » (qui reste sur la ligne de la liste).
+- **Phrases d'explication** : supprimées (Q-UX-EPU-02 = oui).
+- **Panneau d'entretien** : barre d'actions fixe en pied dans ce lot (Q-UX-EPU-03 = oui) ; seule la position des boutons change, droits et actions serveur inchangés.
 
 ## Points pour le développement et la recette
 
 - Les `data-testid` existants sont conservés ; les tests de rendu (`tests/ecrans`) et les E2E de lecture seule (`tests/e2e/entretiens-recette-module-c.spec.ts`) sont ajustés aux nouveaux libellés.
 - Statuts en mot + icône, cibles ≥ 44 px dans le module C, 13 pouces et tablette (768 px : étapes en deux rangées de trois, lues de gauche à droite).
 - Aucune règle RG-ENT ni aucun droit ne change ; seule la case Programmation du plateau change de texte quand l'étape est faite sans date.
+
+- Lot 6 (ajouté) : barre d'actions fixe du panneau (remarques 24, 26) : `PanneauEntretien.tsx` (pied de tiroir) et `entretiens.module.css` ; la barre n'affiche que les boutons que `e.droits` autorise déjà.
