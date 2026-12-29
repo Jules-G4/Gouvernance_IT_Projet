@@ -471,6 +471,8 @@
 .agendaPasse { background: var(--jules-surface-2); opacity: 0.5; }
 .actionsLigne { display: flex; flex-direction: column; align-items: stretch; gap: var(--jules-esp-2); width: 8.5rem; margin-left: auto; }
 .actionsLigne > button, .actionsLigne > a { width: 100%; justify-content: center; }
+/* Contrôle externe du 29/12/2026 : boutons d'action du module C à 44 px même à la souris (ne touche pas les autres modules) */
+.defilant .actionsLigne > button, .defilant .actionsLigne > a { min-height: 44px; padding-block: var(--jules-esp-2); }
 
 /* Historique d'un objectif : bouton discret + frise (date, auteur, changement), à la place des deux listes à puces */
 .historiqueObjectif { flex: 0 1 auto; }
