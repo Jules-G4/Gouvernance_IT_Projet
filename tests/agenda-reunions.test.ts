@@ -4,8 +4,9 @@ import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { baseEntretiens } from "./aides-entretiens";
 import { lignesDesReunions } from "@/lib/agenda/rappels";
-import { periode, navigation, lireVue } from "@/lib/agenda/regles";
-import { compterNotifications, etatReunion, lireSaisie, vueReunion, type Invitation, type ReunionBrute } from "@/lib/agenda/reunions-regles";
+import { periode, navigation, lireVue, heurePlus } from "@/lib/agenda/regles";
+import { estCleInvitation } from "@/lib/agenda/invitations";
+import { compterNotifications, etatReunion, invitationsEnAttente, lireSaisie, vueReunion, type Invitation, type ReunionBrute } from "@/lib/agenda/reunions-regles";
 
 let db: PGlite;
 let org: number, a: number, b: number, tiers: number, parti: number;
@@ -97,10 +98,11 @@ describe("RG-CAL-08, 11, 13 : ce que chacun voit", () => {
     expect(etatReunion(vue(1)!)).toBe("Acceptée par 1 sur 2");
     expect(etatReunion(vue(3)!)).toBe("À répondre");
   });
-  it("cloche : nombres seuls, jamais de titre ni de nom", () => {
+  it("RG-CAL-13 (D-701) : une ligne nommée par invitation ; les annulations restent un nombre", () => {
     const l = lignesDesReunions([vue(3)!, vue(3, { ...brute, id: "r1", annulee: true })!]);
-    expect(l.map((x) => x.texte)).toEqual(["1 invitation à une réunion à répondre", "1 réunion annulée"]);
-    expect(JSON.stringify(l)).not.toMatch(/Point|Manon|Atlas/);
+    expect(l.map((x) => x.texte)).toEqual(["Point · invitation de Manon A : jeudi 7 janvier, 10:00–11:00", "1 réunion annulée"]);
+    expect(l[0].lien.href).toBe("/calendrier?vue=semaine&date=2027-01-07&invitation=reu-r1");
+    expect(lignesDesReunions([vue(1)!])).toEqual([]);
     expect(compterNotifications([vue(1)!])).toEqual({ aRepondre: null, annulees: null });
   });
   it("RG-CAL-14 : vue Jour", () => {
@@ -113,5 +115,23 @@ describe("RG-CAL-08, 11, 13 : ce que chacun voit", () => {
     expect(s).toEqual({ code: "AGENDA_DATE" });
     expect(lireSaisie({ id: "x", titre: " T ", jour: "2027-02-03", debut: "10:00", fin: "11:00", lieu: "autre", autre: "Visio", description: "", invites: ["2", "abc"] }).valeurs)
       .toEqual({ id: null, titre: "T", jour: "2027-02-03", debut: "10:00", fin: "11:00", salle: null, autre: "Visio", description: null, invites: [2] });
+  });
+});
+
+describe("RG-CAL-19, 20 (D-701) : grille et invitations", () => {
+  it("heure de fin d'un créneau, bornée à la journée", () => {
+    expect(heurePlus("14:00", 90)).toBe("15:30");
+    expect(heurePlus("23:30", 60)).toBe("23:59");
+  });
+  it("clé d'invitation : réunion ou entretien avec un identifiant valide, rien d'autre", () => {
+    const id = "00000000-0000-4000-8000-000000000000";
+    expect(estCleInvitation(`reu-${id}`)).toBe(true);
+    expect(estCleInvitation(`ent-${id}`)).toBe(true);
+    for (const v of [id, `abs-${id}`, "reu-1", "ent-", undefined, [`reu-${id}`]]) expect(estCleInvitation(v)).toBe(false);
+  });
+  it("une réunion acceptée, refusée, annulée ou commencée n'est plus une invitation", () => {
+    expect(invitationsEnAttente([vue(3)!]).length).toBe(1);
+    expect(invitationsEnAttente([vue(2)!, vue(1)!, vue(3, { ...brute, annulee: true })!])).toEqual([]);
+    expect(invitationsEnAttente([vueReunion(brute, inv, 3, noms, "2027-01-07 10:00")!])).toEqual([]);
   });
 });

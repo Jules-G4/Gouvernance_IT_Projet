@@ -18,15 +18,15 @@ const HEURES = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4))
 const STATUT: Record<Reponse, "succes" | "erreur" | "attention"> = { acceptee: "succes", refusee: "erreur", en_attente: "attention" };
 type Choix = { salles: string[]; personnes: { id: number; libelle: string }[] };
 
-export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujourdhui, date }: {
-  nouvelle: boolean; reunion: ReunionVue | null; choix: Choix | null; retour: string; aujourdhui: string; date: string;
+export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujourdhui, date, depart }: {
+  depart?: { jour?: string; debut?: string; fin?: string }; nouvelle: boolean; reunion: ReunionVue | null; choix: Choix | null; retour: string; aujourdhui: string; date: string;
 }) {
   const router = useRouter();
   const [modifier, setModifier] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [f, setF] = useState({
-    titre: reunion?.titre ?? "", jour: reunion?.jour ?? (date > aujourdhui ? date : aujourdhui), debut: reunion?.debut ?? "10:00", fin: reunion?.fin ?? "11:00",
+    titre: reunion?.titre ?? "", jour: reunion?.jour ?? depart?.jour ?? (date > aujourdhui ? date : aujourdhui), debut: reunion?.debut ?? depart?.debut ?? "10:00", fin: reunion?.fin ?? depart?.fin ?? "11:00",
     lieu: reunion?.salle ?? (reunion?.autreLieu ? AUTRE_LIEU : SANS_LIEU), autre: reunion?.autreLieu ?? "", description: reunion?.description ?? "",
     invites: reunion?.invites.map((i) => i.id) ?? ([] as number[]),
   });

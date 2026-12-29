@@ -43,6 +43,10 @@ export function etatReunion(r: ReunionVue): string {
 }
 
 /** RG-CAL-13 : lignes de la cloche, nombres seuls (ni nom ni titre), réunions à venir où je suis invité. */
+/** RG-CAL-13 (D-701) : invitations à venir auxquelles je n'ai pas répondu, la plus proche d'abord. */
+export const invitationsEnAttente = (vues: readonly ReunionVue[]) =>
+  vues.filter((r) => !r.jeSuisOrganisateur && !r.commencee && !r.annulee && r.maReponse === "en_attente").sort((a, b) => `${a.jour} ${a.debut}`.localeCompare(`${b.jour} ${b.debut}`));
+
 export function compterNotifications(vues: readonly ReunionVue[]): { aRepondre: { n: number; date: string } | null; annulees: { n: number; date: string } | null } {
   const recues = vues.filter((r) => !r.jeSuisOrganisateur && !r.commencee).sort((a, b) => a.jour.localeCompare(b.jour));
   const bloc = (l: ReunionVue[]) => (l.length ? { n: l.length, date: l[0].jour } : null);

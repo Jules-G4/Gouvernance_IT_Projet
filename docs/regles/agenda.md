@@ -77,9 +77,9 @@
 
 ### RG-CAL-13 — Cloche
 **Statut** : Validée
-**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
-**Règle** : lignes en nombres seuls, sans nom ni titre (D-540) : « N invitation(s) à une réunion à répondre » (réponses en attente, réunions non commencées) et « N réunion(s) annulée(s) » (réunions à venir annulées). Chaque ligne ouvre le calendrier à la date de la première.
-**Critères** : 1002 invité à deux réunions à venir lit « 2 invitations à une réunion à répondre » ; après une réponse, « 1 invitation ».
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696, modifiée par D-701)
+**Règle** : une ligne par invitation à une réunion sans réponse et à venir : « Titre · invitation de Prénom Nom : jour, début–fin », 5 lignes au plus puis un nombre ; réunions annulées : un nombre seul. La cloche devient rouge et dit « N à répondre » (réunions et créneaux d'entretien). Les créneaux d'entretien sont annoncés par le module C (D-699), jamais une seconde fois.
+**Critères** : **étant donné** une invitation de Manon à « Point », **quand** l'invité ouvre la cloche, **alors** la ligne porte « Point · invitation de Manon » et ouvre l'écran d'invitation ; après réponse, elle disparaît.
 
 ### RG-CAL-14 — Vue Jour
 **Statut** : Validée
@@ -106,3 +106,16 @@
 **Statut** : Validée
 **Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : une réunion, ses invités et ses réponses sont supprimés 12 mois après sa date (nettoyage à chaque nouvelle création) ; le journal (action, auteur, date, identifiant, sans titre ni description) est gardé 12 mois.
+
+### RG-CAL-19 — Grille horaire et réponse attendue
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-701)
+**Règle** : à partir de 48 em, jour et semaine en grille horaire avec une ligne « Toute la journée » distincte ; en dessous, liste par jour. Un événement sans durée connue occupe une heure. Une réunion sans ma réponse et un créneau d'entretien proposé sont en pointillés. Glisser sur la grille ouvre « Nouvelle réunion » à cet horaire. Filtres repliés derrière « Filtres ».
+**Critères** : **étant donné** un créneau proposé non choisi, **alors** il est en pointillés ; une fois choisi, il devient plein et les autres créneaux ne sont plus affichés.
+
+### RG-CAL-20 — Écran d'invitation
+**Statut** : Validée
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-701)
+**Règle** : ne montre que l'invitation demandée, relue parmi celles de la personne connectée. Réunion : Refuser ou Accepter. Entretien (personne évaluée, hors vue de gestion) : choisir un créneau et Accepter, ou refuser tous les créneaux avec un motif facultatif de 200 caractères (RG-ENT-71, actions du module C inchangées).
+**Critères** : **étant donné** l'identifiant d'une invitation d'une autre personne, **alors** l'écran répond « Tu as déjà répondu, ou cette invitation n'existe plus. »
+

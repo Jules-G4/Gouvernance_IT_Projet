@@ -16,6 +16,8 @@ export interface EvenementAgenda {
   lien?: { href: string; libelle: string }; attention?: boolean;
   /** D-693 : réunion (identifiant pour ouvrir son détail), état en mot, annulée. */
   reunion?: string; etat?: string; annule?: boolean;
+  /** RG-CAL-19 : fin « HH:MM » (grille horaire), réponse attendue (pointillés) et clé de l'écran d'invitation. */
+  heureFin?: string; attente?: boolean; invitation?: string;
 }
 
 export const lireVue = (v: unknown): VueAgenda => (v === "jour" || v === "semaine" ? v : "mois");
@@ -62,6 +64,12 @@ export const evenementsDuJour = (evs: readonly EvenementAgenda[], jour: string):
 export const filtrerModules = (evs: readonly EvenementAgenda[], modules: readonly ModuleAgenda[]) => evs.filter((e) => modules.includes(e.module));
 
 /** Adresse d'une vue de l'agenda (filtres conservés ; « tous les modules » ne figure pas dans l'adresse). */
+/** « 14:00 » + minutes, borné à 23:59. */
+export function heurePlus(heure: string, minutes: number): string {
+  const m = Math.min(23 * 60 + 59, Number(heure.slice(0, 2)) * 60 + Number(heure.slice(3, 5)) + minutes);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
 export function lienAgenda(vue: VueAgenda, date: string, modules: readonly ModuleAgenda[], equipe = false): string {
   const q = new URLSearchParams({ vue, date });
   if (equipe) q.set("equipe", "1");

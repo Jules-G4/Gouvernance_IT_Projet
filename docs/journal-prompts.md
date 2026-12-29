@@ -6124,3 +6124,23 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 148 : Calendrier commun, notifications d'invitation nommées
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Avoir une ligne par invitation (réunion, entretien avec ses créneaux) qui dit de quoi il s'agit.
+
+**Prompt initial** :
+
+> Ok, c'est mieux, mais du coup, l'entretien, pour le module C, il faut le revoir. Hein. La notification, elle doit apparaître, en plus de revue d'équipe. Une invitation à répondre. Et quand tu cliques sur « À répondre », l'information doit être notée dedans. Je dois savoir que c'est revue d'équipe. Tu vois ? Et il doit avoir mes notifications d'entretien, mais ça doit être une ligne, tu vois. Vous devez choisir un entretien. Enfin, vous avez une invitation pour un entretien. Voici les 2 créneaux disponibles. Tu vois, genre un truc comme ça, genre.
+
+**Résultat brut** : maquette v6, puis code : grille horaire, filtres repliés, écran d'invitation, cloche « N à répondre » ; ligne d'entretien faite par la session module C (D-699) ; `npm test` : 4 échecs antérieurs au chantier.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
