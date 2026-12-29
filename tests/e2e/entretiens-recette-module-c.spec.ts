@@ -1,6 +1,6 @@
 /**
  * Recette module C (16/12/2026) : onglets par vue et contournements par URL (Pilotage, Succession, Formulaires), bouton « Relancer » (D-496, RG-ENT-24),
- * calendrier commun (D-492 à D-495, RG-CAL-03 à 05). LECTURE SEULE : on ouvre des pages, on ne clique jamais sur « Relancer » (CLAUDE.md §11.7).
+ * calendrier commun (D-492 à D-494 et D-694, RG-CAL-03 à 05). LECTURE SEULE : on ouvre des pages, on ne clique jamais sur « Relancer » (CLAUDE.md §11.7).
  */
 import { expect, test } from "@playwright/test";
 import { seConnecter } from "./outils";
@@ -40,7 +40,7 @@ test.describe("Pilotage RH : « À relancer en premier » et bouton « Relancer 
   });
 });
 
-test.describe("Calendrier commun (D-492 à D-495, RG-CAL-03 à 05)", () => {
+test.describe("Calendrier commun (D-492 à D-494 et D-694, RG-CAL-03 à 05)", () => {
   test("rh : page ouverte, filtre « Recrutement » proposé, « Mon équipe » proposé", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/calendrier");
@@ -61,7 +61,7 @@ test.describe("Calendrier commun (D-492 à D-495, RG-CAL-03 à 05)", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Calendrier" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Mon équipe" })).toHaveCount(0);
   });
-  test("collaborateur : aucun créneau de recrutement ni nom de candidat (D-495)", async ({ page }) => {
+  test("collaborateur : aucun créneau de recrutement ni nom de candidat (D-694)", async ({ page }) => {
     await seConnecter(page, "collaborateur");
     await page.goto("/calendrier?modules=recrutement");
     await expect(page.getByRole("heading", { level: 1, name: "Calendrier" })).toBeVisible();

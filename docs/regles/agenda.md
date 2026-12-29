@@ -18,7 +18,7 @@
 
 ### RG-CAL-05 — Entretiens de recrutement dans l'agenda
 **Statut** : Proposée
-**Validation** : 16/12/2026 (D-495).
+**Validation** : 16/12/2026 (D-694).
 **Règle** : le module « Recrutement » publie MES entretiens de candidats planifiés, c'est-à-dire ceux où je suis interlocuteur (RH en vue RH, manager en vue manager). Chaque événement affiche « Type · Poste » et l'heure, jamais le nom du candidat. Aucun événement en vue Collaborateur. Le lien vers le calendrier du recrutement n'est proposé que si ce calendrier m'est ouvert pour l'offre concernée (RG-REC-26).
 **Critères d'acceptation** :
 - **Étant donné** l'entretien Visio du 07/01/2027 à 14 h pour l'offre « Chargé(e) de paie » avec 1002 et 1004 comme interlocuteurs, **quand** 1002 (manager de l'offre, vue manager) ouvre le calendrier de la semaine du 04/01/2027, **alors** il voit « Visio · Chargé(e) de paie » à 14 h avec un lien, sans nom de candidat.

@@ -75,7 +75,7 @@ describe("Calendrier et rappel (RG-REC-26)", () => {
     const autre = await e.calendrierEntretiens(ctx(1094, "MANAGER", "manager"), "semaine", "2027-01-05");
     expect(autre.statut === "ok" && autre.creneaux).toEqual([]);
   });
-  it("D-495 / RG-CAL-05 : l'agenda commun ne montre que MES entretiens (interlocuteur), poste et heure sans nom de candidat, rien en vue collaborateur", async () => {
+  it("D-694 / RG-CAL-05 : l'agenda commun ne montre que MES entretiens (interlocuteur), poste et heure sans nom de candidat, rien en vue collaborateur", async () => {
     const mien = await e.entretiensPourAgendaCommun(manager, "2027-01-04", "2027-01-10");
     expect(mien).toEqual([{ id: ENTRETIEN.id, date: "2027-01-07", heure: "14:00", dureeMinutes: 45, type: "Visio", poste: "Chargé(e) de paie", lien: true }]);
     expect(JSON.stringify(mien)).not.toMatch(/MARCHAND|Léa|lea\.marchand/);

@@ -67,7 +67,7 @@ const entretiens: Fournisseur = async (_abs, du, au) => {
   return sortie;
 };
 
-/** Recrutement (D-495, RG-CAL-05) : MES entretiens de candidats (je suis interlocuteur), poste et heure seulement, sans nom de candidat ; rien en vue collaborateur. */
+/** Recrutement (D-694, RG-CAL-05) : MES entretiens de candidats (je suis interlocuteur), poste et heure seulement, sans nom de candidat ; rien en vue collaborateur. */
 const recrutement: Fournisseur = async (_abs, du, au) => {
   const c = await contexteRecrutement();
   if (c.etat !== "actif") return [];

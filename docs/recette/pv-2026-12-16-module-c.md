@@ -20,7 +20,7 @@
 - RG-ENT-29, 30, 31 : cartes de statut cliquables, recherche, colonne « Prochaine étape », cases de la 9-box et « Non positionnés » replié (RH et manager) ; collaborateur sans Talents ni suivi (CT-ENT-32, 33).
 - C-08 : aucun lien mort dans les pages du module, pour les 3 rôles.
 - RG-ENT-24, D-496 : le Pilotage RH propose « Relancer » ou « Pas encore en retard » à chaque ligne (affichage seulement).
-- D-492 à D-495, RG-CAL-03 à 05 : calendrier ouvert par le RH et le manager (filtre « Recrutement », « Mon équipe ») ; collaborateur : jamais « Mon équipe » même avec `?equipe=1`, aucun créneau de recrutement.
+- D-492 à D-494 et D-694, RG-CAL-03 à 05 : calendrier ouvert par le RH et le manager (filtre « Recrutement », « Mon équipe ») ; collaborateur : jamais « Mon équipe » même avec `?equipe=1`, aucun créneau de recrutement.
 
 ## Incidents de recette (aucun défaut de l'application)
 

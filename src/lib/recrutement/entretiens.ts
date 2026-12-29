@@ -321,7 +321,7 @@ export async function entretiensPourAgenda(ctx: CtxRec): Promise<CreneauVue[]> {
   return (await creneaux(ctx, ajouterJours(ctx.dateRef, -7), ajouterJours(ctx.dateRef, 120), ["planifie"], true)) ?? [];
 }
 
-/** Agenda commun (D-495, RG-CAL-05) : MES entretiens de recrutement planifiés, c'est-à-dire ceux où je suis interlocuteur. Poste et heure seulement : jamais le nom du candidat.
+/** Agenda commun (D-694, RG-CAL-05) : MES entretiens de recrutement planifiés, c'est-à-dire ceux où je suis interlocuteur. Poste et heure seulement : jamais le nom du candidat.
  *  Vue collaborateur : rien. `lien` seulement si le calendrier du recrutement m'est ouvert pour cette offre (sinon il serait refusé). */
 export interface EvenementAgendaRec { id: string; date: string; heure: string; dureeMinutes: number; type: string; poste: string; lien: boolean }
 export async function entretiensPourAgendaCommun(ctx: CtxRec, du: string, au: string): Promise<EvenementAgendaRec[]> {
