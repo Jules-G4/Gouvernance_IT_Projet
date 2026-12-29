@@ -322,7 +322,7 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Obtenu** : retour à la page de connexion en naviguant, entre autres autour de « Planifier ».
 - **Constat** : les journaux Supabase montrent des déconnexions globales répétées des comptes de démo ; l'action qui les déclenche n'est pas identifiée. Non reproduite.
 - **Gravité** : Majeure
-- **Statut** : **Ouverte**
+- **Statut** : **Corrigée** sur la branch `fix/keep_other_sessions_open_on_logout` (ANO-SES-01, D-712), à vérifier après son merge.
 
 ### ANO-CAL-03 — Semaine à 768 px : libellé du module coupé, titre invisible
 - **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499

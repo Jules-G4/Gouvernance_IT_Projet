@@ -37,7 +37,7 @@ export function lignesRappels(lignes: readonly LigneRappel[], aujourdhui: string
       sortie.push({
         id: `rappel-creneaux-${l.id}`, ordre: 0.1, attention: true, nombre: 1,
         texte: `${l.planification === "reprogramme" ? "Ton manager a reprogrammé ton entretien" : "Choisis la date de ton entretien"} avec ${l.evaluateur} : ${dates}.`,
-        lien: { href: `/entretiens?onglet=mes&ouvrir=${encodeURIComponent(l.id)}`, libelle: "Choisir mon créneau" },
+        lien: { href: `/calendrier?invitation=ent-${encodeURIComponent(l.id)}`, libelle: "Choisir mon créneau" },
       });
       continue;
     }
