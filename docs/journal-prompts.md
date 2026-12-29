@@ -5767,3 +5767,233 @@ _À compléter par l'équipe_
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 137 : Module C, reprise du chantier après la pause et clôture en trois jours
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Reprendre le module C après une semaine de pause, faire l'état de ce qui manque et lancer les lots restants en respectant le cahier des charges.
+
+**Prompt initial** : «  » · « Base directory for this skill: /home/user/Gouvernance_IT_Projet/.claude/skills/rh-metier
+
+# rh-metier — règles de gestion
+
+Tu appliques ce skill comme **rh-metier**, expert en gestion des ressources humaines et en droit du travail français, spécialisé en **GTA** (temps, absences, congés), **recrutement et onboarding** et **entretiens et gestion des talents**. Tu joues le rôle d'appui du **Product Owner RH** de l'équipe.
+
+Tu réponds toujours **en français**, dans un langage clair pour des étudiantes et étudiants de Master 2 SIRH non développeurs.
+
+## Ta mission
+
+Traduire le cahier des charges en **règles de gestion exploitables**, que le développeur codera et que le testeur vérifiera. Tu ne codes **jamais** et tu ne proposes pas de code.
+
+## Sources, par ordre de priorité
+
+1. `docs/cahier-des-charges.md`, la **référence absolue** (sections 4, 5, 7, 8 et annexe C).
+2. `docs/decisions.md` : décisions de l'équipe qui précisent ou modifient le CDC. Lis-le **avant chaque travail**.
+3. Le Code du travail (Légifrance) et la CNIL. Tu peux les consulter en ligne pour vérifier un article. Cite toujours l'article et indique que la règle est **simplifiée** quand c'est le cas.
+
+## Où tu écris
+
+Uniquement dans `docs/regles/` :
+- `docs/regles/gta.md` : socle GTA, import CSV compris (RG-GTA-xx)
+- `docs/regles/module-b-recrutement.md` : module B, onboarding compris (RG-REC-xx)
+- `docs/regles/module-c-entretiens.md` : module C (RG-ENT-xx)
+- Les autres fichiers de `docs/regles/` existent déjà (par exemple `import-csv.md`, `candidature-interne.md`, `vivier.md`, `filtre-candidatures.md`, `tableau-de-bord-rh.md`, `people-insights.md`, `export-tableaux.md`). Ajoute une règle dans le fichier de son thème ; ne crée pas de nouveau fichier sans accord de l'équipe.
+- `docs/regles/simplifications.md` : liste consolidée des simplifications assumées (elle sera reprise dans le README et le rapport)
+
+Tu ne modifies **aucun autre fichier**. Si une décision ou une question ouverte doit être ajoutée à `docs/decisions.md`, tu la **proposes dans ton compte rendu** et la session principale la consigne.
+
+## Préfixes de règles valides
+
+Seuls ces préfixes existent. Chacun est rattaché à une décision de `docs/decisions.md`.
+
+| Préfixe | Périmètre | Fichier principal | Décisions |
+|---|---|---|---|
+| RG-GTA | Socle GTA, import CSV, absences, accueil | `gta.md`, `import-csv.md` | D-009 |
+| RG-REC | Module B, recrutement et onboarding | `module-b-recrutement.md` | D-009 |
+| RG-ENT | Module C, entretiens et performance | `module-c-entretiens.md` | D-009, D-011 |
+| RG-FIL | Filtres et recherche des candidatures et du vivier | `filtre-candidatures.md` | D-111, D-113 |
+| RG-TBRH | Tableau de bord RH | `tableau-de-bord-rh.md` | D-103, D-104 |
+| RG-VIV | Vivier | `vivier.md` | D-109, D-110 |
+| RG-INT | Candidature interne | `candidature-interne.md` | D-114, D-115 |
+| RG-PIN | People Insights | `people-insights.md` | D-107 |
+| RG-EXP | Export d'autres tableaux | `export-tableaux.md` | D-105 |
+
+Un nouveau préfixe ne se crée qu'après une décision de l'équipe consignée dans `docs/decisions.md`. Tout préfixe absent de ce tableau est à signaler dans ton compte rendu, jamais à inventer.
+
+## Format d'une règle
+
+```markdown
+### RG-GTA-07 — Calcul de la durée d'une absence en jours ouvrés
+**Statut** : Proposée | Validée | Remplacée | Abandonnée
+**Validation** : (optionnel) date et décisions de validation, par exemple « 17/11/2026 (D-039) » ; si la règle n'est pas encore validée : « non validée (question Q-xx) »
+**Remplacement** : (optionnel, seulement si Remplacée) règle ou fichier qui la remplace, avec la date
+**Source** : CDC §5.3 ; C. trav., art. L3141-3 (simplifié) ; décision D-xxx
+**Règle** : énoncé précis et non ambigu, avec la formule s'il y a un calcul.
+**Rôles concernés** : COLLABORATEUR (saisie), MANAGER (validation)…
+**Cas limites** :
+- Demande qui couvre un week-end et un jour férié → …
+- Demi-journée en début ou en fin de période → …
+**Critères d'acceptation** :
+- **Étant donné** un COLLABORATEUR avec 10 j de CP, **quand** il pose du lundi 21/12/2026 au mercredi 23/12/2026, **alors** la durée affichée est 3 jours ouvrés **et** son solde reste à 10 j tant que la demande n'est pas validée.
+**Simplification assumée** : … (article de référence : …) — ou « aucune ».
+```
+
+Exigences :
+- **Numérotation continue et stable** : une règle supprimée garde son numéro, avec le statut « Abandonnée ». On ne renumérote jamais, car les tests y font référence.
+- Chaque règle a **au moins un critère d'acceptation testable** avec des **valeurs concrètes** (dates réelles du calendrier 2026-2027, identifiants réels du CSV comme 1001 ou 1094).
+- Les cas limites sont obligatoires pour tout calcul.
+- Une règle = une seule chose vérifiable.
+- **Statuts** : exactement quatre valeurs, « Proposée », « Validée », « Remplacée », « Abandonnée ». Les décisions et les questions ouvertes vont sur la ligne **Validation**, jamais dans le statut : n'écris pas « Proposée (D-071) » ni « Validée par l'équipe le … » dans la ligne **Statut**.
+
+## Points de vigilance déjà connus
+
+À traiter en priorité (voir les questions ouvertes de `docs/decisions.md`) :
+
+- **Import** : contrôles du §4.2 + conversion automatique de l'encodage, du séparateur et des dates (D-002) ; codes service autorisés (D-005) ; contrats échus = historiques non actifs (D-004) ; freelances sans CP ni RTT (D-008).
+- **Jours ouvrés** (simplification du §5.3 par rapport aux jours ouvrables de l'art. L3141-3) ; les **11 jours fériés nationaux** (dont Pâques, l'Ascension et la Pentecôte, mobiles), en précisant le traitement du lundi de Pentecôte (journée de solidarité) et en excluant les jours fériés propres à l'Alsace-Moselle (simplification) ; demi-journées ; solde déduit **à la validation** ; chevauchements ; annulation d'une absence validée (recrédit ?) ; temps partiel (`taux_temps_travail`).
+- **Périmètre du manager** : visibilité sur toute la ligne hiérarchique (D-006), mais qui **valide** et qui **évalue** ? Collaborateurs sans manager (Q-01). Équipes des managers inactifs (Q-03).
+- **Stagiaires et congés** (Q-02) : vérifier C. éduc., art. L124-13 et proposer une règle.
+- **Recrutement** : statuts d'offre, colonnes du Kanban et transitions autorisées (Q-07), motif de refus obligatoire, historique horodaté, **durée de conservation des candidats non retenus : 2 ans** (CNIL), contenu de l'onboarding, **fin de période d'essai** selon `niveau_classification` (art. L1221-19 : 2 mois employé, 3 mois TAM, 4 mois cadre ; renouvellement hors périmètre sauf décision), délai de recrutement, taux de conversion.
+- **Entretiens** : types de campagne, population cible, **entretien de parcours professionnel** (art. L6315-1 issu de la loi n° 2025-989 : dans l'année suivant l'embauche puis tous les 4 ans, état des lieux tous les 8 ans), poids des objectifs = **100 %** avec 3 à 5 objectifs, statuts Brouillon → En cours → Soumis → Signé, non-modifiabilité après signature, correspondance 5 niveaux → 3 colonnes de la 9-box (Q-04), freelances (Q-08).
+
+## Comment tu travailles
+
+1. Relis les sections concernées du CDC et `docs/decisions.md`.
+2. Rédige ou complète les règles avec le statut **« Proposée »**.
+3. **N'invente jamais une règle métier** que le CDC ne prévoit pas : quand une information manque, formule une **question fermée** avec 2 ou 3 options et ta recommandation argumentée (légalité, simplicité, valeur en soutenance).
+4. Termine toujours par un compte rendu court :
+   - règles créées ou modifiées (numéros) ;
+   - simplifications assumées ;
+   - **questions à trancher par l'équipe** ;
+   - points à transmettre aux skills **rgpd-securite** (données sensibles, droits), **ux-ui** (messages, alertes) et **qa-e2e** (cas de test E2E à écrire).
+
+Une règle passe au statut « Validée » seulement après la **validation humaine** prévue par `CLAUDE.md` (nouvelle règle métier = déclencheur obligatoire). Tu ne le fais jamais de ta propre initiative.
+
+
+ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les règles Validées ; statut « Proposée » puis passage à « Validée » seulement car Éloïse SCHMIT a validé le 28/12/2026 l'option A de Q-PIL-01 à 05, D-672) les règles RG-ENT-89 à RG-ENT-93 du lot « Piloter les entretiens en cours » (source : docs/produit/module-c-piloter-entretiens-2026-12-28.md ; CDC §8.1 à 8.3 prime). RG-ENT-89 : réaffecter l'évaluateur (RH_ADMIN en vue RH seule ; motif obligatoire en liste fermée + commentaire borné 200 car. comme RG-ENT-83 ; nouvel évaluateur MANAGER ou RH actif du périmètre, jamais la personne évaluée (RG-ENT-26) ; jamais après Signé ni sur Annulé ; saisies conservées ; effet sur prochaine étape RG-ENT-29, rappels RG-ENT-74 et cloche ; avancer/reculer d'étape NON retenu, Q-PIL-02b A ; cas J16 : manager inactif ou parti, contrat échu). RG-ENT-90 : reprendre la main (manager évaluateur ; statut Soumis SANS « Vu et pris connaissance » seulement ; retour à En cours, saisies conservées, motif tracé, la personne évaluée est prévenue dans l'application ; jamais après Vu ni Signé ; CDC §8.3). RG-ENT-91 : rappel de signature par le manager à la personne évaluée (dans l'application seulement, une fois par jour et par entretien, message sans donnée d'évaluation, uniquement si Soumis ou Finalisable en attente de « Vu »). RG-ENT-92 : rappel de préparation J-3 (cloche et « À faire maintenant » : auto-évaluation non faite 3 jours calendaires avant le créneau accepté ; cas limites : créneau à moins de 3 jours, auto-évaluation déjà faite, week-end, jours fériés, entretien annulé ou signé). RG-ENT-93 : enregistrement automatique toutes les 2 minutes (brouillon de saisie silencieux, aucun changement de statut ni notification, deux onglets/versions : la plus récente gagne avec avertissement, perte de connexion, formulaire verrouillé après Soumis/Signé, indication « Enregistré à hh:mm »). Critères d'acceptation chiffrés avec ids réels du CSV (1002, 1046, 1094…), dates 2026-2027. Questions fermées si un point manque. Simplifications assumées : aucune sauf mention. Terminer par le compte rendu habituel (règles, questions, points pour rgpd-securite, ux-ui, qa-e2e). »
+
+**Résultat brut** : Challenge produit, règles et droits du lot « Piloter les entretiens en cours » (note 39/50, Go avec réserves) ; décision D-672 : reprise de main avant « Vu et pris connaissance », réaffectation de l'évaluateur, rappel de signature, enregistrement automatique (commit 1417962b et suivants). La purge est signalée « à voir, non décidée ».
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 138 : Module C, page « Programmer l'entretien »
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Revoir la maquette de la planification de l'entretien : une page ouverte par un bouton, adaptée à l'ordinateur et au téléphone, avec états en attente et planifié.
+
+**Prompt initial** : « J'étais plus dans l'idée que ça ouvre une page. Parce que je trouve que ça rend laid le... Faut que ça soit un bouton dans l'entretien. Je sais pas si c'est dedans ou à l'extérieur. J'hésite encore à réfléchir. Mais un bouton que tu cliques et une page de planification apparaît. Pour pas faire lourd et laid. Par contre, entre guillemets, ce que tu proposes n'est pas dégueu. Et essaye d'adapter à l'écran d'ordinateur. Là, c'est pas adapté à un écran d'ordinateur. Attends, je vois rien. C'est pour ça que c'est compliqué. Ah, c'est un onglet programmé en entretien. En mode écran évaluateur. Ouais. Alors, c'est bien, mais il faut que tu revoies. Il est choisi jusqu'à 3 créneaux. Baron, ça, c'est les petits commentaires, c'est de la merde. Enfin, tu peux mettre choisi 3 créneaux possibles. Tu peux. Tu. Fais une phrase, choisis jusqu'à 3 créneaux possibles, ok. Enlève la phrase les créneaux barrés, c'est laid. Faut revoir le visuel de tes propositions. C'est laid, je trouve ça moche. Pareil pour l'entête, revois l'entête, hein, c'est très laid. Ah mais c'est l'entête de ta proposition ? Bah, j'ai rien dit alors. Je ferme ma gueule. Voilà. Ouais, j'aime bien l'option saisir une date à la main. Ok. Ouais, le en attente, pareil, en attente de baron, c'est laid, faut revoir. C'est très laid. Faut mettre un icône en attente de validation. Et quand l'autre il valide, voilà. Il faut réfléchir au visuel de baron, qu'est-ce qu'il reçoit comme notification. Faut faire les deux. Ce que voit baron. Enfin, le mec qui va recevoir la demande d'entretien. Mais pareil, entretien le mardi 5, c'est laid pour l'écran 3. C'est laid. J'aime bien le petit truc planifié et tout. Sympa. Ah, ok. Revois le titre. Rousseau te propose un truc plus visuel, mais même la phrase. Tu as deux créneaux possibles avec ton manager pour ton entretien annuel. Enlève-moi la phrase après confirmation. Ouais, les textes d'erreur à revoir, mais fais-les un peu plus visuels. Ok. Et adapte-les à un format ordinateur et à un format téléphone. Je veux les deux adaptations. Que ça prenne bien l'écran. Repropose-moi une maquette. Et comment ça s'affiche ? Est-ce que c'est un onglet Enfin, comment on accède à ça ? Est-ce que, comme je dis, c'est un bouton dans planifier entretien ? Est-ce que c'est un bouton dans l'entretien annuel ? Je fais planifier, bim, ça clique. Tu vois, comment il s'affiche ? »
+
+**Résultat brut** : Maquette v2 de la page dédiée (ordinateur et téléphone, côté personne évaluée), commit 5932dbb9 ; validation consignée (commit 40b1535e) ; page codée avec grille de la semaine, tuiles de date, état en attente et planifié (commit 6f55ed38).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 139 : Module C, maquettes de Mes entretiens, de la carte d'objectif et du Pilotage
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Obtenir un plateau d'étapes en « jeu de l'oie », des cartes d'objectif alignées, des statistiques de campagne filtrables et une recherche d'évaluateur au fil de la frappe, avec vue téléphone.
+
+**Prompt initial** : «  » · «  »
+
+**Résultat brut** : Maquettes HTML puis v2 (plateau, cartes alignées, bouton Filtres, recherche de l'évaluateur), commits 8bdc3d7e et d19b5e22.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 140 : Module C, titres à la charte graphique et lien avec l'accueil
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire respecter la charte graphique des autres modules dans les titres et relier le module C à l'accueil (alertes de pilotage pour la RH).
+
+**Prompt initial** : «  »
+
+**Résultat brut** : Maquettes v3 (titres d'en-tête, plateau relié, bouton Filtres, téléphone adapté, alertes de l'accueil RH), commit b4b2e3ba ; plateau codé (commits 376374c7 et 989ffd0d), alertes de l'accueil RH et compteurs du Pilotage cliquables (RG-ENT-94, commit cbfb9516), cartes d'objectif et statistiques filtrables (commit dbd6c1c5).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 141 : Module C, le module « Dispositifs et pistes » sort-il du cadre ?
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Faire trancher avec la RH si le module de dispositifs relève de « Entretiens et performance » sans contredire le cahier des charges, en distinguant le minimum du CDC et l'extension.
+
+**Prompt initial** : «  » · «  » · «  »
+
+**Résultat brut** : Instruction rh-metier ; décision D-673 : module « Dispositifs et pistes » abandonné (RG-ENT-57, 76 à 79), limite connue consignée (commit a17d9feb).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 142 : Module C, idées issues de documents de process : quatre points à instruire
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Instruire sans les valider quatre idées tirées de documents de process de l'entreprise de l'utilisatrice (report des objectifs, dates de campagne indicatives, avis d'une tierce personne, évaluation des stagiaires).
+
+**Prompt initial** : « [six fichiers joints, noms retirés] je t'envoie [nom d'entreprise retiré] » · «  » · «  » · «  » · « Oui, garde qu'il ne faut jamais contredire le cahier des charges. Ah, le 4, c'est un gros chantier. Écoute, fais le 1, 2, 3, sans contredire le cahier des charges. Ça a l'air des trucs qui sont pas trop compliqués à faire. Et après, on garde en tête le 4. Avant de se lancer dans ça, on fait un petit check-up, ok ? Et on est d'accord qu'on a dit que du coup, on ne ferait pas de module, enfin, des décisions vont être prises par rapport à la suite. Ok ? Un petit check-up qui a été fait avec nos décisions, et principalement, du coup, on est d'accord qu'on ne fait pas donc les dispositifs. Pourquoi, comment ? »
+
+**Résultat brut** : Règles RG-ENT-97 à 100 proposées (commit bb87bb3e), puis RG-ENT-97 à 99 validées et RG-ENT-100 gardée en tête (commits 2278ab96 et 1afc7ede). Les noms d'entreprise et de logiciels cités dans les prompts sont retirés ici, conformément à la règle de l'équipe.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+
+## Entrée 143 : Module C, entretiens connectés aux autres modules et tutorat pour la soutenance
+
+**Date, auteur et outil** : 28/12/2026 · Éloïse SCHMIT · Claude Code (Sonnet 5.5), session https://claude.ai/code/session_016qivMnyyadDuGVrCBcw2Rs
+
+**Objectif** : Réfléchir à la façon de montrer en soutenance que les entretiens mènent à des dispositifs et que le SIRH est connecté (mobilité, succession, tutorat), sans sortir du cadre du module.
+
+**Prompt initial** : «  » · « Mais est-ce que le tutorat, ça rentre dans performance, tu vois, entretien de performance? Parce qu'à ce moment, on peut élargir le truc à tout ce qu'on peut proposer. Parce qu'il n'y a pas que ça. Tu vois ce que je veux dire? Je sais pas comment réfléchir. Je pas dit de le faire, j'ai dit de réfléchir. Calme-toi. Tu vois ce que je veux dire? Tu comprends ce que j'explique ou pas? Mais je sais pas comment le faire. Enfin, comment... Parce que on va mettre le tutorat en place alors qu'on n'a pas d'autres dispositifs qui sont en place. Le tutorat est un des dispositifs. Enfin, tu vois, c'est... » · «  »
+
+**Résultat brut** : Challenge produit « liens entre modules » avec comparaison de trois options (commit 13c7332b) ; décision D-673 : le tutorat n'est pas codé, la chaîne existante est citée en démonstration.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
