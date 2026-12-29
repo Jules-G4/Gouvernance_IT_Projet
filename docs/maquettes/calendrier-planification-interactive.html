@@ -54,8 +54,6 @@ label{display:block;font-weight:600;margin:10px 0 4px}.c{width:100%;border:1px s
 .filtres{position:absolute;right:0;top:46px;z-index:6;background:#fff;border:1px solid var(--bd);border-radius:10px;box-shadow:0 4px 12px #2a26222e;padding:8px;width:240px;flex-direction:column}
 .filtres:not([hidden]){display:flex}.filtres .f{border:0;justify-content:flex-start;min-height:40px}.filtres .f[aria-pressed=true]{background:var(--ad)}
 .e.att{background:#fff;border:2px dashed;opacity:.9}.e.att.ab{border-color:#1B4668}.e.att.en{border-color:#7A4A00}.e.att.re{border-color:#3F4C8C}
-.alerte{background:#A33A1E;color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 6px 18px #a33a1e55}.alerte h2{font-size:19px;margin:0 0 6px}
-.alerte .inv{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;color:var(--br);border-radius:10px;padding:8px 10px;margin-top:8px}.alerte .inv span:first-child{flex:1;min-width:200px}
 #cloche.urgent{background:#A33A1E;border-color:#A33A1E;color:#fff;animation:pouls 1.6s infinite}@keyframes pouls{0%{box-shadow:0 0 0 0 #a33a1e99}70%{box-shadow:0 0 0 12px #a33a1e00}100%{box-shadow:0 0 0 0 #a33a1e00}}
 @media(prefers-reduced-motion:reduce){#cloche.urgent{animation:none}}
 #mc button.u{background:#FBE4E0;border-left:5px solid #A33A1E;font-weight:700;margin-bottom:4px}
@@ -78,7 +76,7 @@ label{display:block;font-weight:600;margin:10px 0 4px}.c{width:100%;border:1px s
     <li><b>Planifier → Réunion</b>, choisir la <b>Salle Atlas le jeudi 7 à 10:30</b> : la salle est occupée.</li>
     <li>Changer d'heure, inviter Hugo, enregistrer.</li>
     <li>Passer en <b>Hugo</b> : la cloche annonce l'invitation ; accepter ou refuser.</li>
-    <li>Passer en <b>Léa</b> : deux créneaux d’entretien en pointillés et une alerte ; en confirmer un, il devient plein.</li>
+    <li>Passer en <b>Léa</b> : deux créneaux d’entretien en pointillés et la cloche ; en ouvrir un, le confirmer : il devient plein et l’autre disparaît.</li>
     <li>Revenir en <b>Manon</b> : ouvrir la réunion, lire les réponses, modifier l'heure (les réponses repartent à zéro) ou l'annuler.</li>
     <li>Passer en <b>Nadia (RH)</b> : elle ne voit aucune de ces réunions.</li>
   </ol></details>
@@ -102,7 +100,6 @@ label{display:block;font-weight:600;margin:10px 0 4px}.c{width:100%;border:1px s
   <div class="nav"><div class="rel"><button class="b" id="bf" aria-haspopup="true">⚲ Filtres</button><div class="filtres" id="filtres" role="group" aria-label="Modules affichés" hidden></div></div>
   <div class="vues" id="vues"></div></div>
 </div>
-<div id="alerte"></div>
 <div id="cal"></div>
 </main>
 <div id="couche"></div>
@@ -170,9 +167,8 @@ function rendre(){
  else if(S.vue==="Semaine")$("cal").innerHTML=grille(jours);
  else $("cal").innerHTML=`<div class="grille ${S.vue==="Mois"?"mois":"sem"}">${jours.map(j=>{const l=evenements(j);return `<div class="j ${j===AUJ?"auj":""} ${S.vue==="Mois"&&j.slice(0,7)!==S.date.slice(0,7)?"hors":""} ${l.length?"":"vide"}"><h3>${fr(j,{weekday:"short",day:"numeric"})}</h3>${l.map(e=>carte(e)).join("")}</div>`}).join("")}</div>`;
  const att=aRepondre();
- $("alerte").innerHTML=att.length?`<div class="alerte" role="alert"><h2>✋ ${att.length>1?att.length+" invitations attendent":"1 invitation attend"} ta réponse</h2>${att.map(x=>`<div class="inv"><span><b>${esc(x.t)}</b><br>${fr(x.d,{weekday:"long",day:"numeric",month:"long"})}, ${x.h}–${x.f}${x.org?" · de "+x.org:""}</span>${x.id?`<button class="b d" data-vite="${x.id}|Refusée">✕ Refuser</button><button class="b p" data-vite="${x.id}|Acceptée">✓ Accepter</button>`:`<button class="b p" data-slot="${x.slot}">✓ Confirmer ce créneau</button>`}</div>`).join("")}${att.some(x=>x.slot!==undefined)?'<div class="inv"><span>Aucun créneau d’entretien ne te convient ?</span><button class="b d" data-aucun>✕ Aucun ne me convient</button></div>':""}</div>`:"";
  const n=notifs();if(att.some(x=>x.slot!==undefined))n.unshift({t:"Choisis la date de ton entretien",d:CRENEAUX[0].d,u:true});
- $("cloche").classList.toggle("urgent",att.length>0);$("nb").textContent=att.length?att.length+" à répondre":n.length;$("cloche").setAttribute("aria-label",`Cloche, ${n.length} notification(s)`);
+ $("cloche").classList.toggle("urgent",att.length>0);const nbAtt=att.filter(x=>x.id).length+(att.some(x=>x.slot!==undefined)?1:0);$("nb").textContent=nbAtt?nbAtt+" à répondre":n.length;$("cloche").setAttribute("aria-label",`Cloche, ${n.length} notification(s)`);
  $("mc").innerHTML=n.length?n.map(x=>`<button class="${x.u||x.t.includes("répondre")?"u":""}" data-notif="${x.d}">${x.t} →</button>`).join(""):"<button disabled>Rien de nouveau</button>";
  rendrePanneau();
 }
@@ -202,7 +198,7 @@ function rendrePanneau(){
       :`<div class="ligne"><b>Organisée par</b><span>${r.org}</span></div><div class="ligne"><b>Avec</b><span>${Object.keys(r.inv).map(g=>g===moi()?"toi":g).join(", ")}</span></div><div class="ligne"><b>Ta réponse</b>${st(r.inv[moi()])}</div>`)+
   `<div class="act">${r.annulee||passee?"":org?(panneau.confirmer?`<span>Annuler « ${esc(r.titre)} » ? Les invités verront qu’elle est annulée.</span><button class="b" data-non>Garder</button><button class="b d" data-oui>Confirmer l’annulation</button>`:`<button class="b d" data-annuler>Annuler la réunion</button><button class="b p" data-modifier>Modifier</button>`):`<button class="b d" data-rep="Refusée">✕ Refuser</button><button class="b p" data-rep="Acceptée">✓ Accepter</button>`}</div></div></div>`}
  else if(panneau.e.slot!==undefined){const e=panneau.e;
-  c.innerHTML=tete(e.t)+`<p>↻ Entretiens · ${fr(e.d,{weekday:"long",day:"numeric",month:"long"})}, ${e.h}–${e.f}<br><b>${e.etat}</b></p>${moi()==="Léa"&&e.attente?`<div class="act"><button class="b d" data-aucun>✕ Aucun ne me convient</button><button class="b p" data-slot="${e.slot}">✓ Confirmer ce créneau</button></div>`:""}<div class="act"><button class="b" data-origine="Entretiens">Ouvrir dans « Entretiens » →</button></div></div></div>`}
+  c.innerHTML=tete(e.t)+`<p>↻ Entretiens · ${fr(e.d,{weekday:"long",day:"numeric",month:"long"})}, ${e.h}–${e.f}<br><b>${e.etat}</b></p>${moi()==="Léa"&&e.attente?`<p class="aide">${CRENEAUX.length} créneaux te sont proposés. Si tu confirmes celui-ci, l’autre disparaît de ton calendrier.</p><div class="act"><button class="b d" data-aucun>✕ Refuser les ${CRENEAUX.length} créneaux</button><button class="b p" data-slot="${e.slot}">✓ Confirmer ce créneau</button></div>`:""}<div class="act"><button class="b" data-origine="Entretiens">Ouvrir dans « Entretiens » →</button></div></div></div>`}
  else{const e=panneau.e,m=MOD.find(x=>x[0]===e.m);
   c.innerHTML=tete(e.t)+`<p>${m[2]} ${m[3]} · ${fr(e.d,{weekday:"long",day:"numeric",month:"long"})}${e.h?", "+e.h:""}</p>${e.o?`<div class="act"><button class="b p" data-origine="${esc(e.o)}">Ouvrir dans « ${esc(e.o)} » →</button></div>`:""}</div></div>`}
 }
@@ -233,7 +229,7 @@ document.addEventListener("click",ev=>{
  else if(t.id==="auj")S.date=AUJ;
  else if(t.id==="prec"||t.id==="suiv"){const s=t.id==="prec"?-1:1;if(S.vue==="Mois"){const x=D(S.date.slice(0,8)+"01");x.setUTCMonth(x.getUTCMonth()+s);S.date=iso(x)}else S.date=plus(S.date,s*(S.vue==="Jour"?1:7))}
  else if(d.vite){const [id,v]=d.vite.split("|");S.reunions.find(r=>r.id===+id).inv[moi()]=v;rendre();return toast(v==="Acceptée"?"Réunion acceptée.":"Réunion refusée.")}
- else if(d.slot){S.choix=+d.slot;panneau=null;rendre();return toast("Créneau confirmé.")}
+ else if(d.slot){S.choix=+d.slot;panneau=null;rendre();return toast("Créneau confirmé. L’autre est retiré de ton calendrier.")}
  else if(t.hasAttribute("data-aucun")){S.refus=true;panneau=null;rendre();return toast("Réponse envoyée : ton manager proposera d’autres dates.")}
  else if(d.ev){const e=JSON.parse(d.ev);e.d=e.d||(e.slot!==undefined?CRENEAUX[e.slot].d:e.d);panneau=e.m==="reu"?{type:"reu",id:e.id}:{type:"autre",e}}
  else if(t.hasAttribute("data-x"))panneau=null;
