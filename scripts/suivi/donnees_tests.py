@@ -83,6 +83,7 @@ t("People Analytics","RH","Rapport externe : benchmark web","Rapport externe","1
 # ---------- Entretiens ----------
 t("Entretiens","RH","Créer une campagne et générer les entretiens","Compte RH","1. Créer une campagne. 2. Générer.","Entretiens créés pour la population choisie.","RG-ENT-01, 03","Parcours","tests/entretiens-campagnes-lots-services.test.ts")
 t("Entretiens","Collaborateur","Compléter, soumettre et signer","Entretien ouvert","1. Compléter. 2. Soumettre. 3. Manager valide. 4. Signer.","Statuts et double validation respectés, signature tracée.","RG-ENT-05, 09","Parcours","tests/entretiens-services.test.ts")
+t("Entretiens","Collaborateur","Créneaux proposés : ligne dans la cloche et phrase de Jules","c.fontaine, manager a proposé 2 créneaux","1. Ouvrir la cloche. 2. Cliquer la ligne. 3. Choisir un créneau.","Une ligne « Choisis la date de ton entretien » avec les créneaux, lien vers l'entretien, disparue après le choix.","RG-ENT-71, 74, D-699","Parcours","tests/entretiens-rappels.test.ts")
 t("Entretiens","Manager","Lecture limitée à sa ligne hiérarchique","a.francois","1. Ouvrir l'entretien d'un hors-périmètre.","Refus.","RG-ENT-13","Droits","tests/entretiens-sql.test.ts")
 t("Entretiens","RH","9-box et page Talent","Entretiens signés","1. Page Talent. 2. Positionner en lot.","Grille correcte, « non positionnés » listés.","RG-ENT-19 à 25","Parcours","tests/entretiens-carte-talent.test.tsx")
 

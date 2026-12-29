@@ -33,3 +33,32 @@ describe("RG-ENT-74", () => {
     expect(JSON.stringify(lignesRappels([l({ dateEntretien: "2026-12-16 10:00", dateCloture: "2026-12-16" })], J, true))).not.toMatch(/bilan|note|potentiel|commentaire/i);
   });
 });
+
+describe("RG-ENT-71, D-699 : créneaux proposés et refusés dans la cloche et l'accueil", () => {
+  const prop: Partial<LigneRappel> = { planification: "propose", creneauxProposes: [{ jour: "2027-01-06", heure: "14:00" }, { jour: "2027-01-08", heure: "11:00" }] };
+  it("personne évaluée : une ligne par entretien, avec les créneaux et le lien vers l'entretien", () => {
+    const r = lignesRappels([l(prop)], J, false);
+    expect(r).toHaveLength(1);
+    expect(r[0].texte).toBe("Choisis la date de ton entretien avec Isabelle Lefevre : 06/01 à 14 h 00 ou 08/01 à 11 h 00.");
+    expect(r[0].lien).toEqual({ href: "/entretiens?onglet=mes&ouvrir=e1", libelle: "Choisir mon créneau" });
+    expect(r[0].information).toBeUndefined();
+    expect(r[0].id).toBe("rappel-creneaux-e1");
+  });
+  it("reprogrammation : même ligne, texte dédié", () => {
+    expect(lignesRappels([l({ ...prop, planification: "reprogramme" })], J, false)[0].texte).toContain("Ton manager a reprogrammé ton entretien avec Isabelle Lefevre");
+  });
+  it("aucune ligne une fois soumis, signé, planifié, ou pour l'évaluateur (qui attend la réponse)", () => {
+    expect(lignesRappels([l({ ...prop, statut: "soumis" }), l({ id: "e2", ...prop, statut: "signe" }), l({ id: "e3", planification: "planifie" })], J, false)).toEqual([]);
+    expect(lignesRappels([l(prop)], J, true).filter((x) => x.id.startsWith("rappel-creneaux"))).toEqual([]);
+  });
+  it("évaluateur : créneaux refusés, une ligne par personne puis regroupée, jamais de motif, jamais pour la RH qui ne conduit pas", () => {
+    const un = lignesRappels([l({ planification: "refuse", evaluateurEstMoi: true })], J, true);
+    expect(un[0].texte).toBe("Créneaux refusés : Adrien Francois n'a pas pu retenir les créneaux proposés.");
+    expect(un[0].lien.href).toBe("/entretiens?onglet=a_realiser&ouvrir=e1");
+    const deux = lignesRappels([l({ planification: "refuse", evaluateurEstMoi: true }), l({ id: "e2", planification: "refuse", evaluateurEstMoi: true })], J, true);
+    expect(deux).toHaveLength(1);
+    expect(deux[0].texte).toBe("Créneaux refusés : 2 personnes évaluées n'ont pas pu retenir les créneaux proposés.");
+    expect(lignesRappels([l({ planification: "refuse", evaluateurEstMoi: false })], J, true)).toEqual([]);
+    expect(lignesRappels([l({ planification: "refuse", evaluateurEstMoi: true })], J, false)).toEqual([]);
+  });
+});
