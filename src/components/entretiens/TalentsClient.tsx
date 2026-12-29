@@ -182,10 +182,7 @@ export default function TalentsClient({ grille, panneauInitial, sous, departs }:
   for (const p of grille.nonPositionnes) noms[p.id] = `${p.prenom} ${p.nom}`;
   return (
     <div className={c.pile}>
-      <div className={c.enteteTalents}>
-        <h2>Grille 9-box</h2>
-        <p className={c.totalTalents} aria-hidden="true"><strong>{positionnes}</strong><span>{`sur ${total}`}</span><small>positionnés</small></p>
-      </div>
+      <div className={c.ligneTitreSection}><h2>Talents</h2></div>
       <form onSubmit={(e) => e.preventDefault()} className={c.filtresTalents} aria-label="Filtres">
           <Selecteur id="filtre-service" libelle="Service" largeur="auto" defaultValue={grille.filtre ?? ""} onChange={(x) => aller({ service: x.target.value })}>
             <option value="">Tous les services</option>
@@ -204,11 +201,12 @@ export default function TalentsClient({ grille, panneauInitial, sous, departs }:
             </Selecteur>
           )}
           {(grille.filtre || grille.filtreManager != null || grille.filtreCampagne) && <button type="button" className={c.fermerCase} onClick={() => routeur.push("/entretiens?onglet=talents")}>Réinitialiser</button>}
+          <span className={c.totalTalentsPastille}><Badge statut="neutre" icone={null}>{`${positionnes} sur ${total} positionnés`}</Badge></span>
       </form>
       <div role="tablist" aria-label="Vues de la page Talents" className={c.sousOnglets}>
         <button type="button" role="tab" id="tab-boite" aria-selected={vueSous === "boite"} className={c.sousOnglet} onClick={() => aller({ sous: "" })}>9-box</button>
         {grille.saisie != null && <button type="button" role="tab" id="tab-potentiel" aria-selected={vueSous === "potentiel"} className={c.sousOnglet} onClick={() => aller({ sous: "potentiel" })}>Potentiel</button>}
-        {peutDeparts && <button type="button" role="tab" id="tab-departs" aria-selected={vueSous === "departs"} className={c.sousOnglet} onClick={() => aller({ sous: "departs" })}>Départs et compétences critiques</button>}
+        {peutDeparts && <button type="button" role="tab" id="tab-departs" aria-selected={vueSous === "departs"} className={c.sousOnglet} onClick={() => aller({ sous: "departs" })}>Départs et compétences</button>}
       </div>
       {vueSous === "boite" && (
       <>
@@ -290,7 +288,6 @@ export default function TalentsClient({ grille, panneauInitial, sous, departs }:
         <details ref={saisieRef} className={c.groupeSuivi} open>
           <summary><span>Saisir le potentiel</span>{nbLot > 0 && <span className={c.compteur}>{nbLot}</span>}<span className={c.voirListe}>Ouvrir</span></summary>
           <LotPotentiel lot={lot} noms={noms} onChange={setLot} onFini={() => {}} />
-          <p className="legende">Choisis 1 (faible), 2 (moyen) ou 3 (fort), puis clique sur « Enregistrer ».</p>
           <TableauPotentiel saisie={grille.saisie} lot={lot} basculer={basculer} />
         </details>
       )}

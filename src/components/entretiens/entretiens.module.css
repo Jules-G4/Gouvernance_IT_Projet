@@ -833,3 +833,7 @@
 .barreModeles { align-items: flex-end; gap: var(--jules-esp-4); }
 .barreModeles .creerModele { margin-left: auto; }
 .sansCoupure { white-space: nowrap; }
+
+/* D-701 (Talents épuré) : pastille du total sur la ligne des filtres, noms en pastilles dans le tableau des compétences critiques. */
+.totalTalentsPastille { margin-left: auto; align-self: flex-end; }
+.pastilleNom { display: inline-block; margin: 0 var(--jules-esp-1) var(--jules-esp-1) 0; padding: 1px var(--jules-esp-3); border-radius: 999px; background: var(--jules-surface-2); border: 1px solid var(--jules-bordure-douce); font-size: var(--jules-t-sm); white-space: nowrap; }

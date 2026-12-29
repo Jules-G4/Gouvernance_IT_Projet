@@ -22,12 +22,12 @@ test.describe("Collaborateur : aucune trace de Talents (TAL-01, TAL-12)", () => 
 });
 
 test.describe("Manager : 9-box et compteurs, jamais « Potentiel » ni de noms de départs (TAL-02, TAL-05, TAL-06)", () => {
-  test("manager : deux sous-onglets seulement (9-box, Départs et compétences critiques)", async ({ page }) => {
+  test("manager : deux sous-onglets seulement (9-box, Départs et compétences)", async ({ page }) => {
     await seConnecter(page, "manager");
     await page.goto("/entretiens?onglet=talents");
     const onglets = page.getByRole("tablist", { name: ONGLETS });
     await expect(onglets.getByRole("tab", { name: "9-box" })).toBeVisible();
-    await expect(onglets.getByRole("tab", { name: "Départs et compétences critiques" })).toBeVisible();
+    await expect(onglets.getByRole("tab", { name: "Départs et compétences" })).toBeVisible();
     await expect(onglets.getByRole("tab", { name: "Potentiel" })).toHaveCount(0);
   });
   test("manager : ?sous=potentiel par l'URL → retour à la 9-box, aucune saisie de potentiel", async ({ page }) => {
@@ -55,11 +55,11 @@ test.describe("Manager : 9-box et compteurs, jamais « Potentiel » ni de noms d
 });
 
 test.describe("RH : trois sous-onglets, filtres, zones lisibles, correction du potentiel proposée (TAL-01 à 05, 08)", () => {
-  test("rh : sous-onglets 9-box, Potentiel, Départs et compétences critiques", async ({ page }) => {
+  test("rh : sous-onglets 9-box, Potentiel, Départs et compétences", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/entretiens?onglet=talents");
     const onglets = page.getByRole("tablist", { name: ONGLETS });
-    for (const nom of ["9-box", "Potentiel", "Départs et compétences critiques"]) await expect(onglets.getByRole("tab", { name: nom })).toBeVisible();
+    for (const nom of ["9-box", "Potentiel", "Départs et compétences"]) await expect(onglets.getByRole("tab", { name: nom })).toBeVisible();
     await expect(page.getByRole("tab", { name: "9-box" })).toHaveAttribute("aria-selected", "true");
   });
   test("rh : filtres Service, Manager, Campagne et légende des zones (mot + icône)", async ({ page }) => {
@@ -83,7 +83,7 @@ test.describe("RH : trois sous-onglets, filtres, zones lisibles, correction du p
       await page.getByRole("button", { name: "Annuler" }).click();
     }
   });
-  test("rh : départs et compétences critiques, deux graphiques et leurs tableaux équivalents", async ({ page }) => {
+  test("rh : départs et compétences, la matrice, le tableau des compétences et leurs tableaux équivalents", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/entretiens?onglet=talents&sous=departs");
     await expect(page.getByTestId("graphique-departs").first()).toBeVisible();

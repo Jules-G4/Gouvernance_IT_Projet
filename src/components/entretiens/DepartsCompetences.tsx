@@ -1,7 +1,8 @@
 /**
- * Sous-onglet « Départs et compétences critiques » (RG-ENT-84, RG-ENT-85, D-671, matrice 11.13 TAL-05 à 07). Affichage seulement : le serveur a déjà décidé
+ * Sous-onglet « Départs et compétences » (RG-ENT-84, RG-ENT-85, D-671, matrice 11.13 TAL-05 à 07). Affichage seulement : le serveur a déjà décidé
  * de ce qui se voit (RH nominatif ; manager compteurs sans nom, 1 à 4 masqués). Chaque graphique a son tableau équivalent (accessibilité) construit sur la même réponse.
  * L'état n'est jamais porté par la couleur seule : mot + icône.
+ * D-701 : départs en grand, compétences dessous en tableau (noms en pastilles), « Comment c'est calculé ? » replié ; rien à saisir (signaux calculés).
  */
 import { Badge, EtatVide } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
@@ -13,14 +14,19 @@ const LIB: Record<Niveau, string> = { faible: "Faible", moyen: "Moyen", eleve: "
 const valeur = (n: number | "masque") => (n === "masque" ? "Effectif trop petit" : String(n));
 
 export default function DepartsCompetences({ vue }: { vue: VueDeparts }) {
-  const maxBarre = Math.max(1, ...vue.competences.map((x) => Number.parseInt(x.porteurs, 10) || 2));
   return (
     <div className={c.pile}>
-      <p className={c.bandeauSignal} role="note"><Icone nom="info" taille={16} /> Signaux issus des entretiens et des contrats, pas une prédiction.</p>
-      <div className={c.deuxBlocs}>
+      <details className={c.groupeSuivi}>
+        <summary><span>Comment c&apos;est calculé ?</span></summary>
+        <p><strong>Risque de départ élevé</strong> : fin de contrat dans les 12 mois, ou souhait « changer de métier » ou « mobilité géographique » exprimé à l&apos;entretien pour moins d&apos;un an. <strong>Moyen</strong> : même souhait pour 1 à 2 ans.</p>
+        <p><strong>Impact élevé</strong> : titulaire d&apos;un poste clé. <strong>Moyen</strong> : performance forte ou potentiel fort.</p>
+        <p><strong>Compétence critique</strong> : demandée par un poste clé et portée par 2 personnes au plus.</p>
+        <p className="legende">Rien à saisir ici : les souhaits viennent de la section 4 de l&apos;entretien, la fin de contrat de la fiche. Ce sont des signaux, pas une prédiction.</p>
+      </details>
+      <div className={c.pile}>
         <section aria-labelledby="titre-departs" data-testid="graphique-departs">
           <h3 id="titre-departs">Départs critiques</h3>
-          <p className="legende">Risque de départ (colonnes) et impact de la perte (lignes). {vue.nominatif ? "" : "Tu vois des nombres, pas des noms."}</p>
+          <p className="legende">Risque de départ (colonnes) × impact de la perte (lignes).{vue.nominatif ? "" : " Tu vois des nombres, pas des noms."}</p>
           <div className={c.matriceDeparts} role="table" aria-label="Départs : impact de la perte en lignes, risque de départ en colonnes">
             {[...NIVEAUX].reverse().map((imp) => (
               <div key={imp} role="row" className={c.rangeeNeuf}>
@@ -63,29 +69,21 @@ export default function DepartsCompetences({ vue }: { vue: VueDeparts }) {
         </section>
         <section aria-labelledby="titre-competences" data-testid="graphique-competences">
           <h3 id="titre-competences">Compétences critiques</h3>
-          <p className="legende">Requises par au moins un poste clé et portées par 2 personnes au plus.</p>
+          <p className="legende">Demandées par un poste clé et portées par 2 personnes au plus.</p>
           {vue.competences.length === 0 ? <EtatVide icone="coche" titre="Aucune compétence critique avec ces filtres.">Rien à signaler pour le moment.</EtatVide> : (
             <>
-              <ul className={c.barresCompetences}>
-                {vue.competences.map((x) => {
-                  const n = Number.parseInt(x.porteurs, 10);
-                  return (
-                    <li key={x.competence}>
-                      <span className={c.nomCompetence}><Icone nom="attention" taille={14} /> {x.competence}</span>
-                      <span className={c.barreCompetence} aria-hidden="true"><span style={{ width: `${Math.max(8, ((Number.isNaN(n) ? 2 : n) / maxBarre) * 100)}%` }} /></span>
-                      <span className={c.valeurCompetence}>{x.porteurs}{x.postesCles ? ` · ${x.postesCles} poste${x.postesCles > 1 ? "s" : ""} clé${x.postesCles > 1 ? "s" : ""}` : ""}</span>
-                      {x.noms && x.noms.length > 0 && <span className={c.meta}>{x.noms.join(", ")}</span>}
-                    </li>
-                  );
-                })}
-              </ul>
-              <details className={c.groupeSuivi}>
-                <summary><span>Tableau équivalent</span></summary>
-                <table className={c.tableauEquivalent}>
-                  <thead><tr><th>Compétence</th><th>Porteurs</th>{vue.nominatif && <th>Postes clés</th>}</tr></thead>
-                  <tbody>{vue.competences.map((x) => <tr key={x.competence}><td>{x.competence}</td><td>{x.porteurs}</td>{vue.nominatif && <td>{x.postesCles ?? 0}</td>}</tr>)}</tbody>
-                </table>
-              </details>
+              <table className={c.tableauEquivalent}>
+                <thead><tr><th>Compétence</th>{vue.nominatif && <th>Postes clés</th>}<th>Personnes qui la portent</th></tr></thead>
+                <tbody>
+                  {vue.competences.map((x) => (
+                    <tr key={x.competence}>
+                      <td><strong><Icone nom="attention" taille={14} /> {x.competence}</strong></td>
+                      {vue.nominatif && <td>{x.postesCles ?? 0}</td>}
+                      <td>{x.noms && x.noms.length > 0 ? x.noms.map((n) => <span key={n} className={c.pastilleNom}>{n}</span>) : x.porteurs}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </>
           )}
         </section>

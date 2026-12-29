@@ -87,15 +87,15 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const un = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
       const r = await grille9box(ctx, service, undefined, { manager: un(params.manager), campagne: un(params.campagne) });
       if (r.statut !== "ok") return <AccesRefuse />;
-      const eq = await vueEquite(ctx);
       const filtresT = { manager: un(params.manager), campagne: un(params.campagne) };
       const dp = un(params.sous) === "departs" ? await vueDeparts(ctx, service, filtresT) : null;
-      contenu = <><TalentsClient grille={r.grille} sous={un(params.sous)} departs={dp && dp.statut === "ok" ? dp.vue : undefined} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
+      contenu = <TalentsClient grille={r.grille} sous={un(params.sous)} departs={dp && dp.statut === "ok" ? dp.vue : undefined} />;
     } else if (onglet === "pilotage") {
       const r = await vuePilotage(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
       const objectifsRh = await syntheseObjectifs(ctx, "tous").catch(() => null);
-      contenu = <PilotageEntretiens vue={r.vue} aDebloquer={await entretiensADebloquer(ctx).catch(() => [])} nbObjectifs={objectifsRh?.total ?? 0} />;
+      const eq = await vueEquite(ctx);
+      contenu = <><PilotageEntretiens vue={r.vue} aDebloquer={await entretiensADebloquer(ctx).catch(() => [])} nbObjectifs={objectifsRh?.total ?? 0} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
     } else if (onglet === "succession") {
       const r = await vueSuccession(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;

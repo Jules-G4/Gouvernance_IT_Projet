@@ -49,8 +49,7 @@ export default function LotPotentiel({ lot, noms, onChange, onFini }: {
   }
 
   return (
-    <section className={s.pile} aria-labelledby="lot-potentiel">
-      <h3 id="lot-potentiel">Saisie du potentiel en lot</h3>
+    <section className={s.pile} aria-label="Potentiel des personnes cochées">
       <div aria-live="polite">
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {rapport && (
