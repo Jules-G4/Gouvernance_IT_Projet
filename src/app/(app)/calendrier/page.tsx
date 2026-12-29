@@ -4,9 +4,13 @@
  */
 import type { Metadata } from "next";
 import CalendrierCommun from "@/components/agenda/CalendrierCommun";
+import MenuPlanifier from "@/components/agenda/MenuPlanifier";
+import PanneauReunion from "@/components/agenda/PanneauReunion";
 import { EnTetePage } from "@/components/ui/base";
 import { chargerAgenda } from "@/lib/agenda/registre";
-import { lireDate, lireModules, lireVue, periode } from "@/lib/agenda/regles";
+import { lienAgenda, lireDate, lireModules, lireVue, periode } from "@/lib/agenda/regles";
+import { choixReunion, mesReunions } from "@/lib/agenda/reunions";
+import { estIdReunion } from "@/lib/agenda/reunions-regles";
 import { ouvrirAbsences, pageErreur } from "../absences/garde";
 
 export const metadata: Metadata = { title: "Calendrier" };
@@ -25,9 +29,15 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
   const { du, au } = periode(vue, date);
   try {
     const { evenements, indisponibles } = await chargerAgenda(g.ctx, modules, du, au, equipe);
+    const retour = lienAgenda(vue, date, modules, equipe);
+    const demande = p.reunion === "nouvelle" || estIdReunion(p.reunion) ? p.reunion : null;
+    // RG-CAL-11 : le détail est relu parmi MES réunions seulement ; sinon « introuvable »
+    const reunion = demande && demande !== "nouvelle" ? (await mesReunions(g.ctx.moi.id, du, au)).find((r) => r.id === demande) ?? null : null;
+    const choix = demande === "nouvelle" || reunion?.jeSuisOrganisateur ? await choixReunion(g.ctx.moi.id, aujourdhui) : null;
     return (
       <>
-        <EnTetePage titre="Calendrier" sousTitre="Absences, entretiens, recrutement et jours fériés au même endroit. Lecture seule." />
+        <EnTetePage titre="Calendrier" actions={<MenuPlanifier key={demande ?? "ferme"} base={retour} gestion={g.ctx.vue !== "collaborateur"} />} />
+        {demande && <PanneauReunion key={demande} nouvelle={demande === "nouvelle"} reunion={reunion} choix={choix} retour={retour} aujourdhui={aujourdhui} date={date} />}
         <CalendrierCommun vue={vue} date={date} modules={modules} equipe={equipe} peutVoirEquipe={peutVoirEquipe} evenements={evenements} indisponibles={indisponibles} aujourdhui={aujourdhui} />
       </>
     );

@@ -59,6 +59,11 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "entretien_signaux",
   // Module C (D-673, RG-ENT-99) : avis interne d'une tierce personne, écrit par fonctions SQL security definer, aucun droit pour anon ni authenticated.
   "entretien_avis",
+  // D-693 (RG-CAL-06 à 13) : réunions de l'agenda commun, lues par le serveur après contrôle de la participation, écrites par fonctions SQL.
+  "agenda_salles",
+  "agenda_reunions",
+  "agenda_invitations",
+  "agenda_journal",
   "postes_cles",
   "succession_decisions",
   "succession_historique",

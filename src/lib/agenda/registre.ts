@@ -7,7 +7,12 @@ import { agenda as agendaAbsences, type ContexteAbs } from "@/lib/absences/servi
 import { contexteRec, vueDeGestion } from "@/lib/entretiens/contexte";
 import { listeEntretiens, type LigneListe } from "@/lib/entretiens/entretien";
 import { ajouterJours } from "@/lib/absences/calendrier";
-import { contexteRec as contexteRecrutement } from "@/lib/recrutement/contexte";
+import { admin, contexteRec as contexteRecrutement } from "@/lib/recrutement/contexte";
+import { mesArriveesAPreparer } from "@/lib/recrutement/arrivees-manager";
+import { listeOnboardings } from "@/lib/recrutement/onboarding";
+import { evenementsEntre } from "@/lib/recrutement/evenements-calendrier";
+import { mesReunions } from "./reunions";
+import { etatReunion } from "./reunions-regles";
 import { entretiensPourAgendaCommun } from "@/lib/recrutement/entretiens";
 import { lundiDe, type EvenementAgenda, type ModuleAgenda } from "./regles";
 
@@ -71,14 +76,39 @@ const entretiens: Fournisseur = async (_abs, du, au) => {
 const recrutement: Fournisseur = async (_abs, du, au) => {
   const c = await contexteRecrutement();
   if (c.etat !== "actif") return [];
-  const l = await entretiensPourAgendaCommun(c.ctx, du, au);
-  return l.map((x): EvenementAgenda => ({
+  const [l, perso] = await Promise.all([entretiensPourAgendaCommun(c.ctx, du, au), evenementsEntre(c.ctx, du, au)]);
+  // RG-CAL-16 : mes événements personnels du calendrier de recrutement (D-203), en lecture, pour leur auteur seul (evenementsEntre filtre)
+  const mesEvenements = perso.map((x): EvenementAgenda => ({ id: `evt-${x.id}`, module: "recrutement", titre: x.titre, debut: x.date, fin: x.date, heure: x.heure, lien: { href: `/recrutement/calendrier?vue=jour&date=${x.date}`, libelle: "Voir dans le calendrier du recrutement" } }));
+  return [...mesEvenements, ...l.map((x): EvenementAgenda => ({
     id: `rec-${x.id}`, module: "recrutement", titre: `${x.type} · ${x.poste || "Poste"}`, debut: x.date, fin: x.date, heure: x.heure,
     lien: x.lien ? { href: `/recrutement/calendrier?vue=jour&date=${x.date}`, libelle: "Voir dans le calendrier du recrutement" } : undefined,
-  }));
+  }))];
 };
 
-export const FOURNISSEURS: Record<ModuleAgenda, Fournisseur> = { absences, entretiens, recrutement, feries };
+/** RG-CAL-09 à 11 : mes réunions (organisateur ou invité), dans toutes les vues ; jamais ajoutées par « Mon équipe ». */
+const reunions: Fournisseur = async (abs, du, au) => (await mesReunions(abs.moi.id, du, au)).map((r): EvenementAgenda => ({
+  id: `reu-${r.id}`, module: "reunions", reunion: r.id, titre: `${r.titre}${r.lieu ? ` · ${r.lieu}` : ""}`, debut: r.jour, fin: r.jour, heure: r.debut, etat: etatReunion(r), annule: r.annulee,
+}));
+
+/** RG-CAL-15 : « Arrivée · Poste », sans nom, selon les droits du module Onboarding (RH : sa liste ; manager : les arrivées qu'il a à préparer). */
+const arrivees: Fournisseur = async (_abs, du, au) => {
+  const c = await contexteRecrutement();
+  if (c.etat !== "actif") return [];
+  const sortie = (id: string, date: string, poste: string, href: string): EvenementAgenda => ({ id: `arr-${id}`, module: "arrivees", titre: `Arrivée · ${poste}`, debut: date, fin: date, lien: { href, libelle: "Ouvrir" } });
+  if (c.ctx.estRh) {
+    const r = await listeOnboardings(c.ctx);
+    if (r.statut !== "ok") return [];
+    return r.lignes.filter((o) => o.arrivee >= du && o.arrivee <= au).map((o) => sortie(o.id, o.arrivee, o.poste, `/onboarding/${o.id}`));
+  }
+  const l = (await mesArriveesAPreparer(c.ctx)).filter((a) => a.arrivee >= du && a.arrivee <= au);
+  if (l.length === 0) return [];
+  const o = await admin().from("offres_emploi").select("id, intitule").in("id", [...new Set(l.map((a) => a.offreId))]);
+  if (o.error) throw new Error("offres");
+  const poste = new Map((o.data ?? []).map((x) => [x.id as string, x.intitule as string]));
+  return l.map((a, i) => sortie(`${a.offreId}-${i}`, a.arrivee, poste.get(a.offreId) ?? "Poste", `/recrutement/offres/${a.offreId}`));
+};
+
+export const FOURNISSEURS: Record<ModuleAgenda, Fournisseur> = { absences, entretiens, recrutement, reunions, arrivees, feries };
 
 export async function chargerAgenda(abs: ContexteAbs, modules: readonly ModuleAgenda[], du: string, au: string, equipe = false): Promise<{ evenements: EvenementAgenda[]; indisponibles: ModuleAgenda[] }> {
   const evenements: EvenementAgenda[] = [];
