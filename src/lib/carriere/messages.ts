@@ -24,8 +24,10 @@ export const MSG_CAR = {
   CARACTERE: "Ce champ contient un caractère qui n'est pas accepté. Retirez-le.",
   CV_TYPE: "Seuls les fichiers PDF sont acceptés (2 Mo au plus).",
   CV_ILLISIBLE: "Ce fichier ne peut pas être lu. Choisissez un autre PDF, sans mot de passe.",
-  CV_ACTIF: "Ce fichier ne peut pas être accepté. Enregistrez votre CV à nouveau en PDF simple, puis réessayez.",
+  CV_ACTIF: "Ce PDF contient un script ou un fichier joint que nous ne pouvons pas accepter. Réexportez votre CV depuis votre traitement de texte (Fichier, puis Exporter en PDF) et réessayez.",
   // M-CAR-15 (a) : aucun fichier à l'envoi (D-123) ; (b) = M-CAR-23 : le champ fichier est revenu vide, le CV est à rechoisir.
+  // D-662 (RG-REC-IA-13, AI Act) : information du candidat au moment du dépôt
+  ANALYSE_AUTO: "Votre CV fait l'objet d'une analyse automatisée pour aider le recruteur à le lire. La décision est prise par une personne.",
   CV_MANQUANT: "Joignez votre CV au format PDF (2 Mo au plus) pour envoyer votre candidature.",
   CV_RETIRE: "Votre CV n'a pas été conservé. Choisissez-le à nouveau : il est obligatoire pour envoyer votre candidature.",
   MESSAGE_SENSIBLE: "Ce texte ne semble pas lié au poste. Reformulez votre message ou laissez ce champ vide.",

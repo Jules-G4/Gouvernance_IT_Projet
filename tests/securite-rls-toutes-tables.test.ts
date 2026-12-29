@@ -62,6 +62,8 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "postes_cles",
   "succession_decisions",
   "succession_historique",
+  "cv_analyses", // D-662 : analyses de CV par IA, accès clé de service après contrôle du droit sur la fiche (lib/recrutement/analyse-cv-llm.ts)
+  "reglages_ia", // D-662 : réglage d'activation et plafond, RH seulement (reglerAnalyseIa)
   "compteurs_numero",
   "accords_suggestions",
   "agenda_jetons",

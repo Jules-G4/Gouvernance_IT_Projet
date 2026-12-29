@@ -8,6 +8,7 @@
 import { after } from "next/server";
 import { accuseAutomatique } from "@/lib/recrutement/accuse-auto";
 import { analyserCvCarte } from "@/lib/recrutement/analyse-cv";
+import { planifierAnalyseIa } from "@/lib/recrutement/analyse-cv-llm";
 import { randomBytes, randomInt } from "node:crypto";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { utcVersParis } from "@/lib/recrutement/regles";
@@ -194,6 +195,8 @@ async function traiter(e: EntreeDepot, secret: string, o: OptionsDepot): Promise
       const rc = await a.rpc("rec_enregistrer_analyse_cv", { p_carte: res.id, p_statut: e.competences.length > 0 ? "lu" : "aucune", p_competences: e.competences, p_auteur: null, p_libelle: "Candidat (compétences confirmées au dépôt)" });
       if (rc.error || (rc.data as { ok?: boolean } | null)?.ok !== true) await analyserCvCarte(String(res.id), null, "Système (analyse du CV déposé)"); // repli : jamais de candidature sans analyse
     } else if (res.id) await analyserCvCarte(String(res.id), null, "Système (analyse du CV déposé)");
+    // D-662 : analyse du CV par IA en tâche de fond APRÈS la candidature enregistrée (jamais bloquante ; sans clé ou désactivée : sans effet)
+    if (res.id) planifierAnalyseIa(String(res.id), "Système (CV déposé)");
     // D-550 : accusé de réception automatique au candidat (au mieux : un échec n'empêche jamais le dépôt)
     // Envoyé APRÈS la réponse (after) : la durée d'un envoi SMTP ne doit pas distinguer un dépôt nouveau d'un doublon (plancher de temps).
     if (res.id) {

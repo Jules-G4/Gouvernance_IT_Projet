@@ -42,7 +42,7 @@ describe("RG-REC-71 : affichage", () => {
     expect(h).toContain("Correspondance avec l&#x27;offre");
     expect(h).toContain("50 %");
     expect(h).toContain("1 compétence sur 2 demandées par l&#x27;offre");
-    expect(h).toContain("Manquantes");
+    expect(h).toContain("Non repérées, à vérifier");
     expect(h).toContain("ne décide de rien");
   });
   it("non calculable : message explicite, aucun pourcentage", () => {

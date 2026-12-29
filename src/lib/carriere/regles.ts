@@ -146,7 +146,11 @@ export const resumeErreurs = (n: number) =>
 // CV (RG-CAR-06, QRC-10 A) : PDF reconnu par son CONTENU et son extension, 2 Mo au plus mesurés sur le contenu reçu
 // ---------------------------------------------------------------------------
 export type VerdictCv = "ok" | "type" | "taille" | "illisible" | "actif";
-const MARQUEURS_ACTIFS = /\/(JavaScript|JS|Launch|OpenAction|EmbeddedFile|RichMedia)(?![A-Za-z0-9])/;
+// D-662 : /OpenAction n'est refusé que s'il porte une ACTION (dictionnaire ou référence : script, lancement) ; sous sa forme « destination » (/OpenAction [page /Fit]),
+// écrite par LibreOffice, Word et Qt pour « ouvrir à la page 1 », il est bénin. Les flux binaires (images, polices) sont exclus de la recherche :
+// un « /JS » y apparaît par hasard dans des octets compressés.
+const MARQUEURS_ACTIFS = /\/(JavaScript|JS|Launch|EmbeddedFile|RichMedia)(?![A-Za-z0-9])|\/OpenAction(?!\s*\[)(?![A-Za-z0-9])/;
+const SANS_FLUX = (t: string) => t.replace(/stream\r?\n[\s\S]*?endstream/g, "stream endstream");
 const MARQUEUR_CHIFFRE = /\/Encrypt(?![A-Za-z0-9])/;
 
 export function controlerPdfPublic(nom: string, typeDeclare: string, octets: Uint8Array, taille: number = octets.length): VerdictCv {
@@ -158,7 +162,7 @@ export function controlerPdfPublic(nom: string, typeDeclare: string, octets: Uin
   if (octets.length < 5 || String.fromCharCode(...octets.slice(0, 5)) !== "%PDF-") return "type";
   const texte = new TextDecoder("latin1").decode(octets);
   if (MARQUEUR_CHIFFRE.test(texte)) return "illisible";
-  if (MARQUEURS_ACTIFS.test(texte)) return "actif";
+  if (MARQUEURS_ACTIFS.test(SANS_FLUX(texte))) return "actif";
   return "ok";
 }
 

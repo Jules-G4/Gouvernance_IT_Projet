@@ -39,6 +39,7 @@ import { CHAMP_DOCUMENT, GENRES_DOCUMENT } from "@/lib/recrutement/documents-reg
 import { agendaDuJour, enregistrerEvenement, supprimerEvenement, type SaisieEvenement } from "@/lib/recrutement/evenements-calendrier";
 import { enregistrerModele, listeModeles, supprimerModele } from "@/lib/recrutement/modeles-grille";
 import { analyserOffre, reanalyserCv } from "@/lib/recrutement/analyse-cv";
+import { relancerAnalyseIa, reglerAnalyseIa } from "@/lib/recrutement/analyse-cv-llm";
 import { ajouterPosteReference, supprimerPosteReference, preRemplirDepuisPoste, annulerOffre, candidaturesAClorePour, cartesActivesDe, dupliquerOffre, enregistrerOffre, publierOffre, reprendreOffres, rouvrirOffre } from "@/lib/recrutement/offres";
 
 export type { ReponseAction };
@@ -319,7 +320,15 @@ export async function actionCocherTacheParrain(onboardingId: string, numero: num
   return avecCtx((ctx) => cocherTacheParrain(ctx, onboardingId, numero, fait));
 }
 export async function actionAnalyserCv(carteId: string) {
-  return avecCtx((ctx) => reanalyserCv(ctx, carteId));
+  // D-662 : le bouton unique « Analyser le CV » relance la lecture par mots-clés puis l'analyse par IA (si active et configurée)
+  return avecCtx(async (ctx) => {
+    const r = await reanalyserCv(ctx, carteId);
+    if (r.statut === "ok") await relancerAnalyseIa(ctx, carteId);
+    return r;
+  });
+}
+export async function actionReglerAnalyseIa(active: boolean, plafond: number | null) {
+  return avecCtx((ctx) => reglerAnalyseIa(ctx, active, plafond));
 }
 export async function actionEnregistrerFourchetteOffre(offreId: string, min: string, max: string) {
   return avecCtx((ctx) => enregistrerFourchetteOffre(ctx, offreId, min, max));

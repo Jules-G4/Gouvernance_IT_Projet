@@ -8,6 +8,7 @@ import { lireSaisieCooptation, validerCooptation } from "./cooptation-regles";
 import { saisirCandidat } from "./candidats";
 import { controlerFichierCv } from "./regles";
 import { analyserCvCarte } from "./analyse-cv";
+import { planifierAnalyseIa } from "./analyse-cv-llm";
 import { lireCompetencesConfirmees } from "@/lib/carriere/competences-depot";
 
 const BUCKET_CV = "cv-candidats";
@@ -40,6 +41,7 @@ export async function recommander(ctx: CtxRec, offreId: unknown, brut: unknown, 
     let ok = false;
     if (confirmees) { const c = await rpc("rec_enregistrer_analyse_cv", { p_carte: id, p_statut: confirmees.length > 0 ? "lu" : "aucune", p_competences: confirmees, p_auteur: ctx.moi.id, p_libelle: ctx.libelle }).catch(() => ({ ok: false })); ok = c.ok === true; }
     if (!ok) await analyserCvCarte(id, ctx.moi.id, ctx.libelle);
+    planifierAnalyseIa(id, ctx.libelle); // D-662
   }
   return { statut: "ok" };
 }
