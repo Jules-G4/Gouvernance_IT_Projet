@@ -830,7 +830,7 @@
 
 /* Recette 29/12 (A7) : le commentaire du suivi d'objectif prend la place restante au lieu d'être coupé (« Objectif attein »). */
 .suiviPanneau .actions { flex-wrap: wrap; align-items: flex-end; }
-.suiviPanneau .actions > :nth-child(2) { flex: 1 1 14rem; min-width: 12rem; }
+.suiviPanneau .actions > :nth-child(2) { flex: 1 1 20rem; min-width: min(100%, 17rem); } /* recette 4e passe : « …à la date prévue. » ne perd plus son dernier caractère à 1280 px (champ de 227 px pour 231 px de texte) */
 
 /* Recette 29/12 (remarques 10 et 11) : « Nouveau modèle » à droite, séparé des filtres ; Nom et Type ne se coupent plus sur deux lignes. */
 .barreModeles { align-items: flex-end; gap: var(--jules-esp-4); }
