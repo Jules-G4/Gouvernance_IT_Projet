@@ -192,7 +192,7 @@
 .sousTitreCompetences { margin: 0; font-size: var(--jules-t-md); color: var(--jules-action-doux-texte); }
 
 .filtreEquipe { display: flex; gap: var(--jules-esp-2); }
-.filtreEquipe a { padding: var(--jules-esp-2) var(--jules-esp-4); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-sm); }
+.filtreEquipe a { display: inline-flex; align-items: center; min-height: 44px; padding: var(--jules-esp-2) var(--jules-esp-4); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); text-decoration: none; font-size: var(--jules-t-sm); }
 .filtreEquipe a[aria-current="page"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); }
 
 /* En-tête centré (ruban + tuiles) */
@@ -447,7 +447,7 @@
 .entretiensSignes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--jules-esp-2); }
 .entretienSigne { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--jules-esp-3); padding: var(--jules-esp-3) var(--jules-esp-4); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); }
 .entretienSigneNom { display: flex; flex-direction: column; gap: 2px; }
-.lienPdf { color: var(--jules-action); font-weight: 600; white-space: nowrap; }
+.lienPdf { display: inline-flex; align-items: center; min-height: 44px; color: var(--jules-action); font-weight: 600; white-space: nowrap; }
 @media (max-width: 639px) { .entretienSigne { grid-template-columns: 1fr auto; } .entretienSigne .lienPdf { grid-column: 1 / -1; } }
 
 /* Agenda « Programmer l'entretien » (RG-ENT-72) : plages libres cliquables ; occupé et indisponible ne reposent pas sur la seule couleur (mot affiché) */
