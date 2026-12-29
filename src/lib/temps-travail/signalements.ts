@@ -11,11 +11,11 @@ export const MESSAGE_MAX = 500;
 
 export interface SignalementLigne { id: string; idCollaborateur: number; nature: NatureSignalement; message: string | null; statut: "nouveau" | "pris_en_compte"; creeLe: string }
 export interface DepotSignalement {
-  personne(id: number): Promise<(PersonneTT & { idManager: number | null; prenom: string; nom: string }) | null>;
+  personne(id: number): Promise<(PersonneTT & { idManager: number | null; prenom: string; nom: string; destinataire?: string }) | null>;
   mes(id: number): Promise<SignalementLigne[]>;
   creer(a: { id: number; nature: NatureSignalement; message: string | null }): Promise<{ ok: boolean; code?: string }>;
   signalement(id: string): Promise<SignalementLigne | null>;
-  recus(idManager: number | null): Promise<(SignalementLigne & { prenom: string; nom: string })[]>;
+  recus(idManager: number | null): Promise<(SignalementLigne & { prenom: string; nom: string; managerInactif?: boolean })[]>;
   prendreEnCompte(a: { id: string; auteur: number }): Promise<{ ok: boolean; code?: string }>;
 }
 export type ContexteSignalement = Omit<ContexteTT, "depot"> & { depot: DepotSignalement };
@@ -58,4 +58,9 @@ export async function prendreEnCompte(c: ContexteSignalement, id: unknown): Prom
   const r = await c.depot.prendreEnCompte({ id, auteur: c.moi.id });
   if (!r.ok) return { statut: "echec", message: r.code === "deja_traite" ? "Ce signalement est déjà pris en compte." : "L'opération n'a pas abouti. Réessaie." };
   return { statut: "ok" };
+}
+
+/** RG-GTA-225 : à qui mes signalements sont adressés (texte prêt à afficher) ; null si inconnu. */
+export async function destinataireDeMesSignalements(c: ContexteSignalement): Promise<string | null> {
+  return (await c.depot.personne(c.moi.id))?.destinataire ?? null;
 }

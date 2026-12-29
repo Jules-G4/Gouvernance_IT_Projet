@@ -11,7 +11,7 @@ import type { SignalementLigne } from "@/lib/temps-travail/signalements";
 import { dateFr } from "./feuille-format";
 import s from "./feuille.module.css";
 
-export default function SignalementsClient({ mes }: { mes: SignalementLigne[] }) {
+export default function SignalementsClient({ mes, destinataire = null }: { mes: SignalementLigne[]; /** RG-GTA-225 : à qui sont adressés mes signalements. */ destinataire?: string | null }) {
   const [nature, setNature] = useState("charge");
   const [message, setMessage] = useState("");
   const [retour, setRetour] = useState<string | null>(null);
@@ -46,6 +46,7 @@ export default function SignalementsClient({ mes }: { mes: SignalementLigne[] })
         </div>
       </Carte>
 
+      {destinataire && <p className="texte-2">{SIG.adresseA(destinataire)}</p>}
       <h2>{SIG.historique}</h2>
       {mes.length === 0 ? <p>{SIG.aucun}</p> : (
         <ul className={s.liste}>

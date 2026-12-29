@@ -26,7 +26,7 @@ function mentions(l: LigneMesAbsences): string[] {
   const m: string[] = [];
   if (l.statut === "validee" && circuitRh(l.type)) m.push(ECRAN.prisEnCompte);
   if (l.statut === "validee" && l.indisponibilite) m.push(ECRAN.indisponibiliteDeclaree);
-  if (l.statut === "en_attente") m.push(l.chez ? `${ECRAN.chezPrefixe} ${l.chez}` : ECRAN.chezRh);
+  if (l.statut === "en_attente") m.push((l.chez ? `${ECRAN.chezPrefixe} ${l.chez}` : ECRAN.chezRh) + (l.managerInactif ? ` ${FIL.managerInactifCollab}` : ""));
   if (l.statut === "refusee" && l.motifRefus) m.push(`${ECRAN.motifPrefixe} ${l.motifRefus}`);
   if (l.statut === "annulee") {
     m.push(l.annulationOrigine === "rh" ? ECRAN.annuleeParRh : l.annulationOrigine === "systeme" ? (l.motifAnnulation ?? ECRAN.annuleeAuto) : ECRAN.annuleeParToi);
