@@ -857,3 +857,8 @@
 .libelleCarte > span:first-child { font-size: var(--jules-t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--jules-texte-2); }
 .pastillesNoms { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
 .pastilleNom i { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-style: normal; font-size: 11px; font-weight: 700; }
+
+/* Recette 2e passe (29/12) : N2 le bouton « Ouvrir » (colonne collée à droite) ne recouvre plus le badge « Actif » ; N1 en cartes (< 1024 px) les pastilles gardent la largeur de leur libellé. */
+.tableFormulaires th, .tableFormulaires td { padding-inline: var(--jules-esp-2); }
+.tableFormulaires td:last-child { position: static; }
+@media (max-width: 1023px) { .defilant td > span, .defilant td > div > span:only-child { justify-self: start; } .defilant td { justify-items: start; } }

@@ -24,7 +24,7 @@ export default function MenuActionsPortail({ libelle, entrees }: { libelle: stri
       if (e.key === "Escape") { ferme(); rendreFocus(); return; }
       const dansListe = liste.current?.contains(e.target as Node);
       if (!dansListe) return;
-      if (e.key === "Tab") { ferme(); rendreFocus(); return; }
+      if (e.key === "Tab") { e.preventDefault(); ferme(); rendreFocus(); return; }
       const boutons = Array.from(liste.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])") ?? []);
       const i = boutons.indexOf(document.activeElement as HTMLButtonElement);
       const vers = e.key === "ArrowDown" ? (i + 1) % boutons.length : e.key === "ArrowUp" ? (i - 1 + boutons.length) % boutons.length : e.key === "Home" ? 0 : e.key === "End" ? boutons.length - 1 : -1;

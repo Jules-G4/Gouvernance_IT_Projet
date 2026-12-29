@@ -50,7 +50,7 @@ export default function FormulairesClient({ modeles }: { modeles: ModeleVue[] })
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {info && <Banniere statut="succes"><p>{info}</p></Banniere>}
       </div>
-      <div className={s.defilant}>
+      <div className={`${s.defilant} ${s.tableFormulaires}`}>
         <Tableau
           legende="Modèles de formulaire"
           vide={{ titre: "Aucun modèle pour ce filtre.", action: <LienBouton href="/entretiens?onglet=formulaires&modele=nouveau">Nouveau modèle</LienBouton> }}
@@ -64,7 +64,7 @@ export default function FormulairesClient({ modeles }: { modeles: ModeleVue[] })
             inactif: !m.actif,
             cellules: {
               nom: <span className={s.sansCoupure}>{m.nom}</span>, famille: m.familleLibelle, type: <span className={s.sansCoupure}>{m.typeLibelle}</span>, competences: m.nbCompetences, objectifs: m.nbObjectifs, campagnes: m.utilisePar,
-              statut: <Badge statut={m.actif ? "succes" : "inactif"}>{m.actif ? "Actif" : "Inactif"}</Badge>,
+              statut: <span className={s.sansCoupure}><Badge statut={m.actif ? "succes" : "inactif"}>{m.actif ? "Actif" : "Inactif"}</Badge></span>,
               actions: (
                 <span className={s.actionsTableau}>
                   <LienBouton href={`/entretiens?onglet=formulaires&modele=${m.id}`} variante="secondaire" compact aria-label={`Ouvrir ${m.nom}`}>Ouvrir</LienBouton>
