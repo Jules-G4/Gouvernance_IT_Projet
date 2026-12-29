@@ -25,6 +25,7 @@ export default function DemandesClient({ niveau, lignes, integre = false }: { ni
         legende={ECRAN.demandesTitre}
         colonnes={colonnes}
         parPage={25}
+        epure={rh /* RG-GTA-224 : vue RH épurée, l'export reste derrière un bouton discret */}
         cleStockage={`demandes-absence-${niveau}`}
         masqueesParDefaut={masquees}
         triParDefaut={{ cle: "debut", sens: "desc" }}

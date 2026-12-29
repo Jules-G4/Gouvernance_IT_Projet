@@ -302,3 +302,22 @@ Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). 
 **Règle** : le total de la semaine se recalcule en direct pendant la saisie. Un jour « conforme » affiche les plages (ou journée) réalisées, pas le mot « Conforme ». « Semaine suivante » est toujours proposée jusqu'à 4 semaines à venir : lecture seule (prévu seulement), impossible à enregistrer ni à envoyer ; seules les semaines passées ou en cours se déclarent.
 **Critères d'acceptation** : **Étant donné** 1001 le 13/01/2027, **quand** il ouvre la semaine du 18/01/2027, **alors** il voit le prévu en lecture seule ; l'enregistrement de cette semaine est refusé.
 
+### RG-GTA-221 — « Temps et absences » : file unique « À valider »
+**Statut** : Proposée
+**Source** : e-mail de Marie-Lou du 29/12 (points 4, 5 et 6)
+**Règle** : le RH a une seule entrée « Temps et absences » à trois onglets, dans l'ordre : « À valider » (avec en pastille le nombre d'éléments), « L'équipe », « Règles ». « À valider » réunit en une seule file les absences, les feuilles de temps et les signalements : par ligne, un avatar, le nom, le type, les dates et les chiffres utiles (solde après validation, ou prévu et réalisé) ; bouton principal « Valider » et lien « Refuser » (absence) ou « Renvoyer » (feuille, motif obligatoire) ; pour un signalement « Pris en compte » et « Ouvrir la fiche ». Le manager retrouve la même file (son équipe directe) sous « Absences ». Le RH et le manager ne voient que les éléments des collaborateurs : le formulaire de signalement et la feuille de temps n'existent que dans la vue Collaborateur (refus serveur ailleurs). Historique, régularisations et délégation sont accessibles depuis « Règles ». Style : liste simple, avatars, onglets soulignés, peu de texte, jetons de la charte.
+**Critères d'acceptation** : **Étant donné** une absence CP en attente, une feuille envoyée et un signalement d'un collaborateur sans manager, **quand** le RH ouvre « À valider », **alors** les trois lignes sont dans la même liste, la pastille indique 3 ; **quand** le RH (vue RH) appelle l'envoi d'un signalement ou d'une feuille, **alors** refus.
+
+### RG-GTA-222 — « L'équipe »
+**Statut** : Proposée
+**Règle** : liste des personnes actives (hors soi) : régime (horaire ou forfait jours, heures ou jours), solde CP, solde RTT, repos théoriques du forfait (indicatif, RG-GTA-205), prochaine absence (date seulement, jamais le type ni le motif). RH_ADMIN en vue RH seulement, droit relu côté serveur.
+**Critères d'acceptation** : 1004 (Cadre, CP 13,4, RTT 4) : « Forfait jours », 13,4, 4 ; un manager ou un collaborateur reçoit le refus habituel.
+
+### RG-GTA-223 — « Règles »
+**Statut** : Proposée
+**Règle** : trois explications courtes (RTT au-delà de 35 h, congé N+1, forfait jours) reprenant RG-GTA-204, 190 et 205, et les accès à l'historique, aux régularisations et à la délégation. RH_ADMIN en vue RH.
+
+### RG-GTA-224 — Historique épuré
+**Statut** : Proposée
+**Règle** : dans la vue RH, la liste « Demandes d'absence » n'affiche plus la barre « Colonnes / Filtres » ; l'export reste derrière un bouton discret et exporte les colonnes par défaut. Aucune règle d'export ni de droit modifiée (RG-EXP-01, 03, 04).
+

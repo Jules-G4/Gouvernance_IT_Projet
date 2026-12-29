@@ -69,6 +69,7 @@ function enVue(ctxJours: JourContexte[], f: FeuilleLigne | null): JourVue[] {
 
 /** Lecture de SA feuille (semaine courante par défaut). Hors des semaines déclarables : refus neutre. */
 export async function lireMaFeuille(c: ContexteFeuille, semaineDemandee?: unknown): Promise<FeuilleVue | Refus> {
+  if (c.vue !== "collaborateur") return refuse; // RG-GTA-221 : ni le RH ni le manager ne remplissent leur feuille dans leurs vues de gestion
   const semaine = semaineDemandee === undefined ? lundiDe(c.dateRef) : semaineDemandee;
   if (!semaineConsultable(semaine, c.dateRef)) return refuse;
   const x = await contexteSemaine(c, c.moi.id, semaine);
@@ -89,6 +90,7 @@ export type ReponseEnvoiFeuille = { statut: "ok"; etat: StatutFeuille } | Echec 
 
 /** Enregistre (brouillon) ou envoie SA feuille. Le prévu est recalculé ici ; une feuille envoyée ou validée n'est plus modifiable (RG-GTA-211). */
 export async function enregistrerMaFeuille(c: ContexteFeuille, semaine: unknown, jours: unknown, envoyer: boolean): Promise<ReponseEnvoiFeuille> {
+  if (c.vue !== "collaborateur") return refuse;
   if (!semaineDeclarable(semaine, c.dateRef)) return refuse;
   const x = await contexteSemaine(c, c.moi.id, semaine);
   if (!x) return refuse;

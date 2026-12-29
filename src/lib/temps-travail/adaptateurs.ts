@@ -194,3 +194,58 @@ export async function contexteSignalement(): Promise<{ etat: "actif"; ctx: Conte
   if (c.etat !== "actif") return c.etat === "erreur" ? { etat: "erreur" } : { etat: c.etat };
   return { etat: "actif", ctx: { moi: c.ctx.moi, vue: c.ctx.vue, dateRef: c.ctx.dateRef, depot: creerDepotSignalement() } };
 }
+
+// ---------------------------------------------------------------------------
+// « L'équipe » du RH (RG-GTA-222)
+// ---------------------------------------------------------------------------
+import type { ContexteEquipe, DepotEquipe } from "./equipe";
+
+function creerDepotEquipe(): DepotEquipe {
+  return {
+    async personnes() {
+      const { data, error } = await admin().from("collaborateurs")
+        .select("id_collaborateur, prenom, nom, intitule_poste, niveau_classification, taux_temps_travail, solde_cp, solde_rtt, date_fin_contrat").limit(1000);
+      if (error) throw erreurService(error, "equipe");
+      const auj = new Date().toISOString().slice(0, 10);
+      return (data ?? []).filter((r) => !r.date_fin_contrat || String(r.date_fin_contrat) >= auj).map((r) => ({
+        id: r.id_collaborateur, prenom: String(r.prenom ?? ""), nom: String(r.nom ?? ""), poste: String(r.intitule_poste ?? ""),
+        niveauClassification: r.niveau_classification ?? null, taux: Number(r.taux_temps_travail ?? 1), actif: true,
+        soldeCp: r.solde_cp === null || r.solde_cp === undefined ? null : Number(r.solde_cp),
+        soldeRtt: r.solde_rtt === null || r.solde_rtt === undefined ? null : Number(r.solde_rtt),
+      }));
+    },
+    async historiques() {
+      const { data, error } = await admin().from("temps_travail")
+        .select("id, id_collaborateur, regime, date_effet, heures_hebdo, plages, cycle, jours_forfait, accord_collectif, convention_individuelle, rtt_credites, auteur_libelle, cree_le").limit(5000);
+      if (error) throw erreurService(error, "temps_travail equipe");
+      const m = new Map<number, LigneTT[]>();
+      for (const r of data ?? []) {
+        const l: LigneTT = {
+          id: String(r.id), regime: r.regime, dateEffet: String(r.date_effet), heuresHebdo: r.heures_hebdo === null ? null : Number(r.heures_hebdo), plages: r.plages ?? null,
+          cycle: r.cycle ?? null, joursForfait: r.jours_forfait ?? null, accordCollectif: Boolean(r.accord_collectif), conventionIndividuelle: Boolean(r.convention_individuelle),
+          rttCredites: Number(r.rtt_credites ?? 0), auteurLibelle: String(r.auteur_libelle), creeLe: String(r.cree_le),
+        };
+        m.set(r.id_collaborateur, [...(m.get(r.id_collaborateur) ?? []), l]);
+      }
+      for (const [k, v] of m) m.set(k, v.sort((a, b) => (a.dateEffet === b.dateEffet ? (a.creeLe < b.creeLe ? 1 : -1) : a.dateEffet < b.dateEffet ? 1 : -1)));
+      return m;
+    },
+    async prochainesAbsences(depuis) {
+      const { data, error } = await admin().from("demandes_absence").select("id_collaborateur, date_debut, date_fin")
+        .eq("statut", "validee").neq("type_absence", "TELETRAVAIL").gte("date_fin", depuis).order("date_debut", { ascending: true }).limit(5000);
+      if (error) throw erreurService(error, "prochaines absences");
+      const m = new Map<number, DateIso>();
+      for (const r of data ?? []) {
+        const d = (String(r.date_debut) < depuis ? depuis : String(r.date_debut)) as DateIso;
+        if (!m.has(r.id_collaborateur) || d < m.get(r.id_collaborateur)!) m.set(r.id_collaborateur, d);
+      }
+      return m;
+    },
+  };
+}
+
+export async function contexteEquipe(): Promise<{ etat: "actif"; ctx: ContexteEquipe } | { etat: "anonyme" } | { etat: "inactif" } | { etat: "erreur" }> {
+  const c = await contexteAbsences();
+  if (c.etat !== "actif") return c.etat === "erreur" ? { etat: "erreur" } : { etat: c.etat };
+  return { etat: "actif", ctx: { moi: c.ctx.moi, vue: c.ctx.vue, dateRef: c.ctx.dateRef, depot: creerDepotEquipe() } };
+}
