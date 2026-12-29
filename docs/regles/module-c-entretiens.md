@@ -1488,7 +1488,6 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 ### RG-ENT-76 — Fiches de dispositifs (catalogue lisible)
 **Statut** : Abandonnée
 **Validation** : abandonnée le 28/12/2026 (D-673, Éloïse SCHMIT) : le suivi de formation et le catalogue de dispositifs relèvent du module A (hors périmètre) ; les pistes de RG-ENT-55 et 56 restent sous la section 4.
-**Validation** : non validée (Q-DISP-01)
 **Source** : RG-ENT-55 ; art. L6315-1 (information sur VAE, CPF, CEP, à confirmer) ; S-ENT.
 **Règle** : chaque dispositif du catalogue a **une fiche** : nom, **À quoi ça sert** (une phrase), **Pour qui**, **Conditions** (3 lignes au plus), **Comment faire** (démarche en 2 à 4 étapes), **lien officiel** (https, domaines de l'État ou de l'organisme officiel seulement, ou lien interne « Offres ouvertes ») et **date de dernière vérification**. Un dispositif sans lien officiel (tutorat, formation interne, mission, immersion, mobilité à l'étranger) est marqué « Dispositif interne : conditions à définir avec la RH ». Le catalogue est **une information générale, sans donnée personnelle** : lisible par tout compte connecté (RH_ADMIN, MANAGER, COLLABORATEUR), quelle que soit la vue. Lot 1 : catalogue **en dur** (13 fiches enrichies) ; l'édition par la RH reste RG-ENT-57.
 **Rôles concernés** : tous (lecture).
@@ -1504,7 +1503,6 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 ### RG-ENT-77 — « Mes pistes » : les pistes issues de MES entretiens, regroupées
 **Statut** : Abandonnée
 **Validation** : abandonnée le 28/12/2026 (D-673, Éloïse SCHMIT) : le suivi de formation et le catalogue de dispositifs relèvent du module A (hors périmètre) ; les pistes de RG-ENT-55 et 56 restent sous la section 4.
-**Validation** : non validée (Q-DISP-02)
 **Source** : RG-ENT-55, 56, 68 (inchangées) ; demande d'Éloïse SCHMIT du 16/12/2026.
 **Règle** : la personne évaluée voit, **en un seul endroit**, (a) les **pistes retenues** dans ses entretiens avec leur suivi (RG-ENT-78), (b) les **pistes proposées** pour son **souhait structuré le plus récent** (entretien Soumis ou Signé, tous types de campagne), **recalculées par le serveur avec les mêmes règles** (RG-ENT-55 et RG-ENT-68) et leur « Pourquoi cette piste ? ». Aucun nouveau critère : **ni ancienneté, ni type de contrat, ni salaire, ni évaluation, ni potentiel** n'entrent dans le calcul. Sans souhait enregistré : message « Dis ce que tu souhaites lors de ton prochain entretien, des pistes apparaîtront ici ». Stagiaires et freelances n'ont pas de campagne (S-ENT-02) donc pas de pistes. Sous les souhaits de l'entretien, l'affichage des pistes est **remplacé par un seul lien « Voir mes pistes »** (amende RG-ENT-55 et D-459 : **à valider explicitement**, Q-DISP-06).
 **Rôles concernés** : COLLABORATEUR (ses pistes, vue Collaborateur seulement, comme « Mes entretiens », RG-ENT-28) ; MANAGER évaluateur : lecture, **dans l'entretien de la personne seulement** (RG-ENT-56) ; RH_ADMIN : lecture, sans l'écart de compétences (RG-ENT-68).
@@ -1521,7 +1519,6 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 ### RG-ENT-78 — Suivi des pistes, même après la signature
 **Statut** : Abandonnée
 **Validation** : abandonnée le 28/12/2026 (D-673, Éloïse SCHMIT) : le suivi de formation et le catalogue de dispositifs relèvent du module A (hors périmètre) ; les pistes de RG-ENT-55 et 56 restent sous la section 4.
-**Validation** : non validée (Q-DISP-03, Q-DISP-04)
 **Source** : RG-ENT-56 ; S-ENT-05 (entretien signé non modifiable).
 **Règle** : le suivi d'une piste retenue (**À lancer → En cours → Fait**, dans les deux sens) est tenu par **la personne évaluée seule** et **reste modifiable après la signature** : c'est un suivi d'avancement, pas le contenu signé. Le **PDF signé** garde l'état figé **à la date de signature** ; « Mes pistes » affiche l'état courant avec la date de dernière mise à jour. Le suivi n'est ni une note, ni une obligation, ni un critère d'évaluation. Pas de statut « Abandonnée » (trois statuts, comme demandé) : une piste retenue ne se **retire** que **tant que « Vu et pris connaissance » n'est pas fait** (RG-ENT-56). Personne qui **quitte l'entreprise** (contrat échu, inactivation) : suivi **figé** et conservé **avec l'entretien**, lisible par la RH seulement.
 **Rôles concernés** : COLLABORATEUR (écriture, vue Collaborateur) ; MANAGER évaluateur et RH_ADMIN (lecture).
@@ -1537,7 +1534,6 @@ Les valeurs « réalisées » du jeu fictif se déduisent de la cible et du stat
 ### RG-ENT-79 — Liens, mise à jour et responsabilité du contenu
 **Statut** : Abandonnée
 **Validation** : abandonnée le 28/12/2026 (D-673, Éloïse SCHMIT) : le suivi de formation et le catalogue de dispositifs relèvent du module A (hors périmètre) ; les pistes de RG-ENT-55 et 56 restent sous la section 4.
-**Validation** : non validée
 **Source** : RG-ENT-55 (« liens d'information officiels à revérifier avant le rendu »).
 **Règle** : chaque fiche porte sa **date de vérification** ; avant le rendu (gel du 10/01/2027), l'équipe **ouvre chaque lien officiel** et inscrit la date dans le catalogue ; un lien qui ne répond plus est **retiré de la fiche** (mention « Lien à vérifier avec la RH ») plutôt que laissé mort. L'application **ne vérifie aucun lien automatiquement** et **ne promet aucun droit** : chaque fiche précise « Informations générales : conditions et montants à vérifier auprès de l'organisme ».
 **Rôles concernés** : équipe (mise à jour du catalogue).
