@@ -15,7 +15,7 @@ test.describe("Calendrier : réunions et droits (lecture seule)", () => {
     await page.goto("/calendrier");
     await page.getByRole("link", { name: "Jour", exact: true }).click();
     await expect(page).toHaveURL(/vue=jour/);
-    await expect(page.getByRole("link", { name: "Entretien de recrutement" })).toHaveCount(0); // RG-CAL-17 (D-707)
+    await expect(page.getByRole("link", { name: "Entretien de recrutement" })).toHaveCount(0); // RG-CAL-17 (D-709)
     await page.getByRole("link", { name: "Planifier une réunion" }).click();
     await expect(page.getByRole("dialog", { name: "Nouvelle réunion" })).toBeVisible();
     await expect(page.getByRole("option", { name: "Salle Atlas" })).toHaveCount(1);

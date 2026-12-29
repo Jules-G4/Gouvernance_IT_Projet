@@ -31,7 +31,7 @@ Finalité : organiser des réunions internes. Base légale : intérêt légitime
 | Message de conflit | Aucune information sur l'autre réunion |
 | `?modules=arrivees` en vue Collaborateur | Aucune arrivée |
 
-## Complément D-706 (29/12/2026)
+## Complément D-708 (29/12/2026)
 
 - La cloche et « À faire maintenant » affichent le titre et la personne qui invite, à la seule personne invitée. `notifications_historique` garde ce texte : un titre ne doit contenir ni motif d'absence, ni nom de candidat, ni évaluation (rappel sous le champ Description, à la charge de l'organisateur).
 - Créneaux d'entretien : lus pour les seuls entretiens de ma liste ; réponse par les actions du module C, contrôlées côté serveur (personne évaluée seulement). Le motif de refus n'est jamais affiché par le calendrier.

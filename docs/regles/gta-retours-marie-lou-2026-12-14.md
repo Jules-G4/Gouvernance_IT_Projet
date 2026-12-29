@@ -248,3 +248,38 @@ Sources : prompt de Marie-Lou du 24/12 (« Planning et feuille de temps… ») ;
 **Statut** : Proposée
 **Règle** : « Ma feuille de temps » est un lien de la page « Mes absences » ; « Feuilles de temps » est un onglet des vues manager et RH. Chacun ne lit et n'écrit que sa propre feuille ; l'identité n'est jamais envoyée par le navigateur.
 
+## Treizième vague (29/12/2026) : signalement de charge, de repos ou de déconnexion (lot 4)
+
+Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). Le CDC ne prévoit pas ce signalement : extension choisie par l'équipe, sans écart au CDC (aucun solde touché, D-706).
+
+### RG-GTA-214 — Envoi d'un signalement
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : prompt du 24/12 ; C. trav., art. L4121-1 (obligation de sécurité de l'employeur, simplifié)
+**Règle** : toute personne peut signaler à son manager direct une charge de travail trop forte, un repos insuffisant ou une difficulté à se déconnecter, avec un message facultatif de 500 caractères au plus. Aucune durée légale n'est contrôlée ; ce n'est pas un avis médical.
+**Cas limites** : nature inconnue : refus ; message de 501 caractères : refus ; plus de 5 signalements en 24 h : refus « réessaie demain ».
+**Critères d'acceptation** : **Étant donné** 1001, **quand** il signale « Charge de travail trop forte » avec le message « Trop de dossiers », **alors** le signalement apparaît dans « Mes signalements » avec l'état « Envoyé ».
+
+### RG-GTA-215 — Destinataire et lecture
+**Statut** : Proposée
+**Règle** : le message n'est lu que par le manager direct (vue manager) ou, pour une personne sans manager, par le RH_ADMIN en vue RH. Ni un autre manager, ni le RH pour une personne qui a un manager, ni un collaborateur. Donnée sensible (RGPD) : le message peut révéler une situation personnelle ; il n'est jamais journalisé dans les logs techniques.
+**Critères d'acceptation** : **Étant donné** le signalement de 1001 (manager 1002), **alors** 1002 le voit ; 1050 (manager d'une autre équipe) ne le voit pas et ne peut pas le prendre en compte.
+
+### RG-GTA-216 — Prise en compte
+**Statut** : Proposée
+**Règle** : le destinataire marque le signalement « Pris en compte » (une seule fois) ; la personne voit l'état changer. Jamais pour son propre signalement.
+
+### RG-GTA-217 — Accès
+**Statut** : Proposée
+**Règle** : lien « Signaler (charge, repos) » sur « Mes absences » ; onglet « Signalements » pour manager et RH. Écriture par fonctions SQL réservées au serveur ; table sans politique RLS (accès par le serveur après contrôle des droits).
+
+## Quatorzième vague (29/12/2026) : fil privé des demandes (lot 5)
+
+### RG-GTA-218 — Fil de mes demandes
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 5)
+**Règle** : sur « Mes absences », une section repliée « Fil de mes demandes » liste mes demandes décidées (validée, refusée, annulée) de la plus récente à la plus ancienne : type, période, décision, personne et date. Jamais les demandes d'autrui. Pour un type du circuit RH, le nom de la personne n'est pas affiché (comme dans la liste). Données déjà chargées pour la personne connectée : aucune lecture supplémentaire.
+**Critères d'acceptation** : **Étant donné** un CP validé le 20/12/2026 par Adrien FRANCOIS et un CP refusé le 01/11/2026, **alors** le fil affiche « Validée par Adrien FRANCOIS le 20/12/2026 » avant « Refusée par … le 01/11/2026 ».
+**Non fait (à confirmer avec l'équipe de l'accueil)** : actions principales supplémentaires sur l'accueil. L'accueil est un module partagé, verrouillé par ses propres tests (raccourcis limités à 2 par rôle) ; les liens « Ma feuille de temps » et « Signaler » sont sur « Mes absences ».
+

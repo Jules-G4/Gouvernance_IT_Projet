@@ -98,7 +98,7 @@ describe("RG-CAL-08, 11, 13 : ce que chacun voit", () => {
     expect(etatReunion(vue(1)!)).toBe("Acceptée par 1 sur 2");
     expect(etatReunion(vue(3)!)).toBe("À répondre");
   });
-  it("RG-CAL-13 (D-706) : une ligne nommée par invitation ; les annulations restent un nombre", () => {
+  it("RG-CAL-13 (D-708) : une ligne nommée par invitation ; les annulations restent un nombre", () => {
     const l = lignesDesReunions([vue(3)!, vue(3, { ...brute, id: "r1", annulee: true })!]);
     expect(l.map((x) => x.texte)).toEqual(["Point · invitation de Manon A : jeudi 7 janvier, 10:00–11:00", "1 réunion annulée"]);
     expect(l[0].lien.href).toBe("/calendrier?vue=semaine&date=2027-01-07&invitation=reu-r1");
@@ -118,7 +118,7 @@ describe("RG-CAL-08, 11, 13 : ce que chacun voit", () => {
   });
 });
 
-describe("RG-CAL-19, 20 (D-706) : grille et invitations", () => {
+describe("RG-CAL-19, 20 (D-708) : grille et invitations", () => {
   it("heure de fin d'un créneau, bornée à la journée", () => {
     expect(heurePlus("14:00", 90)).toBe("15:30");
     expect(heurePlus("23:30", 60)).toBe("23:59");

@@ -1,4 +1,4 @@
-// RG-CAL-03, D-708 : le calendrier commun ne reprend jamais le type de l'absence d'une autre personne.
+// RG-CAL-03, D-710 : le calendrier commun ne reprend jamais le type de l'absence d'une autre personne.
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/absences/services", () => ({

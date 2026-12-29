@@ -1,5 +1,5 @@
 /**
- * Agenda commun (lot 1, D-492 ; D-693, D-706) : rendu serveur. ≥ 48 em : mois en grille, jour et semaine en grille horaire avec la ligne « Toute la journée » (présentation du
+ * Agenda commun (lot 1, D-492 ; D-693, D-708) : rendu serveur. ≥ 48 em : mois en grille, jour et semaine en grille horaire avec la ligne « Toute la journée » (présentation du
  * calendrier recrutement, D-159, dont les classes et les calculs sont réutilisés sans modification). Sur téléphone : liste par jour. Pointillés = réponse attendue (RG-CAL-19).
  * Une réunion ouvre son panneau (paramètre `reunion` de l'adresse) ; les autres événements ouvrent leur module.
  * Un événement porte toujours un mot (module) : jamais la couleur seule. Les événements arrivent déjà filtrés par les droits de chaque module.

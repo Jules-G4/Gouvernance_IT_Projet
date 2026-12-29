@@ -6175,7 +6175,7 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 
 > (fichier joint sans texte : « Recette_Calendrier.pdf »)
 
-**Résultat brut** : 7 anomalies du rapport corrigées (ANO-CAL-03 à 07, D-708), dont le type d'absence d'autrui masqué ; merge de `develop` avec renumérotation ; 5 tests en échec hors calendrier.
+**Résultat brut** : 7 anomalies du rapport corrigées (ANO-CAL-03 à 07, D-710), dont le type d'absence d'autrui masqué ; merge de `develop` avec renumérotation ; 5 tests en échec hors calendrier.
 
 **Problèmes identifiés** : _À compléter par l'équipe_
 

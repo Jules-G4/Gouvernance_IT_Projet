@@ -86,7 +86,7 @@ a.puceLien:hover, a.puceLien:focus-visible { outline: 2px solid var(--jules-acti
 .personnes dd { margin: 0; }
 @media (max-width: 30em) { .creneau { grid-template-columns: 1fr; } }
 
-/* D-706 : grille horaire, journée entière, réponse attendue (pointillés), filtres repliés et écran d'invitation. */
+/* D-708 : grille horaire, journée entière, réponse attendue (pointillés), filtres repliés et écran d'invitation. */
 .outils { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
 .menu.filtres { display: flex; flex-direction: column; gap: var(--jules-esp-1); padding: var(--jules-esp-2); }
 .grilleHoraire { display: none; }
@@ -115,14 +115,14 @@ a.bloc:hover, a.bloc:focus-visible { outline: 2px solid var(--jules-action); z-i
 .creneaux legend { padding: 0 0 var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .creneaux label { display: flex; gap: var(--jules-esp-2); align-items: center; min-height: 44px; padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); font-weight: var(--jules-poids-action); }
 
-/* D-707 : cliquer le vide d'une case du mois ouvre « Nouvelle réunion » ce jour-là ; les événements restent au-dessus. */
+/* D-709 : cliquer le vide d'une case du mois ouvre « Nouvelle réunion » ce jour-là ; les événements restent au-dessus. */
 .case { position: relative; }
 .creerJour { position: absolute; inset: 0; }
 .creerJour:hover, .creerJour:focus-visible { background: var(--jules-action-doux); opacity: 0.45; }
 .case .liste, .case .plus { position: relative; }
 .case .numero { pointer-events: none; }
 
-/* D-707 : toute case d'un jour ouvre « Nouvelle réunion » ; sur téléphone, le mois est une grille de points de couleur au-dessus de la liste. */
+/* D-709 : toute case d'un jour ouvre « Nouvelle réunion » ; sur téléphone, le mois est une grille de points de couleur au-dessus de la liste. */
 .journee ul { position: relative; min-height: 28px; }
 .journee li.videJour { position: absolute; inset: 0; }
 .journee li.videJour > a { height: 100%; padding: 0; border-radius: 0; background: transparent; }

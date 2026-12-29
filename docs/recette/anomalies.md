@@ -315,7 +315,7 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Date / testeur** : 29/12/2026 · Éloïse SCHMIT, aperçu de la PR 499
 - **Obtenu** : le panneau reste affiché après « Fermer ». Reproduit : la fermeture attendait la fin du recalcul du calendrier.
 - **Gravité** : Mineure
-- **Statut** : **Corrigée** (D-707), à revérifier sur l'aperçu.
+- **Statut** : **Corrigée** (D-709), à revérifier sur l'aperçu.
 
 ### ANO-CAL-02 — Déconnexions pendant l'utilisation
 - **Date / testeur** : 29/12/2026 · Éloïse SCHMIT, aperçu de la PR 499
@@ -327,24 +327,24 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 ### ANO-CAL-03 — Semaine à 768 px : libellé du module coupé, titre invisible
 - **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
 - **Gravité** : Majeure
-- **Statut** : **Corrigée** (D-708), à revérifier sur l'aperçu.
+- **Statut** : **Corrigée** (D-710), à revérifier sur l'aperçu.
 
 ### ANO-CAL-04 — Semaine ou jour sans événement : aucun message sur ordinateur
 - **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
 - **Gravité** : Mineure
-- **Statut** : **Corrigée** (D-708), à revérifier sur l'aperçu.
+- **Statut** : **Corrigée** (D-710), à revérifier sur l'aperçu.
 
 ### ANO-CAL-05 — Nouvelle réunion : focus perdu à la fermeture ; Échap ferme la fenêtre au lieu de la liste des invités
 - **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
 - **Gravité** : Mineure
-- **Statut** : **Corrigée** (D-708), à revérifier sur l'aperçu.
+- **Statut** : **Corrigée** (D-710), à revérifier sur l'aperçu.
 
 ### ANO-CAL-06 — Jour courant proche de l'anneau de focus ; nom accessible sans le module sur un bloc court
 - **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
 - **Gravité** : Mineure
-- **Statut** : **Corrigée** (D-708), à revérifier sur l'aperçu.
+- **Statut** : **Corrigée** (D-710), à revérifier sur l'aperçu.
 
 ### ANO-CAL-07 — « Mon équipe » : le type de l'absence d'autrui est visible
 - **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
 - **Gravité** : Majeure
-- **Statut** : **Corrigée** (D-708), à revérifier sur l'aperçu.
+- **Statut** : **Corrigée** (D-710), à revérifier sur l'aperçu.
