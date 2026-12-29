@@ -6204,3 +6204,27 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 **Résultat final** : _À compléter par l’équipe_
 
 **Apprentissage** : _À compléter par l’équipe_
+
+## Entrée 152 : Calendrier, points restants avant le merge
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Traiter les déconnexions, le test en ligne des invitations et le lien des créneaux.
+
+**Prompt initial** :
+
+> > - Déconnexions : anomalie majeure toujours ouverte. Selon la règle du projet, la fonctionnalité n’est pas « terminée » tant qu’elle l’est.
+> > - Invitations : la réponse, l’annulation et le conflit de salle n’ont jamais été testés en ligne.
+> > - Créneaux d’entretien : leur ligne de cloche ouvre /entretiens, pas l’écran d’invitation du calendrier. La changer relève du module C.
+>
+> fais
+
+**Résultat brut** : correctif des déconnexions sur une branch dédiée, vérifié en ligne avec deux navigateurs ; 4 réunions de démonstration créées en base, conflit de salle refusé, écrans vus pour 3 comptes ; lien des créneaux modifié, non testé en ligne.
+
+**Problèmes identifiés** : _À compléter par l’équipe_
+
+**Prompt affiné** : _À compléter par l’équipe_
+
+**Résultat final** : _À compléter par l’équipe_
+
+**Apprentissage** : _À compléter par l’équipe_
