@@ -48,7 +48,7 @@ Jules sans droit propre ; mêmes `actions.ts` et fonctions SQL que l'écran ; **
 | L0 | **Mesure et jeu d'évaluation** : journal des « non compris » (code seul, jamais le texte), jeu de ~150 questions de référence par module et rôle, test Vitest du taux de reconnaissance, test « chaque chemin/lien existe dans le menu réel » | Fort : on pilote par la mesure, on évite les liens cassés | S (1 j) | Journal : ne jamais stocker le texte tapé (RGPD) | À valider : stocker un **hash/mot-clé agrégé** plutôt que le texte ? (reco : codes de proximité seulement) |
 | L1 | **Base de connaissance Onboarding/Offboarding** : ~20 sujets (préparer l'arrivée, tâches, questionnaire d'intégration, suivi 90 j, dossier d'arrivée, départs, matériel, clôture) avec droits par rôle, sources RG | Fort (trou majeur) | M (1,5 j) | Contenu à relire par Elsa (règles exactes) ; ne rien inventer : tout vient de `docs/regles/` | Relecture Elsa du contenu |
 | L2 | **Base de connaissance People analytics** : ~20 sujets (définition de chaque indicateur, formule, périmètre/seuil d'anonymat, lecture des goulots, rapports, comment lire un écart) | Fort (explicabilité = différenciant) | M (1,5 j) | Seuils d'anonymat à citer exactement ; aucune donnée chiffrée dans la réponse sauf agrégée déjà visible à l'écran | Idem |
-| L3 | **Recrutement approfondi** : compléter les trous (diagnostics « pourquoi je ne peux pas », cas CDD/remplacement, vivier, salaire/fourchette côté règle, favoris) + **diagnostics calculés** : « où en est l'offre X ? », « qu'est-ce qui bloque ce candidat ? » (lecture seule, via services) | Fort | M (2 j) | Données candidat sensibles : réponse sans nom ni note, droits RH + manager de l'offre seulement | À valider : Jules peut-il citer un nom de candidat ? (reco : non, compteurs + lien) |
+| L3 | **Assistant Recrutement « je sais tout »** : connaît toutes les fonctionnalités du module ; répond aux questions sur une offre (où en est-elle, qui est en lice, qu'est-ce qui bloque), sur les candidats (étape, ancienneté dans l'étape, entretiens et avis, pièces manquantes) ; **conseille** : recommandation de candidats pour une offre (adéquation compétences, expliquée critère par critère, issue du vivier et des candidatures) ; **ouvre la fiche** d'un candidat ou d'une offre à la demande (« ouvre la fiche de … ») | Très fort (demande d'Elsa 15/12 : un vrai assistant) | L (4 à 5 j, en 2 PR : questions et ouverture de fiche, puis recommandations) | RGPD art. 22 et AI Act : aide à la décision seulement ; données candidat sensibles ; discrimination | **Décidé par Elsa (15/12)**, garde-fous du §5 bis appliqués d'office |
 | L4 | **Intentions de données Onboarding/PA** : « qui arrive ce mois-ci ? », « tâches d'onboarding en retard ? », « délai d'embauche moyen ? », « où sont mes goulots ? » ; branchées sur les services existants, nombres seuls | Fort | M (1,5 j) | Périmètre manager (ligne hiérarchique, D-006) à tester ; RH en vue Manager = réponse neutre (D-270) | Aucune |
 | L5 | **Accompagnement guidé étendu** : chemins pas à pas pour toutes les actions clés des 3 modules (~20 chemins : planifier entretien, refuser avec raison, lancer onboarding, cocher une tâche, ouvrir un rapport PA…) + liens « pourquoi bloqué » | Fort (« jusqu'au bout ») | M (2 j) | Maintenance des repères quand l'UI change → test L0 | Aucune |
 | L6 | **Formulaires préremplis (N1)** : Jules ouvre l'écran avec champs pré-remplis (nouvelle offre depuis un poste existant, demande d'absence, planification d'entretien), rien n'est enregistré sans le bouton de l'écran | Moyen-fort | M (2 j) | Paramètres d'adresse : liste fermée, jamais de donnée libre ni d'identifiant manipulable | À valider : champs concernés |
@@ -63,13 +63,13 @@ Total estimé hors L11 : environ 18 à 20 jours-Claude, soit ~5 à 6 PR-lots uti
 
 ## 4. Ordre recommandé
 1. **L0** (mesure), puis **LD en premier** (les nouveaux contenus L1/L2/L3 s'écrivent directement dans le bon gabarit), puis **L1 + L2** (connaître Onboarding et PA : c'est ce qu'Elsa demande en premier).
-2. **L3, L4** (Recrutement approfondi et données).
+2. **L3** (assistant Recrutement : questions, conseil, ouverture de fiche) juste après L2, puis **L4** (données Onboarding/People analytics).
 3. **L5, L8, L9** (accompagnement et support).
 4. **L6, L7** (formulaires préremplis puis actions N2, validées une par une).
 5. **L10** à la fin de chaque lot (pas seulement à la fin).
 6. **L11** seulement sur preuve.
 
-Calendrier : 19/12 = limite fixée pour réduire l'écart best of breed ; le gel de l'application est le **10/01/2027 23 h 59**. Réaliste d'ici le 19/12 : **L0, LD, L1, L2, L4** et le début de L3. L5 à L8 avant le gel si Elsa le souhaite, avec recette E2E ; sinon, L7 s'arrête après la 1re action.
+Calendrier : 19/12 = limite fixée pour réduire l'écart best of breed ; le gel de l'application est le **10/01/2027 23 h 59**. Mis à jour le 15/12 (demande d'Elsa : assistant Recrutement « je sais tout ») : **fait** L0, L1 ; **d'ici le 19/12** LD, L2, puis **L3 (questions sur offres et candidats, ouverture de fiche)** ; **L4 et les recommandations de candidats (2e PR de L3) glissent** vers le 20/12 au 10/01 avec L5 à L8. L5 à L8 avant le gel si Elsa le souhaite, avec recette E2E ; sinon, L7 s'arrête après la 1re action.
 
 ## 5. Garde-fous transverses (checklist de chaque lot)
 - Droits côté serveur (`services.ts`), refus neutre ; test 3 rôles + RH en vue Manager (D-270).
@@ -78,6 +78,16 @@ Calendrier : 19/12 = limite fixée pour réduire l'écart best of breed ; le gel
 - Action écrite : id opaque, relu serveur, récap, « Confirmer », trace, test appel direct.
 - Textes dans `libelles-jules.ts` / sujets ; règles RG-xx citées ; contenu relu par Elsa.
 - Cyber : SEC-01, 05 (limiteur), 08 (entrées), 09 (pas de HTML), 10 (CSRF via server actions), 15 (trace).
+
+## 5 bis. Garde-fous de l'assistant Recrutement (nommer, conseiller, ouvrir une fiche)
+Appliqués d'office (décision d'Elsa 15/12 : Jules connaît Recrutement « sur le bout des doigts » et peut parler des candidats) :
+- **Mêmes droits que l'écran** : Jules agit avec la session de la personne (RLS, services existants). RH : tous les candidats ; manager : uniquement les offres qui lui sont rattachées ; collaborateur : rien. Hors droit : réponse neutre identique à une donnée absente. Aucune donnée n'est lue en dehors des services déjà utilisés par l'écran.
+- **Aide à la décision, jamais décision** : une recommandation est expliquée critère par critère (compétences trouvées, étape, ancienneté) et ouvre la fiche pour décider ; **aucun rejet, aucun changement d'étape, aucun classement présenté comme définitif** sans action humaine « Confirmer » (RGPD art. 22 ; AI Act : pas de décision automatisée sur des personnes).
+- **Critères autorisés seulement** : compétences, expérience liée au poste, étape, disponibilité, pièces ; **jamais** l'âge, le sexe, l'origine, la santé, la situation familiale, la photo, le nom ni l'adresse (cohérent avec le tri à l'aveugle RG-REC-128 et la vigilance RG-REC-127).
+- **Notes d'entretien et avis** : lus seulement pour les personnes qui y ont droit à l'écran (RH et manager de l'offre) ; jamais recopiés dans le journal.
+- **Journal** : thème + score de la question, jamais le texte tapé, jamais un nom ni un contenu de candidat. Les réponses nommant une personne ne sont jamais mémorisées dans le navigateur (non mémorisable, comme les données).
+- **Ouvrir une fiche** : lien vers l'écran réel (contrôle d'accès serveur au chargement) ; un identifiant de candidat n'est jamais construit par le navigateur : Jules renvoie un lien opaque relu côté serveur.
+- Entrée dans la matrice des droits (`docs/rgpd/matrice-droits.md`) et audit rgpd-securite avant merge de chaque PR du lot ; fiche à ajouter au registre des traitements (traitement d'aide à la recherche de candidats).
 
 ## 6. Questions pour Elsa
 1. Ordre proposé OK (L0 → L1/L2 → L3/L4 → …) ?
