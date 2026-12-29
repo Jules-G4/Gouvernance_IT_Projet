@@ -92,7 +92,7 @@ export default function ChampDateFr({ valeur, onDate }: { valeur: string; onDate
         <Icone nom="calendrier" />
       </button>
       {ouvert && <SelecteurFr valeur={valeur} onChoix={(d) => { setErreur(false); setSaisie(null); setOuvert(false); onDate(d); }} onFermer={() => setOuvert(false)} />}
-      {erreur && <span role="alert" className="texte-2" style={{ position: "absolute", top: "100%", left: 0, whiteSpace: "nowrap" }}>{ECRAN.dateHorsLimites}</span>}
+      {erreur && <span role="alert" className="texte-2" style={{ position: "absolute", top: "100%", left: 0, width: "max-content", maxWidth: "min(22rem, 80vw)", whiteSpace: "normal", marginTop: 4 }}>{ECRAN.dateHorsLimites}</span>}
     </>
   );
 }

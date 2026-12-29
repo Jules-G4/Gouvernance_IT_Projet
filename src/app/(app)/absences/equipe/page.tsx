@@ -32,6 +32,7 @@ export default async function PageEquipe() {
   return (
     <>
       <OngletsTempsAbsences actif="equipe" aValider={null} />
+      <p className={s.gris}>{TA.calculReposGeneral}</p>
       <ul className={`${s.liste} ${s.equipeListe}`}>
         {r.lignes.map((l) => (
           <li key={l.id} className={s.ligne}>
@@ -41,7 +42,6 @@ export default async function PageEquipe() {
               <p className={s.detail}>
                 {[`${l.regime} ${l.heures}`, `CP ${j(l.cp)}`, `RTT ${j(l.rtt)}`, l.reposForfait !== null ? `repos du forfait ${j(l.reposForfait)}` : "", l.prochaineAbsence ? `prochaine absence ${dateFr(l.prochaineAbsence)}` : ""].filter(Boolean).join(" · ")}
               </p>
-              {l.reposDetail && <p className={s.detail} title={l.reposDetail}>{TA.calculRepos(l.reposDetail)}</p>}
             </div>
           </li>
         ))}

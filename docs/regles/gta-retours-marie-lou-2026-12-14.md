@@ -400,3 +400,7 @@ Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). 
 ### RG-GTA-238 — Données de démonstration rejouables
 **Statut** : Proposée
 **Règle** : un réimport du CSV remet les valeurs du fichier. Les ajustements de démonstration (manager, soldes de Sophie MEYER, régimes, accords fictifs « démo » et un cadre non coché pour montrer l'alerte) sont dans `supabase/demo/ajustements-demo.sql`, à rejouer après un réimport. Le CSV de référence n'est pas modifié (jeu de test de l'import, 48 tests en dépendent).
+
+### RG-GTA-239 — Bouton flottant de Jules sur téléphone
+**Statut** : Proposée
+**Règle** : sur téléphone, aucun lien ou bouton d'une ligne de « À valider » n'est placé sous le bouton flottant de Jules (marge à droite des actions et en bas de liste) : « Ouvrir la fiche » reste cliquable.

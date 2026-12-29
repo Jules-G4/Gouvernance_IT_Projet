@@ -163,6 +163,7 @@ export const TA = {
   annuler: "Annuler",
   parDelegation: (nom: string) => `par délégation de ${nom}`,
   enTeteEquipe: { personne: "Personne", regime: "Régime", cp: "CP", rtt: "RTT", repos: "Repos forfait", prochaine: "Prochaine absence" },
+  calculReposGeneral: "Repos du forfait = jours de l'année − week-ends − 25 CP − fériés ouvrés − jours du forfait de la personne (indicatif ; le solde RTT du fichier reste le solde réel).",
   calculRepos: (d: string) => `Repos du forfait = ${d}`,
   aucuneAbsence: "—",
   historique: "Historique des demandes",

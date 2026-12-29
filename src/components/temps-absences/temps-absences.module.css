@@ -28,10 +28,10 @@
 .regles h2 { margin: 0 0 var(--jules-esp-2); font-size: 1.05rem; }
 .regles p { margin: 0; }
 .exportDiscret { align-self: end; }
-@media (max-width: 720px) { .ligne { grid-template-columns: auto minmax(0, 1fr); } .actions { grid-column: 2; justify-content: flex-start; } .tableau th:nth-child(n+4), .tableau td:nth-child(n+4) { display: none; } }
+@media (max-width: 720px) { .liste { padding-bottom: 5rem; } .ligne { grid-template-columns: auto minmax(0, 1fr); } .actions { grid-column: 2; justify-content: flex-start; padding-right: 4.5rem; } /* RG-GTA-239 : rien sous le bouton flottant de Jules */ .tableau th:nth-child(n+4), .tableau td:nth-child(n+4) { display: none; } }
 
 .detail { margin: 0; display: flex; align-items: baseline; gap: var(--jules-esp-2); color: var(--jules-texte-2); font-size: .95rem; }
-.point { flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--jules-texte-2); align-self: center; }
+.point { flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--jules-texte-2); align-self: flex-start; margin-top: .45rem; }
 .pointAbsence { background: var(--jules-action); }
 .pointFeuille { background: var(--jules-serie-3); }
 .pointSignalement { background: var(--jules-serie-2); }
