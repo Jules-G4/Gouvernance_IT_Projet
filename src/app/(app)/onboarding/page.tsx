@@ -72,6 +72,7 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
       ) : lignes.length === 0 ? (
         <EtatVide titre="Aucun résultat pour ce filtre.">Essayez un autre nom ou « Tous les statuts ».</EtatVide>
       ) : (
+        <div id="onb-liste">
         <Tableau
           legende="Candidats intégrés et avancement de leur checklist"
           colonnes={[{ cle: "nom", titre: "Candidat intégré" }, { cle: "poste", titre: "Poste" }, { cle: "arrivee", titre: "Arrivée" }, { cle: "avancement", titre: "Checklist" }, { cle: "prochaine", titre: "Prochaine tâche" }, { cle: "statut", titre: "Statut" }]}
@@ -87,6 +88,7 @@ export default async function PageListeOnboardings({ searchParams }: { searchPar
             },
           }))}
         />
+        </div>
       )}
       </CycleVie>
     </div>

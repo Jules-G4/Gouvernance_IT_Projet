@@ -103,7 +103,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
         )
       ) : (
         <ul className={integre ? `${s.liste} ${s.listeIntegree}` : s.liste}>
-          {restantes.map((c) => {
+          {restantes.map((c, rang) => {
             const e = erreurs[c.id];
             return (
               <li key={c.id}>
@@ -160,7 +160,7 @@ export default function AValiderClient({ cartes, remplacements, repli, rh, integ
                         <p>{e.message}</p>
                       </Banniere>
                     )}
-                    <div className={s.actions}>
+                    <div className={s.actions} id={rang === 0 ? "decision-absence" : undefined}>
                       {!c.maladie && <Bouton variante="refus" disabled={occupe === c.id} onClick={() => ouvrirRefus(c)} pleineLargeurMobile>{ECRAN.refuser}</Bouton>}
                       <Bouton disabled={occupe === c.id} onClick={() => void valider(c)} pleineLargeurMobile>
                         {occupe === c.id ? ECRAN.validation : c.maladie ? ECRAN.prendreEnCompte : c.etapeTeletravail === 1 ? ECRAN.donnerAccord : ECRAN.valider}

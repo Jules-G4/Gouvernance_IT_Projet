@@ -3,6 +3,8 @@
  * Jamais de nom, de solde, de score, de santé ni de 9-box dans un message du cadre.
  */
 export const JULES_TIROIR = {
+  deplacer: "Glisse pour déplacer",
+  deplacerAria: "Déplacer le panneau de Jules (glisser, ou flèches du clavier)",
   bouton: "Jules", // M-JUL-01
   boutonAria: "Ouvrir Jules, ton assistant", // M-JUL-02
   boutonInfobulle: "Ouvrir Jules (raccourci : ?)",

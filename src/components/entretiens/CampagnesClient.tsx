@@ -51,7 +51,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
     <div className={s.pile}>
       <div className={s.entete}>
         <h2>Campagnes d&apos;entretiens</h2>
-        <Bouton onClick={() => setCreation((x) => !x)} aria-expanded={creation}>Nouvelle campagne</Bouton>
+        <Bouton id="camp-nouvelle" onClick={() => setCreation((x) => !x)} aria-expanded={creation}>Nouvelle campagne</Bouton>
       </div>
       <div aria-live="polite">
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
@@ -84,7 +84,7 @@ export default function CampagnesClient({ campagnes, modeles = [] }: { campagnes
             </Selecteur>
           )}
           <p className="legende">Les freelances, les stagiaires et les personnes inactives ne sont pas évalués.</p>
-          <div className={s.actions}><Bouton type="submit" enCours={occupe}>Créer la campagne</Bouton></div>
+          <div className={s.actions}><Bouton type="submit" id="camp-creer" enCours={occupe}>Créer la campagne</Bouton></div>
         </form>
       )}
       {campagnes.length === 0 ? <EtatVide titre="Aucune campagne pour l'instant." /> : (

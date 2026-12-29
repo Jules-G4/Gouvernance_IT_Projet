@@ -85,7 +85,7 @@ export default function DelegationClient({ d }: { d: EcranDelegation }) {
           </div>
           <p className={s.meta}>{ECRAN.aideDates}</p>
           {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
-          <div><Bouton type="submit" enCours={enCours} pleineLargeurMobile>{ECRAN.creerDelegation}</Bouton></div>
+          <div><Bouton type="submit" id="deleg-creer" enCours={enCours} pleineLargeurMobile>{ECRAN.creerDelegation}</Bouton></div>
         </form>
       )}
 
