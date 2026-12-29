@@ -45,6 +45,7 @@ export const TT = {
 
 /** Feuille de temps hebdomadaire (RG-GTA-208 à 213). Tutoiement (D-094). Pas de pointage ni de badgeur : la personne déclare. */
 export const FT = {
+  adresseeA: (d: string) => `Ta feuille est adressée à ${d}.`,
   titre: "Ma feuille de temps",
   lien: "Ma feuille de temps",
   aValider: "Feuilles de temps",
@@ -95,6 +96,7 @@ export const FT = {
 
 /** Signalement de charge, de repos ou de déconnexion (RG-GTA-214 à 217). Tutoiement (D-094). */
 export const SIG = {
+  adresseA: (d: string) => `Tes signalements sont adressés à ${d}.`,
   titre: "Signaler une charge ou un repos",
   lien: "Signaler (charge, repos)",
   titreRecus: "Signalements de l'équipe",
@@ -120,6 +122,7 @@ export const SIG = {
 export const FIL = {
   titre: "Fil de mes demandes",
   aucun: "Aucune demande pour le moment.",
+  managerInactifCollab: "(ton manager n'est plus actif)",
   envoyee: (le: string) => `Demande envoyée le ${le}`,
   ligne: (statut: string, par: string | null, le: string) => `${statut}${par ? ` par ${par}` : ""} le ${le}`,
   statuts: { validee: "Validée", refusee: "Refusée", annulee: "Annulée" } as Record<string, string>,
@@ -131,7 +134,9 @@ export const TA = {
   etiquetteOnglets: "Temps et absences",
   aValider: "À valider",
   equipe: "L'équipe",
-  regles: "Règles",
+  regles: "Gestion",
+  contexte: "Ce qui attend une décision, l'équipe et les règles de gestion.",
+  gestionLignes: { regularisations: "Régularisations", delegations: "Délégations", compteurs: "Compteurs et règles" },
   pastille: (n: number) => `${n} à valider`,
   typeAbsence: "Absence",
   typeFeuille: "Feuille de temps",
@@ -147,6 +152,8 @@ export const TA = {
   renvoyer: "Renvoyer",
   priseEnCompte: "Pris en compte",
   ouvrirFiche: "Ouvrir la fiche",
+  managerInactif: "manager inactif",
+  soldeApresCourt: (v: string) => `solde après ${v}`,
   soldeApres: (v: string) => `solde après validation ${v}`,
   prevuRealise: (p: string, r: string) => `Prévu ${p} · réalisé ${r}`,
   ecart: (e: string) => `écart ${e}`,
@@ -156,6 +163,8 @@ export const TA = {
   annuler: "Annuler",
   parDelegation: (nom: string) => `par délégation de ${nom}`,
   enTeteEquipe: { personne: "Personne", regime: "Régime", cp: "CP", rtt: "RTT", repos: "Repos forfait", prochaine: "Prochaine absence" },
+  calculReposGeneral: "Repos du forfait = jours de l'année − week-ends − 25 CP − fériés ouvrés − jours du forfait de la personne (indicatif ; le solde RTT du fichier reste le solde réel).",
+  calculRepos: (d: string) => `Repos du forfait = ${d}`,
   aucuneAbsence: "—",
   historique: "Historique des demandes",
   regularisations: "Régularisations",

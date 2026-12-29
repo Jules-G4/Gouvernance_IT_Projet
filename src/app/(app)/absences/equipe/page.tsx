@@ -32,23 +32,20 @@ export default async function PageEquipe() {
   return (
     <>
       <OngletsTempsAbsences actif="equipe" aValider={null} />
-      <div className={s.page}>
-        <table className={s.tableau}>
-          <thead><tr><th>{h.personne}</th><th>{h.regime}</th><th>{h.cp}</th><th>{h.rtt}</th><th>{h.repos}</th><th>{h.prochaine}</th></tr></thead>
-          <tbody>
-            {r.lignes.map((l) => (
-              <tr key={l.id}>
-                <td><Link href={`/collaborateurs/${l.id}`} className={s.cellulePersonne}><span className={s.avatar} aria-hidden="true">{l.prenom.charAt(0)}{l.nom.charAt(0)}</span><span><span className={s.nom}>{l.prenom} {l.nom}</span><br /><span className={s.type}>{l.poste}</span></span></Link></td>
-                <td>{l.regime} · {l.heures}</td>
-                <td>{j(l.cp)}</td>
-                <td>{j(l.rtt)}</td>
-                <td>{j(l.reposForfait)}</td>
-                <td>{l.prochaineAbsence ? dateFr(l.prochaineAbsence) : TA.aucuneAbsence}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <p className={s.gris}>{TA.calculReposGeneral}</p>
+      <ul className={`${s.liste} ${s.equipeListe}`}>
+        {r.lignes.map((l) => (
+          <li key={l.id} className={s.ligne}>
+            <span className={s.avatar} aria-hidden="true">{l.prenom.charAt(0)}{l.nom.charAt(0)}</span>
+            <div className={s.corps}>
+              <Link href={`/collaborateurs/${l.id}`} className={s.nom}>{l.prenom} {l.nom}</Link>
+              <p className={s.detail}>
+                {[`${l.regime} ${l.heures}`, `CP ${j(l.cp)}`, `RTT ${j(l.rtt)}`, l.reposForfait !== null ? `repos du forfait ${j(l.reposForfait)}` : "", l.prochaineAbsence ? `prochaine absence ${dateFr(l.prochaineAbsence)}` : ""].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

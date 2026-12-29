@@ -19,7 +19,7 @@ import { controlerRegularisationRh } from "./regularisations-rh";
 import { MAX_COMMENTAIRE, relanceValideurDue, alerteReserveCumul, paterniteNonAccolee, arretEnAnomalie, circuitRh, joursArretContinu, controlerRegularisation, arretAVerifier, arretRetenu, auteurPeutAnnulerValidee, controlerFichierArret, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type AlerteReserve, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
 import { M, MOTIFS_REFUS, libelleVuePartagee, type MotifRefus } from "./messages";
 import {
-  calculerValideur, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
+  calculerValideur, managerInactif, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
   servicesDe, type DelegationAbs, type PersonneAbs, type ProfilAbs, type Valideur,
 } from "./valideur";
 
@@ -447,6 +447,8 @@ export interface LigneMesAbsences {
   indisponibilite: boolean;
   /** « chez Adrien FRANCOIS » (En attente) ; null : « le service RH ». */
   chez: string | null;
+  /** RG-GTA-225 : mon manager n'est plus actif, la demande est chez le RH. */
+  managerInactif?: boolean;
   decideur: string | null;
   /** RG-GTA-228 : date d'envoi de la demande (fil « Demande envoyée le… »). */
   envoyeeLe: string | null;
@@ -492,6 +494,7 @@ async function enrichirMesLignes(c: ContexteAbs, demandes: DemandeLigne[], perso
       id: d.id, type: d.type, debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi,
       duree: d.duree ?? calculerDuree(periodeDemande(d)), statut: d.statut, indisponibilite: d.indisponibilite,
       chez: v ? libelleValideur(v, noms, d.type).nomComplet : null,
+      managerInactif: d.statut === "en_attente" && managerInactif(moi, personnes, c.dateRef),
       decideur: d.decidePar ? nom(noms.get(d.decidePar)) || null : null,
       envoyeeLe: d.envoyeeLe, decideLe: d.decideLe, motifRefus: d.motifRefus,
       // Le motif d'une annulation faite par le RH est lu par l'intéressé (rgpd §2) ; jamais montré à un manager
@@ -710,6 +713,8 @@ export interface CarteDemande {
   solde: { type: "CP" | "RTT"; actuel: number; apres: number; insuffisant: boolean } | null;
   commentaire: string | null;
   envoyeeLe: string | null;
+  /** RG-GTA-225 : affiché au RH — le manager de la fiche est inactif, la demande lui est adressée. */
+  managerInactif?: boolean;
   parDelegationDe: { nom: string; jusquau: DateIso } | null;
   /** RG-GTA-177 : étape d'une demande de télétravail pour ce valideur (1 = accord du manager, 2 = accord du RH) ; null pour un autre type. */
   etapeTeletravail: 1 | 2 | null;
@@ -816,6 +821,7 @@ export async function demandesAValider(c: ContexteAbs): Promise<DemandesAValider
           ? { type: d.type as "CP" | "RTT", actuel, apres: Math.round((actuel - duree) * 10) / 10, insuffisant: duree > actuel } : null,
         commentaire: circuitRh(d.type) ? null : d.commentaire,
         envoyeeLe: d.envoyeeLe,
+        managerInactif: managerInactif(personnes.get(d.idCollaborateur)!, personnes, c.dateRef),
         parDelegationDe: pour ? { nom: nom(noms.get(pour)), jusquau: dele?.dateFin ?? c.dateRef } : null,
         etapeTeletravail: d.type === "TELETRAVAIL" ? etapeTeletravail(d, valideurDemande(personnes.get(d.idCollaborateur)!, d, personnes, c.dateRef)) : null,
         alerteReserve: d.type === "RESERVE" ? alerteReserveCumul(periodeDemande(d), reserveDe(d.idCollaborateur, d.id)) : null,

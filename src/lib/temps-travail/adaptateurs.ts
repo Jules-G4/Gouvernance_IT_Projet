@@ -4,7 +4,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
-import { managerDirectActif, type PersonneAbs } from "@/lib/absences/valideur";
+import { managerDirectActif, managerInactif, type PersonneAbs } from "@/lib/absences/valideur";
 import { adminServeur } from "@/lib/supabase/admin";
 import { erreurService } from "@/lib/erreurs-base";
 import type { ContexteTT, DepotTT, LigneTT } from "./services";
@@ -92,7 +92,10 @@ function creerDepotFeuille(): DepotFeuille {
       if (!p) return null;
       const m = await chargerStructure();
       const x = m.get(id);
-      return { ...p, idManager: destinataire(m, id), prenom: x?.prenom ?? "", nom: x?.nom ?? "" };
+      const dest = destinataire(m, id);
+      const d = dest !== null ? m.get(dest) : undefined;
+      const inactif = x ? managerInactif(x, m, aujourdhuiIso()) : false;
+      return { ...p, idManager: dest, prenom: x?.prenom ?? "", nom: x?.nom ?? "", destinataire: d ? `${d.prenom} ${d.nom}` : `le service RH${inactif ? " (ton manager n'est plus actif)" : ""}` };
     },
     historique: (id) => base.historique(id),
     async joursDeConge(id, debut, fin) {
@@ -127,7 +130,7 @@ function creerDepotFeuille(): DepotFeuille {
       if (!ids.length) return [];
       const { data, error } = await admin().from("feuilles_temps").select(COLS_FEUILLE).eq("statut", "envoyee").in("id_collaborateur", ids).order("semaine", { ascending: true }).limit(200);
       if (error) throw erreurService(error, "feuilles_temps");
-      return (data ?? []).map((r) => ({ ...enFeuille(r), prenom: m.get(r.id_collaborateur)?.prenom ?? "", nom: m.get(r.id_collaborateur)?.nom ?? "" }));
+      return (data ?? []).map((r) => ({ ...enFeuille(r), prenom: m.get(r.id_collaborateur)?.prenom ?? "", nom: m.get(r.id_collaborateur)?.nom ?? "", managerInactif: managerInactif(m.get(r.id_collaborateur)!, m, aujourdhuiIso()) }));
     },
     async decider(a) {
       const { data, error } = await admin().rpc("ft_decider", { p_id: a.id, p_auteur: a.auteur, p_action: a.action, p_motif: a.motif });
@@ -185,7 +188,7 @@ function creerDepotSignalement(): DepotSignalement {
       if (!ids.length) return [];
       const { data, error } = await admin().from("signalements_temps").select(COLS_SIG).in("id_collaborateur", ids).order("cree_le", { ascending: false }).limit(100);
       if (error) throw erreurService(error, "signalements_temps");
-      return (data ?? []).map((r) => ({ ...enSignalement(r), prenom: m.get(r.id_collaborateur)?.prenom ?? "", nom: m.get(r.id_collaborateur)?.nom ?? "" }));
+      return (data ?? []).map((r) => ({ ...enSignalement(r), prenom: m.get(r.id_collaborateur)?.prenom ?? "", nom: m.get(r.id_collaborateur)?.nom ?? "", managerInactif: managerInactif(m.get(r.id_collaborateur)!, m, aujourdhuiIso()) }));
     },
     async prendreEnCompte(a) {
       const { data, error } = await admin().rpc("st_prendre_en_compte", { p_id: a.id, p_auteur: a.auteur });

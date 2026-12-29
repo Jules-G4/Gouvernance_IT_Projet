@@ -16,7 +16,7 @@ export interface FeuilleLigne {
   jours: Record<string, JourEnregistre | { nature: "ferie" | "conge" }>; envoyeeLe: string | null; motif: string | null;
 }
 export interface DepotFeuille {
-  personne(id: number): Promise<(PersonneTT & { idManager: number | null; prenom: string; nom: string }) | null>;
+  personne(id: number): Promise<(PersonneTT & { idManager: number | null; prenom: string; nom: string; destinataire?: string }) | null>;
   historique(id: number): Promise<LigneTT[]>;
   /** Jours couverts par une absence VALIDÉE (télétravail exclu). */
   joursDeConge(id: number, debut: DateIso, fin: DateIso): Promise<DateIso[]>;
@@ -24,7 +24,7 @@ export interface DepotFeuille {
   feuillePar(id: string): Promise<FeuilleLigne | null>;
   enregistrer(a: { id: number; semaine: DateIso; jours: FeuilleLigne["jours"]; envoyer: boolean }): Promise<{ ok: boolean; code?: string; statut?: StatutFeuille }>;
   /** Feuilles « envoyée » des collaborateurs dont le manager direct est `idManager` (null : sans manager). */
-  aValider(idManager: number | null): Promise<(FeuilleLigne & { prenom: string; nom: string })[]>;
+  aValider(idManager: number | null): Promise<(FeuilleLigne & { prenom: string; nom: string; managerInactif?: boolean })[]>;
   decider(a: { id: string; auteur: number; action: "valider" | "refuser"; motif: string | null }): Promise<{ ok: boolean; code?: string }>;
 }
 export type ContexteFeuille = Omit<ContexteTT, "depot"> & { depot: DepotFeuille };
@@ -43,6 +43,8 @@ export interface FeuilleVue {
   precedente: DateIso | null; suivante: DateIso | null;
   /** RG-GTA-220 : semaine à venir, en lecture seule (le prévu seulement). */
   aVenir: boolean;
+  /** RG-GTA-225 : à qui la feuille est adressée (« Adrien FRANCOIS » ou « le service RH (ton manager n'est plus actif) »). */
+  destinataire: string | null;
 }
 
 async function contexteSemaine(c: ContexteFeuille, id: number, semaine: DateIso): Promise<{ p: NonNullable<Awaited<ReturnType<DepotFeuille["personne"]>>>; ctxJours: JourContexte[] } | null> {
@@ -79,7 +81,7 @@ export async function lireMaFeuille(c: ContexteFeuille, semaineDemandee?: unknow
   const jours = enVue(x.ctxJours, f);
   const prec = ajouterJours(semaine, -7), suiv = ajouterJours(semaine, 7);
   return {
-    semaine, statut: f?.statut ?? "vierge", motif: f?.statut === "a_corriger" ? f.motif : null, modifiable: !aVenir && (!f || f.statut === "brouillon" || f.statut === "a_corriger"), aVenir,
+    semaine, statut: f?.statut ?? "vierge", motif: f?.statut === "a_corriger" ? f.motif : null, modifiable: !aVenir && (!f || f.statut === "brouillon" || f.statut === "a_corriger"), aVenir, destinataire: x.p.destinataire ?? null,
     jours,
     totaux: totauxSemaine(Object.fromEntries(jours.filter((j) => j.nature === "travail" && j.declare !== null).map((j) => [j.jour, { regime: j.regime, prevu: j.prevu!, conforme: j.conforme, declare: j.declare! }]))),
     precedente: semaineConsultable(prec, c.dateRef) ? prec : null, suivante: semaineConsultable(suiv, c.dateRef) ? suiv : null,
@@ -105,7 +107,7 @@ export async function enregistrerMaFeuille(c: ContexteFeuille, semaine: unknown,
 const peutDecider = (c: ContexteFeuille, idManager: number | null, idSalarie: number): boolean =>
   idSalarie !== c.moi.id && ((c.moi.profil === "MANAGER" && c.vue === "manager" && idManager === c.moi.id) || (c.moi.profil === "RH_ADMIN" && c.vue === "rh" && idManager === null));
 
-export interface FeuilleAValider { id: string; prenom: string; nom: string; semaine: DateIso; envoyeeLe: string | null; jours: JourVue[]; totaux: TotauxSemaine }
+export interface FeuilleAValider { managerInactif?: boolean; id: string; prenom: string; nom: string; semaine: DateIso; envoyeeLe: string | null; jours: JourVue[]; totaux: TotauxSemaine }
 
 /** Feuilles envoyées à décider : celles du manager direct (vue manager) ou, en vue RH, celles des personnes sans manager. Autre profil ou vue : refus. */
 export async function feuillesAValider(c: ContexteFeuille): Promise<{ statut: "ok"; feuilles: FeuilleAValider[] } | Refus> {
@@ -119,7 +121,7 @@ export async function feuillesAValider(c: ContexteFeuille): Promise<{ statut: "o
     if (!x) continue;
     const jours = enVue(x.ctxJours, f);
     feuilles.push({
-      id: f.id, prenom: f.prenom, nom: f.nom, semaine: f.semaine, envoyeeLe: f.envoyeeLe, jours,
+      id: f.id, managerInactif: f.managerInactif, prenom: f.prenom, nom: f.nom, semaine: f.semaine, envoyeeLe: f.envoyeeLe, jours,
       totaux: totauxSemaine(Object.fromEntries(jours.filter((j) => j.nature === "travail" && j.declare !== null).map((j) => [j.jour, { regime: j.regime, prevu: j.prevu!, conforme: j.conforme, declare: j.declare! }]))),
     });
   }

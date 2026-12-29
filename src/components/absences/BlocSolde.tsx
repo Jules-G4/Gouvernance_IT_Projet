@@ -64,7 +64,7 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integr
             </label>
             {auDate ? (
               <p role="status" className="texte-2">
-                {ECRAN.soldeAuTexte(enFrancais(auDate))} <button type="button" onClick={() => setDateSolde("")} style={{ border: 0, background: "none", color: "var(--jules-action)", cursor: "pointer", font: "inherit", textDecoration: "underline" }}>{ECRAN.soldeRevenir}</button>
+                {ECRAN.soldeAuTexte(enFrancais(auDate))}{cpAffiche === cp && rttAffiche === rtt ? ` ${ECRAN.soldeInchange}` : ""} <button type="button" onClick={() => setDateSolde("")} style={{ border: 0, background: "none", color: "var(--jules-action)", cursor: "pointer", font: "inherit", textDecoration: "underline" }}>{ECRAN.soldeRevenir}</button>
               </p>
             ) : null}
           </div>

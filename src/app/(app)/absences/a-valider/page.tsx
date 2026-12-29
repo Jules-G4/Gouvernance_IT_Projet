@@ -10,8 +10,10 @@ import { arretsAVerifierListe, demandesAValider } from "@/lib/absences/services"
 import { ouvrirAbsences, pageErreur } from "../garde";
 import OngletsAbsences, { delegationVisible } from "../OngletsAbsences";
 import FileATraiterClient from "@/components/temps-absences/FileATraiterClient";
+import Link from "next/link";
 import OngletsTempsAbsences from "@/components/temps-absences/OngletsTempsAbsences";
 import { contexteFeuille, contexteSignalement } from "@/lib/temps-travail/adaptateurs";
+import { TA } from "@/lib/libelles-temps-travail";
 import { feuillesAValider } from "@/lib/temps-travail/feuille-services";
 import { signalementsRecus } from "@/lib/temps-travail/signalements";
 
@@ -44,6 +46,7 @@ export default async function PageAValider() {
         : <OngletsAbsences actif="valider" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={total} delegation={delegationVisible(g.ctx)} />}
       {!entierRh && <h1>{ECRAN.titreAValider}</h1>}
       <FileATraiterClient cartes={r.cartes} feuilles={listeFeuilles} signalements={listeSignalements} arrets={listeArrets} remplacements={r.remplacements} repli={r.repli} />
+      {entierRh && <p><Link href="/absences/historique">{TA.historique}</Link></p>}
     </>
   );
 }
