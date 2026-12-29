@@ -134,7 +134,7 @@ export default function PagePlanification({ entretienId, evalueNom, onFermer, ap
               <strong>Semaine du {dateFr(jours[0])}</strong>
               <button type="button" className={c.flecheSemaine} aria-label="Semaine suivante" onClick={() => setLundi((l) => decalerJours(l, 7))}><Icone nom="suivant" taille={18} /></button>
             </div>
-            {occupations === null ? <p className="legende" role="status">Chargement de l&apos;agenda…</p> : (
+            {occupations === null ? <div className={c.grilleSemaine} style={{ minHeight: "28rem" }} aria-busy="true"><p className="legende" role="status">Chargement de l&apos;agenda…</p></div> : (
               <div className={c.grilleSemaine} role="group" aria-label="Créneaux de la semaine">
                 {jours.map((j, i) => (
                   <div key={j} className={c.colJour}>

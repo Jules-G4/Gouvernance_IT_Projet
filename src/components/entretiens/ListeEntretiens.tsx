@@ -142,7 +142,7 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
         }))}
       /></div>}
       {programme && <PagePlanification entretienId={programme.id} evalueNom={programme.nom} onFermer={() => setProgramme(null)} apres={() => router.refresh()} />}
-      {ouvert && <PanneauEntretien id={ouvert} onFermer={() => setOuvert(null)} />}
+      {ouvert && <PanneauEntretien id={ouvert} nomPrevu={lignes.find((l) => l.id === ouvert)?.evalue} onFermer={() => setOuvert(null)} />}
     </>
   );
 }

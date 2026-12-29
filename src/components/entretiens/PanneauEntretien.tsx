@@ -54,7 +54,7 @@ const libelleMesure = (m: { mode: ModeMesure; cible: number | null; unite: strin
 
 const MSG_ERREUR = "Oups, ça n'a pas marché : rien n'a été modifié. Vérifie ta connexion, puis réessaie.";
 
-export default function PanneauEntretien({ id, onFermer }: { id: string; onFermer: () => void }) {
+export default function PanneauEntretien({ id, onFermer, nomPrevu }: { id: string; onFermer: () => void; nomPrevu?: string }) {
   const routeur = useRouter();
   const [e, setE] = useState<EntretienVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -181,7 +181,7 @@ export default function PanneauEntretien({ id, onFermer }: { id: string; onFerme
   ) : undefined;
 
   return (
-    <PanneauLateral titre={e ? <>Entretien de <span className={s.nomPastille}>{e.evalue.nom}</span></> : "Entretien"} sousTitre={enTete} libelleFermer="Fermer" onFermer={onFermer} large={!grand} centre={grand} tresLarge={grand} enteteCentree fermerSurVoile actionsEntete={<Bouton variante="secondaire" compact aria-pressed={grand} onClick={() => setGrand((v) => !v)}>{grand ? "Réduire" : "Agrandir"}</Bouton>}>
+    <PanneauLateral titre={e ? <>Entretien de <span className={s.nomPastille}>{e.evalue.nom}</span></> : nomPrevu ? <>Entretien de <span className={s.nomPastille}>{nomPrevu}</span></> : "Entretien"} sousTitre={enTete} libelleFermer="Fermer" onFermer={onFermer} large={!grand} centre={grand} tresLarge={grand} enteteCentree fermerSurVoile actionsEntete={<Bouton variante="secondaire" compact aria-pressed={grand} onClick={() => setGrand((v) => !v)}>{grand ? "Réduire" : "Agrandir"}</Bouton>}>
       <div className={grand ? s.pileGrand : s.pile}>
         <div aria-live="polite">
           {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
