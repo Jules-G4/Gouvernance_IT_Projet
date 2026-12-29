@@ -58,7 +58,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
     // RG-ENT-28 : « Mes entretiens » n'existe pas en vue de gestion ; message clair, refus tracé, aucune donnée lue
     const propre = brut === "mes" && vueDeGestion(ctx);
     await tracerRefus(ctx, propre ? "onglet_propre_vue_gestion" : "onglet_inconnu", null);
-    return <><EnTetePage titre="Entretiens et performance" /><OngletsEntretiens actif={dispo[0]} disponibles={dispo} /><OngletIndisponible propre={propre} /></>;
+    return <><OngletsEntretiens actif={dispo[0]} disponibles={dispo} /><EnTetePage titre="Entretiens et performance" /><OngletIndisponible propre={propre} /></>;
   }
   const onglet = (brut as OngletId | undefined) ?? dispo[0];
   try {
@@ -69,7 +69,7 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const r = await listeCampagnes(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
       const du = await listeParcoursDus(ctx);
-      contenu = <>{du.statut === "ok" && <ParcoursDus lignes={du.lignes} moiId={ctx.moi.id} />}<CampagnesClient campagnes={r.campagnes} modeles={modelesCampagne(ctx.dateRef)} /></>;
+      contenu = <CampagnesClient campagnes={r.campagnes} modeles={modelesCampagne(ctx.dateRef)} alerte={du.statut === "ok" ? <ParcoursDus lignes={du.lignes} moiId={ctx.moi.id} /> : undefined} />;
     } else if (onglet === "formulaires") {
       const mid = Array.isArray(params.modele) ? params.modele[0] : params.modele;
       if (mid === "nouveau") contenu = <FormulaireEditeur modele={null} />;
@@ -87,15 +87,15 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
       const un = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
       const r = await grille9box(ctx, service, undefined, { manager: un(params.manager), campagne: un(params.campagne) });
       if (r.statut !== "ok") return <AccesRefuse />;
-      const eq = await vueEquite(ctx);
       const filtresT = { manager: un(params.manager), campagne: un(params.campagne) };
       const dp = un(params.sous) === "departs" ? await vueDeparts(ctx, service, filtresT) : null;
-      contenu = <><TalentsClient grille={r.grille} sous={un(params.sous)} departs={dp && dp.statut === "ok" ? dp.vue : undefined} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
+      contenu = <TalentsClient grille={r.grille} sous={un(params.sous)} departs={dp && dp.statut === "ok" ? dp.vue : undefined} />;
     } else if (onglet === "pilotage") {
       const r = await vuePilotage(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
       const objectifsRh = await syntheseObjectifs(ctx, "tous").catch(() => null);
-      contenu = <PilotageEntretiens vue={r.vue} aDebloquer={await entretiensADebloquer(ctx).catch(() => [])} nbObjectifs={objectifsRh?.total ?? 0} />;
+      const eq = await vueEquite(ctx);
+      contenu = <><PilotageEntretiens vue={r.vue} aDebloquer={await entretiensADebloquer(ctx).catch(() => [])} nbObjectifs={objectifsRh?.total ?? 0} />{eq.statut === "ok" && <EquiteEvaluations equite={eq.equite} />}</>;
     } else if (onglet === "succession") {
       const r = await vueSuccession(ctx);
       if (r.statut !== "ok") return <AccesRefuse />;
@@ -174,7 +174,8 @@ export default async function PageEntretiens({ searchParams }: { searchParams: P
         </div>
       );
     }
-    return <><EnTetePage titre="Entretiens et performance" /><OngletsEntretiens actif={onglet} disponibles={dispo} aConduire={aConduire} />{contenu}</>;
+    // D-698 : comme Recrutement, les onglets d'abord, puis UN bandeau titre (celui de Campagnes porte le bouton « Nouvelle campagne » dans CampagnesClient)
+    return <><OngletsEntretiens actif={onglet} disponibles={dispo} aConduire={aConduire} />{onglet !== "campagnes" && <EnTetePage titre="Entretiens et performance" />}{contenu}</>;
   } catch {
     return pageErreurRec();
   }

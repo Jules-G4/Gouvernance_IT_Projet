@@ -457,12 +457,19 @@ export interface LigneListe {
   planification?: Planification;
   /** Vrai si la personne connectée est l'évaluateur de cette ligne (carte « Créneau refusé » : jamais pour la RH qui ne conduit pas l'entretien). */
   evaluateurEstMoi?: boolean;
+  /** D-699 (RG-ENT-71) : créneaux proposés encore sans réponse (AAAA-MM-JJ, HH:MM), seulement en mode « mes » (la personne évaluée) ; jamais le motif ni un contenu d'entretien. */
+  creneauxProposes?: { jour: string; heure: string }[];
   /** C-15 : date de clôture de la campagne (AAAA-MM-JJ), pour la carte d'action de la personne évaluée. */
   dateCloture?: string;
   /** E-03 (RG-ENT-56) : noms des pistes retenues, seulement pour les entretiens dont la personne connectée est l'évaluateur ou l'évalué ; jamais pour un tiers de la ligne. */
   pistes?: string[];
 }
 export type Mode = "a_realiser" | "equipe" | "mes";
+
+/** Recette 29/12 (A3) : « À proposer » n'a plus de sens une fois l'entretien soumis ou signé sans créneau enregistré : la colonne affiche « — ». */
+function planificationUtile(statut: string, creneaux: readonly { statut: string }[]): boolean {
+  return !(["soumis", "signe", "annule"].includes(statut) && creneaux.length === 0);
+}
 
 export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut: "ok"; lignes: LigneListe[] } | Refus> {
   if (mode !== "mes" && !vueDeGestion(ctx)) { await tracerRefus(ctx, "entretiens_liste", null); return refuse; }
@@ -486,6 +493,8 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
   const dateDe = new Map(lignesCreneaux.filter((x) => x.statut === "choisi").map((x) => [x.entretien_id as string, `${x.jour} ${x.heure}`]));
   const planifDe = new Map<string, { statut: "propose" | "choisi" | "refuse"; reprogramme: boolean }[]>();
   for (const x of lignesCreneaux) planifDe.set(x.entretien_id as string, [...(planifDe.get(x.entretien_id as string) ?? []), { statut: x.statut as "propose" | "choisi" | "refuse", reprogramme: x.reprogramme === true }]);
+  const proposesDe = new Map<string, { jour: string; heure: string }[]>();
+  for (const x of lignesCreneaux) if (x.statut === "propose") proposesDe.set(x.entretien_id as string, [...(proposesDe.get(x.entretien_id as string) ?? []), { jour: x.jour as string, heure: x.heure as string }]);
   const pistesDe = new Map<string, string[]>();
   const px = await a.from("entretien_pistes").select("entretien_id, piste").limit(5000);
   if (!px.error) for (const x of px.data ?? []) { const d = dispositifPar(x.piste as string); if (d) pistesDe.set(x.entretien_id as string, [...(pistesDe.get(x.entretien_id as string) ?? []), d.nom]); }
@@ -513,7 +522,7 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
         id: x.id, evalue: nomDe(o, x.id_evalue), evalueId: x.id_evalue, service: o.identites.get(x.id_evalue)?.service ?? "", evaluateur: nomDe(o, x.id_evaluateur), campagne: c.nom, campagneId: x.campagne_id as string, type: LIBELLE_TYPE[c.type_campagne as TypeCampagne],
         statut: x.statut, statutLibelle: LIBELLE_STATUT[x.statut as StatutEntretien], enRetard: estRetardataire(x.statut, c.date_cloture, ctx.dateRef), notification,
         prochaineEtape: prochaineEtape(x.statut, !!x.vu_le, o.personnes.get(x.id_evaluateur)?.profil === "MANAGER"),
-        joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef), dateEntretien: dateDe.get(x.id) ?? null, evaluateurEstMoi: x.id_evaluateur === ctx.moi.id, ...(tousCreneaux.error ? {} : { planification: statutPlanification(planifDe.get(x.id) ?? []) }), dateCloture: c.date_cloture as string, vu: !!x.vu_le,
+        joursSansAction: joursSansAction(x.statut, x.modifie_le, ctx.dateRef), dateEntretien: dateDe.get(x.id) ?? null, evaluateurEstMoi: x.id_evaluateur === ctx.moi.id, ...(mode === "mes" && proposesDe.has(x.id) ? { creneauxProposes: proposesDe.get(x.id) } : {}), ...(tousCreneaux.error ? {} : { ...(planificationUtile(x.statut as string, planifDe.get(x.id) ?? []) ? { planification: statutPlanification(planifDe.get(x.id) ?? []) } : {}) }), dateCloture: c.date_cloture as string, vu: !!x.vu_le,
         ...(mode === "mes"
           ? (() => { const k = signauxDe.get(x.id); return x.statut === "soumis" && !x.vu_le && k?.rappel ? { signal: "rappel_signature" as const } : x.statut === "en_cours" && k?.reprise ? { signal: "reprise" as const } : {}; })()
           : { attenteVu: x.statut === "soumis" && !x.vu_le, rappeleAujourdhui: signauxDe.get(x.id)?.rappelJour === true }),

@@ -1,5 +1,5 @@
 /**
- * Calculs purs du temps de travail (RG-GTA-203 à 207, D-692) : régime par défaut, durée des plages, RTT au-delà de 35 h, repos indicatifs du forfait jours,
+ * Calculs purs du temps de travail (RG-GTA-203 à 207, D-704) : régime par défaut, durée des plages, RTT au-delà de 35 h, repos indicatifs du forfait jours,
  * alertes RH et contrôle de la saisie. Aucune dépendance à Next.js ni à Supabase.
  * Le CDC ne dit rien du régime ni de l'acquisition des RTT : ce sont des choix de l'équipe (réponses de Marie-Lou du 29/12/2026). Le solde RTT du fichier reste la base (CDC §4.1, §5.3).
  */

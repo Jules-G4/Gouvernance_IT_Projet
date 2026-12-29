@@ -1,5 +1,5 @@
 /**
- * Services du bloc « Temps de travail » (RG-GTA-203 à 207, D-692). Sans Next.js ni Supabase : le dépôt de données est injecté.
+ * Services du bloc « Temps de travail » (RG-GTA-203 à 207, D-704). Sans Next.js ni Supabase : le dépôt de données est injecté.
  * Lecture : appelée seulement APRÈS le contrôle du périmètre de la fiche (FichePersonne) ; le RH voit alertes et historique, les autres le régime seulement.
  * Écriture : RH_ADMIN en vue RH, jamais sur sa propre fiche, date d'effet jamais dans le passé (aucun effet rétroactif), contrôles rejoués ici.
  */

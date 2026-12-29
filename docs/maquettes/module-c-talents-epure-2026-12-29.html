@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette (non codée) : onglet Talents épuré, 29/12/2026</title>
+<!-- Maquette statique du 29/12/2026 (skill ux-ui), après la critique de design externe (40 remarques). Données fictives. Aucun code d'écran avant validation d'Éloïse SCHMIT.
+     Périmètre : module C seulement. En-tête aligné sur celui du module Recrutement (EnTetePage : onglets, puis un bandeau titre avec UNE action primaire). -->
+<style>
+:root{--papier:#FAF7F0;--surface:#fff;--doux:#F1ECE2;--action:#3F4C8C;--action-fonce:#27305C;--action-doux:#E4E8F5;--encre:#2A2622;--texte2:#62594F;--bord:#E2D7D0;--ok:#1F5F3A;--ok-fond:#E3F1E8;--att:#7A4A00;--att-fond:#FBEBCB;--err:#8A2B1D;--err-fond:#FBE6E1}
+*{box-sizing:border-box}
+body{margin:0;background:#ECE7DC;color:var(--encre);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+.page{max-width:1240px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 4px}
+h2.ecran{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--texte2);margin:44px 0 6px}
+.note{color:var(--texte2);margin:0 0 14px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media (max-width:1000px){.duo{grid-template-columns:1fr}}
+.cadre{background:var(--papier);border:1px solid var(--bord);border-radius:14px;overflow:hidden}
+.cadre .etiquette{font-size:12px;font-weight:700;padding:4px 12px;border-bottom:1px solid var(--bord);background:var(--doux);color:var(--texte2)}
+.cadre.apres .etiquette{background:var(--ok-fond);color:var(--ok)}
+.cadre .contenu{padding:16px}
+.pile{display:flex;flex-direction:column;gap:12px}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;border-radius:10px;border:1px solid var(--action);background:#fff;color:var(--action);font:inherit;font-weight:600}
+.btn.p{background:var(--action);color:#fff}
+.btn.n{border-color:var(--bord);color:var(--encre)}
+.btn.amb{background:var(--att-fond);border-color:var(--att);color:var(--att)}
+.btn.vert{background:var(--ok-fond);border-color:var(--ok);color:var(--ok)}
+.lien{color:var(--action);text-decoration:underline;font-weight:600;background:none;border:0;font:inherit;padding:0;min-height:44px;display:inline-flex;align-items:center}
+.onglets{display:flex;gap:4px;border-bottom:1px solid var(--bord);overflow-x:auto}
+.onglets span{padding:10px 14px;border-radius:10px 10px 0 0;border:1px solid transparent;color:var(--texte2);white-space:nowrap}
+.onglets .on{background:#fff;border-color:var(--bord);border-bottom-color:#fff;color:var(--action-fonce);font-weight:700}
+.bandeau{background:var(--action-doux);border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bandeau h3{margin:0;font-size:22px;color:var(--action-fonce)}
+.bandeau.navy{background:var(--action-fonce);color:#fff}.bandeau.navy h3{color:#fff}
+.alerte{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:var(--att-fond);color:var(--att);font-weight:600}
+.carte{background:var(--surface);border:1px solid var(--bord);border-radius:14px;padding:16px}
+.carte h4{margin:0;font-size:17px}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
+.badge.ok{background:var(--ok-fond);color:var(--ok)}.badge.att{background:var(--att-fond);color:var(--att)}.badge.err{background:var(--err-fond);color:var(--err)}.badge.neutre{background:var(--doux);border:1px solid var(--bord);color:var(--texte2)}
+.pastille{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;background:var(--doux);border:1px solid var(--bord)}
+.meta{color:var(--texte2);font-size:14px;margin:6px 0}
+.barre{height:8px;border-radius:99px;background:var(--doux);overflow:hidden}.barre i{display:block;height:100%;background:var(--ok)}
+.barre.vide{border:1px dashed var(--bord)}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chiffre{border:1px solid var(--bord);border-radius:12px;padding:10px;background:#fff}.chiffre b{display:block;font-size:24px}.chiffre small{color:var(--texte2)}
+.chiffre.retard{background:var(--err-fond);color:var(--err)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bord);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bord);vertical-align:middle}th{background:var(--doux);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--texte2)}
+.box{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.case{border:1px solid var(--bord);border-radius:12px;padding:10px;background:#fff;min-height:96px}
+.case b{font-size:22px}.case small{display:block;color:var(--texte2)}.case .noms{font-size:13px;margin-top:6px}
+.case.vide{background:transparent;border-style:dashed}
+.etapes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;list-style:none;margin:0;padding:0}
+.etapes li{border:1px solid var(--bord);border-radius:12px;padding:8px;background:#fff;font-size:13px;min-height:104px}
+.etapes .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--doux);font-weight:700;font-size:13px}
+.etapes .fait .num{background:var(--ok);color:#fff}.etapes .ici{border:2px solid var(--action);background:var(--action-doux)}.etapes .ici .num{background:var(--action);color:#fff}
+.etapes b{display:block;margin:4px 0 2px}.etapes small{display:block;color:var(--texte2)}
+.avant-serpent{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.avant-serpent .rang2{direction:rtl}
+.avant-serpent div{border:1px solid var(--bord);border-radius:12px;padding:8px;background:#fff;font-size:13px}
+.obj{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:14px}
+.obj .zone{height:120px;border:1px dashed var(--bord);border-radius:8px;margin:8px 0;display:grid;place-items:center;color:#B9AFA3;font-size:12px}
+.jalons{display:flex;gap:4px;margin:10px 0}.jalons i{flex:1;height:8px;border-radius:99px;background:var(--doux)}.jalons i.on{background:var(--ok)}
+.legende{font-size:12px;color:var(--texte2)}
+.q{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:14px;margin-top:10px}
+.sr{position:absolute;left:-9999px}
+.pastille.type{background:var(--action-doux);border-color:transparent;color:var(--action-fonce);font-weight:600}
+.plus{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--action);background:#fff;color:var(--action);font-weight:700;font-size:13px}
+.entete9{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--action-doux);border-radius:14px;padding:12px 16px}
+.entete9 h3{margin:0;font-size:20px;color:var(--action-fonce)}
+.stat{display:inline-flex;align-items:baseline;gap:6px;background:#fff;border:1px solid var(--bord);border-radius:12px;padding:6px 14px}.stat b{font-size:22px;color:var(--action-fonce)}.stat small{color:var(--texte2)}
+.pied{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-top:1px solid var(--bord);padding:10px 14px}
+.tiroir{border:1px solid var(--bord);border-radius:14px;overflow:hidden;background:var(--papier)}.tiroir .corps{padding:14px;min-height:150px}
+.pop{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:13px;margin-top:6px}
+.onglets+.bandeau{margin-top:10px}.retour{font-size:14px;color:var(--action);font-weight:600;margin-bottom:6px;display:block}.cartev{border:1px solid var(--bord);border-radius:12px;background:#fff;padding:10px 12px;display:grid;gap:4px}.coche{display:inline-block;width:18px;height:18px;border:2px solid var(--action);border-radius:4px;vertical-align:middle;margin-right:8px}.coche.on{background:var(--action)}.chip{display:inline-flex;gap:6px;align-items:center;border-radius:999px;background:var(--action-doux);color:var(--action-fonce);padding:2px 10px;font-weight:600;font-size:13px}
+.nom{background:#fff;color:var(--action);border:1px solid var(--action);border-radius:999px;padding:0 12px;font-weight:800;white-space:nowrap}.lienn{color:var(--action);text-decoration:underline;font-weight:600}.accordeon{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--bord);border-left:5px solid var(--err);border-radius:12px;padding:12px 16px;min-height:52px}.accordeon b{font-size:16px}.barreoutils{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.recherche{flex:1;min-width:200px;min-height:44px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--bord);border-radius:10px;background:#fff;color:var(--texte2)}
+
+.filtres{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.filtres label{display:flex;flex-direction:column;font-size:13px;font-weight:700;gap:2px}
+.filtres select{min-height:44px;border:1px solid var(--bord);border-radius:10px;padding:0 10px;background:#fff;font:inherit}
+.filtres .fin{margin-left:auto}
+.avant{opacity:.9}
+.mat{display:grid;grid-template-columns:90px repeat(3,1fr);gap:8px;align-items:stretch}
+.mat .ax{font-size:13px;color:var(--texte2);display:flex;align-items:center}
+.mat .c{border:1px solid var(--bord);border-radius:12px;padding:10px;background:var(--action-doux);min-height:78px}
+.mat .c b{font-size:24px;display:block}
+.mat .c.crit{background:var(--err-fond);border-color:var(--err);color:var(--err)}
+.noms{font-size:13px;margin-top:4px}
+.col2{display:grid;grid-template-columns:1fr;gap:16px}
+</style>
+</head>
+<body><div class="page">
+<h1>Onglet Talents épuré (maquette non codée)</h1>
+<p class="note">Constats d'Éloïse (29/12) : bandeau « Grille 9-box » au-dessus du titre et phrases entre parenthèses, « Saisir le potentiel » dit deux fois, « Équité des évaluations » répété sous les trois sous-onglets, « Départs critiques » illisible et sans explication de l'origine des données. Données fictives.</p>
+
+<h2 class="ecran">1. Sous-onglet 9-box (RH)</h2>
+<div class="cadre apres"><div class="etiquette">Après</div><div class="contenu pile">
+ <div class="onglets"><span>Campagnes</span><span>Pilotage</span><span>Formulaires</span><span class="on">Talents</span><span>Succession</span></div>
+ <div class="bandeau"><h3>Talents</h3></div>
+ <div class="filtres">
+  <label>Service<select><option>Tous les services</option></select></label>
+  <label>Manager<select><option>Tous les managers</option></select></label>
+  <label>Campagne<select><option>Dernier entretien signé</option></select></label>
+  <span class="badge neutre fin">79 sur 85 positionnés</span>
+ </div>
+ <div class="onglets"><span class="on">9-box</span><span>Potentiel</span><span>Départs et compétences</span></div>
+ <div class="ligne"><span class="meta">Performance en colonnes, potentiel en lignes.</span><button class="lien">Comment ça marche ?</button></div>
+ <div class="box">
+  <div class="case"><small>⚠ À accompagner</small><b>4</b><div class="noms">Chloe C. · Adrien G. · Stephanie H. · Lucas M.</div></div>
+  <div class="case"><small>✓ Futur talent</small><b>8</b><div class="noms">Julie F. · Clement N. · Alice G. <span class="pastille">+5</span></div></div>
+  <div class="case"><small>✓ Talent clé</small><b>14</b><div class="noms">Patrick M. · Helene G. · David L. <span class="pastille">+11</span></div></div>
+ </div>
+</div></div>
+<p class="meta">Retiré : le bandeau bleu « Grille 9-box / Performance et potentiel, en un coup d'œil », le compteur en double (pastille et barre « 79 collaborateurs positionnés sur 85 · page confidentielle »). Les trois filtres servent aux trois sous-onglets, au même endroit.</p>
+
+<h2 class="ecran">2. Sous-onglet Potentiel (RH)</h2>
+<div class="cadre apres"><div class="etiquette">Après</div><div class="contenu pile">
+ <div class="filtres"><label>Service<select><option>Tous les services</option></select></label><label>Manager<select><option>Tous les managers</option></select></label><label>Campagne<select><option>Dernier entretien signé</option></select></label><span class="badge neutre fin">79 sur 85 positionnés</span></div>
+ <div class="onglets"><span>9-box</span><span class="on">Potentiel</span><span>Départs et compétences</span></div>
+ <div class="ligne"><h4 style="margin:0">Saisir le potentiel</h4><div style="display:flex;gap:8px;align-items:center"><span class="meta" style="margin:0">2 sélectionnées</span><select style="min-height:44px;border:1px solid var(--bord);border-radius:10px;padding:0 10px"><option>Potentiel : choisir</option><option>1 · faible</option><option>2 · moyen</option><option>3 · fort</option></select><button class="btn p">Enregistrer</button></div></div>
+ <table><thead><tr><th></th><th>Personne</th><th>Service</th><th>Performance</th><th>Potentiel</th></tr></thead><tbody>
+  <tr><td>☑</td><td>Chloe NICOLAS</td><td>MKT</td><td>Fort</td><td><span class="badge neutre">Non positionné</span></td></tr>
+  <tr><td>☑</td><td>Adrien GARNIER</td><td>VENTES</td><td>Moyen</td><td><span class="badge neutre">Non positionné</span></td></tr>
+  <tr><td>☐</td><td>Julie FONTAINE</td><td>LOG</td><td>Fort</td><td><span class="badge ok">3 · fort</span></td></tr>
+ </tbody></table>
+ <details class="carte"><summary><b>Non positionnés</b> <span class="badge att">6</span></summary></details>
+</div></div>
+<p class="meta">Un seul titre « Saisir le potentiel » ; « en lot » et les deux phrases d'explication disparaissent : cocher des lignes, choisir 1, 2 ou 3 dans la barre, « Enregistrer ». Le résultat apparaît dans la 9-box.</p>
+
+<h2 class="ecran">3. Sous-onglet Départs et compétences (RH)</h2>
+<div class="cadre apres"><div class="etiquette">Après</div><div class="contenu pile">
+ <div class="filtres"><label>Service<select><option>Tous les services</option></select></label><label>Manager<select><option>Tous les managers</option></select></label><label>Campagne<select><option>Dernier entretien signé</option></select></label></div>
+ <div class="onglets"><span>9-box</span><span>Potentiel</span><span class="on">Départs et compétences</span></div>
+ <div class="carte pile">
+  <div class="ligne"><h4>Départs critiques</h4><button class="lien">Comment c'est calculé ?</button></div>
+  <p class="meta" style="margin:0">Risque de départ (colonnes) × impact de la perte (lignes). Signaux calculés, pas une prédiction.</p>
+  <div class="mat">
+   <div class="ax">Impact élevé</div><div class="c"><b>5</b></div><div class="c"><b>0</b></div><div class="c crit"><small>⚠ Critique</small><b>0</b></div>
+   <div class="ax">Impact moyen</div><div class="c"><b>42</b></div><div class="c"><b>0</b></div><div class="c"><b>2</b></div>
+   <div class="ax">Impact faible</div><div class="c"><b>33</b></div><div class="c"><b>0</b></div><div class="c"><b>3</b></div>
+   <div></div><div class="ax">Risque faible</div><div class="ax">Risque moyen</div><div class="ax">Risque élevé</div>
+  </div>
+  <div class="carte" style="border-style:dashed"><b>✓ Aucun départ critique avec ces filtres.</b></div>
+ </div>
+ <div class="carte pile">
+  <h4>Compétences critiques</h4>
+  <p class="meta" style="margin:0">Compétence demandée par un poste clé et portée par 2 personnes au plus.</p>
+  <table><thead><tr><th>Compétence</th><th>Poste clé concerné</th><th>Personnes qui la portent</th></tr></thead><tbody>
+   <tr><td><b>⚠ SEO</b></td><td>Responsable acquisition</td><td><span class="pastille">Chloe NICOLAS</span> <span class="pastille">Isabelle CHEVALIER</span></td></tr>
+  </tbody></table>
+ </div>
+</div></div>
+<p class="meta">Départs critiques en grand, compétences critiques dessous, avec un vrai tableau (compétence, poste clé, personnes en pastilles) à la place de la barre. « Équité des évaluations » n'apparaît plus ici. La saisie n'existe pas : les signaux viennent des entretiens et des contrats (voir questions).</p>
+
+<h2 class="ecran">4. « Comment c'est calculé ? » (disclosure, fermé par défaut)</h2>
+<div class="carte pile">
+ <p style="margin:0"><b>Risque de départ élevé</b> : fin de contrat dans les 12 mois, ou souhait d'évolution « changer de métier » ou « mobilité géographique » exprimé à l'entretien pour moins d'un an. <b>Moyen</b> : même souhait pour 1 à 2 ans.</p>
+ <p style="margin:0"><b>Impact élevé</b> : la personne est titulaire d'un poste clé. <b>Moyen</b> : performance forte ou potentiel fort.</p>
+ <p style="margin:0"><b>Compétence critique</b> : requise par un poste clé et portée par 2 personnes au plus.</p>
+ <p class="meta" style="margin:0">Rien à saisir ici : le risque se renseigne dans la section 4 de l'entretien (souhaits) et par la date de fin de contrat.</p>
+</div>
+
+<h2 class="ecran">Questions fermées</h2>
+<div class="carte pile">
+ <p style="margin:0"><b>Q1. « Équité des évaluations » :</b> A (recommandée) la retirer de Talents et la garder une seule fois dans Pilotage, repliée ; B la supprimer ; C la garder dans un seul sous-onglet.</p>
+ <p style="margin:0"><b>Q2. Départs critiques :</b> A (recommandée) pas de saisie, signaux calculés avec « Comment c'est calculé ? » ; B ajouter un champ « risque de départ » saisi par la RH (nouvelle règle à valider, hors CDC, à décider avant le 31/12).</p>
+ <p style="margin:0"><b>Q3. Sous-onglet :</b> A (recommandée) « Départs et compétences » (plus court) ; B garder « Départs et compétences critiques ».</p>
+</div>
+</div></body></html>

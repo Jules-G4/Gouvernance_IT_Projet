@@ -66,6 +66,8 @@ describe("Phrase de Jules par rôle (section 2) : la première condition vraie g
   });
   it("collaborateur : un entretien prêt à lire gagne", () => {
     expect(phraseJules("collaborateur", carte(sourceOk(lignesEntretiensCollaborateur(e({ aLire: 1 })))), "x")).toBe(PHRASES.collabReponse);
+    // D-699 (RG-ENT-71) : des créneaux proposés sont aussi une réponse attendue
+    expect(phraseJules("collaborateur", carte(sourceOk([{ id: "rappel-creneaux-e1", ordre: 0.1, texte: "Choisis la date de ton entretien", lien: { href: "/entretiens", libelle: "Choisir mon créneau" } }])), "x")).toBe(PHRASES.collabReponse);
   });
   it("collaborateur : rien à faire = le texte de solde existant ; une panne ou une carte absente = aucune phrase (jamais un faux « rien à faire »)", () => {
     expect(phraseJules("collaborateur", aJour, "Ton solde : 25 j de CP et 5 j de RTT.")).toBe("Ton solde : 25 j de CP et 5 j de RTT.");

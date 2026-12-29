@@ -59,7 +59,7 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "entretien_signaux",
   // Module C (D-673, RG-ENT-99) : avis interne d'une tierce personne, écrit par fonctions SQL security definer, aucun droit pour anon ni authenticated.
   "entretien_avis",
-  // GTA (D-692, RG-GTA-203 à 207) : régime de temps de travail, écrit par la fonction SQL enregistrer_temps_travail (service_role seulement) après contrôle du rôle RH_ADMIN ; aucun droit pour anon ni authenticated.
+  // GTA (D-704, RG-GTA-203 à 207) : régime de temps de travail, écrit par la fonction SQL enregistrer_temps_travail (service_role seulement) après contrôle du rôle RH_ADMIN ; aucun droit pour anon ni authenticated.
   "temps_travail",
   "postes_cles",
   "succession_decisions",

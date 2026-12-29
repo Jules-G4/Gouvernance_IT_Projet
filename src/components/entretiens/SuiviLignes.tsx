@@ -21,8 +21,8 @@ const CARTES: { cle: Carte; titre: string; statut?: StatutEntretien }[] = [
 ];
 const correspond = (l: LigneSuivi, c: Carte) => (c === "retard" ? l.enRetard : l.statut === c);
 
-export default function SuiviLignes({ campagneId, nomCampagne, lignes, libelles, evaluateurs, services }: {
-  campagneId: string; nomCampagne: string; lignes: LigneSuivi[]; libelles: string[]; evaluateurs: string[]; services: string[];
+export default function SuiviLignes({ campagneId, nomCampagne, lignes, libelles, evaluateurs, services, barre }: {
+  campagneId: string; nomCampagne: string; lignes: LigneSuivi[]; libelles: string[]; evaluateurs: string[]; services: string[]; barre?: React.ReactNode;
 }) {
   const [carte, setCarte] = useState<Carte | null>(null);
   const [recherche, setRecherche] = useState("");
@@ -40,36 +40,13 @@ export default function SuiviLignes({ campagneId, nomCampagne, lignes, libelles,
     <>
       {lignes.length >= 2 && (
         <div className={s.statsSuivi} data-testid="stats-suivi">
-          <div className={s.barreFiltres}>
-            <button type="button" className={s.boutonFiltres} aria-expanded={panneau} aria-controls={`${id}-filtres`} onClick={() => setPanneau(!panneau)} data-testid="bouton-filtres">
-              <Icone nom="filtre" taille={18} />Filtres{nbFiltres > 0 && <span className={s.nombreFiltres}>{nbFiltres}</span>}
-            </button>
-            {perimetre.service && <button type="button" className={s.etiquetteFiltre} onClick={() => setPerimetre({ ...perimetre, service: undefined })} aria-label={`Retirer le filtre service ${perimetre.service}`}>Service : {perimetre.service}<Icone nom="croix" taille={14} /></button>}
-            {perimetre.evaluateur && <button type="button" className={s.etiquetteFiltre} onClick={() => setPerimetre({ ...perimetre, evaluateur: undefined })} aria-label={`Retirer le filtre évaluateur ${perimetre.evaluateur}`}>Évaluateur : {perimetre.evaluateur}<Icone nom="croix" taille={14} /></button>}
-            {nbFiltres > 0 && <Bouton variante="discret" compact onClick={() => setPerimetre({})}>Réinitialiser</Bouton>}
-          </div>
-          {panneau && (
-            <div id={`${id}-filtres`} className={s.panneauFiltres}>
-              <p className={s.groupeFiltres}>Périmètre</p>
-              <div className={s.champsFiltres}>
-                <Selecteur id={`${id}-service`} libelle="Service" value={perimetre.service ?? ""} onChange={(e) => setPerimetre({ ...perimetre, service: e.target.value || undefined })}>
-                  <option value="">Tous les services</option>
-                  {services.map((v) => <option key={v} value={v}>{v}</option>)}
-                </Selecteur>
-                <Selecteur id={`${id}-evaluateur`} libelle="Évaluateur" value={perimetre.evaluateur ?? ""} onChange={(e) => setPerimetre({ ...perimetre, evaluateur: e.target.value || undefined })}>
-                  <option value="">Tous les évaluateurs</option>
-                  {evaluateurs.map((v) => <option key={v} value={v}>{v}</option>)}
-                </Selecteur>
-              </div>
-              <p className="legende">Le statut se filtre avec les cartes ci-dessous.</p>
-            </div>
-          )}
           <div className={s.compteursSuivi}>
             <CarteCompteur titre="Entretiens" chiffre={st.total} />
             <CarteCompteur titre="Signés" chiffre={`${st.pourcentSignes} %`} statut={st.pourcentSignes >= 80 ? "succes" : undefined} />
             <CarteCompteur titre="En retard" chiffre={st.enRetard} statut={st.enRetard > 0 ? "erreur" : "succes"} />
             <CarteCompteur titre="Délai moyen" chiffre={st.delaiMoyenJours === null ? "—" : `${st.delaiMoyenJours} j`} note={st.delaiMoyenJours === null ? "Aucun entretien signé" : "De la création à la signature"} />
           </div>
+          {barre}
           <Carte>
             <h3>Par évaluateur</h3>
             {evals.length === 0 ? <p className="legende">Aucun entretien dans ce périmètre.</p> : (
@@ -108,10 +85,36 @@ export default function SuiviLignes({ campagneId, nomCampagne, lignes, libelles,
       </div>
       {lignes.length >= 2 && (
         <>
-          <Champ
-            id={`${id}-recherche`} type="search" libelle="Chercher une personne" value={recherche} onChange={(e) => setRecherche(e.target.value)}
-            aide="Début d'un nom, d'un prénom, d'un matricule, d'un service ou d'un évaluateur." autoComplete="off" maxLength={50}
-          />
+          <div className={s.barreOutilsSuivi}>
+            <Champ
+              id={`${id}-recherche`} type="search" libelle="Chercher une personne" value={recherche} onChange={(e) => setRecherche(e.target.value)}
+              placeholder="Début d'un nom, d'un matricule, d'un service…" autoComplete="off" maxLength={50}
+            />
+            <div className={s.barreFiltres}>
+            <button type="button" className={s.boutonFiltres} aria-expanded={panneau} aria-controls={`${id}-filtres`} onClick={() => setPanneau(!panneau)} data-testid="bouton-filtres">
+              <Icone nom="filtre" taille={18} />Périmètre{nbFiltres > 0 && <span className={s.nombreFiltres}>{nbFiltres}</span>}
+            </button>
+            {perimetre.service && <button type="button" className={s.etiquetteFiltre} onClick={() => setPerimetre({ ...perimetre, service: undefined })} aria-label={`Retirer le filtre service ${perimetre.service}`}>Service : {perimetre.service}<Icone nom="croix" taille={14} /></button>}
+            {perimetre.evaluateur && <button type="button" className={s.etiquetteFiltre} onClick={() => setPerimetre({ ...perimetre, evaluateur: undefined })} aria-label={`Retirer le filtre évaluateur ${perimetre.evaluateur}`}>Évaluateur : {perimetre.evaluateur}<Icone nom="croix" taille={14} /></button>}
+            {nbFiltres > 0 && <Bouton variante="discret" compact onClick={() => setPerimetre({})}>Réinitialiser</Bouton>}
+          </div>
+          </div>
+          {panneau && (
+            <div id={`${id}-filtres`} className={s.panneauFiltres}>
+              <p className={s.groupeFiltres}>Périmètre</p>
+              <div className={s.champsFiltres}>
+                <Selecteur id={`${id}-service`} libelle="Service" value={perimetre.service ?? ""} onChange={(e) => setPerimetre({ ...perimetre, service: e.target.value || undefined })}>
+                  <option value="">Tous les services</option>
+                  {services.map((v) => <option key={v} value={v}>{v}</option>)}
+                </Selecteur>
+                <Selecteur id={`${id}-evaluateur`} libelle="Évaluateur" value={perimetre.evaluateur ?? ""} onChange={(e) => setPerimetre({ ...perimetre, evaluateur: e.target.value || undefined })}>
+                  <option value="">Tous les évaluateurs</option>
+                  {evaluateurs.map((v) => <option key={v} value={v}>{v}</option>)}
+                </Selecteur>
+              </div>
+              <p className="legende">Le statut se filtre avec les cartes ci-dessus.</p>
+            </div>
+          )}
           <p className="legende" role="status" aria-live="polite">{filtre ? phraseResultats(visibles.length, lignes.length, recherche) || (carte ? `${visibles.length} entretien${visibles.length > 1 ? "s" : ""} sur ${lignes.length}` : "") : ""}</p>
         </>
       )}

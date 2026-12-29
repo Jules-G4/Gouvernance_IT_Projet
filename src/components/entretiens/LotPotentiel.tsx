@@ -49,8 +49,7 @@ export default function LotPotentiel({ lot, noms, onChange, onFini }: {
   }
 
   return (
-    <section className={s.pile} aria-labelledby="lot-potentiel">
-      <h3 id="lot-potentiel">Saisie du potentiel en lot</h3>
+    <section className={s.pile} aria-label="Potentiel des personnes cochées">
       <div aria-live="polite">
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {rapport && (
@@ -60,7 +59,6 @@ export default function LotPotentiel({ lot, noms, onChange, onFini }: {
           </Banniere>
         )}
       </div>
-      {ids.length === 0 && !recap && <p className="legende">Coche des personnes dans les tableaux ci-dessous ({LOT_MAX} au plus), puis choisis leur potentiel ici.</p>}
       {ids.length > 0 && !recap && (
         <>
           <p><strong>{ids.length} / {LOT_MAX}</strong> personne{ids.length > 1 ? "s" : ""} dans le lot.</p>

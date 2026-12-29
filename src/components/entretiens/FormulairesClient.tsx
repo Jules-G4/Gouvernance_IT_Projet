@@ -35,8 +35,7 @@ export default function FormulairesClient({ modeles }: { modeles: ModeleVue[] })
 
   return (
     <div className={s.pile}>
-      <div className={s.actions}>
-        <LienBouton href="/entretiens?onglet=formulaires&modele=nouveau">Nouveau modèle</LienBouton>
+      <div className={`${s.actions} ${s.barreModeles}`}>
         <Selecteur id="filtre-famille" libelle="Famille" largeur="auto" value={famille} onChange={(x) => setFamille(x.target.value)}>
           <option value="">Toutes</option>
           {FAMILLES.map((f) => <option key={f} value={f}>{LIBELLE_FAMILLE[f]}</option>)}
@@ -45,12 +44,13 @@ export default function FormulairesClient({ modeles }: { modeles: ModeleVue[] })
           <option value="">Tous</option>
           {TYPES_CAMPAGNE.map((t) => <option key={t} value={t}>{LIBELLE_TYPE[t]}</option>)}
         </Selecteur>
+        <span className={s.creerModele}><LienBouton href="/entretiens?onglet=formulaires&modele=nouveau">Nouveau modèle</LienBouton></span>
       </div>
       <div aria-live="polite">
         {erreur && <Banniere statut="erreur"><p>{erreur}</p></Banniere>}
         {info && <Banniere statut="succes"><p>{info}</p></Banniere>}
       </div>
-      <div className={s.defilant}>
+      <div className={`${s.defilant} ${s.tableFormulaires}`}>
         <Tableau
           legende="Modèles de formulaire"
           vide={{ titre: "Aucun modèle pour ce filtre.", action: <LienBouton href="/entretiens?onglet=formulaires&modele=nouveau">Nouveau modèle</LienBouton> }}
@@ -63,8 +63,8 @@ export default function FormulairesClient({ modeles }: { modeles: ModeleVue[] })
             cle: m.id,
             inactif: !m.actif,
             cellules: {
-              nom: m.nom, famille: m.familleLibelle, type: m.typeLibelle, competences: m.nbCompetences, objectifs: m.nbObjectifs, campagnes: m.utilisePar,
-              statut: <Badge statut={m.actif ? "succes" : "inactif"}>{m.actif ? "Actif" : "Inactif"}</Badge>,
+              nom: <span className={s.sansCoupure}>{m.nom}</span>, famille: m.familleLibelle, type: <span className={s.sansCoupure}>{m.typeLibelle}</span>, competences: m.nbCompetences, objectifs: m.nbObjectifs, campagnes: m.utilisePar,
+              statut: <span className={s.sansCoupure}><Badge statut={m.actif ? "succes" : "inactif"}>{m.actif ? "Actif" : "Inactif"}</Badge></span>,
               actions: (
                 <span className={s.actionsTableau}>
                   <LienBouton href={`/entretiens?onglet=formulaires&modele=${m.id}`} variante="secondaire" compact aria-label={`Ouvrir ${m.nom}`}>Ouvrir</LienBouton>

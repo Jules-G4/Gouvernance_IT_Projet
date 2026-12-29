@@ -157,11 +157,11 @@ Code du travail L3142-89 : le réserviste a droit à **au moins 10 jours ouvrés
 
 ## Onzième vague (29/12/2026) : régime de temps de travail (lot 1, réponses de Marie-Lou)
 
-Sources : prompt de Marie-Lou du 24/12 ; réponses du 29/12 (FJ-01, REG-01, REG-02, FJ-02, FJ-03, option B sur les RTT). Le CDC ne dit rien du régime horaire, du forfait jours ni de l'acquisition des RTT (§4.1 : `taux_temps_travail` et `solde_rtt` obligatoires ; §5.3 : « Déduction automatique du solde CP ou RTT correspondant à la validation »). Ce sont des extensions choisies par l'équipe, sans écart au CDC tant que le RTT reste demandable et déduit pour tous (D-692).
+Sources : prompt de Marie-Lou du 24/12 ; réponses du 29/12 (FJ-01, REG-01, REG-02, FJ-02, FJ-03, option B sur les RTT). Le CDC ne dit rien du régime horaire, du forfait jours ni de l'acquisition des RTT (§4.1 : `taux_temps_travail` et `solde_rtt` obligatoires ; §5.3 : « Déduction automatique du solde CP ou RTT correspondant à la validation »). Ce sont des extensions choisies par l'équipe, sans écart au CDC tant que le RTT reste demandable et déduit pour tous (D-704).
 
 ### RG-GTA-203 — Régime par défaut et plages standard
 **Statut** : Proposée
-**Validation** : réponses REG-01 et REG-02 de Marie-Lou du 29/12/2026 (D-692)
+**Validation** : réponses REG-01 et REG-02 de Marie-Lou du 29/12/2026 (D-704)
 **Source** : prompt du 24/12 ; réponses du 29/12 ; remplace la décision interne D-149 (« tout le monde au forfait jours »), pas le CDC
 **Règle** : sans régime enregistré, une personne dont `niveau_classification` commence par « Cadre » est au forfait jours ; toute autre est au régime horaire, durée 35 h × `taux_temps_travail`. Plages standard à taux plein : lundi au vendredi, 9 h 00-12 h 30 et 14 h 00-17 h 30 (35 h). À temps partiel, les plages sont à saisir (signalé au RH). Le RH peut changer le régime, la durée et les plages par salarié.
 **Rôles concernés** : RH_ADMIN (saisie) ; la personne et sa ligne hiérarchique (lecture, sans alertes)
@@ -171,7 +171,7 @@ Sources : prompt de Marie-Lou du 24/12 ; réponses du 29/12 (FJ-01, REG-01, REG-
 
 ### RG-GTA-204 — RTT au-delà de 35 h (option B)
 **Statut** : Proposée
-**Validation** : option B de Marie-Lou du 29/12/2026 (D-692) ; formule simplifiée à valider par le RH
+**Validation** : option B de Marie-Lou du 29/12/2026 (D-704) ; formule simplifiée à valider par le RH
 **Source** : réponses du 29/12 ; CDC §4.1 et §5.3 (le solde du fichier reste la base)
 **Règle** : à 35 h ou moins, aucune acquisition de RTT. Au-delà, RTT annuels = (H − 35) × 47 semaines ÷ (H ÷ 5 jours), arrondi au demi-jour, proratisés sur les jours restants de l'année à la date d'effet. Le crédit est ajouté au solde RTT du fichier en une seule opération avec l'enregistrement du régime, une seule fois par année civile (jamais de double crédit : seul le complément est ajouté). Le forfait jours ne crédite jamais de RTT.
 **Rôles concernés** : RH_ADMIN

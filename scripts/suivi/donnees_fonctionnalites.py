@@ -28,7 +28,7 @@ F["GTA"] = [
 ("Panneau unique « Absences et congés » (soldes + demande) et « Autre motif »", "En prod", "-", "Collaborateur", "D-468, RG-GTA-196, 197", "6e vague Marie-Lou"),
 ("Demande d'absence en cartes à pastille, commentaire dans la carte dépliée, soldes insuffisants en pastilles", "En prod", "-", "Collaborateur", "D-595, RG-GTA-199", "Maquette « 3 états » Marie-Lou 16/12"),
 ("Calendrier : lettres sur toutes les absences, détail au clic, vue Année cliquable, date en JJ/MM/AAAA, en-tête réduit", "En prod", "-", "Collaborateur", "D-690, RG-GTA-200", "Prompts Marie-Lou 24/12 et 16/12"),
-("Fiche collaborateur : bloc « Temps de travail » (régime horaire ou forfait jours, plages, RTT au-delà de 35 h, repos indicatifs, alertes RH, historique)", "En cours", "-", "RH, Manager, Collaborateur", "D-692, RG-GTA-203 à 207", "Lot 1 ; migration 20261229000100 ; Marie-Lou 29/12"),
+("Fiche collaborateur : bloc « Temps de travail » (régime horaire ou forfait jours, plages, RTT au-delà de 35 h, repos indicatifs, alertes RH, historique)", "En cours", "-", "RH, Manager, Collaborateur", "D-704, RG-GTA-203 à 207", "Lot 1 ; migration 20261229000100 ; Marie-Lou 29/12"),
 ("Détail du solde (solde, pris, réservé) et agenda de l'équipe depuis « À faire » vide", "En prod", "-", "Collaborateur, Manager", "D-691, RG-GTA-201, RG-GTA-202", "Lot 2"),
 ("Solde négatif bloqué dès la saisie ; congé N+1 décompté sur solde_cp_n1", "En prod", "-", "Collaborateur", "RG-GTA-184, 190, D-435", "Remise à zéro de solde_cp_n1 à la nouvelle année : À valider par l'agent RH"),
 ("Relance du valideur à 7 jours ; solde à une date ; PJ d'arrêt à la saisie", "En prod", "-", "Manager, Collaborateur", "RG-GTA-181, 182, 183", "Paramètres (7 j, 184 j, 48 h, rétroactivité 2 ans) : « à valider agent RH »"),
@@ -107,6 +107,7 @@ F["People Analytics"] = [
 F["Entretiens et performance"] = [
 ("Campagnes, formulaire, double validation, signature", "En prod", "-", "Tous", "RG-ENT-01 à 17", ""),
 ("Objectifs, historique 3 entretiens, 9-box, page Talent", "En prod", "-", "RH, Manager", "RG-ENT-15 à 25", ""),
+("Cloche et accueil : créneaux proposés (personne évaluée) et créneaux refusés (évaluateur), une ligne par entretien", "En cours", "P1", "Collaborateur, Manager", "RG-ENT-71, 74, D-699", "Codé et testé en Vitest ; E2E à rejouer en ligne"),
 ("Talents : sous-onglets 9-box / Potentiel / Départs et compétences critiques, filtres service-manager-campagne, zones colorées (mot + icône)", "En cours", "P1", "RH, Manager", "RG-ENT-83 à 88, D-670, D-671", "Codé et testé en Vitest ; non poussé ni déployé ; E2E à écrire ; purge des corrections à coder avant le gel"),
 ("Correction motivée du potentiel par la RH (motif + commentaire, tracée, jamais visible du collaborateur)", "En cours", "P1", "RH", "RG-ENT-83, D-671, matrice 11.13", "Migration 20261218000100 appliquée en base ; E2E sur base de test à faire"),
 ("Piloter les entretiens : changer d'évaluateur (RH, motif + commentaire 200 car., bloc « À débloquer » du Pilotage)", "En cours", "P1", "RH", "RG-ENT-89, D-672", "Codé, migration 20261228000100 appliquée en base, non déployé"),

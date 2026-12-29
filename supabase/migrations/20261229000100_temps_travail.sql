@@ -1,4 +1,4 @@
--- RG-GTA-203 à 207 (D-692) : régime de temps de travail par collaborateur (horaire ou forfait jours), avec historique sans effet rétroactif.
+-- RG-GTA-203 à 207 (D-704) : régime de temps de travail par collaborateur (horaire ou forfait jours), avec historique sans effet rétroactif.
 -- Table nouvelle : aucune donnée existante touchée. RLS activée sans politique : tout passe par le serveur (clé de service) après contrôle du rôle.
 -- L'écriture est une fonction SQL : enregistrement du régime + crédit éventuel de RTT au solde du fichier (option B de Marie-Lou, 29/12/2026) + trace, en une opération.
 -- Idempotente.
