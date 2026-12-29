@@ -45,7 +45,7 @@ test.describe("Calendrier commun (D-492 à D-494 et D-694, RG-CAL-03 à 05)", ()
     await seConnecter(page, "rh");
     await page.goto("/calendrier");
     await expect(page.getByRole("heading", { level: 1, name: "Calendrier" })).toBeVisible();
-    await expect(page.getByText("Absences, entretiens, recrutement et jours fériés au même endroit. Lecture seule.")).toBeVisible();
+    await expect(page.getByText("Absences, entretiens, recrutement et jours fériés au même endroit. Lecture seule.").first()).toBeVisible();
     await expect(page.getByRole("link", { name: /Recrutement/ }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Mon équipe" })).toBeVisible();
   });
