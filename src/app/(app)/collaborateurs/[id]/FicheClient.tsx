@@ -165,7 +165,7 @@ function BlocAbsencesFiche({ b, fiche, soi = false }: { b: BlocAbsences; fiche: 
 type Volet = "identite" | "poste" | "talent";
 const LIBELLES_VOLETS: Record<Volet, string> = { identite: "Identité et coordonnées", poste: "Poste et contrat", talent: "Compétences et talent" };
 
-export default function FicheClient({ fiche: f, soi, absences, entretiens, talent, pied, preferences }: { fiche: Fiche; soi: boolean; absences?: BlocAbsences | null; entretiens?: React.ReactNode; talent?: CarteTalentDonnees | null; pied?: React.ReactNode; /** D-171 : préférences d'affichage, seulement sur SA fiche. */ preferences?: Preferences | null }) {
+export default function FicheClient({ fiche: f, soi, absences, entretiens, talent, tempsTravail, pied, preferences }: { fiche: Fiche; soi: boolean; /** RG-GTA-203 : bloc « Temps de travail », chargé après le contrôle du périmètre. */ tempsTravail?: React.ReactNode; absences?: BlocAbsences | null; entretiens?: React.ReactNode; talent?: CarteTalentDonnees | null; pied?: React.ReactNode; /** D-171 : préférences d'affichage, seulement sur SA fiche. */ preferences?: Preferences | null }) {
   const peutVoirTout = f.niveau !== "manager";
   const revelable = (c: Champ) => f.revelables.includes(c);
   const competences = (f.competencesCles ?? "").split("|").map((x) => x.trim()).filter(Boolean);
@@ -281,6 +281,7 @@ export default function FicheClient({ fiche: f, soi, absences, entretiens, talen
           />
         </Carte>
         )}
+        {tempsTravail}
         {f.revelables.includes("salaire_brut_mensuel") && (
           <Carte className={s.blocFiche} aria-labelledby="bloc-remuneration">
             <h2 id="bloc-remuneration">{FICHE.blocs.remuneration}</h2>

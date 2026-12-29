@@ -154,3 +154,58 @@ Code du travail L3142-89 : le réserviste a droit à **au moins 10 jours ouvrés
 **Critères d'acceptation** :
 - **Étant donné** le manager 1002 sans demande en attente, **quand** il clique sur « Voir l'agenda de l'équipe », **alors** le planning de son équipe s'ouvre.
 **Simplification assumée** : aucune.
+
+## Onzième vague (29/12/2026) : régime de temps de travail (lot 1, réponses de Marie-Lou)
+
+Sources : prompt de Marie-Lou du 24/12 ; réponses du 29/12 (FJ-01, REG-01, REG-02, FJ-02, FJ-03, option B sur les RTT). Le CDC ne dit rien du régime horaire, du forfait jours ni de l'acquisition des RTT (§4.1 : `taux_temps_travail` et `solde_rtt` obligatoires ; §5.3 : « Déduction automatique du solde CP ou RTT correspondant à la validation »). Ce sont des extensions choisies par l'équipe, sans écart au CDC tant que le RTT reste demandable et déduit pour tous (D-692).
+
+### RG-GTA-203 — Régime par défaut et plages standard
+**Statut** : Proposée
+**Validation** : réponses REG-01 et REG-02 de Marie-Lou du 29/12/2026 (D-692)
+**Source** : prompt du 24/12 ; réponses du 29/12 ; remplace la décision interne D-149 (« tout le monde au forfait jours »), pas le CDC
+**Règle** : sans régime enregistré, une personne dont `niveau_classification` commence par « Cadre » est au forfait jours ; toute autre est au régime horaire, durée 35 h × `taux_temps_travail`. Plages standard à taux plein : lundi au vendredi, 9 h 00-12 h 30 et 14 h 00-17 h 30 (35 h). À temps partiel, les plages sont à saisir (signalé au RH). Le RH peut changer le régime, la durée et les plages par salarié.
+**Rôles concernés** : RH_ADMIN (saisie) ; la personne et sa ligne hiérarchique (lecture, sans alertes)
+**Critères d'acceptation** :
+- **Étant donné** le collaborateur 1001 (Employé), sans régime enregistré, **quand** le RH ouvre sa fiche (« Poste et contrat »), **alors** « Régime horaire », 35 h et les plages standard s'affichent avec la mention « par défaut ».
+**Simplification assumée** : le critère « Cadre » remplace le texte de l'accord collectif, que nous n'avons pas.
+
+### RG-GTA-204 — RTT au-delà de 35 h (option B)
+**Statut** : Proposée
+**Validation** : option B de Marie-Lou du 29/12/2026 (D-692) ; formule simplifiée à valider par le RH
+**Source** : réponses du 29/12 ; CDC §4.1 et §5.3 (le solde du fichier reste la base)
+**Règle** : à 35 h ou moins, aucune acquisition de RTT. Au-delà, RTT annuels = (H − 35) × 47 semaines ÷ (H ÷ 5 jours), arrondi au demi-jour, proratisés sur les jours restants de l'année à la date d'effet. Le crédit est ajouté au solde RTT du fichier en une seule opération avec l'enregistrement du régime, une seule fois par année civile (jamais de double crédit : seul le complément est ajouté). Le forfait jours ne crédite jamais de RTT.
+**Rôles concernés** : RH_ADMIN
+**Cas limites** :
+- Durée relevée dans l'année : seul le complément est crédité. Durée réduite : aucun retrait.
+- Date d'effet au 01/07 : 184 jours restants sur 365.
+**Critères d'acceptation** :
+- **Étant donné** 1001 avec 4 j de RTT, **quand** le RH enregistre 39 h au 04/01/2027, **alors** son solde RTT passe de 4 à 28 (24 j ajoutés) ; un second enregistrement la même année ne crédite rien.
+**Simplification assumée** : 47 semaines travaillées (52 moins 5 de congés payés) ; jours fériés et ponts non déduits.
+
+### RG-GTA-205 — Repos théoriques du forfait jours (indicatif)
+**Statut** : Proposée
+**Validation** : FJ-02 de Marie-Lou du 29/12/2026
+**Source** : réponses du 29/12 ; CDC §4.1 (le solde RTT du fichier reste le solde réel)
+**Règle** : repos théoriques = jours de l'année − week-ends − 25 jours de CP − jours fériés tombant un jour ouvré − nombre de jours du forfait (saisi par le RH, sans valeur par défaut). Affiché à titre indicatif, jamais crédité. Tant que le nombre de jours manque, il est signalé au RH.
+**Rôles concernés** : RH_ADMIN, la personne concernée
+**Critères d'acceptation** :
+- **Étant donné** un Cadre au forfait de 218 jours en 2027, **quand** le RH ouvre sa fiche, **alors** les repos théoriques sont affichés comme indicatifs et le solde RTT du fichier est inchangé.
+**Simplification assumée** : 25 jours de CP ouvrés pour tous ; fériés de la liste nationale.
+
+### RG-GTA-206 — Alertes du bloc « Temps de travail » (RH seul)
+**Statut** : Proposée
+**Validation** : FJ-03 et REG-02 de Marie-Lou du 29/12/2026
+**Source** : réponses du 29/12
+**Règle** : le RH voit : forfait jours sans nombre de jours ; accord collectif ou convention individuelle non cochés ; forfait jours hors niveau Cadre ; plages manquantes à temps partiel ; solde RTT dans le fichier pour un salarié au régime horaire sans dépassement de 35 h (signalé, jamais effacé, jamais bloquant : le RTT reste demandable, CDC §5.3). Une règle manquante est signalée, jamais inventée.
+**Critères d'acceptation** :
+- **Étant donné** 1001 (Employé, 4 j de RTT dans le fichier) à 35 h, **quand** le RH ouvre sa fiche, **alors** une alerte mentionne « 4 j » et le solde reste 4.
+
+### RG-GTA-207 — Saisie du régime
+**Statut** : Proposée
+**Validation** : non validée
+**Source** : prompt du 24/12 (« garde l'historique sans appliquer rétroactivement »)
+**Règle** : seul le RH_ADMIN en vue RH enregistre un régime, jamais le sien. Date d'effet aujourd'hui ou plus tard. Chaque enregistrement s'ajoute à l'historique (auteur, date, crédit de RTT). Horaire : durée 0,1 à 60 h, plages cohérentes avec la durée, au plus deux par jour. Forfait jours : entier de 1 à 366. Contrôles rejoués sur le serveur ; la base impose l'écriture par une fonction réservée au serveur.
+**Critères d'acceptation** :
+- **Étant donné** le RH, **quand** il enregistre une date d'effet passée, **alors** l'enregistrement est refusé avec un message.
+- **Étant donné** un manager ou un collaborateur, **quand** il appelle l'action d'enregistrement, **alors** le refus est neutre.
+
