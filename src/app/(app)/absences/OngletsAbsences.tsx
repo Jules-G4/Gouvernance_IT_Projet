@@ -12,7 +12,7 @@ export const delegationVisible = (c: Pick<ContexteAbs, "moi" | "vue">) => c.moi.
 
 export default function OngletsAbsences({
   actif, role, vue, aValider, delegation = false,
-}: { actif: "valider" | "historique" | "planning" | "delegation" | "regularisations" | "feuilles"; role: string; vue: string; aValider: number | null; delegation?: boolean }) {
+}: { actif: "valider" | "historique" | "planning" | "delegation" | "regularisations" | "feuilles" | "signalements"; role: string; vue: string; aValider: number | null; delegation?: boolean }) {
   if (role === "COLLABORATEUR" || vue === "collaborateur") return null;
   return (
     <Onglets
@@ -24,6 +24,7 @@ export default function OngletsAbsences({
         ...(vue === "manager" ? [{ href: "/absences/planning", libelle: "Planning de l'équipe", actif: actif === "planning" }] : []),
         // RG-GTA-212 : feuilles de temps envoyées par l'équipe (manager direct) ou par les personnes sans manager (RH)
         { href: "/absences/feuilles-a-valider", libelle: "Feuilles de temps", actif: actif === "feuilles" },
+        { href: "/absences/signalements", libelle: "Signalements", actif: actif === "signalements" },
         ...(role === "RH_ADMIN" && vue === "rh" ? [{ href: "/absences/regularisations", libelle: ECRAN.ongletRegularisations, actif: actif === "regularisations" }] : []),
         ...(delegation ? [{ href: "/absences/delegation", libelle: ECRAN.titreOngletDelegation, actif: actif === "delegation" }] : []),
       ]}
