@@ -61,13 +61,13 @@ export default function LotPotentiel({ lot, noms, onChange, onFini }: {
       </div>
       {ids.length > 0 && !recap && (
         <>
-          <p><strong>{ids.length} / {LOT_MAX}</strong> personne{ids.length > 1 ? "s" : ""} dans le lot.</p>
+          <p><strong>{ids.length}</strong> personne{ids.length > 1 ? "s" : ""} dans le lot, sur {LOT_MAX} au maximum.</p>
           <div className={s.actions}>
             <Selecteur id="lot-toutes" libelle="Même valeur pour tout le lot" largeur="auto" value={toutes} onChange={(x) => setToutes(x.target.value)}>
               <option value="">—</option>{VALEURS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </Selecteur>
             <Bouton variante="secondaire" compact disabled={toutes === ""} onClick={() => onChange(Object.fromEntries(ids.map((id) => [id, toutes])))}>Appliquer à tout le lot</Bouton>
-            <Bouton variante="discret" compact onClick={() => { onChange({}); setErreur(null); }}>Vider le lot</Bouton>
+            <Bouton variante="secondaire" compact onClick={() => { onChange({}); setErreur(null); }}>Vider le lot</Bouton>
           </div>
           <Tableau
             legende="Personnes du lot et potentiel à saisir"

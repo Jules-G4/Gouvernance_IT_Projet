@@ -24,3 +24,6 @@ AGENTS.md
 # Tests E2E (Playwright) : résultats locaux, jamais versionnés
 test-results/
 playwright-report/
+
+# Captures d'écran produites par les tests E2E (sorties de test)
+captures/

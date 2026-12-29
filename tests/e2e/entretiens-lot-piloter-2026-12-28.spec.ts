@@ -48,8 +48,8 @@ test.describe("Suivi d'une campagne : statistiques filtrables (D-672)", () => {
     test.skip((await stats.count()) === 0, "Campagne de moins de 2 entretiens : pas de statistiques");
     await expect(stats.getByText("Délai moyen")).toBeVisible();
     await page.getByTestId("bouton-filtres").click();
-    await expect(stats.getByLabel("Service")).toBeVisible();
-    await expect(stats.getByLabel("Évaluateur")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Service" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Évaluateur" })).toBeVisible();
   });
 });
 
