@@ -41,7 +41,7 @@ describe("Compteur en base", () => {
     const vus: [string, number, number][] = [];
     const base: ConsommateurDebit = async (k, max, s) => { vus.push([k.split(":")[0], max, s]); return true; };
     expect(await tentativeAutorisee(base, cleLimiteConnexion("a@x.fr", "ip1"), T0)).toBe(true);
-    expect(vus).toEqual([["conn-email", 10, 600], ["conn-ip", 30, 600]]);
+    expect(vus).toEqual([["conn-email", 10, 600], ["conn-ip", 100, 600]]);
   });
   it("refus de la base = tentative refusée", async () => {
     expect(await tentativeAutorisee(async (k) => !k.startsWith("conn-email"), cleLimiteConnexion("a@x.fr", "ip1"), T0)).toBe(false);

@@ -29,7 +29,7 @@ export async function mesSignalements(c: ContexteSignalement): Promise<{ statut:
 }
 
 export async function creerSignalement(c: ContexteSignalement, nature: unknown, message: unknown): Promise<{ statut: "ok" } | Echec | typeof refuse> {
-  if (!natureValide(nature)) return refuse;
+  if (c.vue !== "collaborateur" || !natureValide(nature)) return refuse; // RG-GTA-221 : le formulaire n'existe que dans la vue Collaborateur
   const m = typeof message === "string" ? message.trim() : "";
   if (m.length > MESSAGE_MAX) return { statut: "echec", message: `Le message fait ${MESSAGE_MAX} caractères au plus.` };
   const p = await c.depot.personne(c.moi.id);

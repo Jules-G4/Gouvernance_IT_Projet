@@ -1,7 +1,7 @@
 "use client";
 /**
  * Déconnexion automatique après 30 minutes sans action (D-038, QR-16).
- * D-712 : l'activité est partagée entre les onglets ; un onglet oublié ne ferme plus la session d'un onglet utilisé.
+ * D-714 : l'activité est partagée entre les onglets ; un onglet oublié ne ferme plus la session d'un onglet utilisé.
  * Complément de confort : le serveur (src/proxy.ts) applique la même règle à chaque demande.
  */
 import { useEffect } from "react";

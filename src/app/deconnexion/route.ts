@@ -1,6 +1,6 @@
 /**
  * Fermeture de session forcée (inactivité de 30 minutes, compte devenu inactif) puis retour à la connexion.
- * D-712 : seule la session de CE navigateur est fermée (scope « local ») ; les autres appareils du même compte restent connectés.
+ * D-714 : seule la session de CE navigateur est fermée (scope « local ») ; les autres appareils du même compte restent connectés.
  * La déconnexion volontaire passe par l'action serveur seDeconnecter (formulaire POST).
  */
 import { NextResponse, type NextRequest } from "next/server";

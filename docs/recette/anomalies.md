@@ -316,4 +316,4 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Obtenu** : « Session expirée » ou retour à la connexion alors qu'on utilise l'application.
 - **Cause** : toute déconnexion ou expiration fermait TOUTES les sessions du compte (journaux Supabase : `logout?scope=global`) ; le minuteur d'un onglet oublié ignorait les autres onglets.
 - **Gravité** : Majeure
-- **Statut** : **Corrigée** (D-712), à vérifier avec deux navigateurs sur le même compte.
+- **Statut** : **Corrigée** (D-714), à vérifier avec deux navigateurs sur le même compte.
