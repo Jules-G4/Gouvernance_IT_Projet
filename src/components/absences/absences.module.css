@@ -220,9 +220,11 @@
 /* Calendrier : carte, onglets Semaine / Mois / Année, « Aller à une date », un seul mois, cases hautes */
 .calGta { gap: var(--jules-esp-5); }
 .barreCalendrier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
-.allerA { display: flex; align-items: center; gap: var(--jules-esp-3); }
+.allerA { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); max-width: 100%; min-width: 0; }
+.allerA > * { min-width: 0; }
 .champDate { position: relative; display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: 44px; padding: 0 var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); color: var(--jules-action); }
-.champDate input { border: 0; background: transparent; font: inherit; color: var(--jules-brun); min-height: 40px; }
+.champDate input { border: 0; background: transparent; font: inherit; color: var(--jules-brun); min-height: 40px; width: 10ch; min-width: 0; }
+.boutonAujourdhui { white-space: nowrap; }
 .champDate:focus-within { outline: 2px solid var(--jules-action); outline-offset: 2px; }
 .boutonAujourdhui { min-height: 44px; padding: 0 var(--jules-esp-4); border: 0; border-radius: var(--jules-radius-champ); background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font: inherit; font-weight: var(--jules-poids-action); cursor: pointer; }
 .boutonAujourdhui:hover { background: color-mix(in srgb, var(--jules-action) 18%, var(--jules-blanc)); }

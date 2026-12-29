@@ -253,8 +253,8 @@ async function balayerPersonne(c: ContexteAbs, personnes: Map<number, PersonneAb
  * donne le SECOND (même circuit que la Maladie). Sans manager valideur (désigné, repli), un seul accord, celui du RH.
  */
 function valideurDemande(demandeur: PersonneAbs, d: { type: TypeAbsence; accordManagerLe?: string | null }, personnes: Map<number, PersonneAbs>, jour: DateIso): Valideur {
-  const v = calculerValideur(demandeur, d.type, personnes, jour);
-  if (d.type === "TELETRAVAIL" && d.accordManagerLe && v.via === "manager") return calculerValideur(demandeur, "Maladie", personnes, jour);
+  const v = calculerValideur(demandeur, d.type, personnes, jour, true);
+  if (d.type === "TELETRAVAIL" && d.accordManagerLe && v.via === "manager") return calculerValideur(demandeur, "Maladie", personnes, jour, true);
   return v;
 }
 
@@ -303,8 +303,8 @@ export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promi
   if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
   const [soldes, demandes] = await Promise.all([c.depot.soldes(c.moi.id), c.depot.demandesDe(c.moi.id)]);
   const types = typesAutorises(moi.typeContrat);
-  const vCp = calculerValideur(moi, "CP", personnes, c.dateRef);
-  const vMal = calculerValideur(moi, "Maladie", personnes, c.dateRef);
+  const vCp = calculerValideur(moi, "CP", personnes, c.dateRef, true);
+  const vMal = calculerValideur(moi, "Maladie", personnes, c.dateRef, true);
   const id = vCp.via !== "aucun" ? await c.depot.identites(vCp.ids) : [];
   const existantes = demandes.filter((d) => d.statut === "en_attente" || d.statut === "validee").map(enExistante);
   let brouillon: DonneesPose["brouillon"] = null;
@@ -396,7 +396,7 @@ export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, m
   const t = entree.type as TypeAbsence;
 
   const indispo = estIndisponibilite(moi.typeContrat, t);
-  const v = calculerValideur(moi, t, personnes, c.dateRef);
+  const v = calculerValideur(moi, t, personnes, c.dateRef, true);
   if (!indispo && v.via === "aucun") return echec("aucun_valideur", M.aucunValideur); // QM-01 : envoi refusé, brouillon conservé
 
   const rpc = await c.depot.envoyer({
@@ -448,6 +448,8 @@ export interface LigneMesAbsences {
   /** « chez Adrien FRANCOIS » (En attente) ; null : « le service RH ». */
   chez: string | null;
   decideur: string | null;
+  /** RG-GTA-228 : date d'envoi de la demande (fil « Demande envoyée le… »). */
+  envoyeeLe: string | null;
   decideLe: string | null;
   motifRefus: string | null;
   motifAnnulation: string | null;
@@ -491,7 +493,7 @@ async function enrichirMesLignes(c: ContexteAbs, demandes: DemandeLigne[], perso
       duree: d.duree ?? calculerDuree(periodeDemande(d)), statut: d.statut, indisponibilite: d.indisponibilite,
       chez: v ? libelleValideur(v, noms, d.type).nomComplet : null,
       decideur: d.decidePar ? nom(noms.get(d.decidePar)) || null : null,
-      decideLe: d.decideLe, motifRefus: d.motifRefus,
+      envoyeeLe: d.envoyeeLe, decideLe: d.decideLe, motifRefus: d.motifRefus,
       // Le motif d'une annulation faite par le RH est lu par l'intéressé (rgpd §2) ; jamais montré à un manager
       motifAnnulation: d.motifAnnulation, annulationOrigine: d.annulationOrigine,
       peutAnnuler: d.statut === "en_attente" || (d.statut === "validee" && auteurPeutAnnulerValidee(d.debut, c.dateRef)),
@@ -1439,7 +1441,7 @@ async function idsArretsAVerifier(c: ContexteAbs): Promise<string[] | null> {
     if (!arretAVerifier({ envoyeeLe: a.envoyeeLe, verifieLe: null }, maintenant)) continue;
     const p = personnes.get(a.idCollaborateur);
     if (!p || a.idCollaborateur === c.moi.id) continue;
-    const v = calculerValideur(p, "Maladie", personnes, c.dateRef);
+    const v = calculerValideur(p, "Maladie", personnes, c.dateRef, true);
     if (v.ids.includes(c.moi.id)) ids.push(a.id);
   }
   return ids;
@@ -1521,7 +1523,7 @@ export async function nombreArretsEnAnomalie(c: ContexteAbs): Promise<number | n
     if (!p || id === c.moi.id) continue;
     const enCours = periodes.filter((x) => x.fin >= c.dateRef);
     if (!enCours.length || !enCours.some((x) => arretEnAnomalie(joursArretContinu(periodes, x)))) continue;
-    if (calculerValideur(p, "Maladie", personnes, c.dateRef).ids.includes(c.moi.id)) n++;
+    if (calculerValideur(p, "Maladie", personnes, c.dateRef, true).ids.includes(c.moi.id)) n++;
   }
   return n;
 }
@@ -1546,7 +1548,7 @@ export async function nombrePaternitesNonAccolees(c: ContexteAbs): Promise<numbe
   for (const [id, periodes] of parPersonne) {
     const p = personnes.get(id);
     if (!p || id === c.moi.id || paterniteNonAccolee(periodes) === null) continue;
-    if (calculerValideur(p, "PATERNITE", personnes, c.dateRef).ids.includes(c.moi.id) || calculerValideur(p, "Maladie", personnes, c.dateRef).ids.includes(c.moi.id)) n++;
+    if (calculerValideur(p, "PATERNITE", personnes, c.dateRef, true).ids.includes(c.moi.id) || calculerValideur(p, "Maladie", personnes, c.dateRef, true).ids.includes(c.moi.id)) n++;
   }
   return n;
 }

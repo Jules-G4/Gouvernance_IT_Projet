@@ -19,7 +19,8 @@ import { blocEntretiensFiche } from "@/lib/entretiens/objectifs";
 import { cookies } from "next/headers";
 import { COOKIE_PREFERENCES, lirePreferences } from "@/lib/preferences";
 import BlocTempsTravail from "@/components/temps-travail/BlocTempsTravail";
-import { contexteTempsTravail } from "@/lib/temps-travail/adaptateurs";
+import { contexteN1, contexteTempsTravail } from "@/lib/temps-travail/adaptateurs";
+import { lireCompteurN1 } from "@/lib/temps-travail/n1";
 import { lireTempsTravail } from "@/lib/temps-travail/services";
 import s from "../collaborateurs.module.css";
 import FicheClient from "./FicheClient";
@@ -66,7 +67,9 @@ export default async function FichePersonne({ id, pied }: { id: string; pied?: R
   try {
     const t = await contexteTempsTravail();
     const bloc = t.etat === "actif" ? await lireTempsTravail(t.ctx, r.fiche.id, true) : null;
-    tempsTravail = bloc && t.etat === "actif" ? <BlocTempsTravail d={bloc} aujourdhui={t.ctx.dateRef} className={s.blocFiche} /> : null;
+    const n = await contexteN1();
+    const n1 = n.etat === "actif" ? await lireCompteurN1(n.ctx, r.fiche.id) : null; // RG-GTA-226 : RH seulement
+    tempsTravail = bloc && t.etat === "actif" ? <BlocTempsTravail d={bloc} aujourdhui={t.ctx.dateRef} className={s.blocFiche} n1={n1} /> : null;
   } catch {
     tempsTravail = null;
   }

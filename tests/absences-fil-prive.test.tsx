@@ -12,7 +12,7 @@ import MesAbsencesClient from "@/app/(app)/absences/MesAbsencesClient";
 import type { LigneMesAbsences, MesAbsences } from "@/lib/absences/services";
 
 const l = (id: string, debut: string, statut: LigneMesAbsences["statut"], decideLe: string | null, decideur: string | null): LigneMesAbsences => ({
-  id, type: "CP", debut, fin: debut, debutApresMidi: false, finAMidi: false, duree: 1, statut, indisponibilite: false, chez: null, decideur, decideLe,
+  id, type: "CP", debut, fin: debut, debutApresMidi: false, finAMidi: false, duree: 1, statut, indisponibilite: false, chez: null, decideur, envoyeeLe: statut === "en_attente" ? "2026-12-28T10:00:00Z" : null, decideLe,
   motifRefus: null, motifAnnulation: null, annulationOrigine: null, peutAnnuler: false, dejaCommencee: false, apresValidation: null,
 });
 const donnees = (aVenir: LigneMesAbsences[], historique: LigneMesAbsences[]): MesAbsences => ({ statut: "ok", contrat: "CDI", soldes: { cp: 10, rtt: 2 }, aVenir, brouillons: [], historique });
@@ -29,8 +29,10 @@ describe("RG-GTA-218 : fil privé de mes demandes", () => {
     expect(fil.indexOf("Validée par Adrien FRANCOIS")).toBeGreaterThan(-1);
     expect(fil.indexOf("Validée par")).toBeLessThan(fil.indexOf("Refusée par"));
   });
-  it("une demande sans décision n'apparaît pas au fil ; sans décision du tout : message vide", () => {
+  it("RG-GTA-228 : une demande en attente apparaît au fil avec « Demande envoyée le… », plus de « Aucune décision »", () => {
     const h = page(donnees([l("a", "2027-01-20", "en_attente", null, null)], []));
-    expect(h).toContain("Aucune décision pour le moment.");
+    const fil = h.slice(h.indexOf('id="fil"'));
+    expect(fil).toContain("Demande envoyée le");
+    expect(h).not.toContain("Aucune décision");
   });
 });

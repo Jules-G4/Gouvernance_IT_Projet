@@ -36,7 +36,7 @@ const texteAValider = (n: number) => `${n} ${n > 1 ? "demandes d'absence" : "dem
  */
 export function entreesLaterales(role: Role, incoherences: number | null, extras: ExtrasNav = AUCUN_EXTRA): EntreeNav[] {
   const e: EntreeNav[] = [{ href: "/", libelle: NAVIGATION.accueil, icone: "maison" }];
-  const absences: EntreeNav = { href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.absencesCollaborateur : NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) };
+  const absences: EntreeNav = { href: "/absences", libelle: role === "COLLABORATEUR" ? NAVIGATION.absencesCollaborateur : role === "RH_ADMIN" ? NAVIGATION.tempsEtAbsences : NAVIGATION.absences, icone: "fichier", ...(extras.aValider !== null ? { compteur: extras.aValider, texteCompteur: texteAValider } : {}) };
   const recrutement: EntreeNav = { href: "/recrutement", libelle: role === "COLLABORATEUR" ? NAVIGATION.offresOuvertes : role === "MANAGER" ? NAVIGATION.mesOffres : NAVIGATION.recrutement, icone: "mallette" }; // module B : une seule entrée (M3, D-080)
   const entretiens: EntreeNav = { href: "/entretiens", libelle: NAVIGATION.entretiens, icone: "historique" }; // module C : une seule entrée, onglets selon le rôle (D-084)
   const calendrier: EntreeNav = { href: "/calendrier", libelle: NAVIGATION.calendrier, icone: "calendrier" }; // D-492 : agenda commun (absences, entretiens, fériés), lecture seule

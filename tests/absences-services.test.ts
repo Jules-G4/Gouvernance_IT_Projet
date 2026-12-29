@@ -69,14 +69,14 @@ describe("Scénario 5.5 du CDC, de bout en bout (RG-GTA-75, 87)", () => {
     expect(etat.soldes.get(1004)?.cp).toBe(7.4);
   });
 
-  it("RG-GTA-86 : 1002 voit la demande de 1004, 1094 voit celle de 1001 et pas celle de 1004 (CT-ABS-22)", async () => {
+  it("RG-GTA-86, 225 : 1002 voit la demande de 1004, le RH désigné 1091 voit celle de 1001 (manager inactif) et pas celle de 1004 (CT-ABS-22)", async () => {
     const { etat, ctx } = monde();
     ok(await envoyerDemande(ctx(1004), saisie(), "envoyer"));
     ok(await envoyerSoldeRetabli(etat, 1001, () => envoyerDemande(ctx(1001), saisie({ debut: "2026-12-28", fin: "2026-12-29" }), "envoyer")));
     const l1002 = ok(await demandesAValider(ctx(1002)));
-    const l1094 = ok(await demandesAValider(ctx(1094)));
+    const l1091 = ok(await demandesAValider(ctx(1091)));
     expect(l1002.cartes.map((c) => c.demandeur.id)).toEqual([1004]);
-    expect(l1094.cartes.map((c) => c.demandeur.id)).toEqual([1001]);
+    expect(l1091.cartes.map((c) => c.demandeur.id)).toEqual([1001]);
   });
 
   it("RG-GTA-73 : 1094 envoie un CP : il apparaît chez 1014 et chez personne d'autre", async () => {
@@ -532,12 +532,12 @@ describe("Valideur recalculé (RG-GTA-81) et repli (RG-GTA-73, QA-12)", () => {
     // 1094, qui n'a jamais été valideur, reçoit le refus neutre
     expect(await decider(c(1094), { id: e.id, action: "valider" })).toEqual({ statut: "refuse" });
   });
-  it("RG-GTA-81 : le manager de 1004 devient inactif le 04/01/2027 : la demande est chez 1094", async () => {
+  it("RG-GTA-81, 225 : le manager de 1004 devient inactif le 04/01/2027 : la demande est chez le RH désigné 1091", async () => {
     const m = monde();
     ok(await envoyerDemande(m.ctx(1004), saisie({ debut: "2027-01-11", fin: "2027-01-11" }), "envoyer"));
     const apres = fabriquerDepotAbs({ 1002: { dateFin: "2026-12-31" } });
     apres.etat.demandes = m.etat.demandes;
-    expect(ok(await demandesAValider(contexteAbs(apres.depot, 1094, "2027-01-04"))).cartes).toHaveLength(1);
+    expect(ok(await demandesAValider(contexteAbs(apres.depot, 1091, "2027-01-04"))).cartes).toHaveLength(1);
   });
   it("QA-12 : si le désigné n'est plus RH_ADMIN actif, tout RH_ADMIN actif (sauf 1015 et le demandeur) traite, avec bannière", async () => {
     const m = fabriquerDepotAbs({ 1014: { profil: "MANAGER" } });
