@@ -92,7 +92,7 @@ export default function SuiviLignes({ campagneId, nomCampagne, lignes, libelles,
             />
             <div className={s.barreFiltres}>
             <button type="button" className={s.boutonFiltres} aria-expanded={panneau} aria-controls={`${id}-filtres`} onClick={() => setPanneau(!panneau)} data-testid="bouton-filtres">
-              <Icone nom="filtre" taille={18} />Filtres{nbFiltres > 0 && <span className={s.nombreFiltres}>{nbFiltres}</span>}
+              <Icone nom="filtre" taille={18} />Périmètre{nbFiltres > 0 && <span className={s.nombreFiltres}>{nbFiltres}</span>}
             </button>
             {perimetre.service && <button type="button" className={s.etiquetteFiltre} onClick={() => setPerimetre({ ...perimetre, service: undefined })} aria-label={`Retirer le filtre service ${perimetre.service}`}>Service : {perimetre.service}<Icone nom="croix" taille={14} /></button>}
             {perimetre.evaluateur && <button type="button" className={s.etiquetteFiltre} onClick={() => setPerimetre({ ...perimetre, evaluateur: undefined })} aria-label={`Retirer le filtre évaluateur ${perimetre.evaluateur}`}>Évaluateur : {perimetre.evaluateur}<Icone nom="croix" taille={14} /></button>}

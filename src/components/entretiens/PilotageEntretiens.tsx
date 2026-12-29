@@ -51,11 +51,11 @@ export default function PilotageEntretiens({ vue, aDebloquer = [], nbObjectifs =
     <div className={c.pilePilotage}>
       <div className={c.ligneTitreSection}><h2>Pilotage des entretiens</h2></div>
       <div className={c.statsSuccession}>
-        <CarteCompteur titre="Campagnes ouvertes" chiffre={k.campagnesOuvertes} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir les campagnes</a>} />
-        <CarteCompteur titre="Entretiens signés" chiffre={`${k.pourcent} %`} statut={k.pourcent >= 80 ? "succes" : undefined} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir l'avancement</a>} />
-        <CarteCompteur titre="En retard" chiffre={k.retardataires} statut={k.retardataires > 0 ? "erreur" : "succes"} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir par campagne</a>} />
-        <CarteCompteur titre="Sans date" chiffre={k.nonPlanifies} note="À planifier, pas de créneau accepté" statut={k.nonPlanifies > 0 ? "attention" : "succes"} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir par campagne</a>} />
-        <CarteCompteur titre="Évaluateurs à relancer" chiffre={k.managersEnRetard} statut={k.managersEnRetard > 0 ? "attention" : "succes"} lien={<a href="#pilotage-managers" data-testid="compteur-lien-pilotage-managers">Voir qui relancer</a>} />
+        <CarteCompteur titre="Campagnes ouvertes" chiffre={k.campagnesOuvertes} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir le détail</a>} />
+        <CarteCompteur titre="Entretiens signés" chiffre={`${k.pourcent} %`} statut={k.pourcent >= 80 ? "succes" : undefined} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir le détail</a>} />
+        <CarteCompteur titre="En retard" chiffre={k.retardataires} statut={k.retardataires > 0 ? "erreur" : "succes"} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir le détail</a>} />
+        <CarteCompteur titre="Sans date" chiffre={k.nonPlanifies} note="À planifier, pas de créneau accepté" statut={k.nonPlanifies > 0 ? "attention" : "succes"} lien={<a href="#pilotage-campagnes" data-testid="compteur-lien-pilotage-campagnes">Voir le détail</a>} />
+        <CarteCompteur titre="Évaluateurs à relancer" chiffre={k.managersEnRetard} statut={k.managersEnRetard > 0 ? "attention" : "succes"} lien={<a href="#pilotage-managers" data-testid="compteur-lien-pilotage-managers">Voir le détail</a>} />
       </div>
       {aDebloquer.length > 0 && (
         <section aria-labelledby="pilotage-debloquer" className={c.blocDebloquer} data-testid="bloc-a-debloquer">
