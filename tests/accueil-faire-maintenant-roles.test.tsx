@@ -6,7 +6,7 @@
  */
 import { prerender } from "react-dom/static";
 import type { ReactElement } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContexteAbs, DepotAbsences } from "@/lib/absences/services";
 
 type Vue = "rh" | "manager" | "collaborateur";
@@ -107,6 +107,9 @@ const carte = async (demandes?: SourceFaire): Promise<string> => {
 const lignes = (h: string) => h.replace(/<button[^>]*>[^<]*<\/button>/g, "").split("<li").slice(1).map((x) => "<li" + x.split("</li>")[0]).map((x) => x.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim());
 
 beforeEach(() => {
+  // RG-GTA-183 : la carte calcule la relance avec la date du jour ; on fige « aujourd'hui » au jour du scénario (J) pour que les tests ne dépendent plus de la date réelle.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(`${J}T12:00:00.000Z`));
   m = fabriquerDepotAbs();
   Object.assign(etat, {
     ctxEtat: "actif", entretiens: { aLire: 0, aTraiter: 0, enRetard: 0, objectifsEnRetard: 0 }, candidatures: 0,
@@ -114,6 +117,7 @@ beforeEach(() => {
   });
   connecter(1004);
 });
+afterEach(() => { vi.useRealTimers(); });
 
 describe("Carte « À faire maintenant » : collaborateur (1004) et vue collaborateur", () => {
   it("rien à faire : « Tout est à jour. », une seule carte, région nommée", async () => {
@@ -258,6 +262,16 @@ describe("Carte « À faire maintenant » : manager (1002) en vue manager", () =
     expect(lignes(h)).toEqual(["2 demandes d'absence attendent ta décision. Voir les demandes"]);
     expect(h).toContain('href="/absences/a-valider?jules=valider-1"'); // le bouton arrive avec le halo « Y aller » (liste fermée)
     expect(h).not.toMatch(/FONTAINE|ROUSSEL|solde/i);
+  });
+  it("RG-GTA-183 : une demande en attente depuis 7 jours ou plus ajoute « Relance : … » (jamais de nom) ; à 6 jours, pas de relance", async () => {
+    await envoyer(1004, "2026-12-21", "2026-12-23", "2026-12-08"); // 7 jours avant J
+    let h = await carte(await demandesDuTableau(1002));
+    expect(lignes(h)).toEqual(["1 demande d'absence attend ta décision. Relance : une demande attend depuis plus d'une semaine. Voir les demandes"]);
+    expect(h).not.toMatch(/FONTAINE|ROUSSEL|solde/i);
+    m = fabriquerDepotAbs();
+    await envoyer(1004, "2026-12-21", "2026-12-23", "2026-12-09"); // 6 jours avant J
+    h = await carte(await demandesDuTableau(1002));
+    expect(lignes(h)).toEqual(["1 demande d'absence attend ta décision. Voir les demandes"]);
   });
   it("sa propre demande n'est jamais comptée ; une Maladie non plus (elle va au service RH)", async () => {
     await envoyer(1002, "2027-01-04", "2027-01-05", J, "CP", "collaborateur");
