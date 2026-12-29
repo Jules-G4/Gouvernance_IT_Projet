@@ -5,7 +5,7 @@ import SignalementsClient from "@/components/temps-travail/SignalementsClient";
 import { JulesState } from "@/components/jules/Jules";
 import { contexteSignalement } from "@/lib/temps-travail/adaptateurs";
 import AccesRefuse from "@/components/pages/AccesRefuse";
-import { mesSignalements } from "@/lib/temps-travail/signalements";
+import { destinataireDeMesSignalements, mesSignalements } from "@/lib/temps-travail/signalements";
 import { SIG } from "@/lib/libelles-temps-travail";
 import { ALT_JULES, ERREUR } from "@/lib/libelles";
 
@@ -19,7 +19,7 @@ export default async function PageSignalements() {
   try {
     if (c.ctx.vue !== "collaborateur") return <AccesRefuse />; // RG-GTA-221 : formulaire réservé à la vue Collaborateur ; les signalements reçus sont dans « À valider »
     const mes = await mesSignalements(c.ctx);
-    return <SignalementsClient mes={mes.lignes} />;
+    return <SignalementsClient mes={mes.lignes} destinataire={await destinataireDeMesSignalements(c.ctx).catch(() => null)} />;
   } catch {
     return <JulesState etat="erreur" titre={ERREUR.titre} texte={SIG.erreur} alt={ALT_JULES.oups} niveauTitre={1} />;
   }

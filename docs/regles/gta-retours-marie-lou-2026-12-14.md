@@ -366,3 +366,41 @@ Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). 
 **Statut** : Proposée
 **Source** : e-mail du 29/12/2026 (point 9) ; SEC-05, D-464.
 **Règle** : la limite par adresse passe de 30 à 100 tentatives par 10 minutes (essais de plusieurs comptes depuis un même réseau) ; la limite par e-mail reste à 10 : le blocage est assoupli, pas supprimé.
+
+
+## Dix-septième vague (retours de Marie-Lou après test, 29/12/2026 au soir)
+
+### RG-GTA-232 — Vue RH « Temps et absences » très épurée
+**Statut** : Proposée
+**Source** : retours du 29/12 au soir, points 1 à 6 ; RG-GTA-221 à 224.
+**Règle** : bandeau lavande « Temps et absences » avec une ligne de contexte, sans pastille de comptage (le nombre reste sur l'onglet « À valider »). Une demande = une ligne (avatar rond, nom en gras, détail « • Absence · Congés payés · 5 → 9 janvier · 4 j · solde après 6,3 j » avec un petit point de couleur), sans bordure, ombre ni pastille ; un filet clair entre les lignes ; bouton principal indigo et lien gris à droite sur ordinateur, sous le texte sur téléphone. « L'équipe » : avatar, nom, régime et soldes en texte gris. L'onglet « Règles » devient « Gestion » : Régularisations, Délégations, Compteurs et règles. La phrase « Le type d'absence n'apparaît jamais ici » est retirée (le type est visible à l'écran, jamais exporté, RG-GTA-230).
+**Critères d'acceptation** : le RH voit « Absence · Congés payés · 5 → 9 janvier · 4 j » ; l'onglet s'appelle « Gestion ».
+
+### RG-GTA-233 — « Aller à une date » : Entrée, erreur qui disparaît, sélecteur français
+**Statut** : Proposée
+**Règle** : la date tapée est appliquée dès qu'elle est complète et valide, ou à Entrée ; « Date invalide » disparaît dès que la date est bonne ; le sélecteur (mois, jours, semaine du lundi) est toujours en français, quel que soit le navigateur.
+
+### RG-GTA-234 — Solde disponible à l'envoi d'une absence
+**Statut** : Proposée
+**Règle** : sur « Faire une demande », les compteurs CP et RTT affichent le solde DISPONIBLE (solde du fichier moins les jours réservés par les demandes en attente) avec « CP : 2 j réservés sur 10 j. Débités à la validation. ». Le solde du fichier n'est débité qu'à la validation (RG-GTA-75). « Solde au » : si aucune demande en attente n'est antérieure à la date, la page dit que le solde reste celui du fichier.
+**Critères d'acceptation** : 1001 a 10 CP et une demande en attente de 2 j : l'écran affiche 8 j et « 2 j réservés sur 10 j ».
+
+### RG-GTA-235 — Feuille de temps : total prévu dès l'ouverture
+**Statut** : Proposée
+**Règle** : le total prévu de la semaine est affiché dès l'ouverture (tous les jours travaillés) ; le réalisé suit la saisie.
+
+### RG-GTA-236 — Repos du forfait expliqués
+**Statut** : Proposée
+**Règle** : le repos du forfait est calculé par personne (jours de l'année − week-ends − 25 CP − fériés ouvrés − jours du forfait) ; l'écran « L'équipe » affiche le calcul terme par terme. Tous les cadres à 218 j affichent donc le même chiffre (9 j en 2026) ; un forfait différent donne un autre chiffre.
+
+### RG-GTA-237 — Manager inactif signalé
+**Statut** : Proposée
+**Règle** : au RH, une demande, une feuille ou un signalement dont le manager de la fiche est inactif porte la mention « manager inactif » ; au collaborateur, le destinataire est indiqué (« chez Adrien FRANCOIS », « adressée au service RH, ton manager n'est plus actif »). Le compteur N+1 porte la mention « compteur réglé par le RH, sans acquisition légale » (RG-GTA-226).
+
+### RG-GTA-238 — Données de démonstration rejouables
+**Statut** : Proposée
+**Règle** : un réimport du CSV remet les valeurs du fichier. Les ajustements de démonstration (manager, soldes de Sophie MEYER, régimes, accords fictifs « démo » et un cadre non coché pour montrer l'alerte) sont dans `supabase/demo/ajustements-demo.sql`, à rejouer après un réimport. Le CSV de référence n'est pas modifié (jeu de test de l'import, 48 tests en dépendent).
+
+### RG-GTA-239 — Bouton flottant de Jules sur téléphone
+**Statut** : Proposée
+**Règle** : sur téléphone, aucun lien ou bouton d'une ligne de « À valider » n'est placé sous le bouton flottant de Jules (marge à droite des actions et en bas de liste) : « Ouvrir la fiche » reste cliquable.
