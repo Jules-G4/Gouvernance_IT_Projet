@@ -175,6 +175,7 @@ export default function CalendrierCommun({ vue, date, modules, equipe, peutVoirE
             const evs = evenementsDuJour(evenements, j);
             return (
               <div key={j} role="gridcell" className={`${s.case} ${j.startsWith(mois) ? "" : s.horsMois} ${j === aujourdhui ? s.aujourdhui : ""}`} aria-current={j === aujourdhui ? "date" : undefined}>
+                {j >= aujourdhui && <Link href={`${base}&reunion=nouvelle&jour=${j}`} prefetch={false} scroll={false} className={s.creerJour} aria-label={`Planifier une réunion le ${jourLong(j)}`} />}
                 <span className={s.numero}>{Number(j.slice(8, 10))}</span>
                 <ul className={s.liste}>{evs.slice(0, 3).map((e) => <Puce key={e.id + j} e={e} base={base} />)}</ul>
                 {evs.length > 3 && <Link href={lienAgenda("semaine", j, modules, equipe)} prefetch={false} className={s.plus}>+ {evs.length - 3} autre{evs.length - 3 > 1 ? "s" : ""}</Link>}

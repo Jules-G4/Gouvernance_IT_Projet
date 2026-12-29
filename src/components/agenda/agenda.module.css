@@ -114,3 +114,10 @@ a.bloc:hover, a.bloc:focus-visible { outline: 2px solid var(--jules-action); z-i
 .creneaux { display: flex; flex-direction: column; gap: var(--jules-esp-2); border: 0; margin: 0; padding: 0; }
 .creneaux legend { padding: 0 0 var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
 .creneaux label { display: flex; gap: var(--jules-esp-2); align-items: center; min-height: 44px; padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); font-weight: var(--jules-poids-action); }
+
+/* D-702 : cliquer le vide d'une case du mois ouvre « Nouvelle réunion » ce jour-là ; les événements restent au-dessus. */
+.case { position: relative; }
+.creerJour { position: absolute; inset: 0; }
+.creerJour:hover, .creerJour:focus-visible { background: var(--jules-action-doux); opacity: 0.45; }
+.case .liste, .case .plus { position: relative; }
+.case .numero { pointer-events: none; }

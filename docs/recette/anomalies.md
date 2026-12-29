@@ -310,3 +310,16 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Obtenu** : la réponse disait « choisis Ajuster » alors que l'écran propose « Corriger » dans le sous-onglet de saisie réservé à la RH.
 - **Gravité** : Mineure
 - **Statut** : **Corrigée** (texte de J-ENT-33 ; tests des sujets Jules verts), à revérifier sur l'aperçu suivant.
+
+### ANO-CAL-01 — « Fermer » ne ferme pas la nouvelle réunion
+- **Date / testeur** : 29/12/2026 · Éloïse SCHMIT, aperçu de la PR 499
+- **Obtenu** : le panneau reste affiché après « Fermer ». Reproduit : la fermeture attendait la fin du recalcul du calendrier.
+- **Gravité** : Mineure
+- **Statut** : **Corrigée** (D-702), à revérifier sur l'aperçu.
+
+### ANO-CAL-02 — Déconnexions pendant l'utilisation
+- **Date / testeur** : 29/12/2026 · Éloïse SCHMIT, aperçu de la PR 499
+- **Obtenu** : retour à la page de connexion en naviguant, entre autres autour de « Planifier ».
+- **Constat** : les journaux Supabase montrent des déconnexions globales répétées des comptes de démo ; l'action qui les déclenche n'est pas identifiée. Non reproduite.
+- **Gravité** : Majeure
+- **Statut** : **Ouverte**

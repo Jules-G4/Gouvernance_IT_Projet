@@ -97,10 +97,11 @@
 **Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Règle** : les événements personnels du calendrier de recrutement apparaissent sous « Recrutement », pour leur **auteur seul** (vue RH ou manager), en lecture, avec un lien vers ce calendrier.
 
-### RG-CAL-17 — Planifier un entretien
+### RG-CAL-17 — Planifier une réunion
 **Statut** : Validée
-**Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
-**Règle** : « Planifier » propose « Réunion », et, seulement si la page m'est ouverte, « Entretien annuel ou de parcours » (module C) et « Entretien de recrutement » (module B). Ce sont des liens vers les pages existantes : aucune saisie ni règle dupliquée.
+**Validation** : 29/12/2026, Éloïse SCHMIT (D-696, modifiée par D-702)
+**Règle** : depuis le calendrier, on ne crée que des réunions : bouton « Planifier une réunion », clic sur un jour du mois ou glisser sur la grille (jours à venir). Les entretiens se planifient dans les pages de leurs modules, sans lien ici. La liste des personnes à inviter n'apparaît qu'après la première lettre tapée.
+**Critères** : **étant donné** un jour à venir, **quand** je clique le vide de sa case, **alors** « Nouvelle réunion » s'ouvre à cette date ; **quand** je clique « Fermer », le panneau disparaît aussitôt.
 
 ### RG-CAL-18 — Conservation
 **Statut** : Validée

@@ -21,7 +21,8 @@ export default function PanneauInvitation({ invitation, retour }: { invitation: 
   const [motif, setMotif] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState<string | null>(null);
-  const fermer = () => router.push(retour, { scroll: false });
+  const [ferme, setFerme] = useState(false);
+  const fermer = () => { setFerme(true); router.push(retour, { scroll: false }); };
 
   async function repondre(action: () => Promise<unknown>, message: string) {
     setErreur(null);
@@ -33,6 +34,7 @@ export default function PanneauInvitation({ invitation, retour }: { invitation: 
   const titre = !invitation ? "Invitation" : invitation.type === "reunion" ? invitation.titre : "Invitation à un entretien";
   const nb = invitation?.type === "entretien" ? invitation.creneaux.length : 0;
 
+  if (ferme) return null;
   return (
     <PanneauLateral titre={titre} libelleFermer="Fermer" onFermer={fermer}>
       <div className={s.panneau}>

@@ -31,7 +31,9 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
     invites: reunion?.invites.map((i) => i.id) ?? ([] as number[]),
   });
   const champ = (cle: "titre" | "jour" | "debut" | "fin" | "lieu" | "autre" | "description") => (e: { target: { value: string } }) => { setF({ ...f, [cle]: e.target.value }); setErreur(null); };
-  const fermer = () => router.push(retour, { scroll: false });
+  // D-702 : le panneau disparaît au clic, sans attendre que le serveur ait recalculé le calendrier
+  const [ferme, setFerme] = useState(false);
+  const fermer = () => { setFerme(true); router.push(retour, { scroll: false }); };
 
   async function agir(action: () => Promise<ReponseReunion>, apres: (r: { jour?: string }) => void) {
     setErreur(null);
@@ -45,6 +47,7 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
   const titre = nouvelle ? "Nouvelle réunion" : !reunion ? "Réunion" : modifier ? "Modifier la réunion" : reunion.titre;
   const nomDe = (id: number) => choix?.personnes.find((p) => p.id === id)?.libelle ?? reunion?.invites.find((i) => i.id === id)?.nom ?? "";
 
+  if (ferme) return null;
   return (
     <PanneauLateral titre={titre} libelleFermer="Fermer" onFermer={fermer}>
       <div className={s.panneau}>
@@ -65,7 +68,7 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
             </Selecteur>
             {f.lieu === AUTRE_LIEU && <Champ id="reu-autre" libelle="Nom du lieu ou lien visio" value={f.autre} onChange={champ("autre")} maxLength={100} />}
             <ChoixPersonne
-              id="reu-invites" libelle="Inviter" value="" options={choix.personnes.filter((p) => !f.invites.includes(p.id))}
+              id="reu-invites" apresSaisie libelle="Inviter" value="" options={choix.personnes.filter((p) => !f.invites.includes(p.id))}
               onChange={(id) => { if (id && f.invites.length < 30) setF((x) => ({ ...x, invites: [...x.invites, Number(id)] })); }}
             />
             {f.invites.length > 0 && (
@@ -76,7 +79,8 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
             <ZoneTexte id="reu-desc" libelle="Description (facultatif)" aide="N'écris ni motif d'absence, ni nom de candidat, ni évaluation." value={f.description} onChange={champ("description")} maxLength={255} />
             {modifier && <p className={s.note}>Si tu changes la date ou l&apos;heure, les invités devront répondre à nouveau.</p>}
             <div className={s.actions}>
-              <Bouton variante="secondaire" onClick={modifier ? () => setModifier(false) : fermer}>Fermer</Bouton>
+              {/* hors de la transition du bouton, sinon la fermeture attend la fin de la navigation */}
+              <Bouton variante="secondaire" onClick={() => { setTimeout(modifier ? () => setModifier(false) : fermer); }}>Fermer</Bouton>
               <Bouton onClick={() => agir(() => actionEnregistrerReunion({ id: reunion?.id ?? null, ...f }), (r) => (nouvelle ? router.push(`/calendrier?vue=semaine&date=${r.jour ?? f.jour}`) : rafraichir()))}>
                 {f.invites.length ? "Inviter et enregistrer" : "Enregistrer"}
               </Bouton>

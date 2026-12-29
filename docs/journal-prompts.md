@@ -6144,3 +6144,23 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 149 : Calendrier, retours sur l'aperçu
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Simplifier la création depuis le calendrier et corriger les bugs vus sur l'aperçu.
+
+**Prompt initial** :
+
+> Clique sur un jour, enfin, tu dois pouvoir créer un événement et choisir, en bref, t'as compris quoi. Et je pense pas qu'il devrait avoir les options recrutement. Parce que je réfléchis, mais quand je fais plus planifié, il y a réunion, entretien. Ouais, ça te met un lien, mais c'est nul. Je pense qu'on devrait juste pouvoir planifier une réunion. Planifier un entretien de recrutement, enfin, c'est pas nécessaire, quoi. Vu que c'est nos rejoints, enfin, ils savent. Tu fais planifier une réunion. Par contre, ouais, quand tu fais écrire une lettre, les lettres du premier nom, là, il y a tout qui s'affiche, ça me fait bugger le truc, ça m'énerve. Donc, il faudrait avoir une option pour que c'est quand je tape, les trucs s'affichent, mais là... Voilà, et quand je clique sur un jour, je dois pouvoir... J'essaie de fermer une nouvelle réunion, ça ne marche pas. Je te mets une anomalie en plus, hein. J'essaie de me fermer une nouvelle réunion, ça ne ferme pas. Par contre, quand je fais... Ah, mais ça met encore d'écho, en fait. Oh là là là là. Pourquoi ça me déco comme ça? Quand je fais planifier... Ça va me redéconnecter, le pif. Il bug, hein, putain. Bon, bref, voilà, qu'est-ce que je voulais dire? C'était pour le calendrier.
+
+**Résultat brut** : bouton « Planifier une réunion » seul, clic sur un jour, liste des personnes à la saisie, « Fermer » corrigé (ANO-CAL-01) ; déconnexions non expliquées (ANO-CAL-02).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
