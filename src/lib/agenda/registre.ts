@@ -19,7 +19,7 @@ import { lundiDe, type EvenementAgenda, type ModuleAgenda, heurePlus } from "./r
 
 type Fournisseur = (abs: ContexteAbs, du: string, au: string, equipe: boolean) => Promise<EvenementAgenda[]>;
 
-/** GTA : adaptateur en LECTURE SEULE sur le service de l'agenda des absences (mêmes droits : soi, sa ligne, l'entreprise ; « Absent(e) » sans motif). */
+/** GTA : adaptateur en LECTURE SEULE sur le service de l'agenda des absences (mêmes droits : soi, sa ligne, l'entreprise ; le type d'une absence d'autrui n'est JAMAIS repris ici : « Absent(e) », RG-CAL-03, D-703). */
 const absences: Fournisseur = async (abs, du, au, equipe) => {
   const vus = new Map<string, EvenementAgenda>();
   for (let lundi = lundiDe(du); lundi <= au; lundi = ajouterJours(lundi, 7)) {
@@ -31,7 +31,7 @@ const absences: Fournisseur = async (abs, du, au, equipe) => {
       if (c.fin < du || c.debut > au || vus.has(id) || (c.idCollaborateur !== abs.moi.id && !equipe)) continue;
       vus.set(id, {
         id, module: "absences", debut: c.debut, fin: c.fin,
-        titre: c.idCollaborateur === abs.moi.id ? `Moi : ${c.libelle}` : `${c.prenom} ${c.nom} : ${c.libelle}`,
+        titre: c.idCollaborateur === abs.moi.id ? `Moi : ${c.libelle}` : `${c.prenom} ${c.nom} : Absent(e)`,
         lien: c.idCollaborateur === abs.moi.id ? { href: "/absences", libelle: "Ouvrir mes absences" } : undefined,
       });
     }

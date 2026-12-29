@@ -14,6 +14,7 @@ import { jourLong } from "@/lib/agenda/regles";
 import { AUTRE_LIEU, LIBELLE_REPONSE, messageReunion, SANS_LIEU, type Reponse, type ReunionVue } from "@/lib/agenda/reunions-regles";
 import type { ReponseReunion } from "@/lib/agenda/reunions";
 import s from "./agenda.module.css";
+import { rendreFocus } from "./fermeture";
 
 const HEURES = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`);
 const STATUT: Record<Reponse, "succes" | "erreur" | "attention"> = { acceptee: "succes", refusee: "erreur", en_attente: "attention" };
@@ -37,7 +38,7 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
   const champ = (cle: "titre" | "jour" | "debut" | "fin" | "lieu" | "autre" | "description") => (e: { target: { value: string } }) => { setF({ ...f, [cle]: e.target.value }); setErreur(null); };
   // D-707 : le panneau disparaît au clic, sans attendre que le serveur ait recalculé le calendrier
   const [ferme, setFerme] = useState(false);
-  const fermer = () => { setFerme(true); router.push(retour, { scroll: false }); };
+  const fermer = () => { setFerme(true); rendreFocus(); router.push(retour, { scroll: false }); };
 
   async function agir(action: () => Promise<ReponseReunion>, apres: (r: { jour?: string }) => void) {
     setErreur(null);

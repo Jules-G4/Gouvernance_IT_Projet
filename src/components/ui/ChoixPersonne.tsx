@@ -37,13 +37,15 @@ export default function ChoixPersonne({ id, libelle, options, value, onChange, e
   const [active, setActive] = useState(-1);
   const texte = saisie ?? choisie?.libelle ?? "";
   const propos = proposerPersonnes(options, saisie ?? "");
+  const afficher = ouverte && !disabled && (!apresSaisie || !!saisie?.trim());
   const choisir = (i: number) => { const o = propos[i]; if (!o) return; onChange(String(o.id)); setSaisie(null); setOuverte(false); setActive(-1); };
   const touche = (e: KeyboardEvent<HTMLInputElement>) => {
+    // D-703 : Échap ferme d'abord la liste, pas la fenêtre qui contient le champ
+    if (apresSaisie && e.key === "Escape" && afficher) { e.preventDefault(); e.nativeEvent.stopImmediatePropagation(); setOuverte(false); return; } // React écoute sur document, comme la fenêtre : "immediate" est nécessaire
     if (e.key === "ArrowDown" && !ouverte) { setOuverte(true); return; }
     if (clavierSuggestions(e, propos.length, active, setActive, choisir, () => setOuverte(false))) return;
     if (e.key === "Enter" && ouverte && propos.length === 1) { e.preventDefault(); choisir(0); }
   };
-  const afficher = ouverte && !disabled && (!apresSaisie || !!saisie?.trim());
   return (
     <div style={{ position: "relative" }}>
       <Champ

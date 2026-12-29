@@ -142,3 +142,16 @@ a.bloc:hover, a.bloc:focus-visible { outline: 2px solid var(--jules-action); z-i
   .puce[data-attente="1"] .puceLien { background: var(--jules-blanc) !important; }
   .case .plus { display: none; }
 }
+
+/* D-703, retours de recette : blocs étroits, message de période vide, repère du jour distinct du focus. */
+.texteBloc { overflow-wrap: anywhere; }
+.iconeBloc { display: none; }
+@media (max-width: 63.99em) {
+  .bloc { padding: 2px 4px; }
+  .bloc .moduleBloc { display: none; }
+  .iconeBloc { display: inline; }
+}
+.videGrille { display: none; margin: 0; color: var(--jules-texte-2); }
+@media (min-width: 48em) { .videGrille { display: block; } }
+.aujourdhui { outline: 0; }
+.aujourdhui .numero { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); }

@@ -323,3 +323,28 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Constat** : les journaux Supabase montrent des déconnexions globales répétées des comptes de démo ; l'action qui les déclenche n'est pas identifiée. Non reproduite.
 - **Gravité** : Majeure
 - **Statut** : **Ouverte**
+
+### ANO-CAL-03 — Semaine à 768 px : libellé du module coupé, titre invisible
+- **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
+- **Gravité** : Majeure
+- **Statut** : **Corrigée** (D-708), à revérifier sur l'aperçu.
+
+### ANO-CAL-04 — Semaine ou jour sans événement : aucun message sur ordinateur
+- **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
+- **Gravité** : Mineure
+- **Statut** : **Corrigée** (D-708), à revérifier sur l'aperçu.
+
+### ANO-CAL-05 — Nouvelle réunion : focus perdu à la fermeture ; Échap ferme la fenêtre au lieu de la liste des invités
+- **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
+- **Gravité** : Mineure
+- **Statut** : **Corrigée** (D-708), à revérifier sur l'aperçu.
+
+### ANO-CAL-06 — Jour courant proche de l'anneau de focus ; nom accessible sans le module sur un bloc court
+- **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
+- **Gravité** : Mineure
+- **Statut** : **Corrigée** (D-708), à revérifier sur l'aperçu.
+
+### ANO-CAL-07 — « Mon équipe » : le type de l'absence d'autrui est visible
+- **Date / testeur** : 29/12/2026 · contrôle externe, aperçu de la PR 499
+- **Gravité** : Majeure
+- **Statut** : **Corrigée** (D-708), à revérifier sur l'aperçu.

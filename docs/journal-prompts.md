@@ -6164,3 +6164,23 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 150 : Calendrier, corrections après le contrôle externe
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Traiter le rapport de recette externe du calendrier.
+
+**Prompt initial** :
+
+> (fichier joint sans texte : « Recette_Calendrier.pdf »)
+
+**Résultat brut** : 7 anomalies du rapport corrigées (ANO-CAL-03 à 07, D-708), dont le type d'absence d'autrui masqué ; merge de `develop` avec renumérotation ; 5 tests en échec hors calendrier.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

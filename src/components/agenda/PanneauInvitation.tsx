@@ -12,6 +12,7 @@ import { PanneauLateral } from "@/components/ui/interactifs";
 import type { InvitationVue } from "@/lib/agenda/invitations";
 import { heurePlus, jourLong } from "@/lib/agenda/regles";
 import s from "./agenda.module.css";
+import { rendreFocus } from "./fermeture";
 
 const ECHEC = "L'enregistrement n'a pas abouti. Réessaie dans un instant.";
 
@@ -22,7 +23,7 @@ export default function PanneauInvitation({ invitation, retour }: { invitation: 
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState<string | null>(null);
   const [ferme, setFerme] = useState(false);
-  const fermer = () => { setFerme(true); router.push(retour, { scroll: false }); };
+  const fermer = () => { setFerme(true); rendreFocus(); router.push(retour, { scroll: false }); };
 
   async function repondre(action: () => Promise<unknown>, message: string) {
     setErreur(null);

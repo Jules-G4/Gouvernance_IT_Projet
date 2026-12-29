@@ -45,7 +45,7 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
     return (
       <>
         {cle && <PanneauInvitation key={cle} invitation={invitation} retour={retour} />}
-        <EnTetePage titre="Calendrier" actions={<MenuPlanifier key={demande ?? "ferme"} base={retour} />} />
+        <EnTetePage titre="Calendrier" actions={<MenuPlanifier base={retour} />} />
         {demande && <PanneauReunion key={`${demande}${depart.jour}${depart.debut}`} depart={depart} nouvelle={demande === "nouvelle"} reunion={reunion} choix={choix} retour={retour} aujourdhui={aujourdhui} date={date} />}
         <CalendrierCommun vue={vue} date={date} modules={modules} equipe={equipe} peutVoirEquipe={peutVoirEquipe} evenements={evenements} indisponibles={indisponibles} aujourdhui={aujourdhui} />
       </>

@@ -14,6 +14,8 @@
 ### RG-CAL-04 — Filtres par module
 **Statut** : Proposée. **Règle** : filtres Absences / Entretiens / Recrutement / Jours fériés conservés dans l'adresse ; au moins un module reste actif ; chaque événement porte le nom de son module (jamais la couleur seule).
 
+**Précision D-708 (29/12/2026)** : avec « Mon équipe », l'absence d'une autre personne s'affiche « Nom : Absent(e) », quel que soit le rôle (manager et RH compris) et le type. Critère : 1002, manager, « Mon équipe », voit « Christophe FONTAINE : Absent(e) » et jamais « Maladie » ni « Congés payés ».
+
 **Précision D-493** : dans l'agenda, les absences des autres personnes ne s'affichent que sur demande (« Mon équipe ») ; par défaut, seulement les siennes ; l'option n'existe pas pour un COLLABORATEUR (relue côté serveur).
 
 ### RG-CAL-05 — Entretiens de recrutement dans l'agenda

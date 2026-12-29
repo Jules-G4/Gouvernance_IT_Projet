@@ -104,8 +104,9 @@ function Grille({ jours, evenements, aujourdhui, base, lienJour }: { jours: read
                 const titre = `${LIBELLE_MODULE[x.e.module]} : ${x.heure} ${x.e.titre}${x.e.etat ? ` (${x.e.etat})` : ""}`;
                 const contenu = (
                   <>
-                    {x.dureeMinutes >= 45 && <span className={s.module}><Icone nom={ICONE_MODULE[x.e.module]} taille={12} /> {LIBELLE_MODULE[x.e.module]}{x.e.etat ? ` · ${x.e.etat}` : ""}</span>}
-                    <span className={x.e.annule ? s.annule : undefined}><strong>{x.heure}</strong> {x.e.titre}</span>
+                    <span className="sr-only">{LIBELLE_MODULE[x.e.module]}{x.e.etat ? `, ${x.e.etat}` : ""} : </span>
+                    {x.dureeMinutes >= 45 && <span className={`${s.module} ${s.moduleBloc}`} aria-hidden="true"><Icone nom={ICONE_MODULE[x.e.module]} taille={12} /> {LIBELLE_MODULE[x.e.module]}{x.e.etat ? ` · ${x.e.etat}` : ""}</span>}
+                    <span className={x.e.annule ? `${s.texteBloc} ${s.annule}` : s.texteBloc}><span className={s.iconeBloc} aria-hidden="true"><Icone nom={ICONE_MODULE[x.e.module]} taille={12} /> </span><strong>{x.heure}</strong> {x.e.titre}</span>
                   </>
                 );
                 const props = { className: s.bloc, style, title: titre, "data-module": x.e.module, "data-attente": x.e.attente ? "1" : undefined };
@@ -185,6 +186,7 @@ export default function CalendrierCommun({ vue, date, modules, equipe, peutVoirE
           })}
         </div>
       )}
+      {vue !== "mois" && avecEvenements.length === 0 && <p className={s.videGrille} role="status">Rien de prévu sur cette période.</p>}
       {vue !== "mois" && <Grille jours={jours} evenements={evenements} aujourdhui={aujourdhui} base={base} lienJour={(j) => lienAgenda("jour", j, modules, equipe)} />}
       <Carte className={s.listeMobile} aria-label="Événements par jour">
         {avecEvenements.length === 0 ? <EtatVide icone="info" titre="Rien de prévu sur cette période.">Change de période ou ajoute un module.</EtatVide> : avecEvenements.map((j) => (
