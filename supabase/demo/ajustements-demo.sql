@@ -24,3 +24,8 @@ end $$;
 update public.temps_travail set auteur_libelle = 'Démonstration : accord et convention fictifs' where regime = 'forfait_jours' and accord_collectif and auteur_libelle = 'Démonstration';
 update public.temps_travail set accord_collectif = false, convention_individuelle = false, auteur_libelle = 'Démonstration : accords non cochés pour montrer l''alerte'
   where id_collaborateur = 1020 and regime = 'forfait_jours';
+
+-- 4) Salarié dont le manager est inactif (1003 Patrick DUBOIS, manager 1006 parti) avec une demande en attente : le RH la voit « manager inactif ».
+insert into public.demandes_absence (id_collaborateur, type_absence, date_debut, date_fin, statut, duree, duree_decomptee, commentaire, envoyee_le)
+select 1003,'CP','2027-02-08','2027-02-09','en_attente',2,2,'Démonstration : manager inactif', now()
+where not exists (select 1 from public.demandes_absence where id_collaborateur = 1003 and date_debut = '2027-02-08');
