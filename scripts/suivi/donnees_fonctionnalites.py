@@ -39,6 +39,7 @@ F["GTA"] = [
 ("Un seul manager (celui de la fiche) ; inactif → RH désigné", "En cours", "-", "Tous", "D-713, RG-GTA-225", "Retours de test du 29/12"),
 ("Vue RH épurée : lignes, onglet Gestion, bandeau lavande", "En cours", "-", "RH", "D-716, RG-GTA-232", "Retours de test du 29/12 (soir)"),
 ("Solde disponible à l'envoi, repos du forfait expliqués, sélecteur de date français", "En cours", "-", "Tous", "D-716, RG-GTA-233 à 236", "Retours de test du 29/12 (soir)"),
+("Absence validée : feuille de temps rouverte, Du/Au, matin/après-midi, heures 24 h", "En cours", "-", "Tous", "D-717, RG-GTA-242 à 244", "Retours de Marie-Lou du 30/12"),
 ("Compteur N+1 réglé par le RH et visible dans le détail du solde", "En cours", "-", "RH, Collaborateur", "D-713, RG-GTA-226", "Retours de test du 29/12"),
 ("Fil de mes demandes : « Demande envoyée le… », raccourcis d'accueil, type dans l'historique RH", "En cours", "-", "Tous", "D-713, RG-GTA-228 à 230", "Retours de test du 29/12"),
 ("Détail du solde (solde, pris, réservé) et agenda de l'équipe depuis « À faire » vide", "En prod", "-", "Collaborateur, Manager", "D-691, RG-GTA-201, RG-GTA-202", "Lot 2"),

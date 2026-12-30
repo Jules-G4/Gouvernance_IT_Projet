@@ -45,8 +45,8 @@ export default async function PageAValider() {
         ? <OngletsTempsAbsences actif="valider" aValider={total} />
         : <OngletsAbsences actif="valider" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={total} delegation={delegationVisible(g.ctx)} />}
       {!entierRh && <h1>{ECRAN.titreAValider}</h1>}
+      {entierRh && <p style={{ textAlign: "right", margin: 0 }}><Link href="/absences/historique">{TA.historique}</Link></p>}{/* RG-GTA-240 : « Historique des demandes » remonté au-dessus de la liste */}
       <FileATraiterClient cartes={r.cartes} feuilles={listeFeuilles} signalements={listeSignalements} arrets={listeArrets} remplacements={r.remplacements} repli={r.repli} />
-      {entierRh && <p><Link href="/absences/historique">{TA.historique}</Link></p>}
     </>
   );
 }

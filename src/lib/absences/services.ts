@@ -611,6 +611,14 @@ export async function detailDemande(c: ContexteAbs, idDemande: unknown): Promise
   const noms = new Map((idsJ.size ? await c.depot.identites([...idsJ]) : []).map((i) => [i.id, i]));
   const suivi: SuiviLigne[] = [];
   if (d.envoyeeLe) suivi.push({ quand: dateHeureFr(d.envoyeeLe), texte: d.indisponibilite ? "Indisponibilité déclarée par toi" : "Envoyée par toi" });
+  // RG-GTA-240 : le fil montre aussi la décision (qui, quand, motif)
+  if (ligneBrute.decideLe && (d.statut === "refusee" || d.statut === "validee")) {
+    const qui = ligneBrute.decideur ?? "le service RH";
+    suivi.push({
+      quand: dateHeureFr(ligneBrute.decideLe),
+      texte: d.statut === "refusee" ? `Refusée par ${qui}${ligneBrute.motifRefus ? ` · motif : ${ligneBrute.motifRefus}` : ""}` : `Validée par ${qui}`,
+    });
+  }
   return {
     statut: "ok", lecteur: soi ? "soi" : "rh", ligne,
     demandeur: { id: d.idCollaborateur, nom: ident?.nom ?? "", prenom: ident?.prenom ?? "" },

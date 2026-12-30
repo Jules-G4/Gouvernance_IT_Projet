@@ -404,3 +404,38 @@ Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). 
 ### RG-GTA-239 — Bouton flottant de Jules sur téléphone
 **Statut** : Proposée
 **Règle** : sur téléphone, aucun lien ou bouton d'une ligne de « À valider » n'est placé sous le bouton flottant de Jules (marge à droite des actions et en bas de liste) : « Ouvrir la fiche » reste cliquable.
+
+
+## Dix-huitième vague (retours de Marie-Lou, 30/12/2026)
+
+### RG-GTA-240 — À valider : arrêt, journal et décision lisibles
+**Statut** : Proposée
+**Règle** : (1) une ligne d'arrêt de la file RH a un bouton indigo (« Suivre » ou « Vérifier ») ; (2) « justificatif manquant » remplace « Aucun justificatif déposé » ; (3) « Historique des demandes » est placé au-dessus de la liste ; (4) le fil d'une demande ajoute « Refusée par … » (avec le motif) ou « Validée par … » à la date de la décision ; (5) le bloc « Commentaire » vide n'est plus affiché.
+
+### RG-GTA-241 — Après l'envoi : réservé et disponible
+**Statut** : Proposée
+**Règle** : après l'envoi d'un CP ou RTT, le message dit « 1 jour réservé, débité à la validation » (« 2 jours réservés, débités… ») et le disponible restant. Les compteurs de « Mes soldes » affichent le DISPONIBLE (solde du fichier moins les jours en attente) avec « CP : 1 j réservé sur 8 j ». Critère : 8 CP, 1 j en attente → 7 j affichés.
+
+### RG-GTA-242 — Du … au …, matin / après-midi, récapitulatif avant envoi
+**Statut** : Proposée
+**Règle** : le panneau de demande propose « Du … au … » ; matin, après-midi ou journée entière pour tout type, CP et RTT compris ; avant l'envoi : nombre de jours et solde après la demande.
+
+### RG-GTA-243 — Heures en 24 h
+**Statut** : Proposée
+**Règle** : les champs d'heure de la feuille de temps et du régime horaire s'écrivent HH:MM en 24 h, quelle que soit la langue du navigateur (« 9 » → 09:00, « 930 » → 09:30 ; « 24:00 » refusé).
+
+### RG-GTA-244 — Absence validée sur une feuille déjà envoyée
+**Statut** : Proposée
+**Règle** : quand une absence (hors télétravail) est validée sur un jour déjà déclaré d'une feuille envoyée ou validée, la feuille repasse « à corriger » avec le motif « Une absence validée (du … au …) change ta feuille : vérifie-la et renvoie-la » ; la personne voit un bandeau sur « Mes absences » et sur la feuille. Les validations faites hors du circuit de décision (régularisation RH) ne déclenchent pas encore ce renvoi (limite connue).
+
+### RG-GTA-245 — Mobile : onglets et libellés
+**Statut** : Proposée
+**Règle** : sur téléphone, les onglets qui passent à la ligne ne se chevauchent pas et « validée » ne se coupe plus dans le calendrier.
+
+### RG-GTA-246 — Message de validation sans deviner le genre
+**Statut** : Proposée
+**Règle** : « Sophie le verra dans ses rappels » (prénom), jamais « Il/Elle » : le fichier collaborateurs n'a pas de colonne genre et l'outil ne le déduit pas du prénom.
+
+### RG-GTA-247 — Télétravail à part des absences
+**Statut** : Proposée
+**Règle** : dans le panneau de demande, le télétravail est sous « Temps de travail (pas une absence) », hors de la liste des motifs d'absence.
