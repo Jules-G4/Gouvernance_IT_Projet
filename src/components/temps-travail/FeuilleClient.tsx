@@ -3,6 +3,7 @@
  * « Ma feuille de temps » (RG-GTA-208 à 213) : prévu et réalisé côte à côte par jour, total de la semaine, « Conforme au planning », correction des plages,
  * envoi au manager. Affichage et saisie seulement : le prévu, les droits et la semaine sont recalculés sur le serveur.
  */
+import ChampHeure24 from "@/components/ui/ChampHeure24";
 import Link from "next/link";
 import { useState } from "react";
 import { Bouton, Carte } from "@/components/ui/base";
@@ -138,7 +139,7 @@ function PlagesSaisie({ jour, valeur, onChange }: { jour: string; valeur: Plages
   return (
     <>
       {[0, 1, 2, 3].map((i) => (
-        <input key={i} type="time" step={300} value={v[i]} onChange={(e) => set(i, e.target.value)}
+        <ChampHeure24 key={i} value={v[i]} onChange={(x) => set(i, x)}
           aria-label={`${nomDuJour(jour)}, ${i < 2 ? FT.matin : FT.apresMidi}, ${i % 2 === 0 ? FT.debut : FT.fin}`} />
       ))}
     </>

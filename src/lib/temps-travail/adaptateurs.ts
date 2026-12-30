@@ -291,3 +291,32 @@ export async function contexteN1(): Promise<{ etat: "actif"; ctx: ContexteN1 } |
   if (c.etat !== "actif") return c.etat === "erreur" ? { etat: "erreur" } : { etat: c.etat };
   return { etat: "actif", ctx: { moi: c.ctx.moi, vue: c.ctx.vue, dateRef: c.ctx.dateRef, depot: creerDepotN1() } };
 }
+
+
+/**
+ * RG-GTA-244 : une absence validée (hors télétravail) qui tombe sur un jour déjà déclaré d'une feuille envoyée ou validée renvoie cette feuille
+ * « à corriger » avec un motif lisible : la personne la reçoit sur sa feuille et dans « Mes absences ». Serveur seulement ; ne lève jamais d'erreur
+ * (la décision sur l'absence est déjà prise). Retourne le nombre de feuilles rouvertes.
+ */
+export async function rouvrirFeuillesPourDemande(idDemande: string): Promise<number> {
+  try {
+    const { data } = await admin().from("demandes_absence").select("id_collaborateur, date_debut, date_fin, statut, type_absence").eq("id", idDemande).maybeSingle();
+    if (!data || data.statut !== "validee" || data.type_absence === "TELETRAVAIL") return 0;
+    const fr = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+    const motif = `Une absence validée (${fr(String(data.date_debut))} au ${fr(String(data.date_fin))}) change ta feuille : vérifie-la et renvoie-la.`;
+    const { data: n } = await admin().rpc("ft_rouvrir_pour_absence", { p_collab: data.id_collaborateur, p_debut: data.date_debut, p_fin: data.date_fin, p_motif: motif });
+    return typeof n === "number" ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** RG-GTA-244 : semaines de MES feuilles « à corriger » (3 au plus), pour le bandeau de « Mes absences ». */
+export async function mesFeuillesACorriger(idCollaborateur: number): Promise<string[]> {
+  try {
+    const { data } = await admin().from("feuilles_temps").select("semaine").eq("id_collaborateur", idCollaborateur).eq("statut", "a_corriger").order("semaine", { ascending: false }).limit(3);
+    return (data ?? []).map((r) => String(r.semaine));
+  } catch {
+    return [];
+  }
+}

@@ -121,7 +121,7 @@ export default function DetailClient({ d }: { d: DetailDemande }) {
           {deduit && l.statut === "validee" && solde !== null && l.duree !== null && (
             <p>{ECRAN.detailSolde(l.type, Math.round((solde + l.duree) * 10) / 10, solde)}</p>
           )}
-          {!circuitRh(l.type) && (
+          {!circuitRh(l.type) && d.commentaire && ( /* RG-GTA-240 : pas de bloc « Commentaire — » vide */
             <Definitions elements={[{ cle: "c", terme: ECRAN.detailCommentaire, valeur: d.commentaire ?? ECRAN.aucunCommentaire }]} />
           )}
           {l.statut === "refusee" && (

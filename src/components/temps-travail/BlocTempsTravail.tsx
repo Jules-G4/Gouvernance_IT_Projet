@@ -3,6 +3,7 @@
  * Bloc « Temps de travail » de la fiche (onglet « Poste et contrat », RG-GTA-203 à 207). Affichage et saisie seulement : le régime par défaut, le crédit de RTT,
  * les alertes et les droits sont calculés et contrôlés sur le serveur (temps-travail/services.ts). Le navigateur n'envoie que ses choix.
  */
+import ChampHeure24 from "@/components/ui/ChampHeure24";
 import { useState } from "react";
 import { Bouton, Carte, Champ, Choix } from "@/components/ui/base";
 import { actionEnregistrerTempsTravail, actionReglerN1 } from "@/app/(app)/collaborateurs/temps-travail-actions";
@@ -114,7 +115,7 @@ export default function BlocTempsTravail({ d, aujourdhui, className, n1 = null }
                     <div key={j} className={s.ligneJour}>
                       <span>{TT.jours[j]}</span>
                       {[0, 1, 2, 3].map((i) => (
-                        <input key={i} type="time" step={300} value={plages[j][i]} onChange={(e) => majPlage(j, i, e.target.value)}
+                        <ChampHeure24 key={i} value={plages[j][i]} onChange={(v) => majPlage(j, i, v)}
                           aria-label={`${TT.jours[j]}, ${i < 2 ? TT.matin : TT.apresMidi}, ${i % 2 === 0 ? TT.debut : TT.fin}`} />
                       ))}
                     </div>
@@ -139,6 +140,7 @@ export default function BlocTempsTravail({ d, aujourdhui, className, n1 = null }
         {d.peutModifier && n1 !== null && (
           <form onSubmit={regler} aria-label={TT.n1Titre}>
             <h3>{TT.n1Titre}</h3>
+            <p className="texte-2">{TT.n1Mention}</p>
             <div className={s.ligneChamps}>
               <Champ id="n1-valeur" libelle={TT.n1Valeur} value={n1Valeur} onChange={(e) => setN1Valeur(e.target.value)} inputMode="decimal" />
               <Champ id="n1-motif" libelle={TT.n1Motif} value={n1Motif} onChange={(e) => setN1Motif(e.target.value)} maxLength={255} />

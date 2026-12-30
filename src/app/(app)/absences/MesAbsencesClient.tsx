@@ -164,7 +164,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
 
       {aujourdhui && <CalendrierMesAbsences
         marques={marques} aujourdhui={aujourdhui as never} peutPoser={peutPoser} demandeOuverte={demandeOuverte}
-        onDemandeFermee={(envoyee) => { setDemandeOuverte(false); if (envoyee) setToast({ type: "succes", texte: ECRAN.panneauEnvoyee }); }}
+        onDemandeFermee={(envoyee, texte) => { setDemandeOuverte(false); if (envoyee) setToast({ type: "succes", texte: texte ?? ECRAN.panneauEnvoyee }); }}
         panneau={salarie ? { contrat: d.contrat, cp: d.soldes.cp, rtt: d.soldes.rtt, enAttente: d.aVenir.filter((l) => l.statut === "en_attente").map((l) => ({ type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi })) } : undefined}
       />}
 

@@ -22,7 +22,7 @@ import s from "./absences.module.css";
 
 export type { MarqueAbsence };
 
-export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, panneau, soldes, demandeOuverte = false, onDemandeFermee }: { marques: MarqueAbsence[]; aujourdhui: DateIso; peutPoser: boolean; /** Données du panneau latéral (RG-GTA-185) ; absentes : lien vers le formulaire complet. */ panneau?: DonneesPanneau; /** Bloc « Mes soldes », rangé au-dessus du panneau dans la colonne de droite (RG-GTA-196). */ soldes?: ReactNode; /** Ouvre le panneau sans jour choisi (bouton « Faire une demande d'absence »). */ demandeOuverte?: boolean; onDemandeFermee?: (envoyee: boolean) => void }) {
+export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, panneau, soldes, demandeOuverte = false, onDemandeFermee }: { marques: MarqueAbsence[]; aujourdhui: DateIso; peutPoser: boolean; /** Données du panneau latéral (RG-GTA-185) ; absentes : lien vers le formulaire complet. */ panneau?: DonneesPanneau; /** Bloc « Mes soldes », rangé au-dessus du panneau dans la colonne de droite (RG-GTA-196). */ soldes?: ReactNode; /** Ouvre le panneau sans jour choisi (bouton « Faire une demande d'absence »). */ demandeOuverte?: boolean; onDemandeFermee?: (envoyee: boolean, texte?: string) => void }) {
   const [debut, setDebut] = useState<DateIso | "">("");
   const [fin, setFin] = useState<DateIso | "">("");
   const [detail, setDetail] = useState<MarqueAbsence | null>(null); // RG-GTA-200 : absence touchée dans le calendrier
@@ -45,7 +45,7 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
   const onglets = useRef<(HTMLButtonElement | null)[]>([]);
   const LIBELLE: Record<VueCalendrier, string> = { semaine: ECRAN.vueSemaine, mois: ECRAN.vueMois, annee: ECRAN.vueAnnee };
   const panneauVisible = Boolean(panneau && peutPoser && (debut || demandeOuverte) && !detail);
-  const fermerPanneau = (envoyee = false) => { setDebut(""); setFin(""); onDemandeFermee?.(envoyee); };
+  const fermerPanneau = (envoyee = false, texte?: string) => { setDebut(""); setFin(""); onDemandeFermee?.(envoyee, texte); };
   const choisir = (j: DateIso) => {
     if (!peutPoser) return;
     setDetail(null);
@@ -102,7 +102,7 @@ export default function CalendrierMesAbsences({ marques, aujourdhui, peutPoser, 
           {soldes}
           {detail && <PanneauDetailAbsence marque={detail} onFermer={() => setDetail(null)} />}
           {panneauVisible && panneau && (
-            <PanneauDemande debut={debut} fin={f as DateIso | ""} donnees={panneau} aujourdhui={aujourdhui} onFermer={() => fermerPanneau()} onFait={() => fermerPanneau(true)} />
+            <PanneauDemande debut={debut} fin={f as DateIso | ""} donnees={panneau} aujourdhui={aujourdhui} onFermer={() => fermerPanneau()} onFait={(texte) => fermerPanneau(true, texte)} onPeriode={(a, b) => { setDetail(null); setDebut(a); setFin(b); if (a) setDateChamp(a); }} />
           )}
         </div>
       )}
