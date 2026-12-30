@@ -12,7 +12,8 @@ import { useState } from "react";
 import ChampMotif from "./ChampMotif";
 import { Banniere, Bouton, Champ, ChampFichier, Choix, GroupeChoix, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { calculerDuree, type DateIso } from "@/lib/absences/calendrier";
-import { ECRAN, jourEnToutesLettres } from "@/lib/absences/ecrans";
+import { ECRAN, jourEnToutesLettres, nombreJours } from "@/lib/absences/ecrans";
+import ChampDateFr from "./ChampDateFr";
 import { LIBELLES_TYPES } from "@/lib/absences/messages";
 import { TYPES_FREQUENTS, circuitRh, typeDeduitSolde, typesAutorises, type TypeAbsence } from "@/lib/absences/regles";
 import { soldeALaDate, type DemandeEnAttente } from "@/lib/absences/solde-a-date";
@@ -37,7 +38,7 @@ export function soldeInsuffisantPour(type: TypeAbsence, jours: number, d: Donnee
 
 type Detail = { debutApresMidi: boolean; finAMidi: boolean; commentaire: string; arret?: { prolongation: string; dateEffet: string; sortie: string; fichier: File | null } };
 
-export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, aujourdhui }: { debut: DateIso | ""; fin: DateIso | ""; donnees: DonneesPanneau; onFait: () => void; onFermer?: () => void; aujourdhui?: DateIso }) {
+export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, onPeriode, aujourdhui }: { debut: DateIso | ""; fin: DateIso | ""; donnees: DonneesPanneau; onFait: (texte?: string) => void; /** RG-GTA-241 : « Du … au … » dans le panneau. */ onPeriode?: (debut: DateIso | "", fin: DateIso | "") => void; onFermer?: () => void; aujourdhui?: DateIso }) {
   const routeur = useRouter();
   const [enCours, setEnCours] = useState<TypeAbsence | null>(null);
   const [message, setMessage] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
@@ -65,6 +66,30 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
   const maladie = autre === "Maladie";
   const peutMaladie = autorises.includes("Maladie");
 
+  const disponible = (t: TypeAbsence) => {
+    const k = typeDeduitSolde(t);
+    const solde = k === "cp" ? donnees.cp : k === "rtt" ? donnees.rtt : null;
+    return solde === null ? 0 : soldeALaDate(solde, k === "cp" ? "CP" : "RTT", donnees.enAttente, "9999-12-31" as DateIso, true);
+  };
+  const joursDemande = choisi ? calculerDuree({ debut, fin: fin || debut, debutApresMidi, finAMidi }) : 0;
+  /** RG-GTA-242 : avant l'envoi, nombre de jours et solde après la demande. */
+  const recap = (t: TypeAbsence) => {
+    const base = ECRAN.recapJours(nombreJours(joursDemande), joursDemande > 1);
+    return typeDeduitSolde(t) ? `${base} · ${ECRAN.recapApres(nombreJours(Math.round((disponible(t) - joursDemande) * 10) / 10), LIBELLES_TYPES[t])}` : base;
+  };
+  const choixDuree = unJour ? (
+    <Selecteur ordreFixe id="panneau-demi" libelle={ECRAN.panneauDuree} value={demi} onChange={(e) => { const v = e.target.value as typeof demi; setDemi(v); setDebutApresMidi(v === "apres_midi"); setFinAMidi(v === "matin"); }}>
+      <option value="journee">{ECRAN.journeeEntiere}</option>
+      <option value="matin">{ECRAN.matinSeulement}</option>
+      <option value="apres_midi">{ECRAN.apresMidiSeulement}</option>
+    </Selecteur>
+  ) : (
+    <>
+      <Choix checked={debutApresMidi} onChange={(e) => setDebutApresMidi(e.target.checked)}>{ECRAN.apresMidi}</Choix>
+      <Choix checked={finAMidi} onChange={(e) => setFinAMidi(e.target.checked)}>{ECRAN.aMidi}</Choix>
+    </>
+  );
+
   const envoyer = async (type: TypeAbsence, detail?: Detail) => {
     if (!choisi) return;
     const f = fin || debut;
@@ -78,7 +103,12 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
         const depot = await actionDeposerArret(r.id, fd);
         if (depot.statut !== "ok") { setMessage({ type: "erreur", texte: ECRAN.arretFichierEchec }); onFait(); routeur.refresh(); return; }
       }
-      if (r.statut === "ok") { setMessage({ type: "succes", texte: ECRAN.panneauEnvoyee }); onFait(); routeur.refresh(); }
+      if (r.statut === "ok") {
+        const deduit = typeDeduitSolde(type);
+        const n = calculerDuree({ debut, fin: f, debutApresMidi: detail?.debutApresMidi ?? false, finAMidi: detail?.finAMidi ?? false });
+        const texte = deduit && n > 0 ? ECRAN.envoyeeReserve(nombreJours(n), n > 1, LIBELLES_TYPES[type], nombreJours(Math.round((disponible(type) - n) * 10) / 10)) : ECRAN.panneauEnvoyee;
+        setMessage({ type: "succes", texte }); onFait(texte); routeur.refresh();
+      }
       else if (r.statut === "echec") setMessage({ type: "erreur", texte: r.message });
       else setMessage({ type: "erreur", texte: ECRAN.erreurGenerale });
     } catch {
@@ -89,9 +119,28 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
   };
 
   const sousTitre = choisi ? (unJour ? majuscule(jourEnToutesLettres(debut)) : ECRAN.panneauDuDebutAuFin(jourEnToutesLettres(debut), jourEnToutesLettres(fin as DateIso))) : null;
-  const choisirRapide = (t: TypeAbsence) => { setRapide(rapide === t ? null : t); setOuvert(false); setCommentaire(""); };
-  const basculerAutre = () => { setRapide(null); setOuvert(!ouvert); setCommentaire(""); };
+  const razDuree = () => { setDemi("journee"); setDebutApresMidi(false); setFinAMidi(false); };
+  const choisirRapide = (t: TypeAbsence) => { setRapide(rapide === t ? null : t); setOuvert(false); setCommentaire(""); razDuree(); };
+  const basculerAutre = () => { setRapide(null); setOuvert(!ouvert); setCommentaire(""); razDuree(); };
   const zoneCommentaire = <ZoneTexte id="panneau-commentaire" libelle={ECRAN.panneauCommentaire} rows={2} maxLength={500} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} />;
+
+  const carte = (t: TypeAbsence) => (
+    <li key={t} className={`${s.carteMotif} ${rapide === t ? s.carteMotifChoisie : ""}`}>
+                    <button type="button" className={s.carteMotifBouton} aria-pressed={rapide === t} aria-expanded={rapide === t} disabled={enCours !== null} onClick={() => choisirRapide(t)}>
+                      <span aria-hidden="true" className={s.pastilleMotif}>{pastille(t)}</span>
+                      <span className={s.carteMotifLibelle}>{LIBELLES_TYPES[t]}</span>
+                      {rapide === t && <svg aria-hidden="true" className={s.carteMotifCoche} width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3F4B8C" /><path d="M7 12.5l3.5 3.5 6.5-7" fill="none" stroke="#fff" strokeWidth="2.5" /></svg>}
+                    </button>
+                    {rapide === t && (
+                      <div className={s.carteMotifCorps}>
+                        {choixDuree}
+                        <p className="texte-2" role="status">{recap(t)}</p>
+                        {zoneCommentaire}
+                        <div className={s.boutonEnvoi}><Bouton type="button" pleineLargeur disabled={enCours !== null} enCours={enCours === t} onClick={() => void envoyer(t, { debutApresMidi, finAMidi, commentaire })}>{ECRAN.panneauEnvoyerMotif}</Bouton></div>
+                      </div>
+                    )}
+                  </li>
+  );
 
   return (
     <aside className={s.panneau} aria-labelledby="titre-panneau">
@@ -109,24 +158,16 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
               </button>
             )}
           </div>
+          {choisi && onPeriode && (
+            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.5rem" }}>
+              <label className={s.champDate}><span>{ECRAN.panneauDu}</span><ChampDateFr valeur={debut} onDate={(d) => { if (d) onPeriode(d, fin && fin >= d ? fin : ""); }} /></label>
+              <label className={s.champDate}><span>{ECRAN.panneauAu}</span><ChampDateFr valeur={fin || debut} onDate={(d) => { if (d) onPeriode(debut, d >= debut ? d : debut); }} /></label>
+            </div>
+          )}
           {!choisi ? <p className="texte-2">{ECRAN.panneauChoisirJour}</p> : jours === 0 && !passe ? <p className="texte-2">{ECRAN.aucunJourBulle}</p> : (
             <>
               <ul className={s.panneauCartes}>
-                {possibles.map((t) => (
-                  <li key={t} className={`${s.carteMotif} ${rapide === t ? s.carteMotifChoisie : ""}`}>
-                    <button type="button" className={s.carteMotifBouton} aria-pressed={rapide === t} aria-expanded={rapide === t} disabled={enCours !== null} onClick={() => choisirRapide(t)}>
-                      <span aria-hidden="true" className={s.pastilleMotif}>{pastille(t)}</span>
-                      <span className={s.carteMotifLibelle}>{LIBELLES_TYPES[t]}</span>
-                      {rapide === t && <svg aria-hidden="true" className={s.carteMotifCoche} width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3F4B8C" /><path d="M7 12.5l3.5 3.5 6.5-7" fill="none" stroke="#fff" strokeWidth="2.5" /></svg>}
-                    </button>
-                    {rapide === t && (
-                      <div className={s.carteMotifCorps}>
-                        {zoneCommentaire}
-                        <div className={s.boutonEnvoi}><Bouton type="button" pleineLargeur disabled={enCours !== null} enCours={enCours === t} onClick={() => void envoyer(t, { debutApresMidi: false, finAMidi: false, commentaire })}>{ECRAN.panneauEnvoyerMotif}</Bouton></div>
-                      </div>
-                    )}
-                  </li>
-                ))}
+                {possibles.filter((t) => t !== "TELETRAVAIL").map(carte)}
                 {/* RG-GTA-192 (D-436) : « Autre motif » placé AVANT la rubrique « Solde insuffisant » ; RG-GTA-197 : arrêt maladie compris, bouton et non lien */}
                 <li className={`${s.carteMotif} ${ouvert ? s.carteMotifChoisie : ""}`}>
                   <button type="button" className={s.carteMotifBouton} aria-pressed={ouvert} aria-expanded={ouvert} aria-controls="panneau-autre-motif" onClick={basculerAutre}>
@@ -154,24 +195,19 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
                           <p className="texte-2">{ECRAN.arretAide}</p>
                         </fieldset>
                       )}
-                      {unJour ? (
-                        <Selecteur ordreFixe id="panneau-demi" libelle={ECRAN.panneauDuree} value={demi} onChange={(e) => { const v = e.target.value as typeof demi; setDemi(v); setDebutApresMidi(v === "apres_midi"); setFinAMidi(v === "matin"); }}>
-                          <option value="journee">{ECRAN.journeeEntiere}</option>
-                          <option value="matin">{ECRAN.matinSeulement}</option>
-                          <option value="apres_midi">{ECRAN.apresMidiSeulement}</option>
-                        </Selecteur>
-                      ) : (
-                        <>
-                          <Choix checked={debutApresMidi} onChange={(e) => setDebutApresMidi(e.target.checked)}>{ECRAN.apresMidi}</Choix>
-                          <Choix checked={finAMidi} onChange={(e) => setFinAMidi(e.target.checked)}>{ECRAN.aMidi}</Choix>
-                        </>
-                      )}
+                      {choixDuree}
                       {autre !== null && circuitRh(autre) ? <p className="texte-2">{ECRAN.maladieSansCommentaire}</p> : zoneCommentaire}
                       <div className={s.boutonEnvoi}><Bouton type="button" pleineLargeur disabled={autre === null || enCours !== null} enCours={autre !== null && enCours === autre} onClick={() => autre && void envoyer(autre, { debutApresMidi, finAMidi, commentaire, arret: maladie ? { prolongation, dateEffet, sortie, fichier } : undefined })}>{maladie ? ECRAN.declarerArret : ECRAN.panneauEnvoyerMotif}</Bouton></div>
                     </div>
                   )}
                 </li>
               </ul>
+              {possibles.includes("TELETRAVAIL") && (
+                <div className={s.pileSerree}>
+                  <h4 className={s.titreSoldeInsuffisant}>{ECRAN.panneauTempsTravail}</h4>
+                  <ul className={s.panneauCartes}>{carte("TELETRAVAIL")}</ul>
+                </div>
+              )}
               {/* RG-GTA-191 : les motifs grisés (solde insuffisant) sont rangés sous leur propre rubrique, en pastilles (RG-GTA-199) */}
               {bloques.length > 0 && (
                 <div className={s.pileSerree}>

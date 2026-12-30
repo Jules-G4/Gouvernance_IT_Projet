@@ -7,6 +7,7 @@
  * Rien n'est écrit dans les journaux techniques (P-10) : ni type, ni commentaire, ni motif.
  */
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
+import { rouvrirFeuillesPourDemande } from "@/lib/temps-travail/adaptateurs";
 import { reponseErreur } from "@/lib/erreurs-base";
 import {
   adresseArretMaladie, enregistrerRegularisationRh, regulariserAbsence, annulerMaDemande, annulerParRh, creerDelegation, decider, deposerArretMaladie, envoyerDemande, revoquerDelegation, supprimerBrouillon, verifierArretMaladie,
@@ -43,7 +44,9 @@ export async function actionAnnulerParRh(id: string, motif: string): Promise<Rep
 }
 
 export async function actionDecider(id: string, action: string, motif?: string, commentaire?: string): Promise<ReponseAction<ReponseDecision>> {
-  return avecContexte((ctx) => decider(ctx, { id, action, motif, commentaire }));
+  const r = await avecContexte((ctx) => decider(ctx, { id, action, motif, commentaire }));
+  if (typeof r === "object" && r !== null && "statut" in r && r.statut === "ok" && action !== "refuser") await rouvrirFeuillesPourDemande(id); // RG-GTA-244
+  return r;
 }
 
 export async function actionCreerDelegation(delegataire: string, debut: string, fin: string) {

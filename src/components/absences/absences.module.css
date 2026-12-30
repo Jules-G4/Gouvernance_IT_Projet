@@ -70,6 +70,8 @@
 /* Retour de recette GTA 01/12/2026 : week-ends et fériés grisés, jamais barrés */
 .jourFerie, .jourWeekEnd { background: var(--jules-surface-2); color: var(--jules-texte-2); }
 .petit { font-size: var(--jules-t-xs); color: var(--jules-texte-2); max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+/* RG-GTA-245 : sur téléphone, « validée » ne se coupe plus en « validé / e » */
+@media (max-width: 480px) { .petit { font-size: 0.62rem; letter-spacing: -0.02em; } }
 /* États du calendrier (refonte graphique) : jour inclus = fond doux + trait bas de 3 px indigo ; bornes = indigo plein, texte blanc (8,0:1). L'ancienne teinte rosée disparaît. */
 .jourInclus { background: var(--jules-action-doux); box-shadow: inset 0 calc(-1 * var(--jules-trait-etat)) 0 var(--jules-action); }
 .jourInclus:hover:not(:disabled) { background: var(--jules-action-doux); }

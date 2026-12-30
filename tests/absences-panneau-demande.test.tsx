@@ -104,7 +104,7 @@ describe("RG-GTA-199 panneau « Demande d'absence » en cartes", () => {
   });
   it("le commentaire et l'envoi sont dans la carte dépliée (source)", () => {
     const src = readFileSync("src/components/absences/PanneauDemande.tsx", "utf8");
-    expect(src).toMatch(/rapide === t && \(\s*<div className=\{s\.carteMotifCorps\}>\s*\{zoneCommentaire\}/);
-    expect(src).toMatch(/envoyer\(t, \{ debutApresMidi: false, finAMidi: false, commentaire \}\)/);
+    expect(src).toMatch(/rapide === t && \(\s*<div className=\{s\.carteMotifCorps\}>\s*\{choixDuree\}[\s\S]*?\{zoneCommentaire\}/); // RG-GTA-242
+    expect(src).toMatch(/envoyer\(t, \{ debutApresMidi, finAMidi, commentaire \}\)/);
   });
 });
