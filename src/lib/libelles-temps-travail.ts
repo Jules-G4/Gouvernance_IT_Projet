@@ -1,6 +1,7 @@
 /** Textes du bloc « Temps de travail » (RG-GTA-203 à 207). Tutoiement (D-094). Aucune règle ici. */
 export const TT = {
   n1Titre: "Compteur N+1",
+  n1Mention: "Compteur réglé par le RH, sans acquisition légale.",
   n1Valeur: "Jours (négatif : déjà pris par anticipation)",
   n1Motif: "Motif",
   n1Regler: "Régler",
@@ -73,6 +74,8 @@ export const FT = {
   ecart: (e: string) => `écart ${e}`,
   enregistrer: "Enregistrer le brouillon",
   envoyer: "Envoyer ma semaine",
+  aRenvoyer: (d: string) => `Ta feuille de temps de la semaine du ${d} est à renvoyer : une absence validée la modifie.`,
+  ouvrirFeuille: "Ouvrir ma feuille",
   etats: { vierge: "Pas encore remplie", brouillon: "Brouillon", envoyee: "Envoyée à ton manager", validee: "Validée", a_corriger: "À corriger" } as Record<string, string>,
   aCorriger: (m: string) => `Ton manager te renvoie la feuille : ${m}`,
   enregistree: "Brouillon enregistré.",
@@ -143,7 +146,7 @@ export const TA = {
   typeSignalement: "Signalement",
   typeArret: "Arrêt",
   justificatifDepose: "Justificatif déposé, à vérifier",
-  aucunJustificatif: "Aucun justificatif déposé",
+  aucunJustificatif: "Justificatif manquant",
   demandeEnvoyeeLe: (d: string) => `Demande envoyée le ${d}`,
   verifier: "Vérifier",
   suivre: "Suivre",

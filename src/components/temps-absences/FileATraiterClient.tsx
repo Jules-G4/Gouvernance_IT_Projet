@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Bouton } from "@/components/ui/base";
+import { Bouton, LienBouton } from "@/components/ui/base";
 import { Banniere } from "@/components/ui/base";
 import { FenetreConfirmation, Toast } from "@/components/ui/interactifs";
 import { actionDecider } from "@/app/(app)/absences/actions";
@@ -166,7 +166,7 @@ export default function FileATraiterClient({ cartes, feuilles, signalements, arr
                     <span className={s.nom}>{a.personne}</span>
                     <p className={s.detail}><span className={`${s.point} ${s.pointArret}`} aria-hidden="true" />{[TA.typeArret, a.depose ? TA.justificatifDepose : TA.aucunJustificatif, a.envoyeeLe ? TA.demandeEnvoyeeLe(dateFr(a.envoyeeLe.slice(0, 10))) : ""].filter(Boolean).join(" · ")}</p>
                   </div>
-                  <div className={s.actions}><Link href={`/absences/demande/${a.id}`} className={s.lien}>{a.depose ? TA.verifier : TA.suivre}</Link></div>
+                  <div className={s.actions}><LienBouton href={`/absences/demande/${a.id}`}>{a.depose ? TA.verifier : TA.suivre}</LienBouton></div>
                 </li>
               );
             }
