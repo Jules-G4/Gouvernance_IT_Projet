@@ -148,6 +148,9 @@ F["Entretiens et performance"] = [
 ("Entretien de parcours professionnel (formulaire allégé)", "En prod", "-", "Tous", "RG-ENT-11", ""),
 ("Accusés de lecture", "En prod", "-", "Tous", "D-316", ""),
 ("Bouton « Relancer » par évaluateur dans le Pilotage (À relancer en premier)", "En cours", "P1", "RH", "RG-ENT-24, D-496", "Codé et testé en Vitest ; E2E à rejouer en ligne"),
+("Mises à jour d'objectifs : notification du manager évaluateur, valeur proposée visible, refus avec motif obligatoire depuis Mon équipe", "En prod", "-", "Manager, Collaborateur", "RG-ENT-41, 104, D-724", "Vérifié aux 7e, 8e et 9e passes"),
+("Statut d'un objectif modifiable par le manager évaluateur depuis la fiche de la personne (CDC §8.4)", "En prod", "-", "Manager", "RG-ENT-41, D-727, CDC §8.4", "Vérifié à la 9e passe (écriture puis retour)"),
+("Reprise de la main : étapes acquises conservées, aucune notification de réouverture (choix A)", "En prod", "-", "Manager", "RG-ENT-90, 103, D-728", ""),
 ]
 
 F["Jules"] = [
