@@ -125,7 +125,7 @@ export default function SuiviLignes({ campagneId, nomCampagne, lignes, libelles,
       ) : (
         <>
           {filtre && <p className="legende">L&apos;export reprend toute la campagne : retire les filtres des cartes et de la recherche pour exporter.</p>}
-          <TableauSuiviCampagne campagneId={campagneId} nomCampagne={nomCampagne} lignes={visibles} libelles={libelles} evaluateurs={evaluateurs} services={services} exportable={!filtre} />
+          <TableauSuiviCampagne campagneId={campagneId} nomCampagne={nomCampagne} lignes={visibles} libelles={libelles} evaluateurs={evaluateurs} services={services} exportable={!filtre} surRetablir={() => setRecherche("")} />
         </>
       )}
     </>

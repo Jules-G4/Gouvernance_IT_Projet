@@ -34,6 +34,8 @@ export interface ExportProps {
   /** Nouvelles listes (M-EXP-23) : « C'est prêt : N lignes exportées dans <fichier>. » ; libellé accessible complet du bouton ; texte à côté du bouton si la liste est vide (M-EXP-20). */
   messagePret?: "nombre";
   libelleAccessible?: string;
+  /** Texte visible du bouton quand plusieurs exports voisins se ressemblent (« Exporter les objectifs »). */
+  libelleVisible?: string;
   texteVide?: string;
   /**
    * Tableau de bord : « Tu vas exporter n lignes. » (« …, toutes pages comprises. ») au lieu de la phrase sur les filtres et les colonnes.
@@ -112,7 +114,7 @@ export default function BoutonExport({
 
   return (
     <>
-      <Bouton variante="secondaire" compact icone="telecharger" disabled={vide} onClick={() => { setMessage(null); setOuvert(true); }} aria-haspopup="dialog" aria-label={e.libelleAccessible}>{EXPORT.bouton}</Bouton>
+      <Bouton variante="secondaire" compact icone="telecharger" disabled={vide} onClick={() => { setMessage(null); setOuvert(true); }} aria-haspopup="dialog" aria-label={e.libelleAccessible}>{e.libelleVisible ?? EXPORT.bouton}</Bouton>
       {vide && <span className="legende">{e.texteVide ?? EXPORT.vide}</span>}
       {ouvert && (
         <FenetreConfirmation

@@ -12,12 +12,13 @@ import PastilleStatut from "./PastilleStatut";
 import s from "./entretiens.module.css";
 
 export default function TableauSuiviCampagne({
-  campagneId, nomCampagne, lignes, libelles, evaluateurs, services, exportable = true,
-}: { campagneId: string; nomCampagne: string; lignes: LigneSuivi[]; libelles: string[]; evaluateurs: string[]; services: string[]; exportable?: boolean }) {
+  campagneId, nomCampagne, lignes, libelles, evaluateurs, services, exportable = true, surRetablir,
+}: { campagneId: string; nomCampagne: string; lignes: LigneSuivi[]; libelles: string[]; evaluateurs: string[]; services: string[]; exportable?: boolean; surRetablir?: () => void }) {
   return (
     <TableauInteractif
       legende={`Entretiens de la campagne ${nomCampagne}`}
       cleStockage="suivi-campagne-entretiens"
+      surRetablir={surRetablir}
       colonnes={[
         { cle: "evalue", titre: "Collaborateur", obligatoire: true },
         { cle: "service", titre: "Service", choix: services },

@@ -36,7 +36,7 @@ export default async function PageNotifications() {
             <ul style={{ listStyle: "none", margin: "var(--jules-esp-2) 0 0", padding: 0, display: "flex", flexDirection: "column", gap: "var(--jules-esp-2)" }}>
               {lignes.map((n) => (
                 <li key={`${n.tache}-${n.jour}`} style={{ display: "flex", justifyContent: "space-between", gap: "var(--jules-esp-3)", flexWrap: "wrap" }}>
-                  <span>{n.texte}{" "}<span className="legende">({n.information ? h.enCours : h.aFaire})</span></span>
+                  <span>{n.texte}{" "}<span className="legende">({n.information ? h.enCours : n.jour === dateDuJourParis() ? h.aFaire : h.passee})</span></span>
                   <Link href={lienSur(n.lien)}>{h.voir}</Link>
                 </li>
               ))}

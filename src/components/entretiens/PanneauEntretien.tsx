@@ -59,6 +59,8 @@ export default function PanneauEntretien({ id, onFermer, nomPrevu }: { id: strin
   const [e, setE] = useState<EntretienVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  // 7e passe : un message de confirmation (« Enregistré. ») ne reste pas affiché après l'action suivante
+  useEffect(() => { if (!info) return; const t = setTimeout(() => setInfo(null), 6000); return () => clearTimeout(t); }, [info]);
   const [occupe, setOccupe] = useState(false);
   const [bilanEvaluateur, setBilanEvaluateur] = useState("");
   const [bilanEvalue, setBilanEvalue] = useState("");
@@ -141,6 +143,13 @@ export default function PanneauEntretien({ id, onFermer, nomPrevu }: { id: strin
   const autoEnCours = useRef(false);
   useEffect(() => { if (e) { modifieRef.current = e.modifieLe ?? null; dernierRef.current = JSON.stringify(saisieRef.current()); setAuto({ etat: "", heure: "" }); } }, [e]);
   const peutAuto = !!e && e.statut === "en_cours" && (e.droits.editerEvaluateur || e.droits.editerEvalue);
+  // 7e passe (anomalie 6) : recharger ou fermer la page avec une saisie pas encore enregistrée (l'enregistrement automatique passe toutes les 2 minutes) demande confirmation
+  useEffect(() => {
+    if (!peutAuto) return;
+    const avant = (ev: BeforeUnloadEvent) => { if (JSON.stringify(saisieRef.current()) !== dernierRef.current) { ev.preventDefault(); ev.returnValue = ""; } };
+    window.addEventListener("beforeunload", avant);
+    return () => window.removeEventListener("beforeunload", avant);
+  }, [peutAuto]);
   useEffect(() => {
     if (!peutAuto) return;
     const t = setInterval(async () => {

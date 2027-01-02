@@ -116,7 +116,7 @@ export default function PagePlanification({ entretienId, evalueNom, onFermer, ap
       <div className={c.carteCentre} data-testid="planification-attente">
         <span className={`${c.rondEtat} ${c.rondAtt}`}><Icone nom="historique" taille={40} /></span>
         <h3 className={c.titreCentre}>En attente de validation de {evalueNom}</h3>
-        <p className="legende">Il ou elle a reçu {proposes.length > 1 ? `tes ${proposes.length} propositions` : "ta proposition"}.</p>
+        <p className="legende">{evalueNom} a reçu {proposes.length > 1 ? `tes ${proposes.length} propositions` : "ta proposition"}.</p>
         <ul className={c.puceListe}>{proposes.map((x) => <li key={`${x.jour}${x.heure}`} className={c.puceCreneau}><Tuile jour={x.jour} petit /><span>{h(x.heure)} – {h(fin(x.heure, x.dureeMin))}</span></li>)}</ul>
         <div className={c.actionsCentre}><Bouton variante="secondaire" onClick={() => { setMode("saisir"); setMessage(""); }}>Modifier mes créneaux</Bouton></div>
       </div>

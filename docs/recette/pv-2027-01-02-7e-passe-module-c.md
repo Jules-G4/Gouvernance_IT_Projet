@@ -29,7 +29,7 @@ RG-ENT-101 (créneau choisi, préparation faite, Vu : le manager reçoit une lig
 | **Corrigées** (visuel, à revérifier sur l'aperçu) | 04 ombre du tableau ; 07 libellés de l'historique des objectifs ; 08 PDF : colonne « Indicateur » ; 09 PDF : cadres de signature ; 10 Pilotage à 768 px ; 11 champs à 768 px et sous-titres de l'étape Rédaction |
 | **Corrigées** (RG-ENT-104, D-724, à revérifier sur l'aperçu) | 01 notification du manager ; 02 refus avec motif et valeur proposée dans Mon équipe |
 | **Non retenue** | 03 statut d'objectif changé par le collaborateur : conforme au CDC §8.4 et à RG-ENT-15 (seule la formulation de RG-ENT-41 est à clarifier) |
-| **À trancher par l'équipe** | 05 suffixe « (À faire) » de l'historique (page commune) ; 06 saisie perdue au rechargement |
+| **Corrigées sur demande d'Éloïse** | 05 suffixe « (À faire) » de l'historique (« Reçue » pour un jour passé) ; 06 avertissement avant de quitter avec une saisie non enregistrée ; les préférences de style (ANO-ENT7-12) |
 
 ## 4. Constats sur les objectifs d'un entretien signé (à ne pas lire comme des anomalies)
 
