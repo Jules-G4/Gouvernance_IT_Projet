@@ -439,3 +439,18 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
   - Motif facultatif du refus de créneau : **laissée** (le libellé est cohérent avec la règle ; rendre le motif obligatoire serait une règle à décider).
   - Case du calendrier « 14:00 Ton entr… » coupée : **laissée** (module Calendrier, autre équipe).
   - Hors module C, **laissés** : visite guidée de l'accueil qui recouvre la cloche (4e et 6e passes) ; champ « Rechercher » sans libellé visible dans le panneau Filtres du composant commun de tableau.
+
+## 8e passe du module C (02/01/2027, production)
+
+Rapport : notes 9,2 / 8,6 / 8,3 / 8,2 (7ᵉ passe : 9,1 / 8,5 / 8,2 / 8,1). 7 corrections sur 9 acquises, RG-ENT-104 conforme de bout en bout, droits tenus.
+
+| N° | Point | Verdict | Traitement (02/01/2027) |
+|---|---|---|---|
+| ANO-ENT8-01 | « Rétablir l'affichage » ne vide pas la recherche (A8, KO) | Cause trouvée : mon rappel `surRetablir` avait été posé au mauvais endroit (au masquage d'une colonne, pas au rétablissement) | **Corrigée** ; test de structure `entretiens-8e-passe-retablir` |
+| ANO-ENT8-02 | Compteurs de la cloche : « dont 1 à répondre » sans ligne correspondante ; « (À faire) » gardé dans l'historique du jour | « À faire » du jour : conforme (l'historique garde le type de la notification à sa réception). Compteur : **non reproduit**, cause inconnue | **À revérifier** en 9ᵉ passe : relever l'identifiant de la ligne comptée |
+| ANO-ENT8-03 | Aucune notification de réouverture chez la personne évaluée | Conforme à RG-ENT-103 (Validée) : le parcours de la personne montre « Rédaction » ; aucune notification n'est prévue | **Option A retenue par Éloïse (D-728)** : pas de notification ; le texte du panneau de l'évaluateur est reformulé |
+| ANO-ENT8-04 | Le manager ne peut pas changer le statut d'un objectif de son équipe | **Écart au CDC §8.4** (« MANAGER et COLLABORATEUR peuvent mettre à jour le statut ») ; l'action serveur `majObjectif` l'autorise déjà à l'évaluateur, mais aucune commande n'existe à l'écran | **Corrigée** (D-727, accord d'Éloïse) : l'évaluateur change le statut depuis la fiche de la personne (bloc « Entretiens et objectifs »), comme le prévoit le CDC §8.4 (« depuis la fiche collaborateur ») ; à revérifier en 9ᵉ passe |
+| ANO-ENT8-05 | Bouton « Vu et pris connaissance » reste « (en cours) » ~20 s | Le bouton disparaît maintenant dès l'action réussie, sans attendre le rechargement du panneau | **Corrigée** (la lenteur du chargement du panneau reste ; performance à surveiller) |
+| ANO-ENT8-06 | Libellé « Réalisé (%) » sur un objectif en postes | Donnée de l'objectif (unité « % », cible 90 %) : le libellé reprend l'unité saisie ; le testeur a saisi des postes dans un taux | **Non retenue** |
+| ANO-ENT8-07 | Refus sans motif : message loin du champ, champ non signalé | Message sous le champ, champ marqué en erreur | **Corrigée** |
+| Style | « Il ou elle devra le relire » ; titre « Mises à jour à valider » pour un manager non évaluateur ; « 52.5 » ; PDF page 2 vide aux deux tiers ; messages de statut qui s'empilent ; commentaire de préparation sur une ligne ; cloche 2 contre 3 ; « Prochaine étape » du Proposé | | **Corrigés** : nom de la personne, titre « en attente », virgule française. **Laissés** : PDF (mise en page validée), messages empilés, préparation multi-ligne (champ validé), « Prochaine étape » (choix validé), cloche (voir 02) |
