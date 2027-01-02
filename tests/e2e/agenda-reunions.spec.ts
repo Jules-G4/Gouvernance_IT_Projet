@@ -16,7 +16,7 @@ test.describe("Calendrier : réunions et droits (lecture seule)", () => {
     await page.getByRole("link", { name: "Jour", exact: true }).click();
     await expect(page).toHaveURL(/vue=jour/);
     await expect(page.getByRole("link", { name: "Entretien de recrutement" })).toHaveCount(0); // RG-CAL-17 (D-709)
-    await page.getByRole("link", { name: "Planifier une réunion" }).click();
+    await page.getByRole("link", { name: "Planifier une réunion", exact: true }).first().click();
     await expect(page.getByRole("dialog", { name: "Nouvelle réunion" })).toBeVisible();
     await expect(page.getByRole("option", { name: "Salle Atlas" })).toHaveCount(1);
   });
@@ -24,7 +24,7 @@ test.describe("Calendrier : réunions et droits (lecture seule)", () => {
   test("RG-CAL-11 : identifiant de réunion inconnu, réponse neutre", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/calendrier?reunion=00000000-0000-0000-0000-000000000000");
-    await expect(page.getByText("Cette réunion est introuvable.")).toBeVisible();
+    await expect(page.getByText("Cette réunion est introuvable.").first()).toBeVisible();
   });
 
   test("RG-CAL-15 : aucune arrivée en vue Collaborateur, même par l'adresse", async ({ page }) => {
@@ -37,7 +37,7 @@ test.describe("Calendrier : réunions et droits (lecture seule)", () => {
     await seConnecter(page, "collaborateur");
     await page.goto("/calendrier?reunion=nouvelle&vue=semaine&date=2027-01-07");
     await page.getByRole("combobox", { name: "Inviter" }).fill("a");
-    await page.getByRole("option").first().click();
+    await page.getByRole("listbox").getByRole("option").first().click(); // pas les <option> de la liste « Lieu »
     await expect(page.getByRole("list", { name: "Personnes invitées" }).getByText(/^(Disponible|Pas disponible)$/)).toHaveCount(1);
   });
 });
