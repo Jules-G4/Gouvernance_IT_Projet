@@ -120,9 +120,9 @@ Principe commun : **personne n'évalue son propre entretien** (D-031) ; un entre
 
 ### RG-ENT-05 — Statuts du formulaire et transitions
 **Statut** : Validée
-**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration)
+**Validation** : 29/12/2026 (D-692, validation groupée par Éloïse SCHMIT : règle codée, testée et en démonstration) ; précision du 02/01/2027 (D-729, Éloïse SCHMIT : « Oui, corrige la phrase »)
 **Source** : CDC §8.2, §8.3 ; INC-RH-10.
-**Règle** : statuts **Brouillon → En cours → Soumis → Signé**, sans retour arrière.
+**Règle** : statuts **Brouillon → En cours → Soumis → Signé**, sans retour arrière, **sauf** la réouverture d'un entretien Soumis par l'évaluateur avant le « Vu et pris connaissance » (RG-ENT-90, 103) ; un entretien Signé ne revient jamais en arrière (CDC §8.3).
 - Brouillon → En cours : à la **première saisie** enregistrée par l'évaluateur ou l'évalué.
 - En cours → Soumis : par l'évaluateur seul, si les contrôles de RG-ENT-08 passent.
 - Soumis → Signé : quand les deux validations de RG-ENT-09 sont faites.
@@ -130,7 +130,7 @@ Statut de fin hors parcours normal : « Non réalisé — départ » (RG-ENT-14)
 **Rôles concernés** : MANAGER/RH_ADMIN évaluateur, COLLABORATEUR.
 **Cas limites** :
 - Soumission depuis Brouillon (aucune saisie) : refusée par les contrôles (RG-ENT-08).
-- Tentative de repasser un entretien Soumis en En cours : refusée (aucune réouverture, S-ENT-05).
+- Tentative de repasser un entretien Soumis en En cours **par un autre moyen que « Reprendre la main »** (RG-ENT-90) : refusée (S-ENT-05) ; l'évaluateur qui appelle directement le service de statut reste refusé.
 **Critères d'acceptation** :
 - **Étant donné** l'entretien de 1042 en Brouillon, **quand** 1046 enregistre le bilan le 11/01/2027, **alors** le statut devient « En cours ».
 - **Étant donné** un entretien « Soumis », **quand** l'évaluateur appelle directement le service pour le repasser en « En cours », **alors** il est refusé et le statut reste « Soumis ».
