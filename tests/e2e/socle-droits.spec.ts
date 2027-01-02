@@ -41,7 +41,9 @@ test.describe("COLLABORATEUR : sa fiche uniquement (CDC §5.1)", () => {
 
   test("la matrice 9-box est refusée (CDC §8.5)", async ({ page }) => {
     await page.goto("/entretiens?onglet=talents");
-    await attendreAccesRefuse(page);
+    // l'onglet n'existe pas dans cette vue : réponse neutre, et rien de la matrice dans la page
+    await expect(page.getByText("Cet onglet n'est pas disponible.").first()).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/9[- ]?box|potentiel/i);
   });
 });
 

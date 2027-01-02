@@ -27,13 +27,14 @@ test.describe("People analytics : droits", () => {
     await seConnecter(page, "rh");
     await page.goto("/people-analytics");
     await expect(page.getByRole("heading", { level: 1, name: "People analytics" })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Sections de People analytics" }).getByRole("link", { name: "Recrutement" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Sections de People analytics" }).getByRole("link", { name: "Talent" })).toBeVisible(); // D-620
     await page.goto("/people-analytics?onglet=recrutement");
+    await expect(page.getByRole("navigation", { name: "Vues de Talent" }).getByRole("link", { name: "Recrutement" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Statistiques de recrutement" })).toBeVisible();
     await page.goto("/people-analytics?onglet=insights");
     await expect(page.getByRole("heading", { level: 1, name: "People analytics" })).toBeVisible();
     await page.goto("/recrutement/statistiques");
-    await expect(page).toHaveURL(/\/people-analytics\?onglet=recrutement/);
+    await expect(page).toHaveURL(/\/people-analytics\?onglet=talent/);
     await page.goto("/recrutement");
     await expect(page.getByRole("link", { name: "Statistiques", exact: true })).toHaveCount(0);
   });
