@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionDeciderAvancement } from "@/app/(app)/entretiens/actions";
-import { Badge, Bouton, Choix, EtatVide } from "@/components/ui/base";
+import { Badge, Bouton, Champ, Choix, EtatVide } from "@/components/ui/base";
 import { dateFr, LIBELLE_OBJECTIF } from "@/lib/entretiens/regles";
 import type { SyntheseObjectifs } from "@/lib/entretiens/objectifs";
 import c from "./entretiens.module.css";
@@ -18,9 +18,21 @@ export default function ObjectifsEquipe({ syn }: { syn: SyntheseObjectifs | null
   const [coches, setCoches] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState("");
   const [occupe, setOccupe] = useState(false);
+  const [refusId, setRefusId] = useState<string | null>(null);   // RG-ENT-104 : refus avec motif depuis ce bloc (RG-ENT-41)
+  const [motif, setMotif] = useState("");
   if (!syn || syn.total === 0) return <section aria-label="Objectifs de l'équipe" className={c.objectifsEquipe}><h3>Objectifs de l&apos;équipe</h3><EtatVide titre="Aucun objectif fixé." /></section>;
   const statuts = Object.keys(syn.parStatut) as (keyof typeof syn.parStatut)[];
   const validables = syn.enAttente.filter((x) => x.evaluateurMoi);
+  async function refuser(id: string) {
+    if (motif.trim() === "") { setMessage("Écris le motif du refus : la personne le lira."); return; }
+    setOccupe(true); setMessage("");
+    try {
+      const r = await actionDeciderAvancement(id, "refuse", motif.trim());
+      setMessage(r.statut === "ok" ? "Mise à jour refusée : l'ancien avancement reste." : "Oups, ça n'a pas marché : rien n'a été modifié.");
+      if (r.statut === "ok") { setRefusId(null); setMotif(""); routeur.refresh(); }
+    } catch { setMessage("Oups, ça n'a pas marché : rien n'a été modifié."); }
+    setOccupe(false);
+  }
   async function valider() {
     setOccupe(true); setMessage("");
     let ok = 0, ko = 0;
@@ -58,8 +70,20 @@ export default function ObjectifsEquipe({ syn }: { syn: SyntheseObjectifs | null
             {syn.enAttente.map((o) => (
               <li key={o.id}>
                 {o.evaluateurMoi
-                  ? <Choix checked={coches.has(o.id)} onChange={() => setCoches((s) => { const n = new Set(s); if (n.has(o.id)) n.delete(o.id); else n.add(o.id); return n; })}>{o.personne} : {o.intitule}</Choix>
-                  : <span>{o.personne} : {o.intitule} <span className="legende">(validée par son évaluateur)</span></span>}
+                  ? (
+                    <>
+                      <Choix checked={coches.has(o.id)} onChange={() => setCoches((s) => { const n = new Set(s); if (n.has(o.id)) n.delete(o.id); else n.add(o.id); return n; })}>{o.personne} : {o.intitule}{o.propose !== null ? ` — ${o.propose} % proposé` : ""}</Choix>
+                      {o.commentaire && <p className="legende">{`« ${o.commentaire} »`}</p>}
+                      {refusId === o.id ? (
+                        <div className={c.actions}>
+                          <Champ id={`motif-equipe-${o.id}`} libelle="Motif du refus" maxLength={500} value={motif} onChange={(x) => setMotif(x.target.value)} />
+                          <Bouton variante="secondaire" compact disabled={occupe} onClick={() => refuser(o.id)}>Confirmer le refus</Bouton>
+                          <Bouton variante="discret" compact onClick={() => { setRefusId(null); setMotif(""); }}>Annuler</Bouton>
+                        </div>
+                      ) : <Bouton variante="discret" compact onClick={() => { setRefusId(o.id); setMotif(""); setMessage(""); }}>Refuser</Bouton>}
+                    </>
+                  )
+                  : <span>{o.personne} : {o.intitule} <span className="legende">(à valider par son évaluateur)</span></span>}
               </li>
             ))}
           </ul>

@@ -25,6 +25,7 @@ import { alertesDpae } from "@/lib/recrutement/arrivee";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { rappelsCollaborateur, resumeAccueil } from "@/lib/absences/services";
 import { listeEntretiens } from "@/lib/entretiens/entretien";
+import { misesAJourAValider } from "@/lib/entretiens/objectifs";
 import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { entretiensADebloquer } from "@/lib/entretiens/piloter";
 import { vuePilotage } from "@/lib/entretiens/pilotage-service";
@@ -78,7 +79,10 @@ const sourceEntretiensGestion = (ordre: number) => proteger(async () => {
   // RG-ENT-99 : avis demandés à cette personne (nom du demandeur seulement) ; illisibles, ils n'empêchent pas le reste de s'afficher
   const avis = await avisEnAttente(ctx).catch(() => []);
   const lignesAvis = avis.map((x) => ({ id: `avis-${x.id}`, ordre: 0.35, attention: true, nombre: 1, texte: `Avis demandé : ${x.demandeur} te demande ton avis sur un entretien.`, lien: { href: `/entretiens/avis/${x.id}`, libelle: "Donner mon avis" } }));
-  return sourceOk([...lignesEntretiensGestion(e, ordre), ...(aConduire?.statut === "ok" ? lignesRappels(aConduire.lignes, ctx.dateRef, true) : []), ...lignesAvis]);
+  // RG-ENT-104 : mises à jour d'objectifs à valider (une ligne par personne, sans contenu) ; illisibles, elles n'empêchent pas le reste
+  const aValider = await misesAJourAValider(ctx).catch(() => []);
+  const lignesObjectifs = aValider.map((x) => ({ id: `avance-objectifs-${x.personneId}`, ordre: 0.2, attention: true, nombre: x.nombre, texte: `${x.personne} a proposé ${x.nombre > 1 ? `${x.nombre} mises à jour` : "une mise à jour"} de ses objectifs : à valider.`, lien: { href: "/entretiens?onglet=equipe", libelle: "Valider ou refuser" } }));
+  return sourceOk([...lignesEntretiensGestion(e, ordre), ...(aConduire?.statut === "ok" ? lignesRappels(aConduire.lignes, ctx.dateRef, true) : []), ...lignesObjectifs, ...lignesAvis]);
 });
 /** D-672 (RG-ENT-94) : RH seulement, vue RH ; les droits sont relus par les services (entretiensADebloquer, vuePilotage). */
 const sourcePilotageEntretiensRh = (ordre: number) => proteger(async () => {

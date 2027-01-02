@@ -360,3 +360,70 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Cause** : toute déconnexion ou expiration fermait TOUTES les sessions du compte (journaux Supabase : `logout?scope=global`) ; le minuteur d'un onglet oublié ignorait les autres onglets.
 - **Gravité** : Majeure
 - **Statut** : **Corrigée** (D-714), à vérifier avec deux navigateurs sur le même compte.
+
+### ANO-ENT7-01 — Objectifs : le manager n'est pas notifié d'une mise à jour à valider (7e passe, anomalie 1)
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Obtenu** : aucune ligne dans la cloche ni l'historique quand le collaborateur propose une mise à jour ; seul le bloc « Mises à jour à valider » de Mon équipe → Objectifs la signale.
+- **Gravité** : Majeure (selon le testeur)
+- **Statut** : **Corrigée** (RG-ENT-104, D-724, validée par Éloïse le 02/01/2027), à revérifier sur l'aperçu.
+
+### ANO-ENT7-02 — Objectifs : commande de refus introuvable depuis Mon équipe (7e passe, anomalie 2)
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Obtenu** : le bloc « Mises à jour à valider » n'offre que « Valider les mises à jour sélectionnées », sans refus, motif ni valeur proposée.
+- **Cause (lecture du code)** : le refus avec motif existe (RG-ENT-41) dans « Entretiens et objectifs » de la fiche de la personne, volet « Compétences et talent » ; la fiche s'ouvre sur le volet « Identité » et Mon équipe ne renvoie pas vers elle.
+- **Gravité** : Majeure (accès) ; règle déjà codée.
+- **Statut** : **Corrigée** (RG-ENT-104 : « Refuser » avec motif, valeur proposée et commentaire dans le bloc ; validée par Éloïse le 02/01/2027), à revérifier sur l'aperçu.
+
+### ANO-ENT7-03 — Objectifs : le collaborateur change le statut sans validation (7e passe, anomalie 3)
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Obtenu** : « Suivi de l'objectif » (Non démarré, En cours, Atteint, Non atteint) enregistré tout de suite par le collaborateur.
+- **Cause** : **conforme au CDC §8.4** (« MANAGER et COLLABORATEUR peuvent mettre à jour le statut ») et à RG-ENT-15 (Validée le 29/12/2026). Seule la phrase de RG-ENT-41 (« l'évaluateur confirme le statut final ») prête à confusion : elle vise le passage automatique à « Atteint » à 100 %, qui n'a pas lieu.
+- **Gravité** : aucune (non retenue comme défaut ; le testeur l'avait classée Majeure)
+- **Statut** : **Non retenue** ; reformulation de RG-ENT-41 à proposer à Éloïse (règle Validée : son accord d'abord). Bloquer le collaborateur contredirait le CDC.
+
+### ANO-ENT7-04 — Tableau de suivi de campagne : pas d'indice de défilement visible (7e passe, anomalie 4)
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Obtenu** : clientWidth 943 px, scrollWidth 975 px, aucune ombre de bord relevée. Le dégradé de la 6e passe existait (propriété `background`) mais il était trop discret.
+- **Gravité** : Mineure
+- **Statut** : **Corrigée** (ombre 32 % sur 1,4 rem, vérifiée sur une page de test), à revérifier sur l'aperçu.
+
+### ANO-ENT7-05 — Historique des notifications : « Choisis la date » reste « (À faire) » (7e passe, anomalie 5)
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Cause** : le suffixe « (À faire) » décrit le type de la notification à sa réception (page Historique, commune à tous les modules), pas son état.
+- **Gravité** : Mineure
+- **Statut** : **Ouverte, à trancher** (page transverse, non modifiée).
+
+### ANO-ENT7-06 — Rédaction : saisie perdue au rechargement (7e passe, anomalie 6)
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Obtenu** : 414 caractères saisis, rechargement : champ vide, sans avertissement. Aucun brouillon automatique n'est prévu.
+- **Gravité** : Mineure
+- **Statut** : **Ouverte, à trancher** (nouveau comportement : brouillon local ou avertissement avant de quitter).
+
+### ANO-ENT7-07 — Historique d'un objectif : « Mise à jour validé / proposé / saisi » (7e passe, anomalie 7)
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Gravité** : Mineure
+- **Statut** : **Corrigée** (validée, proposée, refusée, saisie), à revérifier sur l'aperçu.
+
+### ANO-ENT7-08 — PDF d'un entretien signé : colonne « Indicateur » coupée (7e passe, anomalie 8)
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Cause** : l'indicateur était tronqué à 30 caractères (`slice`) au lieu de passer à la ligne.
+- **Gravité** : Majeure (selon le testeur)
+- **Statut** : **Corrigée** (retour à la ligne, test sur `couper`), à revérifier sur le PDF de l'entretien annuel 2026.
+
+### ANO-ENT7-09 — PDF d'un entretien signé : cadres de signature vides (7e passe, anomalie 9)
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Cause** : les deux cadres ne contenaient que le nom et « Date et signature » ; les actes enregistrés (Vu, Finalisé) étaient écrits au-dessus.
+- **Gravité** : Majeure (selon le testeur)
+- **Statut** : **Corrigée** (l'acte et sa date figurent dans le cadre ; le cadre reste signable à la main), à revérifier sur le PDF.
+
+### ANO-ENT7-10 — Pilotage à 768 px : défilement horizontal, boutons « Relancer » coupés (7e passe, anomalie 10)
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Obtenu** : 784 px de contenu pour 753 px visibles.
+- **Gravité** : Mineure
+- **Statut** : **Corrigée** (la ligne passe à la ligne sous 1 024 px), à revérifier à 768 px.
+
+### ANO-ENT7-11 — Rédaction à 768 px : champs trop étroits ; sous-titres de l'étape Rédaction contradictoires
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Obtenu** : « Indicateur de réussite » 290 px pour 310 à 401 px de texte ; sélecteur de note coupé (« 4 — Dépassé les atte ») ; étape « Rédaction — Formulaire à compléter » avec la pastille « Fait » chez Julie.
+- **Gravité** : Mineure
+- **Statut** : **Corrigée** (indicateur pleine largeur, note au-dessus du commentaire sous 1 024 px, sous-titre « Formulaire envoyé » une fois l'entretien soumis), à revérifier à 768 px.

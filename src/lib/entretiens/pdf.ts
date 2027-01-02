@@ -149,10 +149,13 @@ export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "
     d.titre("3 — Objectifs");
     d.place(16); d.saut(14); d.texte(40, "Intitulé", 9, true); d.texte(280, "Indicateur", 9, true); d.texte(430, "Échéance", 9, true); d.texte(500, "Poids", 9, true);
     for (const o of e.objectifs) {
+      // 7e passe (anomalie 8) : l'indicateur passe à la ligne comme l'intitulé au lieu d'être coupé en plein mot.
       const lig = couper(o.intitule, 40);
-      d.place(14 * lig.length + 4); d.saut(14);
-      d.texte(40, lig[0], 9); d.texte(280, (o.indicateur ?? "").slice(0, 30), 9); d.texte(430, dateFr(o.echeance), 9); d.texte(500, `${o.poids} %`, 9);
-      for (const l of lig.slice(1)) { d.saut(11); d.texte(40, l, 9); }
+      const ind = couper(o.indicateur ?? "", 30);
+      const nb = Math.max(lig.length, ind.length);
+      d.place(14 * nb + 4); d.saut(14);
+      d.texte(40, lig[0] ?? "", 9); d.texte(280, ind[0] ?? "", 9); d.texte(430, dateFr(o.echeance), 9); d.texte(500, `${o.poids} %`, 9);
+      for (let i = 1; i < nb; i++) { d.saut(11); if (lig[i]) d.texte(40, lig[i], 9); if (ind[i]) d.texte(280, ind[i], 9); }
     }
     d.saut(14); d.place(14); d.texte(40, `Total des poids : ${e.objectifs.reduce((n, o) => n + o.poids, 0)} %`, 10, true);
   }
@@ -184,10 +187,13 @@ export function genererPdfEntretien(e: EntretienVue, edite: Date, entreprise = "
   d.texte(40, `Vu et pris connaissance par la personne évaluée le ${e.vuLe ? dateHeure(e.vuLe) : "—"}`, 10);
   d.saut(14); d.texte(40, `Finalisé par l'évaluateur le ${e.finaliseLe ? dateHeure(e.finaliseLe) : "—"}`, 10);
   d.saut(20);
+  // 7e passe (anomalie 9) : chaque cadre reprend l'acte enregistré par l'application, pour ne pas paraître vide.
+  const actes = [e.vuLe ? `Vu et pris connaissance le ${dateHeure(e.vuLe)}` : "", e.finaliseLe ? `Finalisé le ${dateHeure(e.finaliseLe)}` : ""];
   for (const [i, nom] of [`${e.evalue.nom} (personne évaluée)`, `${e.evaluateur.nom} (évaluateur)`].entries()) {
     const x = 40 + i * 260;
     d.fondRvb(x, d.y - 60, 250, 70, COULEURS.papier); d.rect(x, d.y - 60, 250, 70);
     d.cur().push(octets(`BT /F2 9 Tf ${x + 6} ${d.y} Td (`, echapper(enWinAnsi(nom)), ") Tj ET\n"));
+    if (actes[i]) d.cur().push(octets(`BT /F1 8 Tf ${x + 6} ${d.y - 18} Td (`, echapper(enWinAnsi(actes[i])), ") Tj ET\n"));
     d.cur().push(octets(`BT /F1 7 Tf ${x + 6} ${d.y - 54} Td (Date et signature) Tj ET\n`));
   }
   d.saut(75);
