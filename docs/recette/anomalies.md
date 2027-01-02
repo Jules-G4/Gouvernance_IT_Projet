@@ -353,3 +353,10 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Date / testeur** : 29/12/2026 · contrôle externe (2e passe), aperçu de la PR 499
 - **Gravité** : Mineure
 - **Statut** : **Corrigée** (nom puis statut sur deux lignes), à revérifier sur l'aperçu.
+
+### ANO-SES-01 — Déconnexions pendant l'utilisation
+- **Date / testeur** : 29/12/2026 · Éloïse SCHMIT
+- **Obtenu** : « Session expirée » ou retour à la connexion alors qu'on utilise l'application.
+- **Cause** : toute déconnexion ou expiration fermait TOUTES les sessions du compte (journaux Supabase : `logout?scope=global`) ; le minuteur d'un onglet oublié ignorait les autres onglets.
+- **Gravité** : Majeure
+- **Statut** : **Corrigée** (D-714), à vérifier avec deux navigateurs sur le même compte.
