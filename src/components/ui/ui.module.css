@@ -445,7 +445,7 @@ button.onglet { font-family: inherit; cursor: pointer; }
 }
 .grilleAnnuaire .saisie { min-width: 0; max-width: 100%; }
 .grilleAnnuaire .libelle { overflow-wrap: anywhere; }
-.filtreTableau { display: flex; flex-direction: column; gap: var(--jules-esp-1); min-width: 0; }
+.filtreTableau { display: flex; flex-direction: column; gap: var(--jules-esp-2); min-width: 0; }
 .paginationTableau { position: relative; z-index: 2; display: flex; gap: var(--jules-esp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: var(--jules-t-md); color: var(--jules-texte-2); font-variant-numeric: tabular-nums; }
 .paginationTableau .bouton { min-height: var(--jules-cible-tactile); }
 .actionsTableau { display: flex; gap: var(--jules-esp-3); align-items: center; }
@@ -464,7 +464,16 @@ button.onglet { font-family: inherit; cursor: pointer; }
 .poignee:focus-visible { outline: 2px solid var(--jules-action); outline-offset: -2px; }
 .poignee:focus-visible::after { background: var(--jules-action); }
 @media (min-width: 1024px) {
-  .tableauInteractif .tableauCadre { overflow-x: auto; }
+  .tableauInteractif .tableauCadre {
+    overflow-x: auto;
+    /* Indice de défilement : ombre au bord où il reste du contenu caché (A6, 6e passe). */
+    background:
+      linear-gradient(90deg, var(--jules-blanc) 30%, transparent) left center / 2.5rem 100% no-repeat local,
+      linear-gradient(270deg, var(--jules-blanc) 30%, transparent) right center / 2.5rem 100% no-repeat local,
+      linear-gradient(90deg, color-mix(in srgb, var(--jules-brun) 18%, transparent), transparent) left center / 0.9rem 100% no-repeat scroll,
+      linear-gradient(270deg, color-mix(in srgb, var(--jules-brun) 18%, transparent), transparent) right center / 0.9rem 100% no-repeat scroll,
+      var(--jules-blanc);
+  }
   .tableau[data-fixe="oui"] { table-layout: fixed; width: auto; }
 }
 @media (max-width: 1023px) {
