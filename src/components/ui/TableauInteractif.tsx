@@ -52,7 +52,7 @@ function texteCellule(l: LigneTableau, cle: string): string {
 }
 
 export function TableauInteractif({
-  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null, panneauInitial, exporter, epure = false,
+  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null, panneauInitial, exporter, epure = false, surRetablir,
 }: {
   legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; parPage?: number;
   cleStockage?: string; masqueesParDefaut?: string[]; filtresParDefaut?: Record<string, string>;
@@ -64,6 +64,8 @@ export function TableauInteractif({
   exporter?: (etat: EtatTableau) => ReactNode;
   /** RG-GTA-224 : barre épurée : ni « Colonnes » ni « Filtres », seulement l'export discret (colonnes par défaut, aucun filtre). */
   epure?: boolean;
+  /** Appelé par « Rétablir l'affichage » pour remettre à zéro ce que la page garde à côté du tableau (recherche, cartes). */
+  surRetablir?: () => void;
 }) {
   const mobile = useEcranMobile();
   const idBase = useId();
@@ -154,6 +156,7 @@ export function TableauInteractif({
     if (!masquee) setFiltres((f) => ({ ...f, [cle]: "" })); // un filtre sur une colonne masquée ne reste pas actif
     setLargeurs(null); // les largeurs sont recalculées avec les nouvelles colonnes
     reinitPagination();
+    surRetablir?.();
   };
 
   /* ---------- Redimensionnement ---------- */

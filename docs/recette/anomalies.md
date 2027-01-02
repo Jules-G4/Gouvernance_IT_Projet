@@ -391,13 +391,13 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
 - **Cause** : le suffixe « (À faire) » décrit le type de la notification à sa réception (page Historique, commune à tous les modules), pas son état.
 - **Gravité** : Mineure
-- **Statut** : **Ouverte, à trancher** (page transverse, non modifiée).
+- **Statut** : **Corrigée** sur demande d'Éloïse (02/01/2027) : un jour passé affiche « Reçue » ; « À faire » reste pour le jour même. Page commune, libellé seul modifié ; à revérifier.
 
 ### ANO-ENT7-06 — Rédaction : saisie perdue au rechargement (7e passe, anomalie 6)
 - **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
 - **Obtenu** : 414 caractères saisis, rechargement : champ vide, sans avertissement. Aucun brouillon automatique n'est prévu.
 - **Gravité** : Mineure
-- **Statut** : **Ouverte, à trancher** (nouveau comportement : brouillon local ou avertissement avant de quitter).
+- **Statut** : **Corrigée** sur demande d'Éloïse (02/01/2027) : une confirmation du navigateur s'affiche si on recharge ou ferme la page avec une saisie pas encore enregistrée (l'enregistrement automatique passe toutes les 2 minutes, RG-ENT-93). À revérifier.
 
 ### ANO-ENT7-07 — Historique d'un objectif : « Mise à jour validé / proposé / saisi » (7e passe, anomalie 7)
 - **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
@@ -427,3 +427,15 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Obtenu** : « Indicateur de réussite » 290 px pour 310 à 401 px de texte ; sélecteur de note coupé (« 4 — Dépassé les atte ») ; étape « Rédaction — Formulaire à compléter » avec la pastille « Fait » chez Julie.
 - **Gravité** : Mineure
 - **Statut** : **Corrigée** (indicateur pleine largeur, note au-dessus du commentaire sous 1 024 px, sous-titre « Formulaire envoyé » une fois l'entretien soumis), à revérifier à 768 px.
+
+### ANO-ENT7-12 — Préférences de style de la 7e passe
+- **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
+- **Statut** : traitées sur demande d'Éloïse.
+  - « Il ou elle a reçu ta proposition » : **corrigée** (le nom de la personne).
+  - « (validée par son évaluateur) » sur une mise à jour en attente : **corrigée** dans Mon équipe (« à valider par son évaluateur »).
+  - Deux boutons « Exporter » identiques : **corrigée** (« Exporter les objectifs » et « Exporter les entretiens », nom accessible inchangé).
+  - Bandeau « Enregistré. » qui reste : **corrigée** (s'efface au bout de 6 secondes).
+  - « Rétablir l'affichage » laisse la recherche : **corrigée** (efface aussi la recherche du suivi de campagne).
+  - Motif facultatif du refus de créneau : **laissée** (le libellé est cohérent avec la règle ; rendre le motif obligatoire serait une règle à décider).
+  - Case du calendrier « 14:00 Ton entr… » coupée : **laissée** (module Calendrier, autre équipe).
+  - Hors module C, **laissés** : visite guidée de l'accueil qui recouvre la cloche (4e et 6e passes) ; champ « Rechercher » sans libellé visible dans le panneau Filtres du composant commun de tableau.

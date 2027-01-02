@@ -22,7 +22,7 @@ export default function ExportEquipe({ lignes }: { lignes: LigneListe[] }) {
         {campagnes.map(([id, nom]) => <option key={id} value={id}>{nom}</option>)}
       </Selecteur>
       <BoutonExport
-        e={{ tableau: "entretiens", titre: "entretiens de la campagne", campagneId: choisie, messagePret: "nombre", libelleAccessible: EXPORT.accessibleEntretiens, texteVide: EXPORT.videEntretiens, avertissements: [EXPORT.jamais, EXPORT.entretiens, EXPORT.sansToi] }}
+        e={{ tableau: "entretiens", titre: "entretiens de la campagne", libelleVisible: "Exporter les entretiens", campagneId: choisie, messagePret: "nombre", libelleAccessible: EXPORT.accessibleEntretiens, texteVide: EXPORT.videEntretiens, avertissements: [EXPORT.jamais, EXPORT.entretiens, EXPORT.sansToi] }}
         colonnes={CLES_ENTRETIENS} filtres={{}} tri={null} nbLignes={nb}
       />
     </div>

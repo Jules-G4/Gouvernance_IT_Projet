@@ -1090,6 +1090,8 @@ export const FAIRE = {
     retour: "Retour à l'accueil",
     enCours: "En cours",
     aFaire: "À faire",
+    /** 7e passe : une notification « à faire » d'un jour passé n'est plus présentée comme à faire (l'historique ne sait pas si elle a été traitée). */
+    passee: "Reçue",
     voir: "Ouvrir",
   },
   reporter: (texte: string) => `Reporter à demain : « ${texte} »`,

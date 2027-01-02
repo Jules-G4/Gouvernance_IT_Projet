@@ -12,7 +12,7 @@ export default function ExportObjectifs({ nb, rh = false }: { nb: number; rh?: b
   return (
     <div className={s.pile} data-testid="export-objectifs-equipe">
       <BoutonExport
-        e={{ tableau: "objectifs", titre: "suivi des objectifs", messagePret: "nombre", libelleAccessible: rh ? EXPORT.accessibleObjectifsRh : EXPORT.accessibleObjectifs, texteVide: rh ? EXPORT.videObjectifsRh : EXPORT.videObjectifs, avertissements: rh ? [EXPORT.objectifs] : [EXPORT.objectifs, EXPORT.sansToi] }}
+        e={{ tableau: "objectifs", titre: "suivi des objectifs", libelleVisible: "Exporter les objectifs", messagePret: "nombre", libelleAccessible: rh ? EXPORT.accessibleObjectifsRh : EXPORT.accessibleObjectifs, texteVide: rh ? EXPORT.videObjectifsRh : EXPORT.videObjectifs, avertissements: rh ? [EXPORT.objectifs] : [EXPORT.objectifs, EXPORT.sansToi] }}
         colonnes={CLES_OBJECTIFS} filtres={{}} tri={null} nbLignes={nb}
       />
     </div>
