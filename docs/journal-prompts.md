@@ -6228,3 +6228,23 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 **Résultat final** : _À compléter par l’équipe_
 
 **Apprentissage** : _À compléter par l’équipe_
+
+## Entrée 153 : Calendrier, invités « Pas disponible »
+
+**Date, auteur et outil** : 02/01/2027 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Signaler, en planifiant une réunion, qu'un invité est pris sur le créneau.
+
+**Prompt initial** :
+
+> Non, moi, je veux que tous ceux qui planifient, enfin, si je veux faire une réunion avec telle personne, si je mets son nom, bah, il y a l'option: «Ah, elle est occupée à cette heure-ci». Moi, je veux qu'il y ait ça. Après, que les managers, aient la vue, sur le calendrier des autres, c'est autre chose.
+
+**Résultat brut** : « Disponible » / « Pas disponible » par invité dans la fenêtre de réunion, sans motif (RG-CAL-21, D-720), tests Vitest ajoutés.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_

@@ -4,8 +4,8 @@
  * les droits, les dates et le conflit de salle sont vérifiés par le serveur.
  */
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { actionAnnulerReunion, actionEnregistrerReunion, actionRepondreReunion } from "@/app/(app)/calendrier/actions";
+import { useEffect, useState } from "react";
+import { actionAnnulerReunion, actionDisponibilites, actionEnregistrerReunion, actionRepondreReunion } from "@/app/(app)/calendrier/actions";
 import { Badge, Banniere, Bouton, Champ, Selecteur, ZoneTexte } from "@/components/ui/base";
 import ChoixPersonne from "@/components/ui/ChoixPersonne";
 import { PanneauLateral } from "@/components/ui/interactifs";
@@ -35,6 +35,20 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
     lieu: reunion?.salle ?? (reunion?.autreLieu ? AUTRE_LIEU : SANS_LIEU), autre: reunion?.autreLieu ?? "", description: reunion?.description ?? "",
     invites: reunion?.invites.map((i) => i.id) ?? ([] as number[]),
   });
+  // RG-CAL-21 : vérifié à chaque changement de date, d'heure ou d'invités ; une réponse d'un ancien créneau est ignorée
+  const invitesCle = f.invites.join(",");
+  const cle = `${f.jour} ${f.debut} ${f.fin} ${invitesCle}`;
+  const [dispo, setDispo] = useState<{ cle: string; pris: number[] } | null>(null);
+  const saisir = !!choix && (nouvelle || modifier);
+  useEffect(() => {
+    if (!saisir || !invitesCle) return;
+    let actuel = true;
+    actionDisponibilites({ jour: f.jour, debut: f.debut, fin: f.fin, invites: invitesCle.split(","), reunion: reunion?.id ?? null })
+      .then((pris) => { if (actuel) setDispo(pris ? { cle, pris } : null); })
+      .catch(() => { if (actuel) setDispo(null); });
+    return () => { actuel = false; };
+  }, [saisir, cle, invitesCle, f.jour, f.debut, f.fin, reunion?.id]);
+  const verifie = dispo?.cle === cle ? dispo.pris : null;
   const champ = (cle: "titre" | "jour" | "debut" | "fin" | "lieu" | "autre" | "description") => (e: { target: { value: string } }) => { setF({ ...f, [cle]: e.target.value }); setErreur(null); };
   // D-709 : le panneau disparaît au clic, sans attendre que le serveur ait recalculé le calendrier
   const [ferme, setFerme] = useState(false);
@@ -79,9 +93,15 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
             />
             {f.invites.length > 0 && (
               <ul className={s.invites} aria-label="Personnes invitées">
-                {f.invites.map((id) => <li key={id}><Bouton variante="secondaire" compact aria-label={`Retirer ${nomDe(id)}`} onClick={() => setF((x) => ({ ...x, invites: x.invites.filter((i) => i !== id) }))}>{nomDe(id)} ×</Bouton></li>)}
+                {f.invites.map((id) => (
+                  <li key={id}>
+                    <Bouton variante="secondaire" compact aria-label={`Retirer ${nomDe(id)}`} onClick={() => setF((x) => ({ ...x, invites: x.invites.filter((i) => i !== id) }))}>{nomDe(id)} ×</Bouton>
+                    {verifie && <Badge statut={verifie.includes(id) ? "attention" : "succes"}>{verifie.includes(id) ? "Pas disponible" : "Disponible"}</Badge>}
+                  </li>
+                ))}
               </ul>
             )}
+            <p className={s.note} role="status">{verifie && verifie.length > 0 ? `Pas disponible à cette heure : ${verifie.map(nomDe).join(", ")}. Tu peux quand même envoyer l'invitation.` : ""}</p>
             <ZoneTexte id="reu-desc" libelle="Description (facultatif)" aide="N'écris ni motif d'absence, ni nom de candidat, ni évaluation." value={f.description} onChange={champ("description")} maxLength={255} />
             {modifier && <p className={s.note}>Si tu changes la date ou l&apos;heure, les invités devront répondre à nouveau.</p>}
             <div className={s.actions}>

@@ -32,4 +32,12 @@ test.describe("Calendrier : réunions et droits (lecture seule)", () => {
     await page.goto("/calendrier?vue=mois&modules=arrivees");
     await expect(page.locator("body")).not.toContainText("Arrivée ·");
   });
+
+  test("RG-CAL-21 : un invité choisi affiche sa disponibilité, sans rien enregistrer", async ({ page }) => {
+    await seConnecter(page, "collaborateur");
+    await page.goto("/calendrier?reunion=nouvelle&vue=semaine&date=2027-01-07");
+    await page.getByRole("combobox", { name: "Inviter" }).fill("a");
+    await page.getByRole("option").first().click();
+    await expect(page.getByRole("list", { name: "Personnes invitées" }).getByText(/^(Disponible|Pas disponible)$/)).toHaveCount(1);
+  });
 });

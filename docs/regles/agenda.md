@@ -122,3 +122,9 @@
 **Règle** : ne montre que l'invitation demandée, relue parmi celles de la personne connectée. Réunion : Refuser ou Accepter. Entretien (personne évaluée, hors vue de gestion) : choisir un créneau et Accepter, ou refuser tous les créneaux avec un motif facultatif de 200 caractères (RG-ENT-71, actions du module C inchangées).
 **Critères** : **étant donné** l'identifiant d'une invitation d'une autre personne, **alors** l'écran répond « Tu as déjà répondu, ou cette invitation n'existe plus. »
 
+### RG-CAL-21 — Disponibilité des invités
+**Statut** : Validée
+**Validation** : 02/01/2027, Éloïse SCHMIT (D-720)
+**Règle** : en créant ou modifiant une réunion, chaque invité choisi affiche « Disponible » ou « Pas disponible » pour le créneau saisi, quel que soit le rôle de la personne qui planifie. « Pas disponible » : absence validée, réunion organisée ou acceptée, entretien d'évaluation au créneau choisi, entretien de recrutement où la personne est interlocutrice, événement personnel. Aucune source, aucun titre, aucun motif. Avertissement seulement : l'invitation reste possible.
+**Cas limites** : deux créneaux qui se touchent ne se recouvrent pas ; une demi-journée d'absence ne prend que sa moitié (coupure à 12:00) ; une demande d'absence en attente et une invitation sans réponse ne comptent pas ; la réunion modifiée ne compte pas ; si une source est illisible, rien n'est affiché.
+**Critères** : **Étant donné** 1002 absent (validé) le 07/01/2027, **quand** 1004 l'invite ce jour de 10:00 à 11:00, **alors** « Pas disponible » s'affiche, sans motif, et la réunion peut être enregistrée.
