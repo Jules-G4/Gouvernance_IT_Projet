@@ -4,7 +4,7 @@ Contrôle externe par IA de recette, production (`gouvernance-it-projet.vercel.a
 
 ## Verdict : **Recette OK avec réserves. Pas de « 100 % vert » déclarable.**
 
-Les parcours de bout en bout fonctionnent. Le manager est notifié à chaque avancée de la personne évaluée (RG-ENT-101 à 103 vérifiées sur Julie FONTAINE et Jean ROUSSEL). Trois réserves restent ouvertes sur les **objectifs** (règles ou parcours à trancher) ; aucune n'est un défaut de droit ou de donnée.
+Les parcours de bout en bout fonctionnent. Le manager est notifié à chaque avancée de la personne évaluée (RG-ENT-101 à 103 vérifiées sur Julie FONTAINE et Jean ROUSSEL). Deux réserves restent ouvertes sur les **objectifs** (notification du manager, accès au refus) ; aucune n'est un défaut de droit ou de donnée.
 
 | Critère | 4e passe | 6e passe | 7e passe |
 |---|---|---|---|
@@ -27,7 +27,8 @@ RG-ENT-101 (créneau choisi, préparation faite, Vu : le manager reçoit une lig
 | Statut | Anomalies |
 |---|---|
 | **Corrigées** (visuel, à revérifier sur l'aperçu) | 04 ombre du tableau ; 07 libellés de l'historique des objectifs ; 08 PDF : colonne « Indicateur » ; 09 PDF : cadres de signature ; 10 Pilotage à 768 px ; 11 champs à 768 px et sous-titres de l'étape Rédaction |
-| **À trancher par l'équipe** | 01 notification au manager d'une mise à jour d'objectif (nouvelle règle) ; 02 refus de mise à jour introuvable depuis Mon équipe (la règle RG-ENT-41 existe, l'accès est en cause) ; 03 statut d'objectif changé par le collaborateur (RG-ENT-15 et RG-ENT-41 se contredisent) ; 05 suffixe « (À faire) » de l'historique (page commune) ; 06 saisie perdue au rechargement |
+| **Non retenue** | 03 statut d'objectif changé par le collaborateur : conforme au CDC §8.4 et à RG-ENT-15 (seule la formulation de RG-ENT-41 est à clarifier) |
+| **À trancher par l'équipe** | 01 notification au manager d'une mise à jour d'objectif (nouvelle règle) ; 02 refus de mise à jour introuvable depuis Mon équipe (la règle RG-ENT-41 existe, l'accès est en cause) ; 05 suffixe « (À faire) » de l'historique (page commune) ; 06 saisie perdue au rechargement |
 
 ## 4. Constats sur les objectifs d'un entretien signé (à ne pas lire comme des anomalies)
 

@@ -377,9 +377,9 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 ### ANO-ENT7-03 — Objectifs : le collaborateur change le statut sans validation (7e passe, anomalie 3)
 - **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
 - **Obtenu** : « Suivi de l'objectif » (Non démarré, En cours, Atteint, Non atteint) enregistré tout de suite par le collaborateur.
-- **Cause** : RG-ENT-15 (Validée le 29/12/2026) autorise l'évalué à mettre à jour statut et commentaire ; RG-ENT-41 (Validée) dit que l'évaluateur confirme le statut final. Les deux règles se contredisent.
-- **Gravité** : Majeure (selon le testeur)
-- **Statut** : **Ouverte, à trancher** (règle Validée à modifier).
+- **Cause** : **conforme au CDC §8.4** (« MANAGER et COLLABORATEUR peuvent mettre à jour le statut ») et à RG-ENT-15 (Validée le 29/12/2026). Seule la phrase de RG-ENT-41 (« l'évaluateur confirme le statut final ») prête à confusion : elle vise le passage automatique à « Atteint » à 100 %, qui n'a pas lieu.
+- **Gravité** : aucune (non retenue comme défaut ; le testeur l'avait classée Majeure)
+- **Statut** : **Non retenue** ; reformulation de RG-ENT-41 à proposer à Éloïse (règle Validée : son accord d'abord). Bloquer le collaborateur contredirait le CDC.
 
 ### ANO-ENT7-04 — Tableau de suivi de campagne : pas d'indice de défilement visible (7e passe, anomalie 4)
 - **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
