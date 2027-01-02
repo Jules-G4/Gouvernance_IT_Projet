@@ -42,6 +42,7 @@ F["GTA"] = [
 ("Absence validée : feuille de temps rouverte, Du/Au, matin/après-midi, heures 24 h", "En cours", "-", "Tous", "D-717, RG-GTA-242 à 244", "Retours de Marie-Lou du 30/12"),
 ("Retours du 02/01 : un seul j, « À traiter » unique, planning RH, recherche équipe, Tout valider, annulation 5 s, squelette, mobile, notification de feuille", "En cours", "-", "Tous", "D-718, RG-GTA-248 à 263", "Retours de Marie-Lou du 02/01/2027"),
 ("Import CSV : aperçu avant confirmation, manager conservé si id_manager vide", "En cours", "-", "RH", "D-718, RG-GTA-261, RG-GTA-262", "Retours de Marie-Lou du 02/01/2027"),
+("Fil « À traiter » avec entretiens, télétravail hors motifs d'absence, squelette immédiat, feuille rouverte par jour ouvré", "En cours", "-", "Tous", "D-726, RG-GTA-264, RG-GTA-265", "Second passage de Marie-Lou du 02/01/2027"),
 ("Compteur N+1 réglé par le RH et visible dans le détail du solde", "En cours", "-", "RH, Collaborateur", "D-713, RG-GTA-226", "Retours de test du 29/12"),
 ("Fil de mes demandes : « Demande envoyée le… », raccourcis d'accueil, type dans l'historique RH", "En cours", "-", "Tous", "D-713, RG-GTA-228 à 230", "Retours de test du 29/12"),
 ("Détail du solde (solde, pris, réservé) et agenda de l'équipe depuis « À faire » vide", "En prod", "-", "Collaborateur, Manager", "D-691, RG-GTA-201, RG-GTA-202", "Lot 2"),

@@ -143,6 +143,7 @@ export default function ListeClient({ niveau, lignes, panneauInitial, filtre = {
           colonnes={colonnes}
           lignes={tableLignes}
           parPage={25}
+          compteSeulementFiltre={!rh} // RG-GTA-264 : un seul chiffre pour l'équipe du manager (le badge)
           triParDefaut={{ cle: "nom", sens: "asc" }}
           panneauInitial={panneauInitial}
           // Les colonnes de la liste portent les mêmes clés à l'écran et dans l'export
