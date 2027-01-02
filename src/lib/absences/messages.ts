@@ -122,7 +122,7 @@ export const M = {
   annuleAttente: (valideur: string) => `C'est annulé. ${valideur} ne verra plus cette demande.`,
   brouillonSupprime: "Brouillon supprimé.",
   valide: (prenom: string, type?: string, solde?: number) =>
-    type && solde !== undefined ? `C'est validé ! Le solde ${type} de ${prenom} passe à ${soldeTexte(solde)}. Il le verra dans ses rappels.` : `C'est validé ! ${prenom} le verra dans ses rappels.`,
+    type && solde !== undefined ? `C'est validé ! Le solde ${type} de ${prenom} passe à ${soldeTexte(solde)}. ${prenom} le verra dans ses rappels.` : `C'est validé ! ${prenom} le verra dans ses rappels.`,
   refuse: (prenom: string, motif: string) => `Demande refusée. ${prenom} verra le motif « ${motif} ». Son solde ne change pas.`,
   priseEnCompte: (prenom: string, debut: string, fin: string) => `C'est pris en compte. ${prenom} le verra dans ses demandes ; son manager verra « Maladie » du ${jj(debut).slice(0, 5)} au ${jj(fin).slice(0, 5)}.`,
   toutTraite: "Tout est traité ! Plus aucune demande ne t'attend.",

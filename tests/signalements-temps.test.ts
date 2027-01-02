@@ -54,11 +54,14 @@ describe("RG-GTA-214 à 217 : signalements", () => {
     await creerSignalement(f.c, "charge", null);
     expect(await prendreEnCompte(f.ctx("RH_ADMIN", "rh", 1000), f.lignes[0].id)).toEqual({ statut: "ok" });
   });
-  it("jamais ses propres signalements dans la liste reçue", async () => {
-    const f = fabrique("MANAGER", "manager", 1002);
+  it("jamais ses propres signalements dans la liste reçue ; pas de formulaire dans les vues manager et RH (RG-GTA-221)", async () => {
+    const f = fabrique("MANAGER", "collaborateur", 1002);
     await creerSignalement(f.c, "repos", null);
-    expect((await signalementsRecus(f.c) as { lignes: unknown[] }).lignes).toHaveLength(0);
-    expect(await prendreEnCompte(f.c, f.lignes[0].id)).toEqual({ statut: "refuse" });
+    const m = f.ctx("MANAGER", "manager", 1002);
+    expect((await signalementsRecus(m) as { lignes: unknown[] }).lignes).toHaveLength(0);
+    expect(await prendreEnCompte(m, f.lignes[0].id)).toEqual({ statut: "refuse" });
+    expect(await creerSignalement(m, "repos", null)).toEqual({ statut: "refuse" });
+    expect(await creerSignalement(f.ctx("RH_ADMIN", "rh", 1000), "repos", null)).toEqual({ statut: "refuse" });
   });
 });
 

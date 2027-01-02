@@ -19,7 +19,7 @@ import { controlerRegularisationRh } from "./regularisations-rh";
 import { MAX_COMMENTAIRE, relanceValideurDue, alerteReserveCumul, paterniteNonAccolee, arretEnAnomalie, circuitRh, joursArretContinu, controlerRegularisation, arretAVerifier, arretRetenu, auteurPeutAnnulerValidee, controlerFichierArret, commentaireRetenu, controlerEnvoi, dansHistorique12Mois, estIndisponibilite, estType, soldePrevisionnel, typeDeduitSolde, typesAutorises, type AbsenceExistante, type AlerteReserve, type ArretMaladie, type ContexteControle, type StatutDemande, type TypeAbsence } from "./regles";
 import { M, MOTIFS_REFUS, libelleVuePartagee, type MotifRefus } from "./messages";
 import {
-  calculerValideur, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
+  calculerValideur, managerInactif, delegationEnCours, delegatairesPossibles, droitDeTraiter, estActifLe, estDesigne, JAMAIS_DELEGATAIRE,
   servicesDe, type DelegationAbs, type PersonneAbs, type ProfilAbs, type Valideur,
 } from "./valideur";
 
@@ -253,8 +253,8 @@ async function balayerPersonne(c: ContexteAbs, personnes: Map<number, PersonneAb
  * donne le SECOND (même circuit que la Maladie). Sans manager valideur (désigné, repli), un seul accord, celui du RH.
  */
 function valideurDemande(demandeur: PersonneAbs, d: { type: TypeAbsence; accordManagerLe?: string | null }, personnes: Map<number, PersonneAbs>, jour: DateIso): Valideur {
-  const v = calculerValideur(demandeur, d.type, personnes, jour);
-  if (d.type === "TELETRAVAIL" && d.accordManagerLe && v.via === "manager") return calculerValideur(demandeur, "Maladie", personnes, jour);
+  const v = calculerValideur(demandeur, d.type, personnes, jour, true);
+  if (d.type === "TELETRAVAIL" && d.accordManagerLe && v.via === "manager") return calculerValideur(demandeur, "Maladie", personnes, jour, true);
   return v;
 }
 
@@ -303,8 +303,8 @@ export async function preparerPose(c: ContexteAbs, idBrouillon?: unknown): Promi
   if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
   const [soldes, demandes] = await Promise.all([c.depot.soldes(c.moi.id), c.depot.demandesDe(c.moi.id)]);
   const types = typesAutorises(moi.typeContrat);
-  const vCp = calculerValideur(moi, "CP", personnes, c.dateRef);
-  const vMal = calculerValideur(moi, "Maladie", personnes, c.dateRef);
+  const vCp = calculerValideur(moi, "CP", personnes, c.dateRef, true);
+  const vMal = calculerValideur(moi, "Maladie", personnes, c.dateRef, true);
   const id = vCp.via !== "aucun" ? await c.depot.identites(vCp.ids) : [];
   const existantes = demandes.filter((d) => d.statut === "en_attente" || d.statut === "validee").map(enExistante);
   let brouillon: DonneesPose["brouillon"] = null;
@@ -396,7 +396,7 @@ export async function envoyerDemande(c: ContexteAbs, saisie: SaisieNavigateur, m
   const t = entree.type as TypeAbsence;
 
   const indispo = estIndisponibilite(moi.typeContrat, t);
-  const v = calculerValideur(moi, t, personnes, c.dateRef);
+  const v = calculerValideur(moi, t, personnes, c.dateRef, true);
   if (!indispo && v.via === "aucun") return echec("aucun_valideur", M.aucunValideur); // QM-01 : envoi refusé, brouillon conservé
 
   const rpc = await c.depot.envoyer({
@@ -447,7 +447,11 @@ export interface LigneMesAbsences {
   indisponibilite: boolean;
   /** « chez Adrien FRANCOIS » (En attente) ; null : « le service RH ». */
   chez: string | null;
+  /** RG-GTA-225 : mon manager n'est plus actif, la demande est chez le RH. */
+  managerInactif?: boolean;
   decideur: string | null;
+  /** RG-GTA-228 : date d'envoi de la demande (fil « Demande envoyée le… »). */
+  envoyeeLe: string | null;
   decideLe: string | null;
   motifRefus: string | null;
   motifAnnulation: string | null;
@@ -490,8 +494,9 @@ async function enrichirMesLignes(c: ContexteAbs, demandes: DemandeLigne[], perso
       id: d.id, type: d.type, debut: d.debut, fin: d.fin, debutApresMidi: d.debutApresMidi, finAMidi: d.finAMidi,
       duree: d.duree ?? calculerDuree(periodeDemande(d)), statut: d.statut, indisponibilite: d.indisponibilite,
       chez: v ? libelleValideur(v, noms, d.type).nomComplet : null,
+      managerInactif: d.statut === "en_attente" && managerInactif(moi, personnes, c.dateRef),
       decideur: d.decidePar ? nom(noms.get(d.decidePar)) || null : null,
-      decideLe: d.decideLe, motifRefus: d.motifRefus,
+      envoyeeLe: d.envoyeeLe, decideLe: d.decideLe, motifRefus: d.motifRefus,
       // Le motif d'une annulation faite par le RH est lu par l'intéressé (rgpd §2) ; jamais montré à un manager
       motifAnnulation: d.motifAnnulation, annulationOrigine: d.annulationOrigine,
       peutAnnuler: d.statut === "en_attente" || (d.statut === "validee" && auteurPeutAnnulerValidee(d.debut, c.dateRef)),
@@ -606,6 +611,14 @@ export async function detailDemande(c: ContexteAbs, idDemande: unknown): Promise
   const noms = new Map((idsJ.size ? await c.depot.identites([...idsJ]) : []).map((i) => [i.id, i]));
   const suivi: SuiviLigne[] = [];
   if (d.envoyeeLe) suivi.push({ quand: dateHeureFr(d.envoyeeLe), texte: d.indisponibilite ? "Indisponibilité déclarée par toi" : "Envoyée par toi" });
+  // RG-GTA-240 : le fil montre aussi la décision (qui, quand, motif)
+  if (ligneBrute.decideLe && (d.statut === "refusee" || d.statut === "validee")) {
+    const qui = ligneBrute.decideur ?? "le service RH";
+    suivi.push({
+      quand: dateHeureFr(ligneBrute.decideLe),
+      texte: d.statut === "refusee" ? `Refusée par ${qui}${ligneBrute.motifRefus ? ` · motif : ${ligneBrute.motifRefus}` : ""}` : `Validée par ${qui}`,
+    });
+  }
   return {
     statut: "ok", lecteur: soi ? "soi" : "rh", ligne,
     demandeur: { id: d.idCollaborateur, nom: ident?.nom ?? "", prenom: ident?.prenom ?? "" },
@@ -708,6 +721,8 @@ export interface CarteDemande {
   solde: { type: "CP" | "RTT"; actuel: number; apres: number; insuffisant: boolean } | null;
   commentaire: string | null;
   envoyeeLe: string | null;
+  /** RG-GTA-225 : affiché au RH — le manager de la fiche est inactif, la demande lui est adressée. */
+  managerInactif?: boolean;
   parDelegationDe: { nom: string; jusquau: DateIso } | null;
   /** RG-GTA-177 : étape d'une demande de télétravail pour ce valideur (1 = accord du manager, 2 = accord du RH) ; null pour un autre type. */
   etapeTeletravail: 1 | 2 | null;
@@ -814,6 +829,7 @@ export async function demandesAValider(c: ContexteAbs): Promise<DemandesAValider
           ? { type: d.type as "CP" | "RTT", actuel, apres: Math.round((actuel - duree) * 10) / 10, insuffisant: duree > actuel } : null,
         commentaire: circuitRh(d.type) ? null : d.commentaire,
         envoyeeLe: d.envoyeeLe,
+        managerInactif: managerInactif(personnes.get(d.idCollaborateur)!, personnes, c.dateRef),
         parDelegationDe: pour ? { nom: nom(noms.get(pour)), jusquau: dele?.dateFin ?? c.dateRef } : null,
         etapeTeletravail: d.type === "TELETRAVAIL" ? etapeTeletravail(d, valideurDemande(personnes.get(d.idCollaborateur)!, d, personnes, c.dateRef)) : null,
         alerteReserve: d.type === "RESERVE" ? alerteReserveCumul(periodeDemande(d), reserveDe(d.idCollaborateur, d.id)) : null,
@@ -1439,7 +1455,7 @@ async function idsArretsAVerifier(c: ContexteAbs): Promise<string[] | null> {
     if (!arretAVerifier({ envoyeeLe: a.envoyeeLe, verifieLe: null }, maintenant)) continue;
     const p = personnes.get(a.idCollaborateur);
     if (!p || a.idCollaborateur === c.moi.id) continue;
-    const v = calculerValideur(p, "Maladie", personnes, c.dateRef);
+    const v = calculerValideur(p, "Maladie", personnes, c.dateRef, true);
     if (v.ids.includes(c.moi.id)) ids.push(a.id);
   }
   return ids;
@@ -1521,7 +1537,7 @@ export async function nombreArretsEnAnomalie(c: ContexteAbs): Promise<number | n
     if (!p || id === c.moi.id) continue;
     const enCours = periodes.filter((x) => x.fin >= c.dateRef);
     if (!enCours.length || !enCours.some((x) => arretEnAnomalie(joursArretContinu(periodes, x)))) continue;
-    if (calculerValideur(p, "Maladie", personnes, c.dateRef).ids.includes(c.moi.id)) n++;
+    if (calculerValideur(p, "Maladie", personnes, c.dateRef, true).ids.includes(c.moi.id)) n++;
   }
   return n;
 }
@@ -1546,7 +1562,7 @@ export async function nombrePaternitesNonAccolees(c: ContexteAbs): Promise<numbe
   for (const [id, periodes] of parPersonne) {
     const p = personnes.get(id);
     if (!p || id === c.moi.id || paterniteNonAccolee(periodes) === null) continue;
-    if (calculerValideur(p, "PATERNITE", personnes, c.dateRef).ids.includes(c.moi.id) || calculerValideur(p, "Maladie", personnes, c.dateRef).ids.includes(c.moi.id)) n++;
+    if (calculerValideur(p, "PATERNITE", personnes, c.dateRef, true).ids.includes(c.moi.id) || calculerValideur(p, "Maladie", personnes, c.dateRef, true).ids.includes(c.moi.id)) n++;
   }
   return n;
 }

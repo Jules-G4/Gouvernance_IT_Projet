@@ -26,7 +26,7 @@ function mentions(l: LigneMesAbsences): string[] {
   const m: string[] = [];
   if (l.statut === "validee" && circuitRh(l.type)) m.push(ECRAN.prisEnCompte);
   if (l.statut === "validee" && l.indisponibilite) m.push(ECRAN.indisponibiliteDeclaree);
-  if (l.statut === "en_attente") m.push(l.chez ? `${ECRAN.chezPrefixe} ${l.chez}` : ECRAN.chezRh);
+  if (l.statut === "en_attente") m.push((l.chez ? `${ECRAN.chezPrefixe} ${l.chez}` : ECRAN.chezRh) + (l.managerInactif ? ` ${FIL.managerInactifCollab}` : ""));
   if (l.statut === "refusee" && l.motifRefus) m.push(`${ECRAN.motifPrefixe} ${l.motifRefus}`);
   if (l.statut === "annulee") {
     m.push(l.annulationOrigine === "rh" ? ECRAN.annuleeParRh : l.annulationOrigine === "systeme" ? (l.motifAnnulation ?? ECRAN.annuleeAuto) : ECRAN.annuleeParToi);
@@ -44,7 +44,9 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   const [demandeOuverte, setDemandeOuverte] = useState(false);
   const salarie = d.soldes.cp !== null;
   // RG-GTA-218 : fil privé = mes demandes décidées, de la plus récente à la plus ancienne (données déjà chargées pour la personne connectée).
-  const fil = [...d.aVenir, ...d.historique].filter((l) => l.decideLe && (l.statut === "validee" || l.statut === "refusee" || l.statut === "annulee")).sort((a, b) => b.decideLe!.localeCompare(a.decideLe!));
+  // RG-GTA-228 : une demande en attente apparaît aussi, avec « Demande envoyée le… » (au lieu de « Aucune décision »).
+  const dateFil = (l: (typeof d.aVenir)[number]) => (l.statut === "en_attente" ? l.envoyeeLe : l.decideLe) ?? "";
+  const fil = [...d.aVenir, ...d.historique].filter((l) => (l.statut === "en_attente" && l.envoyeeLe && !l.indisponibilite) || (l.decideLe && (l.statut === "validee" || l.statut === "refusee" || l.statut === "annulee"))).sort((a, b) => dateFil(b).localeCompare(dateFil(a)));
 
   const confirmerAction = async () => {
     if (!confirmer) return;
@@ -162,7 +164,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
 
       {aujourdhui && <CalendrierMesAbsences
         marques={marques} aujourdhui={aujourdhui as never} peutPoser={peutPoser} demandeOuverte={demandeOuverte}
-        onDemandeFermee={(envoyee) => { setDemandeOuverte(false); if (envoyee) setToast({ type: "succes", texte: ECRAN.panneauEnvoyee }); }}
+        onDemandeFermee={(envoyee, texte) => { setDemandeOuverte(false); if (envoyee) setToast({ type: "succes", texte: texte ?? ECRAN.panneauEnvoyee }); }}
         panneau={salarie ? { contrat: d.contrat, cp: d.soldes.cp, rtt: d.soldes.rtt, enAttente: d.aVenir.filter((l) => l.statut === "en_attente").map((l) => ({ type: l.type, debut: l.debut, fin: l.fin, debutApresMidi: l.debutApresMidi, finAMidi: l.finAMidi })) } : undefined}
       />}
 
@@ -223,7 +225,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
                 {fil.map((l) => (
                   <li key={l.id}>
                     <Link href={`/absences/demande/${l.id}`}>{libelleType(l.type)} · {periodeCourte(l)}</Link>
-                    <span className={s.meta}>{FIL.ligne(FIL.statuts[l.statut] ?? l.statut, l.statut === "validee" && circuitRh(l.type) ? null : l.decideur, dateSeule(l.decideLe!))}</span>
+                    <span className={s.meta}>{l.statut === "en_attente" ? FIL.envoyee(dateSeule(l.envoyeeLe!)) : FIL.ligne(FIL.statuts[l.statut] ?? l.statut, l.statut === "validee" && circuitRh(l.type) ? null : l.decideur, dateSeule(l.decideLe!))}</span>
                   </li>
                 ))}
               </ol>

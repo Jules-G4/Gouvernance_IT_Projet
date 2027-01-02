@@ -74,6 +74,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
   const sType = typeDeduitSolde(type);
   const soldeActuel = sType === "cp" ? d.soldes.cp : sType === "rtt" ? d.soldes.rtt : null;
   const enAttenteMemeType = d.existantes.filter((e) => e.statut === "en_attente" && e.type === type).reduce((n, e) => n + e.duree, 0);
+  const reserve = (k: "cp" | "rtt") => d.existantes.filter((e) => e.statut === "en_attente" && typeDeduitSolde(e.type) === k).reduce((n, e) => n + e.duree, 0);
   const salarie = d.soldes.cp !== null;
   const indispo = d.contrat === "Freelance" && type === "Autre";
   const valideurPrenom = maladie ? null : d.valideurPrenom;
@@ -210,8 +211,12 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
 
       {salarie ? (
         <div className={s.soldes}>
-          <CarteCompteur titre={LIBELLES_TYPES.CP} chiffre={soldeTexte(d.soldes.cp ?? 0)} />
-          <CarteCompteur titre="RTT" chiffre={soldeTexte(d.soldes.rtt ?? 0)} />
+          <CarteCompteur titre={`${LIBELLES_TYPES.CP} disponibles`} chiffre={soldeTexte(Math.round(((d.soldes.cp ?? 0) - reserve("cp")) * 10) / 10)} />
+          <CarteCompteur titre="RTT disponibles" chiffre={soldeTexte(Math.round(((d.soldes.rtt ?? 0) - reserve("rtt")) * 10) / 10)} />
+          {/* RG-GTA-234 : le solde disponible tient compte des jours réservés par les demandes en attente */}
+          {(reserve("cp") > 0 || reserve("rtt") > 0) && (
+            <p className="texte-2">{[reserve("cp") > 0 ? ECRAN.reserveCp(nombreJours(reserve("cp")), soldeTexte(d.soldes.cp ?? 0)) : "", reserve("rtt") > 0 ? ECRAN.reserveRtt(nombreJours(reserve("rtt")), soldeTexte(d.soldes.rtt ?? 0)) : ""].filter(Boolean).join(" ")} {ECRAN.debitesValidation}</p>
+          )}
         </div>
       ) : (
         <Carte><p>{ECRAN.soldesInfo} : {ECRAN.nonApplicable(d.contrat)}</p></Carte>

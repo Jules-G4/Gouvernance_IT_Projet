@@ -107,6 +107,7 @@ export const NAVIGATION = {
   collaborateurs: "Collaborateurs",
   equipe: "Équipe",
   absences: "Absences",
+  tempsEtAbsences: "Temps et absences", // RG-GTA-221 : entrée unique du RH
   calendrier: "Calendrier",
   recrutement: "Recrutement",
   peopleAnalytics: "People analytics", // D-267 : entrée RH (effectifs, recrutement, People Insights)

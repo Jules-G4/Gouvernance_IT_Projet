@@ -49,6 +49,16 @@ export function periodeLisible(p: { debut: DateIso; fin: DateIso; debutApresMidi
   return { principal: `${jj(p.debut)} → ${jj(p.fin)}/${p.fin.slice(0, 4)}`, precision: `${jour(p.debut)} → ${jour(p.fin)}${demi ? ` · ${demi}` : ""}` };
 }
 
+const MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+/** RG-GTA-232 : période narrative d'une ligne de file : « 5 → 9 janvier », « 29 décembre → 2 janvier », « 5 janvier (après-midi) ». */
+export function periodeNarrative(p: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean }): string {
+  const j = (d: DateIso) => String(Number(d.slice(8, 10)));
+  const m = (d: DateIso) => MOIS_LONGS[Number(d.slice(5, 7)) - 1];
+  if (p.debut === p.fin) return `${j(p.debut)} ${m(p.debut)}${p.debutApresMidi ? " (après-midi)" : p.finAMidi ? " (matin)" : ""}`;
+  const demi = p.debutApresMidi || p.finAMidi ? ` (${[p.debutApresMidi ? "début l'après-midi" : "", p.finAMidi ? "fin à midi" : ""].filter(Boolean).join(", ")})` : "";
+  return p.debut.slice(0, 7) === p.fin.slice(0, 7) ? `${j(p.debut)} → ${j(p.fin)} ${m(p.fin)}${demi}` : `${j(p.debut)} ${m(p.debut)} → ${j(p.fin)} ${m(p.fin)}${demi}`;
+}
+
 /** Forme courte pour un tableau : « 21/12 → 23/12/2026 », « ven. 18/12/2026 ». */
 export function periodeCourte(p: { debut: DateIso; fin: DateIso; debutApresMidi: boolean; finAMidi: boolean }): string {
   const m = p.debutApresMidi && p.debut === p.fin ? " (après-midi)" : p.finAMidi && p.debut === p.fin ? " (matin)" : "";
@@ -103,7 +113,7 @@ export const ECRAN = {
   demandes: "Demandes",
   demandesTitre: "Demandes d'absence",
   titreOngletDemandes: "Demandes d'absence",
-  demandesRh: "Toutes les demandes des 12 derniers mois et à venir. Le type d'absence n'apparaît jamais ici.",
+  demandesRh: "Toutes les demandes des 12 derniers mois et à venir.",
   demandesManager: "Les absences validées de ton équipe, sur les 12 derniers mois et à venir.",
   nonApplicable: (contrat: string) => `Non applicable (${contrat === "Stage" ? "stagiaire" : "freelance"})`,
   soldeNegatif: "solde négatif",
@@ -172,6 +182,9 @@ export const ECRAN = {
   soldeAuTitre: "Mon solde à une date",
   soldeAuDate: "Solde au",
   ouvrirSelecteurDate: "Ouvrir le calendrier",
+  reserveCp: (r: string, f: string) => `CP : ${r} j réservé${Number(r.replace(",", ".")) > 1 ? "s" : ""} sur ${f} j.`,
+  reserveRtt: (r: string, f: string) => `RTT : ${r} j réservé${Number(r.replace(",", ".")) > 1 ? "s" : ""} sur ${f} j.`,
+  debitesValidation: "Débités à la validation.",
   dateHorsLimites: "Date invalide : choisis une date entre le 01/01/2026 et le 31/12/2027.",
   soldeInclureDemandes: "Tenir compte de mes demandes en attente",
   soldeDateInvalide: "Choisis une date à partir d'aujourd'hui.",
@@ -185,12 +198,20 @@ export const ECRAN = {
   motifAutre: "Autre motif",
   motifAutreVide: "Aucun motif ne correspond.",
   panneauEnvoyee: "C'est envoyé. Tu retrouves ta demande dans « À venir ».",
+  /** RG-GTA-241 : après l'envoi d'un CP/RTT, jours réservés et disponible restant. */
+  envoyeeReserve: (n: string, pluriel: boolean, type: string, dispo: string) => `C'est envoyé. ${n} ${pluriel ? "jours réservés, débités" : "jour réservé, débité"} à la validation. Il te reste ${dispo} j de ${type} disponibles.`,
+  panneauDu: "Du",
+  panneauAu: "Au",
+  panneauTempsTravail: "Temps de travail (pas une absence)",
+  recapJours: (n: string, pluriel: boolean) => `${n} ${pluriel ? "jours" : "jour"}`,
+  recapApres: (apres: string, type: string) => `solde ${type} après la demande : ${apres} j`,
   panneauSoldeInsuffisant: "Solde insuffisant",
   panneauAutreMotif: "Autre motif",
   panneauAutreMotifAide: "Arrêt maladie, famille, demi-journée…", // RG-GTA-199 : sous-titre de la carte « Autre motif »
   panneauTitre: "Demande d'absence", // RG-GTA-199
   mouvementsTitre: "Acquis, jours pris, jours réservés et solde", // RG-GTA-201 : « Voir le détail » du solde
   mouvementsLigne: (acquis: string, pris: string, reserve: string, solde: string) => `acquis ${acquis} · pris ${pris} · réservé ${reserve} · solde ${solde}`,
+  soldeInchange: "Aucune demande en attente avant cette date : le solde reste celui du fichier (aucune acquisition de droits n'est projetée).",
   soldeAuTexte: (d: string) => `Soldes calculés au ${d}, demandes en attente déduites.`,
   soldeRevenir: "Revenir à aujourd'hui",
   detailTitre: "Ma demande", // RG-GTA-200 : détail d'une absence déjà posée, ouvert au clic

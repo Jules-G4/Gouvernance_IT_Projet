@@ -3,6 +3,7 @@
  * « Ma feuille de temps » (RG-GTA-208 à 213) : prévu et réalisé côte à côte par jour, total de la semaine, « Conforme au planning », correction des plages,
  * envoi au manager. Affichage et saisie seulement : le prévu, les droits et la semaine sont recalculés sur le serveur.
  */
+import ChampHeure24 from "@/components/ui/ChampHeure24";
 import Link from "next/link";
 import { useState } from "react";
 import { Bouton, Carte } from "@/components/ui/base";
@@ -38,11 +39,14 @@ export default function FeuilleClient({ v }: { v: FeuilleVue }) {
   }
 
   // RG-GTA-220 : total recalculé en direct à partir de la saisie, sans attendre l'enregistrement
-  const totaux = totauxSemaine(Object.fromEntries(travail.flatMap((j) => {
+  // RG-GTA-235 : le total PRÉVU est affiché dès l'ouverture (tous les jours travaillés), le réalisé suit la saisie.
+  const prevuTotal = totauxSemaine(Object.fromEntries(travail.flatMap((j) => (j.prevu === null ? [] : [[j.jour, { regime: j.regime, prevu: j.prevu, conforme: true, declare: j.prevu }]]))));
+  const realise = totauxSemaine(Object.fromEntries(travail.flatMap((j) => {
     const e = etat[j.jour];
     const declare = e.conforme ? j.prevu : e.declare;
     return declare === null || j.prevu === null ? [] : [[j.jour, { regime: j.regime, prevu: j.prevu, conforme: e.conforme, declare }]];
   })));
+  const totaux = { prevuHeures: prevuTotal.prevuHeures, prevuJours: prevuTotal.prevuJours, realiseHeures: realise.realiseHeures, realiseJours: realise.realiseJours };
   const horaire = travail.some((j) => j.regime === "horaire");
   const forfait = travail.some((j) => j.regime === "forfait_jours");
   const ecartH = totaux.realiseHeures - totaux.prevuHeures;
@@ -62,6 +66,7 @@ export default function FeuilleClient({ v }: { v: FeuilleVue }) {
         <strong>{FT.semaineDu(dateFr(v.semaine))}</strong>
         {v.suivante ? <Link href={`/absences/feuille?semaine=${v.suivante}`}>{FT.suivante}</Link> : <span />}
       </div>
+      {v.destinataire && <p className={s.gris}>{FT.adresseeA(v.destinataire)}</p>}
       {v.aVenir && <p className={s.gris}>{FT.aVenir}</p>}
       {v.motif && <p role="status" className={s.alerte}>{FT.aCorriger(v.motif)}</p>}
       {!v.modifiable && !v.aVenir && <p className={s.alerte}>{FT.nonModifiable}</p>}
@@ -134,7 +139,7 @@ function PlagesSaisie({ jour, valeur, onChange }: { jour: string; valeur: Plages
   return (
     <>
       {[0, 1, 2, 3].map((i) => (
-        <input key={i} type="time" step={300} value={v[i]} onChange={(e) => set(i, e.target.value)}
+        <ChampHeure24 key={i} value={v[i]} onChange={(x) => set(i, x)}
           aria-label={`${nomDuJour(jour)}, ${i < 2 ? FT.matin : FT.apresMidi}, ${i % 2 === 0 ? FT.debut : FT.fin}`} />
       ))}
     </>

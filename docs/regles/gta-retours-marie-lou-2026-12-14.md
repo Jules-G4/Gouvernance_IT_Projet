@@ -302,3 +302,140 @@ Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). 
 **Règle** : le total de la semaine se recalcule en direct pendant la saisie. Un jour « conforme » affiche les plages (ou journée) réalisées, pas le mot « Conforme ». « Semaine suivante » est toujours proposée jusqu'à 4 semaines à venir : lecture seule (prévu seulement), impossible à enregistrer ni à envoyer ; seules les semaines passées ou en cours se déclarent.
 **Critères d'acceptation** : **Étant donné** 1001 le 13/01/2027, **quand** il ouvre la semaine du 18/01/2027, **alors** il voit le prévu en lecture seule ; l'enregistrement de cette semaine est refusé.
 
+### RG-GTA-221 — « Temps et absences » : file unique « À valider »
+**Statut** : Proposée
+**Source** : e-mail de Marie-Lou du 29/12 (points 4, 5 et 6)
+**Règle** : le RH a une seule entrée « Temps et absences » à trois onglets, dans l'ordre : « À valider » (avec en pastille le nombre d'éléments), « L'équipe », « Règles ». « À valider » réunit en une seule file les absences, les feuilles de temps et les signalements : par ligne, un avatar, le nom, le type, les dates et les chiffres utiles (solde après validation, ou prévu et réalisé) ; bouton principal « Valider » et lien « Refuser » (absence) ou « Renvoyer » (feuille, motif obligatoire) ; pour un signalement « Pris en compte » et « Ouvrir la fiche ». Le manager retrouve la même file (son équipe directe) sous « Absences ». Le RH et le manager ne voient que les éléments des collaborateurs : le formulaire de signalement et la feuille de temps n'existent que dans la vue Collaborateur (refus serveur ailleurs). Historique, régularisations et délégation sont accessibles depuis « Règles ». Style : liste simple, avatars, onglets soulignés, peu de texte, jetons de la charte.
+**Critères d'acceptation** : **Étant donné** une absence CP en attente, une feuille envoyée et un signalement d'un collaborateur sans manager, **quand** le RH ouvre « À valider », **alors** les trois lignes sont dans la même liste, la pastille indique 3 ; **quand** le RH (vue RH) appelle l'envoi d'un signalement ou d'une feuille, **alors** refus.
+
+### RG-GTA-222 — « L'équipe »
+**Statut** : Proposée
+**Règle** : liste des personnes actives (hors soi) : régime (horaire ou forfait jours, heures ou jours), solde CP, solde RTT, repos théoriques du forfait (indicatif, RG-GTA-205), prochaine absence (date seulement, jamais le type ni le motif). RH_ADMIN en vue RH seulement, droit relu côté serveur.
+**Critères d'acceptation** : 1004 (Cadre, CP 13,4, RTT 4) : « Forfait jours », 13,4, 4 ; un manager ou un collaborateur reçoit le refus habituel.
+
+### RG-GTA-223 — « Règles »
+**Statut** : Proposée
+**Règle** : trois explications courtes (RTT au-delà de 35 h, congé N+1, forfait jours) reprenant RG-GTA-204, 190 et 205, et les accès à l'historique, aux régularisations et à la délégation. RH_ADMIN en vue RH.
+
+### RG-GTA-224 — Historique épuré
+**Statut** : Proposée
+**Règle** : dans la vue RH, la liste « Demandes d'absence » n'affiche plus la barre « Colonnes / Filtres » ; l'export reste derrière un bouton discret et exporte les colonnes par défaut. Aucune règle d'export ni de droit modifiée (RG-EXP-01, 03, 04).
+
+
+
+## Seizième vague (retours de Marie-Lou du 29/12/2026, points 7 à 16)
+
+### RG-GTA-225 — Un seul manager : celui de la fiche (demandes, feuilles, signalements)
+**Statut** : Proposée
+**Validation** : non validée (D-713, à confirmer par Marie-Lou / Éloïse)
+**Source** : e-mail de Marie-Lou du 29/12/2026 (point 10) ; remplace pour les absences la remontée de RG-GTA-72 (point 2) et QA-16 A.
+**Règle** : une demande d'absence, une feuille de temps ou un signalement part chez le manager de la fiche s'il est actif et MANAGER ou RH_ADMIN le jour J ; sinon (inactif, absent, simple COLLABORATEUR, pas de manager) chez le RH désigné du service (RG-GTA-73, repli QA-12). Plus de remontée au manager du manager. Le tableau de bord manager et les évaluateurs des entretiens gardent leur calcul (RG-GTA-72, 116).
+**Critères d'acceptation** : **Étant donné** 1001 dont le manager 1006 est inactif, **quand** il envoie un CP, **alors** la demande est chez 1091 (RH désigné) et non chez 1094. **Étant donné** 1004 dont le manager 1002 est actif, **alors** chez 1002 ; si 1002 devient inactif le 04/01/2027, **alors** chez 1091. Un signalement ou une feuille de 1001 arrive chez 1091.
+**Simplification assumée** : aucune.
+
+### RG-GTA-226 — Compteur de congé annuel N+1 réglé par le RH
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 12) ; RG-GTA-190.
+**Règle** : le RH (vue RH) règle le compteur `solde_cp_n1` (−60 à 60 jours, négatif = jours déjà pris par anticipation) avec un motif obligatoire (255 car.) depuis le bloc « Temps de travail » de la fiche ; une fonction SQL met à jour le compteur et trace le réglage (`regularisations_rh`, code CP_N1_REGLAGE, valeur avant dans le motif). Jamais pour soi-même ni pour une personne inactive. Le collaborateur voit « Solde N+1 » dans le détail de son solde. Aucun autre solde n'est touché.
+**Critères d'acceptation** : **Étant donné** le RH 1014, **quand** il règle 1001 à −3,5 avec le motif « Régularisation », **alors** le compteur vaut −3,5 et une trace existe ; un manager ou 1014 sur sa propre fiche sont refusés côté serveur.
+**Simplification assumée** : aucun calcul d'acquisition légale.
+
+### RG-GTA-227 — Justificatifs d'arrêt dans la file « À valider »
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 13) ; RG-GTA-224.
+**Règle** : pour le RH, les « Justificatifs d'arrêt à vérifier » sont des lignes de la file unique « À valider » (pastille comprise), plus une section séparée. Régularisations et Délégation restent dans l'onglet « Règles ».
+**Critères d'acceptation** : un arrêt à vérifier ajoute 1 à la pastille et s'affiche avec « Vérifier » ou « Suivre ».
+
+### RG-GTA-228 — Fil de mes demandes : « Demande envoyée le… »
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 15) ; RG-GTA-218.
+**Règle** : une demande en attente apparaît au fil avec « Demande envoyée le JJ/MM/AAAA » ; le message vide devient « Aucune demande pour le moment. ».
+**Critères d'acceptation** : 1001 a une demande envoyée le 28/12/2026 sans décision : le fil affiche « Demande envoyée le 28/12/2026 ».
+
+### RG-GTA-229 — Raccourcis d'accueil du collaborateur
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 7).
+**Règle** : l'accueil collaborateur propose, à côté de la demande d'absence, « Ma feuille de temps » et « Signaler (charge, repos) » ; les deux pages sont aussi trouvables par la recherche.
+
+### RG-GTA-230 — Type d'absence dans l'historique RH (écran seulement)
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 13) ; CDC §5.4 ne l'interdit pas ; RG-EXP / M-EXP-17 maintenus.
+**Règle** : la liste « Historique » du RH affiche une colonne « Absence » (type) à l'écran ; le type n'est jamais exporté.
+
+### RG-GTA-231 — Blocage de connexion assoupli
+**Statut** : Proposée
+**Source** : e-mail du 29/12/2026 (point 9) ; SEC-05, D-464.
+**Règle** : la limite par adresse passe de 30 à 100 tentatives par 10 minutes (essais de plusieurs comptes depuis un même réseau) ; la limite par e-mail reste à 10 : le blocage est assoupli, pas supprimé.
+
+
+## Dix-septième vague (retours de Marie-Lou après test, 29/12/2026 au soir)
+
+### RG-GTA-232 — Vue RH « Temps et absences » très épurée
+**Statut** : Proposée
+**Source** : retours du 29/12 au soir, points 1 à 6 ; RG-GTA-221 à 224.
+**Règle** : bandeau lavande « Temps et absences » avec une ligne de contexte, sans pastille de comptage (le nombre reste sur l'onglet « À valider »). Une demande = une ligne (avatar rond, nom en gras, détail « • Absence · Congés payés · 5 → 9 janvier · 4 j · solde après 6,3 j » avec un petit point de couleur), sans bordure, ombre ni pastille ; un filet clair entre les lignes ; bouton principal indigo et lien gris à droite sur ordinateur, sous le texte sur téléphone. « L'équipe » : avatar, nom, régime et soldes en texte gris. L'onglet « Règles » devient « Gestion » : Régularisations, Délégations, Compteurs et règles. La phrase « Le type d'absence n'apparaît jamais ici » est retirée (le type est visible à l'écran, jamais exporté, RG-GTA-230).
+**Critères d'acceptation** : le RH voit « Absence · Congés payés · 5 → 9 janvier · 4 j » ; l'onglet s'appelle « Gestion ».
+
+### RG-GTA-233 — « Aller à une date » : Entrée, erreur qui disparaît, sélecteur français
+**Statut** : Proposée
+**Règle** : la date tapée est appliquée dès qu'elle est complète et valide, ou à Entrée ; « Date invalide » disparaît dès que la date est bonne ; le sélecteur (mois, jours, semaine du lundi) est toujours en français, quel que soit le navigateur.
+
+### RG-GTA-234 — Solde disponible à l'envoi d'une absence
+**Statut** : Proposée
+**Règle** : sur « Faire une demande », les compteurs CP et RTT affichent le solde DISPONIBLE (solde du fichier moins les jours réservés par les demandes en attente) avec « CP : 2 j réservés sur 10 j. Débités à la validation. ». Le solde du fichier n'est débité qu'à la validation (RG-GTA-75). « Solde au » : si aucune demande en attente n'est antérieure à la date, la page dit que le solde reste celui du fichier.
+**Critères d'acceptation** : 1001 a 10 CP et une demande en attente de 2 j : l'écran affiche 8 j et « 2 j réservés sur 10 j ».
+
+### RG-GTA-235 — Feuille de temps : total prévu dès l'ouverture
+**Statut** : Proposée
+**Règle** : le total prévu de la semaine est affiché dès l'ouverture (tous les jours travaillés) ; le réalisé suit la saisie.
+
+### RG-GTA-236 — Repos du forfait expliqués
+**Statut** : Proposée
+**Règle** : le repos du forfait est calculé par personne (jours de l'année − week-ends − 25 CP − fériés ouvrés − jours du forfait) ; l'écran « L'équipe » affiche le calcul terme par terme. Tous les cadres à 218 j affichent donc le même chiffre (9 j en 2026) ; un forfait différent donne un autre chiffre.
+
+### RG-GTA-237 — Manager inactif signalé
+**Statut** : Proposée
+**Règle** : au RH, une demande, une feuille ou un signalement dont le manager de la fiche est inactif porte la mention « manager inactif » ; au collaborateur, le destinataire est indiqué (« chez Adrien FRANCOIS », « adressée au service RH, ton manager n'est plus actif »). Le compteur N+1 porte la mention « compteur réglé par le RH, sans acquisition légale » (RG-GTA-226).
+
+### RG-GTA-238 — Données de démonstration rejouables
+**Statut** : Proposée
+**Règle** : un réimport du CSV remet les valeurs du fichier. Les ajustements de démonstration (manager, soldes de Sophie MEYER, régimes, accords fictifs « démo » et un cadre non coché pour montrer l'alerte) sont dans `supabase/demo/ajustements-demo.sql`, à rejouer après un réimport. Le CSV de référence n'est pas modifié (jeu de test de l'import, 48 tests en dépendent).
+
+### RG-GTA-239 — Bouton flottant de Jules sur téléphone
+**Statut** : Proposée
+**Règle** : sur téléphone, aucun lien ou bouton d'une ligne de « À valider » n'est placé sous le bouton flottant de Jules (marge à droite des actions et en bas de liste) : « Ouvrir la fiche » reste cliquable.
+
+
+## Dix-huitième vague (retours de Marie-Lou, 30/12/2026)
+
+### RG-GTA-240 — À valider : arrêt, journal et décision lisibles
+**Statut** : Proposée
+**Règle** : (1) une ligne d'arrêt de la file RH a un bouton indigo (« Suivre » ou « Vérifier ») ; (2) « justificatif manquant » remplace « Aucun justificatif déposé » ; (3) « Historique des demandes » est placé au-dessus de la liste ; (4) le fil d'une demande ajoute « Refusée par … » (avec le motif) ou « Validée par … » à la date de la décision ; (5) le bloc « Commentaire » vide n'est plus affiché.
+
+### RG-GTA-241 — Après l'envoi : réservé et disponible
+**Statut** : Proposée
+**Règle** : après l'envoi d'un CP ou RTT, le message dit « 1 jour réservé, débité à la validation » (« 2 jours réservés, débités… ») et le disponible restant. Les compteurs de « Mes soldes » affichent le DISPONIBLE (solde du fichier moins les jours en attente) avec « CP : 1 j réservé sur 8 j ». Critère : 8 CP, 1 j en attente → 7 j affichés.
+
+### RG-GTA-242 — Du … au …, matin / après-midi, récapitulatif avant envoi
+**Statut** : Proposée
+**Règle** : le panneau de demande propose « Du … au … » ; matin, après-midi ou journée entière pour tout type, CP et RTT compris ; avant l'envoi : nombre de jours et solde après la demande.
+
+### RG-GTA-243 — Heures en 24 h
+**Statut** : Proposée
+**Règle** : les champs d'heure de la feuille de temps et du régime horaire s'écrivent HH:MM en 24 h, quelle que soit la langue du navigateur (« 9 » → 09:00, « 930 » → 09:30 ; « 24:00 » refusé).
+
+### RG-GTA-244 — Absence validée sur une feuille déjà envoyée
+**Statut** : Proposée
+**Règle** : quand une absence (hors télétravail) est validée sur un jour déjà déclaré d'une feuille envoyée ou validée, la feuille repasse « à corriger » avec le motif « Une absence validée (du … au …) change ta feuille : vérifie-la et renvoie-la » ; la personne voit un bandeau sur « Mes absences » et sur la feuille. Les validations faites hors du circuit de décision (régularisation RH) ne déclenchent pas encore ce renvoi (limite connue).
+
+### RG-GTA-245 — Mobile : onglets et libellés
+**Statut** : Proposée
+**Règle** : sur téléphone, les onglets qui passent à la ligne ne se chevauchent pas et « validée » ne se coupe plus dans le calendrier.
+
+### RG-GTA-246 — Message de validation sans deviner le genre
+**Statut** : Proposée
+**Règle** : « Sophie le verra dans ses rappels » (prénom), jamais « Il/Elle » : le fichier collaborateurs n'a pas de colonne genre et l'outil ne le déduit pas du prénom.
+
+### RG-GTA-247 — Télétravail à part des absences
+**Statut** : Proposée
+**Règle** : dans le panneau de demande, le télétravail est sous « Temps de travail (pas une absence) », hors de la liste des motifs d'absence.

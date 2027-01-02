@@ -57,17 +57,33 @@ export interface Valideur {
 /**
  * Valideur de la demande d'un collaborateur C (RG-GTA-72) :
  *  - Maladie : toujours le RH_ADMIN désigné du code service de C (RG-GTA-61) ;
- *  - sinon : le manager direct s'il est actif et MANAGER ou RH_ADMIN, sinon on remonte (en traversant les inactifs
- *    et les COLLABORATEUR) jusqu'au premier valideur possible ;
+ *  - sinon : le manager direct s'il est actif et MANAGER ou RH_ADMIN, sinon on remonte (en traversant les inactifs et les COLLABORATEUR) jusqu'au premier
+ *    valideur possible ; avec `sansRemontee` (RG-GTA-225), on ne remonte pas : le RH désigné ;
  *  - sinon (pas de manager, chaîne sans valideur, manager absent de la base) : le RH_ADMIN désigné ;
  *  - repli : si le désigné n'est plus RH_ADMIN actif, tout RH_ADMIN actif autre que le demandeur, sauf 1015 (QA-12, QR-24).
  * Le valideur n'est JAMAIS le demandeur (RG-GTA-74).
  */
+/** Manager de la fiche s'il peut décider ce jour-là (actif, MANAGER ou RH_ADMIN, différent de la personne) ; sinon null : la demande, la feuille ou le signalement va au RH. */
+export function managerDirectActif(demandeur: PersonneAbs, personnes: ReadonlyMap<number, PersonneAbs>, jour: DateIso): number | null {
+  if (demandeur.idManager === null || demandeur.idManager === demandeur.id) return null;
+  const m = personnes.get(demandeur.idManager);
+  return m && estActifLe(m, jour) && (m.profil === "MANAGER" || m.profil === "RH_ADMIN") ? m.id : null;
+}
+
+/** RG-GTA-225 : le manager de la fiche existe mais n'est plus actif ce jour-là (la demande est alors chez le RH, qui doit le savoir). */
+export function managerInactif(p: PersonneAbs, personnes: ReadonlyMap<number, PersonneAbs>, jour: DateIso): boolean {
+  if (p.idManager === null) return false;
+  const m = personnes.get(p.idManager);
+  return Boolean(m) && !estActifLe(m!, jour);
+}
+
 export function calculerValideur(
   demandeur: PersonneAbs,
   type: TypeAbsence,
   personnes: ReadonlyMap<number, PersonneAbs>,
   jour: DateIso,
+  /** RG-GTA-225 : true = pas de remontée au-dessus du manager de la fiche (demandes d'absence, feuilles, signalements). */
+  sansRemontee = false,
 ): Valideur {
   const designe = RH_DESIGNES[demandeur.codeService] ?? 0;
   const parDesigne = (): Valideur => {
@@ -84,6 +100,14 @@ export function calculerValideur(
 
   if (circuitRh(type)) return parDesigne();
 
+  if (sansRemontee) {
+    // RG-GTA-225 (D-713, retour de Marie-Lou du 29/12) : un seul manager, celui de la fiche. S'il est inactif, absent de la base ou n'est ni MANAGER ni RH_ADMIN,
+    // la demande va au RH désigné : on ne remonte plus la hiérarchie. (Réservé au routage des demandes, feuilles et signalements ; les équipes du tableau
+    // de bord et les évaluateurs des entretiens gardent la remontée de RG-GTA-72.)
+    const direct = managerDirectActif(demandeur, personnes, jour);
+    if (direct !== null) return { ids: [direct], via: "manager", designe };
+    return parDesigne();
+  }
   const vus = new Set<number>([demandeur.id]);
   let idM = demandeur.idManager;
   while (idM !== null && !vus.has(idM)) {

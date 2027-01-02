@@ -9,6 +9,10 @@ import { ECRAN } from "@/lib/absences/ecrans";
 import { mesAbsences } from "@/lib/absences/services";
 import { ouvrirAbsences, pageErreur } from "./garde";
 import MesAbsencesClient from "./MesAbsencesClient";
+import Link from "next/link";
+import { Banniere } from "@/components/ui/base";
+import { mesFeuillesACorriger } from "@/lib/temps-travail/adaptateurs";
+import { FT } from "@/lib/libelles-temps-travail";
 
 export const metadata: Metadata = { title: ECRAN.titreOngletMesAbsences };
 
@@ -26,8 +30,12 @@ export default async function PageMesAbsences({ searchParams }: { searchParams: 
     return pageErreur(e);
   }
   if (r.statut !== "ok") return <AccesRefuse />;
+  const aCorriger = (g.ctx.moi?.id ? await mesFeuillesACorriger(g.ctx.moi.id) : []); // RG-GTA-244
   return (
     <>
+      {aCorriger.map((sem) => (
+        <Banniere key={sem} statut="attention"><p>{FT.aRenvoyer(`${sem.slice(8, 10)}/${sem.slice(5, 7)}/${sem.slice(0, 4)}`)} <Link href={`/absences/feuille?semaine=${sem}`}>{FT.ouvrirFeuille}</Link></p></Banniere>
+      ))}
       <MesAbsencesClient donnees={r} brouillonEnregistre={brouillon === "ok"} peutPoser aujourdhui={g.ctx.dateRef} />
     </>
   );

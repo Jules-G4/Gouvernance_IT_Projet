@@ -1,0 +1,48 @@
+/* RG-GTA-221 à 223 : « Temps et absences », style épuré (liste simple, avatars, onglets soulignés). Jetons du thème uniquement. */
+.page { display: flex; flex-direction: column; gap: var(--jules-esp-4); }
+.page h1 { margin: 0; }
+.onglets { display: flex; gap: var(--jules-esp-5); border-bottom: 1px solid var(--jules-bordure-champ); overflow-x: auto; }
+.onglet { display: inline-flex; align-items: center; gap: var(--jules-esp-2); min-height: 44px; padding: 0 var(--jules-esp-1); color: var(--jules-brun); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.onglet[aria-current="page"] { color: var(--jules-action); border-bottom-color: var(--jules-action); font-weight: var(--jules-poids-action); }
+.pastille { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; padding: 0 var(--jules-esp-2); border-radius: 999px; background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-size: .85rem; }
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ligne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--jules-esp-3) var(--jules-esp-4); align-items: center; padding: var(--jules-esp-4) 0; border: 0; border-bottom: 1px solid var(--jules-bordure-douce); background: none; box-shadow: none; }
+.avatar { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--jules-action-doux); color: var(--jules-action-doux-texte); font-weight: var(--jules-poids-action); }
+.corps { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.titre { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); align-items: baseline; }
+.nom { font-weight: var(--jules-poids-action); }
+.type { color: var(--jules-brun); opacity: .75; font-size: .9rem; }
+.dates { margin: 0; }
+.chiffres { margin: 0; opacity: .75; font-size: .9rem; }
+.citation { margin: 0; opacity: .85; font-style: italic; }
+.actions { display: flex; gap: var(--jules-esp-3); align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.lien { border: 0; background: none; color: var(--jules-texte-2); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; min-height: 44px; }
+.erreur { margin: 0; color: var(--jules-attention-texte); }
+.vide { padding: var(--jules-esp-5) 0; opacity: .8; }
+.motif { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); grid-column: 2 / -1; }
+.tableau { width: 100%; border-collapse: collapse; }
+.tableau th { text-align: left; font-weight: normal; opacity: .7; font-size: .85rem; padding: var(--jules-esp-2) var(--jules-esp-3); border-bottom: 1px solid var(--jules-bordure-champ); }
+.tableau td { padding: var(--jules-esp-3); border-bottom: 1px solid var(--jules-bordure-champ); vertical-align: middle; }
+.cellulePersonne { display: flex; align-items: center; gap: var(--jules-esp-3); }
+.regles { display: flex; flex-direction: column; gap: var(--jules-esp-5); }
+.regles h2 { margin: 0 0 var(--jules-esp-2); font-size: 1.05rem; }
+.regles p { margin: 0; }
+.exportDiscret { align-self: end; }
+@media (max-width: 720px) { .liste { padding-bottom: 5rem; } .ligne { grid-template-columns: auto minmax(0, 1fr); } .actions { grid-column: 2; justify-content: flex-start; padding-right: 4.5rem; } /* RG-GTA-239 : rien sous le bouton flottant de Jules */ .tableau th:nth-child(n+4), .tableau td:nth-child(n+4) { display: none; } }
+
+.detail { margin: 0; display: flex; align-items: baseline; gap: var(--jules-esp-2); color: var(--jules-texte-2); font-size: .95rem; }
+.point { flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--jules-texte-2); align-self: flex-start; margin-top: .45rem; }
+.pointAbsence { background: var(--jules-action); }
+.pointFeuille { background: var(--jules-serie-3); }
+.pointSignalement { background: var(--jules-serie-2); }
+.pointArret { background: var(--jules-serie-4); }
+.gris { color: var(--jules-texte-2); }
+.gestion { list-style: none; margin: 0; padding: 0; }
+.gestion li { border-bottom: 1px solid var(--jules-bordure-douce); }
+.gestion a { display: flex; min-height: 56px; align-items: center; color: var(--jules-brun); text-decoration: none; }
+.gestion a:hover, .gestion a:focus-visible { color: var(--jules-action); }
+.equipeListe .ligne { grid-template-columns: auto minmax(0, 1fr); }
+
+.gestion summary { display: flex; min-height: 56px; align-items: center; cursor: pointer; list-style: none; }
+.gestion details[open] summary { color: var(--jules-action); }
+.gestion details section { padding: var(--jules-esp-2) 0 var(--jules-esp-4); }

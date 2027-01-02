@@ -41,7 +41,7 @@ export interface ProfilCoquille {
 }
 
 /** Titre et retour de l'en-tête mobile selon la page. */
-function enTetePour(chemin: string): { titre: string; retour: string } | null {
+function enTetePour(chemin: string, rh = false): { titre: string; retour: string } | null {
   if (chemin === "/") return null;
   // Point 2 de l'état des lieux UX (05/12) : ces pages ont déjà leur propre « Retour aux offres » ; pas de second retour dans l'en-tête
   if (/^\/recrutement\/(offres\/(?!nouvelle$)[^/]+|modeles-grille)$/.test(chemin)) return null;
@@ -50,7 +50,7 @@ function enTetePour(chemin: string): { titre: string; retour: string } | null {
   if (/^\/collaborateurs\/[^/]+$/.test(chemin)) return { titre: "", retour: "/collaborateurs" };
   if (chemin === "/absences/nouvelle") return { titre: "", retour: "/absences" };
   if (/^\/absences\/demande\/[^/]+$/.test(chemin)) return { titre: "", retour: "/absences" };
-  if (chemin.startsWith("/absences")) return { titre: NAVIGATION.absences, retour: "/" };
+  if (chemin.startsWith("/absences")) return { titre: rh ? NAVIGATION.tempsEtAbsences : NAVIGATION.absences, retour: "/" }; // RG-GTA-232 : « Temps et absences » en haut de page pour le RH
   if (chemin.startsWith(URL_IMPORTS)) return { titre: NAVIGATION.imports, retour: "/collaborateurs" };
   if (chemin.startsWith("/administration/import/rapports")) return { titre: "Rapport d'import", retour: urlSuivi("imports") };
   if (chemin.startsWith("/administration/import")) return { titre: NAVIGATION.import, retour: URL_IMPORTS };
@@ -116,7 +116,7 @@ export default function Coquille({
   };
   const lat = entreesLaterales(roleNav ?? profil.role, incoherences, extras);
   const bas = entreesBas(roleNav ?? profil.role, incoherences, extras);
-  const enTete = enTetePour(chemin);
+  const enTete = enTetePour(chemin, (roleNav ?? profil.role) === "RH_ADMIN");
   const secondaires = lat.filter((e) => !bas.some((b) => b.href === e.href));
   const boutonMenu = useRef<HTMLButtonElement>(null);
   const listeMenu = useRef<HTMLUListElement>(null);

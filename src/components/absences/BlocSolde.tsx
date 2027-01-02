@@ -19,7 +19,9 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integr
   const [dateSolde, setDateSolde] = useState<DateIso | "">("");
   const jour = aujourdhui as DateIso | undefined;
   const auDate = dateSolde !== "" && jour !== undefined && dateSolde > jour ? dateSolde : "";
-  const calc = (v: number, type: "CP" | "RTT") => (auDate ? soldeALaDate(v, type, enAttente, auDate, true) : v);
+  // RG-GTA-241 : sans date, le compteur affiche le DISPONIBLE (solde du fichier moins les jours réservés par mes demandes en attente)
+  const reserve = (type: "CP" | "RTT") => (mouvements ? (type === "CP" ? mouvements.cp.reserve : mouvements.rtt.reserve) : 0);
+  const calc = (v: number, type: "CP" | "RTT") => (auDate ? soldeALaDate(v, type, enAttente, auDate, true) : Math.round((v - reserve(type)) * 10) / 10);
   const cpAffiche = calc(cp, "CP");
   const rttAffiche = calc(rtt, "RTT");
   // Maquette de Marie-Lou (RG-GTA-198) : chaque solde dans un rond, le nom dessous ; solde négatif : rond rouge ET mot « solde négatif »
@@ -37,8 +39,8 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integr
       <div className={s.soldeDetail}>
         <h2 id="titre-soldes" className="sr-only">{ECRAN.soldesTitre}</h2>
         <div className={s.soldeGrille}>
-          {compteur(LIBELLES_TYPES.CP, cpAffiche, false)}
-          {compteur("RTT", rttAffiche, true)}
+          {compteur(LIBELLES_TYPES.CP, cpAffiche, false, !auDate && reserve("CP") > 0 ? ECRAN.reserveCp(soldeTexte(reserve("CP")), soldeTexte(cp)) : undefined)}
+          {compteur("RTT", rttAffiche, true, !auDate && reserve("RTT") > 0 ? ECRAN.reserveRtt(soldeTexte(reserve("RTT")), soldeTexte(rtt)) : undefined)}
           {cpN1 !== 0 && compteur(ECRAN.soldeN1, cpN1, true, ECRAN.soldeN1Note)}
         </div>
         {aujourdhui && <div>
@@ -54,6 +56,8 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integr
                     <dd>{ECRAN.mouvementsLigne(soldeTexte(solde + m.pris), soldeTexte(m.pris), soldeTexte(m.reserve), soldeTexte(solde))}</dd>
                   </div>
                 ))}
+                {/* RG-GTA-226 : compteur de congé annuel N+1, réglé par le RH */}
+                <div className={s.feuilleLigne}><dt>{ECRAN.soldeN1}</dt><dd>{soldeTexte(cpN1)}</dd></div>
               </dl>
             )}
             <label className={s.champDate} style={{ alignSelf: "start" }}>
@@ -62,7 +66,7 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integr
             </label>
             {auDate ? (
               <p role="status" className="texte-2">
-                {ECRAN.soldeAuTexte(enFrancais(auDate))} <button type="button" onClick={() => setDateSolde("")} style={{ border: 0, background: "none", color: "var(--jules-action)", cursor: "pointer", font: "inherit", textDecoration: "underline" }}>{ECRAN.soldeRevenir}</button>
+                {ECRAN.soldeAuTexte(enFrancais(auDate))}{cpAffiche === cp && rttAffiche === rtt ? ` ${ECRAN.soldeInchange}` : ""} <button type="button" onClick={() => setDateSolde("")} style={{ border: 0, background: "none", color: "var(--jules-action)", cursor: "pointer", font: "inherit", textDecoration: "underline" }}>{ECRAN.soldeRevenir}</button>
               </p>
             ) : null}
           </div>

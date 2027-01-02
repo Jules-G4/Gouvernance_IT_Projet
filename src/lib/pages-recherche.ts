@@ -20,6 +20,8 @@ export function pagesRecherche(vue: VueRecherche, options: { delegation?: boolea
   if (vue === "collaborateur") {
     p.push({ href: "/absences", libelle: "Mes absences", motsCles: "absences conges solde historique brouillons" });
     p.push({ href: "/absences/nouvelle", libelle: "Faire une demande d'absence", motsCles: "absence demande" });
+    p.push({ href: "/absences/feuille", libelle: "Ma feuille de temps", motsCles: "feuille temps heures semaine horaires" }); // RG-GTA-229
+    p.push({ href: "/absences/signalements", libelle: "Signaler (charge, repos)", motsCles: "signaler signalement charge travail repos surcharge" });
   } else {
     p.push({ href: "/absences/a-valider", libelle: "Absences : à faire", motsCles: "absences conges demandes valider" });
     p.push({ href: "/absences/historique", libelle: "Absences : historique", motsCles: "absences decisions demandes historique export" });
