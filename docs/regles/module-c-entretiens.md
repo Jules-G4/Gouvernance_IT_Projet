@@ -2026,8 +2026,8 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 **Simplification assumée** : pas de campagne dédiée ni de formulaire personnalisable ; pas d'extraction centrale ; pas de lien automatique avec le vivier.
 
 ### RG-ENT-101 — Le manager est prévenu des avancées de la personne évaluée (cloche)
-**Statut** : Proposée
-**Validation** : non validée (6ᵉ passe de recette du 02/01/2027 : anomalie A2 ; Éloïse SCHMIT : « go », et « Adrien reçoit la confirmation de Christophe, c'est tout » : pas de confirmation du manager) ; questions Q-ENT-30 à 32
+**Statut** : Validée
+**Validation** : 02/01/2027 (D-722, Éloïse SCHMIT : « Valide toutes les A ») (6ᵉ passe de recette du 02/01/2027 : anomalie A2 ; Éloïse SCHMIT : « go », et « Adrien reçoit la confirmation de Christophe, c'est tout » : pas de confirmation du manager) ; questions Q-ENT-30 à 32
 **Source** : CDC §8.1 (alertes dès la connexion, entretiens à compléter) ; RG-ENT-71 (créneaux, sens manager vers personne évaluée), RG-ENT-74, RG-ENT-90 ; RG-ENT-26 et 28 (aucun contenu d'évaluation dans une alerte). **Ajout de l'équipe**, hors CDC §8.
 **Constat (code)** : la cloche et « À faire maintenant » sont **calculées** depuis l'état des entretiens (`src/lib/entretiens/rappels.ts`) et archivées chaque jour dans l'historique (90 jours). Le sens évaluateur vers personne évaluée existe (proposition de créneaux, réouverture RG-ENT-90, rappel de signature RG-ENT-91). **Le sens inverse n'existe pas** : l'évaluateur n'est prévenu ni du choix d'un créneau, ni de la préparation, ni de la prise de connaissance.
 **Règle proposée** : l'**évaluateur** reçoit, dans sa cloche et dans « À faire maintenant », **une ligne par entretien** dans trois cas, calculée d'après l'état et qui disparaît d'elle-même :
@@ -2050,8 +2050,8 @@ Textes fixes, **sans contenu d'entretien, sans e-mail**, avec un lien vers l'ent
 **Simplification assumée** : notification **calculée** (état), pas d'événement stocké ni d'e-mail ; une ligne reste affichée tant que la situation dure.
 
 ### RG-ENT-102 — Textes d'avancement alignés sur le parcours en 6 étapes
-**Statut** : Proposée
-**Validation** : non validée (6ᵉ passe : anomalies A9 et A11 ; questions Q-ENT-33)
+**Statut** : Validée
+**Validation** : 02/01/2027 (D-722, Éloïse SCHMIT : « Valide toutes les A ») (6ᵉ passe : anomalies A9 et A11 ; questions Q-ENT-33)
 **Source** : D-672 (plateau « jeu de l'oie » à 6 étapes) ; RG-ENT-71, 90, 91.
 **Règle proposée** : (a) la phrase d'avancement de la personne évaluée (« Ton entretien : étape X sur N ») se **calcule sur le parcours affiché** (6 étapes pour un annuel, 5 sinon), avec le **nom de l'étape en cours** (« Relecture ») et non plus sur les 4 statuts ; (b) la carte d'appel et la bannière de la personne évaluée **suivent l'étape en cours** : avant « Vu », « Ton entretien est prêt à lire… » ; **après « Vu »**, « Tu as pris connaissance de ton entretien : il est maintenant à signer par {évaluateur}. »
 **Rôles concernés** : COLLABORATEUR évalué.
@@ -2061,8 +2061,8 @@ Textes fixes, **sans contenu d'entretien, sans e-mail**, avec un lien vers l'ent
 **Simplification assumée** : aucune (texte seulement).
 
 ### RG-ENT-103 — Reprendre la main garde les étapes déjà faites
-**Statut** : Proposée
-**Validation** : non validée (6ᵉ passe : anomalie A1 ; questions Q-ENT-34 et 35)
+**Statut** : Validée
+**Validation** : 02/01/2027 (D-722, Éloïse SCHMIT : « Valide toutes les A ») (6ᵉ passe : anomalie A1 ; questions Q-ENT-34 et 35)
 **Source** : CDC §8.3 (entretien non modifiable une fois signé : inchangé) ; RG-ENT-90 (réouverture seulement sans « Vu », tout ce qui est saisi est conservé) ; D-672.
 **Constat (code)** : `ent_reprendre_main` repasse seulement le statut de Soumis à En cours (saisies, date et préparation conservées). Le parcours affiché est **calculé** (`plateau.ts`) : comme il tenait les étapes 1 à 4 pour faites **parce que l'entretien était Soumis**, il les défait à la réouverture quand aucune date ni préparation n'est enregistrée, et affiche « Programmation : À planifier ».
 **Règle proposée** : après une réouverture (signal « reprise » existant, RG-ENT-90), le parcours **garde « Fait »** pour Programmation, Préparation et Entretien, et place l'étape en cours sur **Rédaction** (« À toi » pour l'évaluateur). Aucune nouvelle date n'est demandée ; si une date existe, elle est conservée. Aucun changement en base ni aux droits. Entretien Signé : inchangé.

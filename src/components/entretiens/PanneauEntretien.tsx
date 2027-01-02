@@ -196,7 +196,7 @@ export default function PanneauEntretien({ id, onFermer, nomPrevu }: { id: strin
 
             {(e.role === "evaluateur" || e.role === "evalue") && e.statut !== "annule" && e.statut !== "non_realise_depart" && (() => {
               const choisi = e.creneaux?.find((x) => x.statut === "choisi");
-              return <PlateauEntretien titre="Parcours de l'entretien" cases={plateauEntretien({ role: e.role as "evalue" | "evaluateur", annuel: e.campagne.type === "annuel", statut: e.statut, dateEntretien: choisi ? `${choisi.jour} ${choisi.heure}` : null, preparationFaite: !!e.autoEval?.some((k) => k.ressenti), vu: !!e.vuLe, autre: e.role === "evaluateur" ? e.evalue.nom : e.evaluateur.nom, aujourdhui: new Date().toISOString().slice(0, 10) })} />;
+              return <PlateauEntretien titre="Parcours de l'entretien" cases={plateauEntretien({ role: e.role as "evalue" | "evaluateur", annuel: e.campagne.type === "annuel", statut: e.statut, dateEntretien: choisi ? `${choisi.jour} ${choisi.heure}` : null, preparationFaite: !!e.autoEval?.some((k) => k.ressenti), vu: !!e.vuLe, repris: e.repris === true, autre: e.role === "evaluateur" ? e.evalue.nom : e.evaluateur.nom, aujourdhui: new Date().toISOString().slice(0, 10) })} />;
             })()}
             {e.kit && <KitPreparation kit={e.kit} role={e.role} />}
             {e.creneaux && <CreneauxEntretien entretienId={e.id} evalueNom={e.evalue.nom} creneaux={e.creneaux} motifRefus={e.motifRefus} role={e.role} ouvert={e.statut === "brouillon" || e.statut === "en_cours"} apres={charger} />}

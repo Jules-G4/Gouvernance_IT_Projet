@@ -209,7 +209,8 @@ describe("Carte « À faire maintenant » : collaborateur (1004) et vue collabor
   it("D-141 : l'étape de son entretien (ex-« Où tu en es ») est une ligne d'information ; entretien illisible : rien, jamais une panne", async () => {
     etat.etape = { statut: "en_cours", statutLibelle: "En cours" };
     const h = await carte();
-    expect(lignes(h)).toEqual(["Ton entretien : étape 2 sur 4 (En cours) Voir les entretiens"]);
+    // RG-ENT-102 : l'étape se lit sur le parcours affiché (5 étapes hors annuel), plus sur les 4 statuts
+    expect(lignes(h)).toEqual(["Ton entretien : étape 1 sur 5 (Programmation) Voir les entretiens"]);
     expect(h).toContain("Entretiens (1)"); // D-146 : regroupement par onglet
   });
   it("freelance (1062) et nouvel arrivant sans demande ni entretien : « Tout est à jour. », aucune ligne d'onboarding", async () => {

@@ -120,6 +120,8 @@ export interface EntretienVue {
   creneaux?: CreneauVue[];
   /** E-05 (RG-ENT-71) : dernier motif de refus des créneaux, pour l'ÉVALUATEUR seulement. */
   motifRefus?: string;
+  /** RG-ENT-103 : entretien rouvert par l'évaluateur (signal « reprise ») ; sert seulement au parcours affiché. */
+  repris?: boolean;
   soumisLe: string | null; vuLe: string | null; finaliseLe: string | null;
   /** RG-ENT-93 : date de dernière modification, renvoyée telle quelle au serveur par l'enregistrement automatique (garde « modifié ailleurs »). */
   modifieLe?: string | null;
@@ -139,6 +141,12 @@ export async function creneauxDe(entretienId: string): Promise<CreneauVue[] | un
 export async function motifRefusDe(entretienId: string): Promise<string | null> {
   const r = await admin().from("entretien_creneaux_refus").select("motif").eq("entretien_id", entretienId).order("refuse_le", { ascending: false }).limit(1).maybeSingle();
   return r.error ? null : ((r.data?.motif as string | null) ?? null);
+}
+
+/** RG-ENT-103 : l'entretien a-t-il été rouvert ? (signal « reprise », jamais le motif ni le commentaire). */
+async function repriseDe(entretienId: string): Promise<boolean> {
+  const r = await admin().from("entretien_signaux").select("id").eq("entretien_id", entretienId).eq("type", "reprise").limit(1);
+  return !r.error && (r.data?.length ?? 0) > 0;
 }
 
 export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut: "ok"; entretien: EntretienVue } | Refus> {
@@ -246,6 +254,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
   const pistes = px.error ? undefined : (px.data ?? []).map((x) => ({ piste: x.piste as string, suivi: x.suivi as "a_lancer" | "en_cours" | "fait" }));
   const creneauxListe = d.role === "lecture" ? undefined : await creneauxDe(e.id);
   const motifRefus = d.role === "evaluateur" && creneauxListe?.some((x) => x.statut === "refuse") ? await motifRefusDe(e.id) : null;
+  const repris = e.statut === "en_cours" && d.role !== "lecture" ? await repriseDe(e.id) : false;
   const postesProposes = souhaits !== undefined && evalue && e.vu_le === null && (ouvert || e.statut === "soumis") ? postesDe(o) : undefined;
   const m = o.personnes.get(e.id_evalue)?.idManager ?? null;
   const mp = m === null ? undefined : o.personnes.get(m);
@@ -261,7 +270,7 @@ export async function ficheEntretien(ctx: CtxRec, id: unknown): Promise<{ statut
       bilanEvaluateur: masque ? null : e.bilan_evaluateur, bilanEvalue: e.bilan_evalue, souhaitMobilite: e.souhait_mobilite, souhaitFormation: e.souhait_formation,
       souhaitEvolution: e.souhait_evolution, actionsFormation: masque ? null : e.actions_formation, evaluationGlobale: masque ? null : e.evaluation_globale,
       evaluationLibelle: masque ? null : libelleNiveau(e.evaluation_globale), commentaireEvalue: e.commentaire_evalue, accordEvalue: e.accord_evalue,
-      competences, objectifs, ...(avis ? { avis } : {}), ...(objectifsTypes ? { objectifsTypes } : {}), ...(objectifsAReprendre ? { objectifsAReprendre } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(autoEval ? { autoEval } : {}), ...(ecartPoste && ecartPoste.length ? { ecartPoste } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), ...(motifRefus ? { motifRefus } : {}), soumisLe: e.soumis_le, modifieLe: e.modifie_le ?? null, vuLe: e.vu_le, finaliseLe: e.finalise_le,
+      competences, objectifs, ...(avis ? { avis } : {}), ...(objectifsTypes ? { objectifsTypes } : {}), ...(objectifsAReprendre ? { objectifsAReprendre } : {}), ...(souhaits !== undefined ? { souhaits } : {}), ...(autoEval ? { autoEval } : {}), ...(ecartPoste && ecartPoste.length ? { ecartPoste } : {}), ...(postesProposes ? { postesProposes } : {}), ...(objectifsAnnuel ? { objectifsAnnuel } : {}), ...(kit ? { kit } : {}), ...(pistes ? { pistes } : {}), ...(creneauxListe ? { creneaux: creneauxListe } : {}), ...(motifRefus ? { motifRefus } : {}), ...(repris ? { repris } : {}), soumisLe: e.soumis_le, modifieLe: e.modifie_le ?? null, vuLe: e.vu_le, finaliseLe: e.finalise_le,
       droits: {
         reprendre: eval_ && e.statut === "soumis" && e.vu_le === null, rappeler: eval_ && e.statut === "soumis" && e.vu_le === null, editerEvaluateur: eval_ && ouvert, editerEvalue: evalue && e.vu_le === null && (ouvert || e.statut === "soumis"),
         commenter: evalue && e.statut === "soumis" && e.vu_le === null, soumettre: eval_ && e.statut === "en_cours",
@@ -498,9 +507,9 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
   const pistesDe = new Map<string, string[]>();
   const px = await a.from("entretien_pistes").select("entretien_id, piste").limit(5000);
   if (!px.error) for (const x of px.data ?? []) { const d = dispositifPar(x.piste as string); if (d) pistesDe.set(x.entretien_id as string, [...(pistesDe.get(x.entretien_id as string) ?? []), d.nom]); }
-  // RG-ENT-92 : la préparation est « faite » dès qu'un ressenti est enregistré ; lue pour les SEULS entretiens de la personne (mode « mes »)
+  // RG-ENT-92 : la préparation est « faite » dès qu'un ressenti est enregistré ; lue pour les SEULS entretiens de la personne (mode « mes ») et, RG-ENT-101, pour ceux qu'elle conduit (mode « a_realiser ») : jamais le contenu
   const prepares = new Set<string>();
-  if (mode === "mes") {
+  if (mode === "mes" || mode === "a_realiser") {
     const pa = await a.from("entretien_auto_eval").select("entretien_id, ressenti").limit(5000);
     if (!pa.error) for (const x of pa.data ?? []) if (x.ressenti) prepares.add(x.entretien_id as string);
   }
@@ -526,7 +535,7 @@ export async function listeEntretiens(ctx: CtxRec, mode: Mode): Promise<{ statut
         ...(mode === "mes"
           ? (() => { const k = signauxDe.get(x.id); return x.statut === "soumis" && !x.vu_le && k?.rappel ? { signal: "rappel_signature" as const } : x.statut === "en_cours" && k?.reprise ? { signal: "reprise" as const } : {}; })()
           : { attenteVu: x.statut === "soumis" && !x.vu_le, rappeleAujourdhui: signauxDe.get(x.id)?.rappelJour === true }),
-        ...(mode === "mes" ? { annuel: c.type_campagne === "annuel", preparationFaite: prepares.has(x.id) } : {}),
+        ...(mode === "mes" || mode === "a_realiser" ? { annuel: c.type_campagne === "annuel", preparationFaite: prepares.has(x.id) } : {}),
         ...((x.id_evaluateur === ctx.moi.id || x.id_evalue === ctx.moi.id) && pistesDe.has(x.id) ? { pistes: pistesDe.get(x.id) } : {}),
       };
     })
