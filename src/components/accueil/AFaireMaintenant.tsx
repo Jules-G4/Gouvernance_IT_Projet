@@ -29,6 +29,7 @@ import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { entretiensADebloquer } from "@/lib/entretiens/piloter";
 import { vuePilotage } from "@/lib/entretiens/pilotage-service";
 import { lignesRappels } from "@/lib/entretiens/rappels";
+import { lignesReunions } from "@/lib/agenda/rappels";
 import { avisEnAttente } from "@/lib/entretiens/avis";
 import { donneesBannieres } from "@/lib/donnees-import";
 import { nbNouvellesCandidatures, offresAvecNouveaux } from "@/lib/recrutement/entretiens";
@@ -163,6 +164,9 @@ const sourceFeuilles = () => proteger(async () => {
   return sourceOk(lignesFeuilles(await mesFeuillesPourCloche(c.ctx.moi.id), c.ctx.dateRef));
 });
 
+/** D-693 (RG-CAL-13) : invitations et annulations de réunions de la personne connectée (toutes vues) ; lignesReunions ne lève jamais. */
+const sourceReunions = (moiId: number) => proteger(async () => sourceOk(await lignesReunions(moiId)));
+
 /** D-291 : questionnaire d'intégration de la personne connectée (vue collaborateur). */
 const sourceQuestionnaire = () => proteger(async () => {
   const c = await contexteRec();
@@ -216,7 +220,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
   const { vue } = c.ctx;
   const { profil, id: moiId } = c.ctx.moi;
   if (vue === "collaborateur") {
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceEntretiensCollaborateur(), sourceRappels(), sourceFeuilles(), sourceQuestionnaire(), sourceParrainage()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceEntretiensCollaborateur(), sourceRappels(), sourceFeuilles(), sourceQuestionnaire(), sourceParrainage(), sourceReunions(moiId)]) };
   }
   if (vue === "manager" && profil !== "COLLABORATEUR") {
     const d = demandes ?? await proteger(async () => {
@@ -224,7 +228,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return r.statut === "ok" ? sourceDemandesManager(r) : sourcePanne;
     });
     // Ordre : absences à valider (1), entretiens annuels à conduire (2), candidatures (3), entretiens de recrutement (4), onboardings (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceArrivees(5), sourceDecisionsDemandes(), sourceParrainage(), sourceGrillesEnRetard()]) }; // D-248 : plus de ligne d'onboarding pour le manager
+    return { etat: "carte", moiId, vue, sources: await Promise.all([Promise.resolve(d), sourceEntretiensGestion(2), sourceArrivees(5), sourceDecisionsDemandes(), sourceParrainage(), sourceGrillesEnRetard(), sourceReunions(moiId)]) }; // D-248 : plus de ligne d'onboarding pour le manager
   }
   if (vue === "rh" && profil === "RH_ADMIN") {
     const d = demandes ?? await proteger(async () => {
@@ -232,7 +236,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
       return sourceDemandesRh(r.statut === "ok" ? r : null);
     });
     // RG-GTA-151 : profil à corriger (1), absences à arbitrer (2), candidatures à traiter (3), entretiens de recrutement (4), onboardings à clôturer (5)
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourcePilotageEntretiensRh(2), sourceCandidatures(3), sourceRecrutementRh(3), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard(), sourceFavorisManager()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceImport(moiId), Promise.resolve(d), sourcePilotageEntretiensRh(2), sourceCandidatures(3), sourceRecrutementRh(3), sourceOnboardings(5), sourceAlertesPa(), sourceMateriel(), sourceCooptations(5), sourceDemandesJules(2), sourceLiensExpires(), sourceGrillesEnRetard(), sourceFavorisManager(), sourceReunions(moiId)]) };
   }
   return { etat: "aucune" };
 }

@@ -5990,6 +5990,43 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 
 **Résultat brut** : Challenge produit « liens entre modules » avec comparaison de trois options (commit 13c7332b) ; décision D-673 : le tutorat n'est pas codé, la chaîne existante est citée en démonstration.
 
+## Entrée 144 : Calendrier commun, planification et invitations (cadrage)
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Cadrer l'évolution du calendrier commun (réunions, invitations, salles, connexion aux modules) avant tout code.
+
+**Prompt initial** :
+
+> Tu es la session principale du projet SIRH « Jules » (repo Jules-G4/Gouvernance_IT_Projet, lis d'abord CLAUDE.md, docs/architecture.md et docs/decisions.md). Chantier : faire évoluer le CALENDRIER COMMUN en vrai calendrier connecté aux modules. Applique le circuit de CLAUDE.md §7 (product-owner, rh-metier, rgpd-securite, ux-ui, validation humaine, développement, qa-e2e). Réponds en français, de façon technique et synthétique, sans traduire les termes techniques.
+>
+> ÉTAT ACTUEL (à relire dans le code, ne rien supposer) :
+> - Page /calendrier (src/app/(app)/calendrier/page.tsx), composant CalendrierCommun, registre des fournisseurs src/lib/agenda/registre.ts et règles src/lib/agenda/regles.ts. Décisions D-492 à D-495. Lecture seule. Modules publiés : absences (GTA), entretiens (module C : entretiens planifiés et clôtures de campagne), recrutement (entretiens de candidats, sans nom), jours fériés.
+> - Principe existant à conserver : chaque module publie SES événements selon SES droits relus côté serveur ; l'agenda n'écrit pas dans les autres modules ; une panne d'un fournisseur n'empêche pas les autres.
+> - Export .ics existant pour congés et entretiens (D-048).
+>
+> OBJECTIF (demande d'Éloïse SCHMIT) :
+> 1. Un calendrier où l'on peut PLANIFIER : créer une réunion ou un événement (titre, date, heure de début et de fin, lieu ou NOM DE SALLE, description courte), la modifier, l'annuler.
+> 2. INVITER des personnes de l'entreprise : l'invité voit l'invitation, accepte ou refuse ; l'organisateur voit les réponses. Pas d'e-mail envoyé (décision existante), notification dans la cloche.
+> 3. SALLES : au minimum un nom de salle (liste de salles gérée par la RH, ou texte libre : à trancher) ; si on retient une liste, détecter un conflit de réservation (même salle, même créneau).
+> 4. CONNEXION AVEC CHAQUE MODULE : afficher dans le même calendrier, avec une couleur ET un mot/icône par module (jamais la couleur seule) : absences et congés, entretiens annuels et de parcours (module C), entretiens de recrutement (module B), onboarding (arrivées, échéances de la checklist), jours fériés, et les réunions créées ici. Depuis un événement : lien vers l'objet d'origine. Depuis le calendrier, la planification d'un entretien (module C) ou d'un entretien de recrutement (module B) doit passer par les pages existantes de ces modules (ne pas dupliquer la logique métier).
+> 5. Filtres par module, vues jour, semaine, mois (déjà présentes), « Mon équipe » selon la vue active (D-493, D-494).
+>
+> CONTRAINTES :
+> - Le CDC prime et ne doit jamais être contredit (docs/cahier-des-charges.md). Un calendrier complet n'est pas dans le CDC : c'est un AJOUT, donc un changement de périmètre qui exige la validation d'Éloïse (CLAUDE.md §7, déclencheur 3). Commence par le skill product-owner pour proposer une version minimale et une version complète, avec la charge, avant le gel du 10/01/2027 23 h 59 (à partir du 01/01, seulement du visuel : dis clairement ce qui est jouable avant le 31/12).
+> - Droits côté serveur, jamais seulement des boutons masqués. Un collaborateur voit ses événements et ses invitations ; un manager, sa ligne hiérarchique (D-006) selon la vue active ; la RH, selon sa vue. Jamais de motif d'absence, jamais de nom de candidat, jamais de contenu d'évaluation dans un événement.
+> - RGPD (skill rgpd-securite) : données minimales, durée de conservation des réunions et invitations, journalisation de la création/modification/annulation sans contenu sensible. Écrire les droits dans docs/rgpd/matrice-droits.md.
+> - Ne rien écraser du travail des autres modules (GTA, recrutement, accueil) : on ajoute des fournisseurs et on ne modifie pas leurs règles.
+> - Tout nouvel écran ou changement de parcours : maquette (skill ux-ui) à valider par Éloïse AVANT le code. Interfaces claires, fluides, épurées ; titres à la charte graphique des autres modules ; pas de commentaires explicatifs sous les cartes ; zéro onglet de plus si possible ; 13 pouces et tablette ; statuts en mot + icône.
+> - Migrations Supabase : RLS sur toute nouvelle table, fonction SQL pour toute écriture sensible, objets ajoutés à supabase/controle-migrations.sql. Aucune donnée réelle, aucun secret dans le repo, tests E2E jamais en écriture sur la base de production.
+> - Workflow git de CLAUDE.md §13 : branch feature/..., PR vers develop, jamais de commit direct sur main ou develop. Décisions dans docs/decisions.md (premier numéro D-xxx libre, regarder aussi les PR ouvertes ; dernier vu : D-692). Journal de prompts : champs factuels seulement.
+>
+> QUESTIONS FERMÉES À TRANCHER AVEC ÉLOÏSE AVANT DE CODER (avec ta recommandation) : version minimale ou complète ; salles en liste gérée par la RH ou en texte libre ; l'invité peut-il proposer un autre horaire ; les réunions sont-elles visibles de toute la ligne hiérarchique ou seulement des invités ; faut-il l'onboarding dans cette première version.
+>
+> Commence par lire le code et les décisions, puis rends : état des lieux, note produit /50, deux options chiffrées, questions fermées.
+
+**Résultat brut** : état des lieux (le calendrier commun n'existe que sur la PR #423 ; pas de vue Jour), note `docs/produit/calendrier-planification-2026-12-29.md` (option A 36/50, option B 29/50), questions Q-CAL-01 à 05 dans `docs/decisions.md`. Aucun code.
+
 **Problèmes identifiés** : _À compléter par l'équipe_
 
 **Prompt affiné** : _À compléter par l'équipe_
@@ -5997,3 +6034,197 @@ ARGUMENTS: Écrire dans docs/regles/module-c-entretiens.md (sans modifier les r�
 **Résultat final** : _À compléter par l'équipe_
 
 **Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 145 : Calendrier commun, validation de l'option A et priorités
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Répondre au cadrage, choisir l'option et fixer l'ordre de priorité.
+
+**Prompt initial** :
+
+> Ce qu'il a bien vu
+>
+> * Mon prompt se trompait : j'avais écrit que les vues Jour, Semaine et Mois étaient « déjà présentes ». Dans le code, il n'y a que Semaine et Mois. C'est une erreur de ma part, et il a eu raison de la corriger.
+> * D-495 existait en double : la refonte GTA de la page Absences et mon décision d'agenda avec le recrutement portaient le même numéro. Je l'ai corrigé : mon agenda passe en D-694, la refonte GTA reste D-495. C'est poussé, avec le code, les tests et les documents qui y renvoient. Je saute D-693, qu'il se réserve pour sa propre décision.
+> * Le calendrier n'existe que dans la PR 423. Il n'est ni sur `develop` ni sur la prod. Sa remarque est juste, et c'est le vrai point bloquant.
+>
+> Mon avis sur ses questions
+>
+> 1. Option A : d'accord, c'est la seule tenable avant le gel du 10/01.
+> 2. Salles en liste fixe plus « Autre lieu » : d'accord.
+> 3. Pas de contre-proposition d'horaire : d'accord.
+> 4. Visibilité limitée à l'organisateur et aux invités, RH comprise : d'accord. Pour détecter un conflit de salle, il ne faudra montrer que « salle occupée », jamais le titre ni l'organisateur, sinon on contourne cette règle.
+> 5. Onboarding, arrivées seulement : d'accord.
+>
+> Trois points à ajouter
+>
+> * Ordre de priorité en cas de retard : créer, accepter ou refuser, cloche, salle avec conflit d'abord. Puis la vue Jour, puis les arrivées, puis les événements personnels, et en dernier le bouton « Planifier ». Si le temps manque, on coupe par la fin.
+> * Conflit possible avec un entretien : les planificateurs des modules B et C ne verront pas ces réunions, donc un entretien peut tomber au même moment qu'une réunion. Il le dit lui-même. C'est acceptable en version A, mais à écrire dans les limites connues.
+> * Pas de deux sessions sur la PR 423 : cette session ne touche plus au calendrier. L'autre doit juste récupérer ma branch avant de commencer, pour avoir D-694. Le risque de conflit est minime, une seule ligne de commentaire dans `registre.ts`.
+
+**Résultat brut** : merge de la branch du module C (D-694 vérifié), décision D-693, règles RG-CAL-06 et suivantes, matrice des droits, maquette `docs/maquettes/calendrier-planification.html`. Aucun code.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 146 : Calendrier commun, merge du module C et passage à la maquette
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Confirmer l'option A, autoriser le merge de la PR #423 sur `develop` et demander règles, droits et maquette avant le code.
+
+**Prompt initial** :
+
+> Merci pour l'état des lieux, il est solide. Éloïse SCHMIT valide l'OPTION A avec tes recommandations 2 à 5 :
+> 1. Version : A (minimale).
+> 2. Salles : liste fixe + « Autre lieu », sans écran de gestion. Pour détecter un conflit de salle, n'affiche jamais que « salle occupée » (ni titre, ni organisateur, ni invités), sinon on contourne la règle de visibilité.
+> 3. Pas de contre-proposition d'horaire : seulement accepter ou refuser.
+> 4. Visibilité d'une réunion : l'organisateur et les invités seulement, RH comprise.
+> 5. Onboarding dans la première version : oui, les arrivées seulement.
+> Ordre de priorité si le temps manque (on coupe par la fin) : (1) créer / modifier / annuler, accepter / refuser, cloche, salle avec conflit ; (2) vue Jour ; (3) arrivées d'onboarding ; (4) événements personnels du recrutement (D-203) ; (5) bouton « Planifier » vers les pages des modules B et C. Limite connue à écrire : les planificateurs d'entretien des modules B et C ne voient pas ces réunions, un entretien peut donc tomber sur le même créneau qu'une réunion.
+>
+> NUMÉROS : D-495 était attribué deux fois ; l'agenda commun avec le recrutement est renuméroté D-694 (commit poussé sur la branche de la PR 423 ; D-495 reste la refonte GTA). Prends D-693 pour tes décisions Q-CAL, puis D-695 et suivants. Regarde aussi les PR ouvertes avant de choisir un numéro (CLAUDE.md §13).
+>
+> LA PR 423 : Éloïse t'autorise à la fusionner sur develop toi-même (elle pilote le calendrier, l'équipe est d'accord, et ta fonctionnalité ne touche pas les autres modules). Avant de la fusionner, vérifie : PR ouverte, mergeable_state « clean », contrôles tiers verts (Vercel), aucune conversation de relecture ouverte. État au 29/12 à 10 h 59 UTC : 222 commits, 288 fichiers, base develop, mergeable clean, contrôles verts ; les 1 099 tests du module C, des exports, de Jules et des droits sur toutes les tables passent ; seules erreurs de type : celles du dossier .next périmé, sans rapport. Utilise une fusion avec commit de fusion (pas de squash, pas de rebase, pas de force-push) afin de garder l'historique. NE FUSIONNE PAS develop sur main : la release vers main reste faite par un membre de l'équipe (CLAUDE.md §13). Si quelque chose bloque (conflit, contrôle rouge, protection de branche qui exige une relecture), arrête-toi et dis-le à Éloïse au lieu de forcer.
+>
+> Ensuite : crée ta branche feature/... depuis develop à jour, enchaîne les règles (rh-metier), les droits (rgpd-securite, matrice AGE-xx dans docs/rgpd/matrice-droits.md, qui contient déjà AGE-01 à 04), puis la MAQUETTE (ux-ui), que tu soumets à Éloïse : aucun code d'écran avant sa validation. Ne modifie ni les règles ni les écrans des modules GTA, recrutement, entretiens, accueil : tu ajoutes un fournisseur et des écrans propres au calendrier. Le gel de l'application est le dimanche 10/01/2027 à 23 h 59 ; à partir du 01/01 seul le visuel est modifiable, donc le code et les droits doivent être livrés et testés avant le 31/12.
+
+**Résultat brut** : PR #423 mergée sur `develop` (commit `b485d614`), D-695, droits renumérotés AGE-06 à 13. Règles RG-CAL-06 à 18 et maquette déjà soumises. Aucun code.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 147 : Calendrier commun, maquette cliquable et développement
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Obtenir une maquette cliquable à commenter avant et pendant le développement.
+
+**Prompt initial** :
+
+> N'hésite pas à proposer une maquette physique, visuelle, avec tout comment ça marche, etc. Au moins, je te fais des commentaires en direct.
+
+**Résultat brut** : maquette `docs/maquettes/calendrier-planification-interactive.html` ; réunions, vue Jour, arrivées, « Planifier » et cloche codés ; migration `20261229000300` non appliquée ; `npm test` : 4 échecs antérieurs au chantier.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 148 : Calendrier commun, notifications d'invitation nommées
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Avoir une ligne par invitation (réunion, entretien avec ses créneaux) qui dit de quoi il s'agit.
+
+**Prompt initial** :
+
+> Ok, c'est mieux, mais du coup, l'entretien, pour le module C, il faut le revoir. Hein. La notification, elle doit apparaître, en plus de revue d'équipe. Une invitation à répondre. Et quand tu cliques sur « À répondre », l'information doit être notée dedans. Je dois savoir que c'est revue d'équipe. Tu vois ? Et il doit avoir mes notifications d'entretien, mais ça doit être une ligne, tu vois. Vous devez choisir un entretien. Enfin, vous avez une invitation pour un entretien. Voici les 2 créneaux disponibles. Tu vois, genre un truc comme ça, genre.
+
+**Résultat brut** : maquette v6, puis code : grille horaire, filtres repliés, écran d'invitation, cloche « N à répondre » ; ligne d'entretien faite par la session module C (D-699) ; `npm test` : 4 échecs antérieurs au chantier.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 149 : Calendrier, retours sur l'aperçu
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Simplifier la création depuis le calendrier et corriger les bugs vus sur l'aperçu.
+
+**Prompt initial** :
+
+> Clique sur un jour, enfin, tu dois pouvoir créer un événement et choisir, en bref, t'as compris quoi. Et je pense pas qu'il devrait avoir les options recrutement. Parce que je réfléchis, mais quand je fais plus planifié, il y a réunion, entretien. Ouais, ça te met un lien, mais c'est nul. Je pense qu'on devrait juste pouvoir planifier une réunion. Planifier un entretien de recrutement, enfin, c'est pas nécessaire, quoi. Vu que c'est nos rejoints, enfin, ils savent. Tu fais planifier une réunion. Par contre, ouais, quand tu fais écrire une lettre, les lettres du premier nom, là, il y a tout qui s'affiche, ça me fait bugger le truc, ça m'énerve. Donc, il faudrait avoir une option pour que c'est quand je tape, les trucs s'affichent, mais là... Voilà, et quand je clique sur un jour, je dois pouvoir... J'essaie de fermer une nouvelle réunion, ça ne marche pas. Je te mets une anomalie en plus, hein. J'essaie de me fermer une nouvelle réunion, ça ne ferme pas. Par contre, quand je fais... Ah, mais ça met encore d'écho, en fait. Oh là là là là. Pourquoi ça me déco comme ça? Quand je fais planifier... Ça va me redéconnecter, le pif. Il bug, hein, putain. Bon, bref, voilà, qu'est-ce que je voulais dire? C'était pour le calendrier.
+
+**Résultat brut** : bouton « Planifier une réunion » seul, clic sur un jour, liste des personnes à la saisie, « Fermer » corrigé (ANO-CAL-01) ; déconnexions non expliquées (ANO-CAL-02).
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 150 : Calendrier, corrections après le contrôle externe
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Traiter le rapport de recette externe du calendrier.
+
+**Prompt initial** :
+
+> (fichier joint sans texte : « Recette_Calendrier.pdf »)
+
+**Résultat brut** : 7 anomalies du rapport corrigées (ANO-CAL-03 à 07, D-710), dont le type d'absence d'autrui masqué ; merge de `develop` avec renumérotation ; 5 tests en échec hors calendrier.
+
+**Problèmes identifiés** : _À compléter par l'équipe_
+
+**Prompt affiné** : _À compléter par l'équipe_
+
+**Résultat final** : _À compléter par l'équipe_
+
+**Apprentissage** : _À compléter par l'équipe_
+
+## Entrée 151 : Calendrier, 2e passe de contrôle externe
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Traiter le rapport de la 2e passe de recette externe.
+
+**Prompt initial** :
+
+> (fichier joint sans texte : « Recette_Calendrier_2e_passe.pdf »)
+
+**Résultat brut** : puces d’absence sur deux lignes (ANO-CAL-08), pastille du jour au-dessus du fond de focus ; répétition du module dans le nom accessible non reproduite.
+
+**Problèmes identifiés** : _À compléter par l’équipe_
+
+**Prompt affiné** : _À compléter par l’équipe_
+
+**Résultat final** : _À compléter par l’équipe_
+
+**Apprentissage** : _À compléter par l’équipe_
+
+## Entrée 152 : Calendrier, points restants avant le merge
+
+**Date, auteur et outil** : 29/12/2026 · Éloïse SCHMIT · Claude Code
+
+**Objectif** : Traiter les déconnexions, le test en ligne des invitations et le lien des créneaux.
+
+**Prompt initial** :
+
+> > - Déconnexions : anomalie majeure toujours ouverte. Selon la règle du projet, la fonctionnalité n’est pas « terminée » tant qu’elle l’est.
+> > - Invitations : la réponse, l’annulation et le conflit de salle n’ont jamais été testés en ligne.
+> > - Créneaux d’entretien : leur ligne de cloche ouvre /entretiens, pas l’écran d’invitation du calendrier. La changer relève du module C.
+>
+> fais
+
+**Résultat brut** : correctif des déconnexions sur une branch dédiée, vérifié en ligne avec deux navigateurs ; 4 réunions de démonstration créées en base, conflit de salle refusé, écrans vus pour 3 comptes ; lien des créneaux modifié, non testé en ligne.
+
+**Problèmes identifiés** : _À compléter par l’équipe_
+
+**Prompt affiné** : _À compléter par l’équipe_
+
+**Résultat final** : _À compléter par l’équipe_
+
+**Apprentissage** : _À compléter par l’équipe_

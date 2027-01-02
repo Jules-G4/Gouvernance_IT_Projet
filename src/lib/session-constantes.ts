@@ -15,3 +15,8 @@ export const CHEMIN_COOKIE_MESSAGE = "/";
  * Lisible par la page (pas httpOnly) : si elle change ou disparaît, le navigateur purge la mémoire locale de Jules avant tout affichage.
  */
 export const COOKIE_JETON = "jules_jeton";
+/** D-714 : clé localStorage de la dernière action, tous onglets confondus (horodatage seul, aucune donnée personnelle). */
+export const CLE_ACTIVITE_ONGLETS = "jules_activite_onglets";
+/** D-714 : temps restant avant la déconnexion automatique d'un onglet, compte tenu de l'activité des autres ; 0 = déconnecter. */
+export const resteAvantDeconnexion = (dernierPartage: number, maintenant: number) =>
+  dernierPartage > 0 && dernierPartage <= maintenant ? Math.max(0, DUREE_INACTIVITE_MS - (maintenant - dernierPartage)) : 0;

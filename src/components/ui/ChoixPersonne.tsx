@@ -24,9 +24,11 @@ export function proposerPersonnes(options: readonly OptionPersonne[], texte: str
     .slice(0, MAX_PROPOSITIONS);
 }
 
-export default function ChoixPersonne({ id, libelle, options, value, onChange, erreur, aide, obligatoire, placeholder = "Écris les premières lettres d'un nom…", disabled }: {
+export default function ChoixPersonne({ id, libelle, options, value, onChange, erreur, aide, obligatoire, placeholder = "Écris les premières lettres d'un nom…", disabled, apresSaisie }: {
   id: string; libelle: string; options: readonly OptionPersonne[]; value: string; onChange: (id: string) => void;
   erreur?: string | null; aide?: string; obligatoire?: boolean; placeholder?: string; disabled?: boolean;
+  /** D-709 : ne rien proposer tant que rien n'est tapé (par défaut, la liste s'ouvre dès le clic). */
+  apresSaisie?: boolean;
 }) {
   const idListe = useId();
   const choisie = options.find((o) => String(o.id) === value);
@@ -35,13 +37,15 @@ export default function ChoixPersonne({ id, libelle, options, value, onChange, e
   const [active, setActive] = useState(-1);
   const texte = saisie ?? choisie?.libelle ?? "";
   const propos = proposerPersonnes(options, saisie ?? "");
+  const afficher = ouverte && !disabled && (!apresSaisie || !!saisie?.trim());
   const choisir = (i: number) => { const o = propos[i]; if (!o) return; onChange(String(o.id)); setSaisie(null); setOuverte(false); setActive(-1); };
   const touche = (e: KeyboardEvent<HTMLInputElement>) => {
+    // D-703 : Échap ferme d'abord la liste, pas la fenêtre qui contient le champ
+    if (apresSaisie && e.key === "Escape" && afficher) { e.preventDefault(); e.nativeEvent.stopImmediatePropagation(); setOuverte(false); return; } // React écoute sur document, comme la fenêtre : "immediate" est nécessaire
     if (e.key === "ArrowDown" && !ouverte) { setOuverte(true); return; }
     if (clavierSuggestions(e, propos.length, active, setActive, choisir, () => setOuverte(false))) return;
     if (e.key === "Enter" && ouverte && propos.length === 1) { e.preventDefault(); choisir(0); }
   };
-  const afficher = ouverte && !disabled;
   return (
     <div style={{ position: "relative" }}>
       <Champ

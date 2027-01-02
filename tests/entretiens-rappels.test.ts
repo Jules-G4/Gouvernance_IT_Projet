@@ -40,7 +40,7 @@ describe("RG-ENT-71, D-699 : créneaux proposés et refusés dans la cloche et l
     const r = lignesRappels([l(prop)], J, false);
     expect(r).toHaveLength(1);
     expect(r[0].texte).toBe("Choisis la date de ton entretien avec Isabelle Lefevre : 06/01 à 14 h 00 ou 08/01 à 11 h 00.");
-    expect(r[0].lien).toEqual({ href: "/entretiens?onglet=mes&ouvrir=e1", libelle: "Choisir mon créneau" });
+    expect(r[0].lien).toEqual({ href: "/calendrier?invitation=ent-e1", libelle: "Choisir mon créneau" });
     expect(r[0].information).toBeUndefined();
     expect(r[0].id).toBe("rappel-creneaux-e1");
   });
