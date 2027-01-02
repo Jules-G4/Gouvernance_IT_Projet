@@ -76,7 +76,9 @@ a.puceLien:hover, a.puceLien:focus-visible { outline: 2px solid var(--jules-acti
 .menu a { display: flex; align-items: center; min-height: 40px; padding: 0 var(--jules-esp-3); border-radius: var(--jules-radius-champ); color: var(--jules-brun); text-decoration: none; }
 .menu a:hover, .menu a:focus-visible { background: var(--jules-action-doux); }
 .panneau, .formulaire { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
-.creneau { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--jules-esp-2); align-items: end; }
+/* D-721 : la date sur sa ligne, « Début » et « Fin » côte à côte (place pour le champ et sa flèche) */
+.creneau { display: grid; grid-template-columns: 1fr 1fr; gap: var(--jules-esp-2); align-items: start; }
+.creneau > :first-child { grid-column: 1 / -1; }
 .invites { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
 .invites li { display: flex; align-items: center; gap: var(--jules-esp-2); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--jules-esp-2); }

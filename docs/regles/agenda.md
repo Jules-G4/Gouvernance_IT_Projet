@@ -37,6 +37,7 @@
 **Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Source** : D-693.
 **Règle** : toute personne connectée et active crée une réunion, dans toutes les vues. Titre obligatoire (1 à 100 caractères) ; date du jour ou future, au plus tard le 31/12/2027 ; heure de début et de fin par pas de 15 minutes, le même jour, fin après début (heure de Paris) ; lieu : aucun, une salle de la liste, ou « Autre lieu » (100 caractères) ; description facultative (255). L'organisateur est la personne connectée.
+**Saisie de l'heure** (D-721) : on tape l'heure (« 9h », « 930 », « 09:15 ») ou on la choisit dans la liste ouverte par la flèche ; quarts d'heure seulement.
 **Critères d'acceptation** :
 - **Étant donné** 1004, **quand** il crée « Point paie » le 07/01/2027 de 10:00 à 11:00, **alors** la réunion apparaît dans son calendrier avec 1004 comme organisateur.
 - **Quand** la fin est 09:45 pour un début à 10:00, **alors** la création est refusée avec le champ en cause.
