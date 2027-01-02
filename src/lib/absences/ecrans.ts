@@ -182,6 +182,7 @@ export const ECRAN = {
   soldeAuTitre: "Mon solde à une date",
   soldeAuDate: "Solde au",
   ouvrirSelecteurDate: "Ouvrir le calendrier",
+  /** RG-GTA-248 : r et f sont des nombres SANS unité (« 1,0 », « 8,0 »), l'unité « j » n'est écrite qu'ici. */
   reserveCp: (r: string, f: string) => `CP : ${r} j réservé${Number(r.replace(",", ".")) > 1 ? "s" : ""} sur ${f} j.`,
   reserveRtt: (r: string, f: string) => `RTT : ${r} j réservé${Number(r.replace(",", ".")) > 1 ? "s" : ""} sur ${f} j.`,
   debitesValidation: "Débités à la validation.",
@@ -258,6 +259,8 @@ export const ECRAN = {
   non: "Non",
   // RG-GTA-177 : télétravail en deux temps
   donnerAccord: "Donner mon accord",
+  demanderTeletravail: "Demander du télétravail (ce n'est pas une absence)",
+  retourAbsences: "← Revenir aux absences",
   teletravailEnvoye: "Ton télétravail est envoyé à ton manager, puis au service RH.",
   teletravailSansManager: "Ton télétravail est envoyé au service RH.",
   // RG-GTA-167 : régularisation d'une absence passée par le RH
@@ -370,8 +373,10 @@ export const ECRAN = {
   jeRecupere: "Je récupère tes soldes…",
   jeCompte: "Je compte…",
   succesTitre: (valideur: string | null) => (valideur ? `C'est envoyé à ${valideur} !` : "C'est envoyé au service RH !"),
-  succesTexte: (p: string, d: string, v: string | null, solde: string | null) =>
-    `Ta demande ${p} (${d}) est En attente.${solde ? ` Ton solde reste à ${solde} ${tantQue(v)} n'a pas validé.` : ""}`,
+  /** RG-GTA-248 : « 1 jour réservé, débité à la validation » et le disponible après la demande (CP/RTT seulement). */
+  reserveDebite: (n: string, pluriel: boolean) => `${n} ${pluriel ? "jours réservés, débités" : "jour réservé, débité"} à la validation`,
+  succesTexte: (p: string, d: string, reserve: string | null, dispo: string | null) =>
+    `Ta demande ${p} (${d}) est En attente.${reserve ? ` ${reserve}.` : ""}${dispo ? ` Disponible après la demande : ${dispo}.` : ""}`,
   succesIndispoTitre: "C'est noté !",
   succesMaladieTitre: "Ton arrêt est déclaré.",
   voirMesDemandes: "Voir mes demandes",

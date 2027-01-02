@@ -18,6 +18,8 @@ const resume = (p: Plages | null) => (p ? Object.keys(p).sort().map((j) => `${TT
 
 export default function BlocTempsTravail({ d, aujourdhui, className, n1 = null }: { d: Donnees; aujourdhui: string; className?: string; /** RG-GTA-226 : compteur N+1 (RH seulement), null sinon. */ n1?: number | null }) {
   const v = d.vigueur;
+  const auteurVigueur = d.historique.find((h) => h.dateEffet === d.dateEffetVigueur)?.auteurLibelle ?? null;
+  const demoLibelle = auteurVigueur?.startsWith("Démonstration") ? auteurVigueur : null;
   const [ouvert, setOuvert] = useState(false);
   const [regime, setRegime] = useState<"horaire" | "forfait_jours">(v.regime);
   const [dateEffet, setDateEffet] = useState(aujourdhui);
@@ -88,7 +90,11 @@ export default function BlocTempsTravail({ d, aujourdhui, className, n1 = null }
           <>
             <p>{TT.forfait} : {v.joursForfait !== null ? `${v.joursForfait} j` : TT.forfaitAbsent}</p>
             {d.peutModifier || v.accordCollectif || v.conventionIndividuelle ? (
+              <>
               <p>{TT.accord} : {v.accordCollectif ? TT.oui : TT.non} · {TT.convention} : {v.conventionIndividuelle ? TT.oui : TT.non}</p>
+              {/* RG-GTA-249 : les accords cochés pour la démonstration sont marqués « démo » */}
+              {demoLibelle && <p className="texte-2"><strong>{TT.demo}</strong> {demoLibelle.replace(/^Démonstration\s*:\s*/, "")}</p>}
+              </>
             ) : null}
           </>
         )}

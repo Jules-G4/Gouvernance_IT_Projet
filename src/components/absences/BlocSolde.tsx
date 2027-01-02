@@ -39,8 +39,8 @@ export default function BlocSolde({ cp, rtt, cpN1, enAttente, aujourdhui, integr
       <div className={s.soldeDetail}>
         <h2 id="titre-soldes" className="sr-only">{ECRAN.soldesTitre}</h2>
         <div className={s.soldeGrille}>
-          {compteur(LIBELLES_TYPES.CP, cpAffiche, false, !auDate && reserve("CP") > 0 ? ECRAN.reserveCp(soldeTexte(reserve("CP")), soldeTexte(cp)) : undefined)}
-          {compteur("RTT", rttAffiche, true, !auDate && reserve("RTT") > 0 ? ECRAN.reserveRtt(soldeTexte(reserve("RTT")), soldeTexte(rtt)) : undefined)}
+          {compteur(LIBELLES_TYPES.CP, cpAffiche, false, !auDate && reserve("CP") > 0 ? ECRAN.reserveCp(nombreJours(reserve("CP")), nombreJours(cp)) : undefined)}
+          {compteur("RTT", rttAffiche, true, !auDate && reserve("RTT") > 0 ? ECRAN.reserveRtt(nombreJours(reserve("RTT")), nombreJours(rtt)) : undefined)}
           {cpN1 !== 0 && compteur(ECRAN.soldeN1, cpN1, true, ECRAN.soldeN1Note)}
         </div>
         {aujourdhui && <div>

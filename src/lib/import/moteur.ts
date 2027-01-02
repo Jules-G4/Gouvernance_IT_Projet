@@ -129,6 +129,8 @@ export function fusionnerAvecExistant(
     ...nouveau,
     solde_cp: avant.solde_cp ?? nouveau.solde_cp,
     solde_rtt: avant.solde_rtt ?? nouveau.solde_rtt,
+    // RG-GTA-261 : une colonne id_manager vide au réimport ne retire jamais un manager déjà enregistré (il ne se change que par un id_manager renseigné ou une correction RH)
+    id_manager: nouveau.id_manager ?? avant.id_manager,
   };
   const champs = CHAMPS_COMPARES.filter((k) => !egal(avant[k], apres[k]));
   if (!egal(avant.solde_cp, apres.solde_cp)) champs.push("solde_cp");

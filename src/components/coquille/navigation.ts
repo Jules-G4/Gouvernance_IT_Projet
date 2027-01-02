@@ -44,7 +44,7 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
     e.push({ ...recrutement, groupe: NAVIGATION.groupes.talents });
     e.push({ href: "/onboarding", libelle: NAVIGATION.onboarding, icone: "personneAjout", groupe: NAVIGATION.groupes.talents }); // D-250 : l'onboarding sort des onglets ; RH seulement (D-248). Pas dans la barre du bas (5 entrées au plus, D-090).
     e.push({ href: "/people-analytics", libelle: NAVIGATION.peopleAnalytics, icone: "graphique", groupe: NAVIGATION.groupes.pilotage }); // D-267 : effectifs, statistiques de recrutement et People Insights, RH seulement
-    e.push({ ...absences, groupe: NAVIGATION.groupes.gestion }, { ...entretiens, groupe: NAVIGATION.groupes.gestion }, { ...calendrier, groupe: NAVIGATION.groupes.gestion });
+    e.push({ ...absences, groupe: NAVIGATION.groupes.gestion }, { href: "/absences/planning", libelle: NAVIGATION.planning, icone: "calendrier", groupe: NAVIGATION.groupes.gestion }, { ...entretiens, groupe: NAVIGATION.groupes.gestion }, { ...calendrier, groupe: NAVIGATION.groupes.gestion });
   } else {
     e.push(absences, recrutement, entretiens, calendrier);
   }
@@ -57,7 +57,7 @@ export function entreesLaterales(role: Role, incoherences: number | null, extras
 export function entreesBas(role: Role, incoherences: number | null, extras: ExtrasNav = AUCUN_EXTRA): EntreeNav[] {
   // D-090 et D-274 : cinq raccourcis au plus, mêmes libellés et compteurs que sur ordinateur.
   return entreesLaterales(role, incoherences, extras)
-    .filter(({ href }) => href !== "/onboarding" && href !== "/people-analytics" && href !== "/calendrier");
+    .filter(({ href }) => href !== "/onboarding" && href !== "/people-analytics" && href !== "/calendrier" && href !== "/absences/planning");
 }
 
 /** Entrée active : la plus longue adresse qui correspond. */

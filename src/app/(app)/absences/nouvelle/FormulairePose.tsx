@@ -164,7 +164,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
       const dur = libelleDuree(r.duree);
       if (r.etat === "validee") setSucces({ titre: ECRAN.succesIndispoTitre, texte: M.indisponibilite(debut, fin), maladie: false, indispo: true });
       else if (maladie) setSucces({ titre: ECRAN.succesMaladieTitre, texte: estMaladie ? `${M.arretDeclare} ${M.rappelMaladie}` : M.accidentDeclare, maladie: true, indispo: false });
-      else setSucces({ titre: ECRAN.succesTitre(r.valideurPrenom), texte: type === "TELETRAVAIL" ? (r.valideurPrenom ? ECRAN.teletravailEnvoye : ECRAN.teletravailSansManager) : ECRAN.succesTexte(p, dur, r.valideurPrenom, r.solde !== null ? soldeTexte(r.solde) : null), maladie: false, indispo: false });
+      else setSucces({ titre: ECRAN.succesTitre(r.valideurPrenom), texte: type === "TELETRAVAIL" ? (r.valideurPrenom ? ECRAN.teletravailEnvoye : ECRAN.teletravailSansManager) : ECRAN.succesTexte(p, dur, sType && typeof r.duree === "number" && r.duree > 0 ? ECRAN.reserveDebite(nombreJours(r.duree), r.duree > 1) : null, sType && soldeActuel !== null && typeof r.duree === "number" ? soldeTexte(Math.round((soldeActuel - enAttenteMemeType - r.duree) * 10) / 10) : null), maladie: false, indispo: false });
     } catch {
       setErreur(M.erreurEnvoi);
     } finally {
@@ -215,7 +215,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
           <CarteCompteur titre="RTT disponibles" chiffre={soldeTexte(Math.round(((d.soldes.rtt ?? 0) - reserve("rtt")) * 10) / 10)} />
           {/* RG-GTA-234 : le solde disponible tient compte des jours réservés par les demandes en attente */}
           {(reserve("cp") > 0 || reserve("rtt") > 0) && (
-            <p className="texte-2">{[reserve("cp") > 0 ? ECRAN.reserveCp(nombreJours(reserve("cp")), soldeTexte(d.soldes.cp ?? 0)) : "", reserve("rtt") > 0 ? ECRAN.reserveRtt(nombreJours(reserve("rtt")), soldeTexte(d.soldes.rtt ?? 0)) : ""].filter(Boolean).join(" ")} {ECRAN.debitesValidation}</p>
+            <p className="texte-2">{[reserve("cp") > 0 ? ECRAN.reserveCp(nombreJours(reserve("cp")), nombreJours(d.soldes.cp ?? 0)) : "", reserve("rtt") > 0 ? ECRAN.reserveRtt(nombreJours(reserve("rtt")), nombreJours(d.soldes.rtt ?? 0)) : ""].filter(Boolean).join(" ")} {ECRAN.debitesValidation}</p>
           )}
         </div>
       ) : (

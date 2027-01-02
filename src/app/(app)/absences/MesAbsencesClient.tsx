@@ -158,7 +158,7 @@ export default function MesAbsencesClient({ donnees: d, brouillonEnregistre, peu
   return (
     <div className={s.pile}>
       <div className={s.enteteGta}>
-        <EnTetePage titre={ECRAN.absences} actions={<>{peutPoser ? <Bouton type="button" icone="ajouter" pleineLargeurMobile onClick={ouvrirDemande}>{ECRAN.poser}</Bouton> : null}<LienBouton href="/absences/feuille" variante="secondaire" pleineLargeurMobile>{FT.lien}</LienBouton><LienBouton href="/absences/signalements" variante="secondaire" pleineLargeurMobile>{SIG.lien}</LienBouton></>} />
+        <EnTetePage titre={ECRAN.absences} actions={<div className={s.rangeeActions}>{peutPoser ? <Bouton type="button" icone="ajouter" onClick={ouvrirDemande}>{ECRAN.poser}</Bouton> : null}<LienBouton href="/absences/feuille" variante="secondaire" icone="fichier" title={FT.lien} aria-label={FT.lien}><span className={s.libelleBouton}>{FT.lien}</span></LienBouton><LienBouton href="/absences/signalements" variante="secondaire" icone="attention" title={SIG.lien} aria-label={SIG.lien}><span className={s.libelleBouton}>{SIG.lien}</span></LienBouton></div>} />
         {blocSoldes}
       </div>
 

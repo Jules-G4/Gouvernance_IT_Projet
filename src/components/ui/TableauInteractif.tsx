@@ -69,6 +69,7 @@ export function TableauInteractif({
   const idBase = useId();
   const [masquees, setMasquees] = useState<string[]>(masqueesParDefaut);
   const [filtres, setFiltres] = useState<Record<string, string>>(filtresParDefaut);
+  const [outilsOuverts, setOutilsOuverts] = useState(false);
   const [largeurs, setLargeurs] = useState<Record<string, number> | null>(null);
   const [panneau, setPanneau] = useState<Panneau>(panneauInitial ?? null);
   const [page, setPage] = useState(1);
@@ -232,6 +233,9 @@ export function TableauInteractif({
   return (
     <div className={s.tableauInteractif}>
       <div className={s.barreTableau}>
+        {/* RG-GTA-259 : à 390 px, Colonnes / Filtres / Exporter se rangent dans un menu « ⋯ » ; sur ordinateur le bloc est transparent (display: contents) */}
+        <button type="button" className={s.boutonPlus} aria-expanded={outilsOuverts} aria-label={TABLEAU.plusDOutils} onClick={() => setOutilsOuverts((o) => !o)}>⋯</button>
+        <div className={`${s.outilsTableau} ${outilsOuverts ? s.outilsOuverts : ""}`}>
         {!epure && <Bouton
           variante="secondaire" compact icone="colonnes" ref={(el) => { refsBoutons.current.colonnes = el; }}
           aria-expanded={panneau === "colonnes"} aria-controls={idColonnes}
@@ -254,6 +258,7 @@ export function TableauInteractif({
           tri,
           nbLignes: filtrees.length,
         })}
+        </div>
         <p className={s.compteTableau} role="status">{TABLEAU.nombre(filtrees.length, lignes.length)}</p>
       </div>
 
