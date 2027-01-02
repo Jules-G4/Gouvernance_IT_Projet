@@ -98,6 +98,13 @@ describe("9-box et objectifs", () => {
     expect(renderToString(<ObjectifsBloc bloc={bloc(false)} />)).not.toContain("<select");
     expect(renderToString(<ObjectifsBloc bloc={bloc(true)} />)).toContain("<select");
   });
+  it("CDC §8.4 (8e passe) : sur la fiche, l'évaluateur change le statut ; la personne évaluée et les autres lisent seulement", () => {
+    const o = { id: "o1", intitule: "Développer le portefeuille", indicateur: "CA", echeance: "2026-10-31", poids: 40, statut: "en_cours" as const, statutLibelle: "En cours", commentaire: null, majLe: null, enRetard: false, historique: [], mesure: { mode: "qualitatif" as const, modeLibelle: "Qualitatif", cible: null, unite: null, sens: "augmenter" as const, depart: null, realise: null, pct: 0, depasse: false, commentaire: null }, etapes: [], proposition: null, repereRh: false, historiqueAvancement: [] };
+    const bloc = (role: "evalue" | "evaluateur" | "lecture") => ({ historique: [], objectifs: { entretienId: "e", campagne: "Entretien annuel 2026", signeLe: "2026-03-10", liste: [o], peutMettreAJour: role !== "lecture", role } });
+    expect(renderToString(<ObjectifsBloc bloc={bloc("evaluateur")} lectureSeule />)).toContain("<select");
+    expect(renderToString(<ObjectifsBloc bloc={bloc("evalue")} lectureSeule />)).not.toContain("<select");
+    expect(renderToString(<ObjectifsBloc bloc={bloc("lecture")} lectureSeule />)).not.toContain("<select");
+  });
 });
 
 import SuiviCampagne from "@/components/entretiens/SuiviCampagne";

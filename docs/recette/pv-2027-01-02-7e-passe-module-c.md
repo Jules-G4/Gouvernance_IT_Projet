@@ -48,3 +48,6 @@ Signature et ce qui la suit (interdite), refus d'une mise à jour d'objectif (co
 
 - L'entretien annuel 2027 de Christophe FONTAINE est verrouillé (Vu fait), avec les textes de test des passes précédentes (D-723).
 - Les corrections de la section 3 ne sont **pas en production** tant que la PR n'est pas fusionnée puis publiée.
+
+## Suite : 8ᵉ passe (02/01/2027, 17 h 45)
+Voir `docs/recette/anomalies.md`, section « 8e passe du module C ». Corrigées : ANO-ENT8-01, 05, 07 et les préférences de style courantes. Ouvertes : ANO-ENT8-02 (à revérifier), ANO-ENT8-04 (décision d'Éloïse, écart CDC §8.4). Laissée : ANO-ENT8-03 (règle).
