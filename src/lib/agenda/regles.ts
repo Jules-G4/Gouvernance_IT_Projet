@@ -5,18 +5,22 @@
  */
 import { ajouterJours, DATE_MAX, DATE_MIN, estDateIso } from "@/lib/absences/calendrier";
 
-export type ModuleAgenda = "absences" | "entretiens" | "recrutement" | "feries";
-export const MODULES: readonly ModuleAgenda[] = ["absences", "entretiens", "recrutement", "feries"];
-export const LIBELLE_MODULE: Record<ModuleAgenda, string> = { absences: "Absences", entretiens: "Entretiens", recrutement: "Recrutement", feries: "Jours fériés" };
-export type VueAgenda = "semaine" | "mois";
+export type ModuleAgenda = "absences" | "entretiens" | "recrutement" | "reunions" | "arrivees" | "feries";
+export const MODULES: readonly ModuleAgenda[] = ["absences", "entretiens", "recrutement", "reunions", "arrivees", "feries"];
+export const LIBELLE_MODULE: Record<ModuleAgenda, string> = { absences: "Absences", entretiens: "Entretiens", recrutement: "Recrutement", reunions: "Réunions", arrivees: "Arrivées", feries: "Jours fériés" };
+export type VueAgenda = "jour" | "semaine" | "mois";
 
 /** Un événement publié par un module : jamais de contenu sensible (le fournisseur applique SES règles de droits). `fin` = dernier jour inclus. */
 export interface EvenementAgenda {
   id: string; module: ModuleAgenda; titre: string; debut: string; fin: string; heure?: string;
   lien?: { href: string; libelle: string }; attention?: boolean;
+  /** D-693 : réunion (identifiant pour ouvrir son détail), état en mot, annulée. */
+  reunion?: string; etat?: string; annule?: boolean;
+  /** RG-CAL-19 : fin « HH:MM » (grille horaire), réponse attendue (pointillés) et clé de l'écran d'invitation. */
+  heureFin?: string; attente?: boolean; invitation?: string;
 }
 
-export const lireVue = (v: unknown): VueAgenda => (v === "semaine" ? "semaine" : "mois");
+export const lireVue = (v: unknown): VueAgenda => (v === "jour" || v === "semaine" ? v : "mois");
 export function lireDate(v: unknown, dateRef: string): string { return estDateIso(v) && v >= DATE_MIN && v <= DATE_MAX ? v : dateRef; }
 /** Modules demandés dans l'adresse (liste séparée par des virgules) ; inconnus ignorés ; rien de valide = tous. */
 export function lireModules(v: unknown): ModuleAgenda[] {
@@ -34,6 +38,7 @@ const dernierDuMois = (d: string) => ajouterJours(moisDecale(d, 1), -1);
 
 /** Jours affichés : la semaine (lundi à dimanche) ou la grille du mois (du lundi précédant le 1er au dimanche suivant le dernier jour). */
 export function periode(vue: VueAgenda, date: string): { du: string; au: string; jours: string[] } {
+  if (vue === "jour") return { du: date, au: date, jours: [date] };
   const du = vue === "semaine" ? lundiDe(date) : lundiDe(premierDuMois(date));
   const fin = vue === "semaine" ? ajouterJours(du, 6) : ajouterJours(lundiDe(dernierDuMois(date)), 6);
   const jours: string[] = [];
@@ -43,6 +48,10 @@ export function periode(vue: VueAgenda, date: string): { du: string; au: string;
 
 /** Dates des liens « précédent » et « suivant » ; null au-delà des bornes 2026-2027. */
 export function navigation(vue: VueAgenda, date: string): { precedent: string | null; suivant: string | null } {
+  if (vue === "jour") {
+    const p1 = ajouterJours(date, -1), s1 = ajouterJours(date, 1);
+    return { precedent: p1 >= DATE_MIN ? p1 : null, suivant: s1 <= DATE_MAX ? s1 : null };
+  }
   const p = vue === "semaine" ? ajouterJours(date, -7) : moisDecale(date, -1);
   const s = vue === "semaine" ? ajouterJours(date, 7) : moisDecale(date, 1);
   const dansBornes = (d: string) => (vue === "semaine" ? periode("semaine", d).au >= DATE_MIN && lundiDe(d) <= DATE_MAX : dernierDuMois(d) >= DATE_MIN && premierDuMois(d) <= DATE_MAX);
@@ -55,6 +64,12 @@ export const evenementsDuJour = (evs: readonly EvenementAgenda[], jour: string):
 export const filtrerModules = (evs: readonly EvenementAgenda[], modules: readonly ModuleAgenda[]) => evs.filter((e) => modules.includes(e.module));
 
 /** Adresse d'une vue de l'agenda (filtres conservés ; « tous les modules » ne figure pas dans l'adresse). */
+/** « 14:00 » + minutes, borné à 23:59. */
+export function heurePlus(heure: string, minutes: number): string {
+  const m = Math.min(23 * 60 + 59, Number(heure.slice(0, 2)) * 60 + Number(heure.slice(3, 5)) + minutes);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
 export function lienAgenda(vue: VueAgenda, date: string, modules: readonly ModuleAgenda[], equipe = false): string {
   const q = new URLSearchParams({ vue, date });
   if (equipe) q.set("equipe", "1");
@@ -69,6 +84,7 @@ export const nomJour = (d: string) => JOURS[(new Date(`${d}T00:00:00Z`).getUTCDa
 export const jourLong = (d: string) => `${nomJour(d)} ${Number(d.slice(8, 10))} ${MOIS[Number(d.slice(5, 7)) - 1]}`;
 export const libellePeriode = (vue: VueAgenda, date: string) => {
   if (vue === "mois") return libelleMois(date);
+  if (vue === "jour") return `${jourLong(date)} ${date.slice(0, 4)}`;
   const { du, au } = periode("semaine", date);
   return `Semaine du ${Number(du.slice(8, 10))} ${MOIS[Number(du.slice(5, 7)) - 1]} au ${Number(au.slice(8, 10))} ${MOIS[Number(au.slice(5, 7)) - 1]} ${au.slice(0, 4)}`;
 };
