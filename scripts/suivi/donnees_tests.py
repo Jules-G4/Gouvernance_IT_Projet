@@ -9,6 +9,7 @@ T = []
 def t(*a): T.append(a)
 
 # ---------- Général / sécurité ----------
+t("Général","Collaborateur","Session : se déconnecter d'un appareil ne déconnecte pas l'autre","Le même compte ouvert dans deux navigateurs","1. Se connecter dans A et B. 2. « Se déconnecter » dans A. 3. Cliquer une page dans B.","B reste connecté.","D-714","Parcours","tests/session-autres-appareils.test.ts")
 t("Général","Tous","Connexion réussie par rôle","Comptes de démo","1. Ouvrir /connexion. 2. Se connecter avec chaque compte. 3. Observer l'accueil.","Chaque rôle arrive sur son accueil, menu adapté au rôle.","§5.1 CDC","Parcours","tests/e2e/socle-droits.spec.ts")
 t("Général","Tous","Limitation des tentatives de connexion","Compte RH","1. Saisir 11 mots de passe faux en 10 min pour le même e-mail. 2. Saisir ensuite le bon mot de passe.","Message neutre « Trop de tentatives » dès la 11e ; le bon mot de passe est refusé pendant la fenêtre ; aucun indice sur l'existence du compte.","D-464, SEC-05","Droits","tests (limite-connexion)")
 t("Général","Collaborateur","URL modifiée vers une page RH","Connecté s.meyer","1. Saisir /recrutement/offres, /people-analytics, /collaborateurs à la main.","Écran « accès refusé » (AccesRefuse), aucune donnée chargée, refus tracé.","§5.1 CDC, matrice-droits","Droits","tests/e2e/socle-droits.spec.ts")

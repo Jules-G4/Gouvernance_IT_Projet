@@ -310,3 +310,10 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Obtenu** : la réponse disait « choisis Ajuster » alors que l'écran propose « Corriger » dans le sous-onglet de saisie réservé à la RH.
 - **Gravité** : Mineure
 - **Statut** : **Corrigée** (texte de J-ENT-33 ; tests des sujets Jules verts), à revérifier sur l'aperçu suivant.
+
+### ANO-SES-01 — Déconnexions pendant l'utilisation
+- **Date / testeur** : 29/12/2026 · Éloïse SCHMIT
+- **Obtenu** : « Session expirée » ou retour à la connexion alors qu'on utilise l'application.
+- **Cause** : toute déconnexion ou expiration fermait TOUTES les sessions du compte (journaux Supabase : `logout?scope=global`) ; le minuteur d'un onglet oublié ignorait les autres onglets.
+- **Gravité** : Majeure
+- **Statut** : **Corrigée** (D-714), à vérifier avec deux navigateurs sur le même compte.
