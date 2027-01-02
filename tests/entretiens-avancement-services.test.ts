@@ -9,7 +9,7 @@ vi.mock("@/lib/supabase/admin", () => ({ adminServeur: () => (globalThis as unkn
 import type { CtxRec } from "@/lib/entretiens/contexte";
 import { creerCampagne, lancerCampagne } from "@/lib/entretiens/campagnes";
 import { enregistrerEntretien, ficheEntretien } from "@/lib/entretiens/entretien";
-import { blocEntretiensFiche, deciderAvancement, majAvancement } from "@/lib/entretiens/objectifs";
+import { blocEntretiensFiche, deciderAvancement, majAvancement, misesAJourAValider, syntheseObjectifs } from "@/lib/entretiens/objectifs";
 
 let db: PGlite;
 const J = dateDuJourParis();
@@ -58,6 +58,13 @@ describe("Avancement des objectifs : droits et repère RH", () => {
     const b1 = await blocEntretiensFiche(moi, evalue);
     expect(b1?.objectifs?.role).toBe("evalue");
     expect(b1?.objectifs?.liste[0]).toMatchObject({ proposition: { pct: 120 }, mesure: { pct: 0 }, repereRh: false });
+    // RG-ENT-104 : l'évaluateur (vue manager) voit la mise à jour à valider, avec la valeur proposée ; aucun contenu n'est dans la ligne de notification ; le collaborateur n'en reçoit aucune
+    const mgrVue = ctx(evaluateur, "MANAGER", "manager");
+    const att = await misesAJourAValider(mgrVue);
+    expect(att).toEqual([{ personneId: evalue, personne: expect.any(String), nombre: 1 }]);
+    expect(JSON.stringify(att)).not.toContain("Gros trimestre");
+    expect((await syntheseObjectifs(mgrVue))?.enAttente[0]).toMatchObject({ evaluateurMoi: true, propose: 120, commentaire: "Gros trimestre" });
+    expect(await misesAJourAValider(moi)).toEqual([]);
     expect(await deciderAvancement(moi, obj, "valide", "")).toEqual({ statut: "refuse" });
     expect(await deciderAvancement(mgr, obj, "valide", "")).toMatchObject({ statut: "ok" });
     const b2 = await blocEntretiensFiche(moi, evalue);

@@ -159,7 +159,8 @@ export async function deciderAvancement(ctx: CtxRec, objectifId: unknown, decisi
   return r.ok ? { statut: "ok" } : echec(r.code);
 }
 
-export interface EnAttenteEquipe { id: string; personne: string; personneId: number; intitule: string; evaluateurMoi: boolean }
+/** RG-ENT-104 : `propose` et `commentaire` ne sont renseignés que pour l'ÉVALUATEUR de l'entretien (les autres managers de la ligne voient sans valider). */
+export interface EnAttenteEquipe { id: string; personne: string; personneId: number; intitule: string; evaluateurMoi: boolean; propose: number | null; commentaire: string | null }
 export interface SyntheseObjectifs {
   parStatut: Record<StatutObjectif, number>; total: number; enRetard: { id: string; personne: string; personneId: number; intitule: string; echeance: string }[];
   /** E-02b (RG-ENT-42) : avancement moyen pondéré (null si aucun poids), alertes (échéance ≤ 30 jours et % < 50), mises à jour à valider, total en euros des objectifs chiffrés. */
@@ -188,14 +189,26 @@ export async function syntheseObjectifs(ctx: CtxRec, perimetre: "ligne" | "moi" 
   const ents = obj.length ? await admin().from("entretiens").select("id, id_evaluateur").in("id", [...new Set(obj.map((x) => x.entretienId))]).limit(5000) : { data: [], error: null };
   const enAttente = new Set(attente.error ? [] : (attente.data ?? []).map((x) => x.objectif_id as string));
   const evaluateur = new Map((ents.error ? [] : (ents.data ?? [])).map((x) => [x.id as string, x.id_evaluateur as number]));
+  // RG-ENT-104 : valeur et commentaire proposés, lus seulement pour les objectifs que cette personne évalue
+  const propositions = enAttente.size ? (await avancementDes([...enAttente].filter((id) => { const x = obj.find((y) => y.id === id); return x && evaluateur.get(x.entretienId) === ctx.moi.id; }), o)).propositions : new Map<string, PropositionSuivi>();
   for (const x of obj) {
     synthese.parStatut[x.statut]++;
     if (x.mesure.mode === "chiffre" && x.mesure.unite === "€" && x.mesure.cible) { synthese.euros.cible += x.mesure.cible; synthese.euros.realise += x.mesure.realise ?? 0; synthese.euros.nombre++; }
     if (objectifAlerte({ echeance: x.echeance, pct: x.mesure.pct, statut: x.statut }, ctx.dateRef)) synthese.alertes.push({ id: x.id, personneId: de.get(x.entretienId)!, personne: nomDe(o, de.get(x.entretienId)), intitule: x.intitule, echeance: x.echeance!, pct: x.mesure.pct });
-    if (enAttente.has(x.id)) synthese.enAttente.push({ id: x.id, personneId: de.get(x.entretienId)!, personne: nomDe(o, de.get(x.entretienId)), intitule: x.intitule, evaluateurMoi: evaluateur.get(x.entretienId) === ctx.moi.id });
+    if (enAttente.has(x.id)) synthese.enAttente.push({ id: x.id, personneId: de.get(x.entretienId)!, personne: nomDe(o, de.get(x.entretienId)), intitule: x.intitule, evaluateurMoi: evaluateur.get(x.entretienId) === ctx.moi.id, propose: propositions.get(x.id)?.pct ?? null, commentaire: propositions.get(x.id)?.commentaire ?? null });
     if (objectifEnRetard(x, ctx.dateRef)) synthese.enRetard.push({ id: x.id, personneId: de.get(x.entretienId)!, personne: nomDe(o, de.get(x.entretienId)), intitule: x.intitule, echeance: x.echeance! });
   }
   synthese.enRetard.sort((p, q) => p.echeance.localeCompare(q.echeance));
   synthese.alertes.sort((p, q) => p.echeance.localeCompare(q.echeance));
   return synthese;
+}
+
+
+/** RG-ENT-104 : mises à jour d'objectifs que la personne connectée doit valider ou refuser, une entrée par personne, sans aucun contenu (nom et nombre seulement). Vide hors vue manager. */
+export async function misesAJourAValider(ctx: CtxRec): Promise<{ personneId: number; personne: string; nombre: number }[]> {
+  const syn = await syntheseObjectifs(ctx);
+  if (!syn) return [];
+  const par = new Map<number, { personneId: number; personne: string; nombre: number }>();
+  for (const x of syn.enAttente) if (x.evaluateurMoi) { const c = par.get(x.personneId) ?? { personneId: x.personneId, personne: x.personne, nombre: 0 }; c.nombre++; par.set(x.personneId, c); }
+  return [...par.values()].sort((p, q) => p.personne.localeCompare(q.personne));
 }

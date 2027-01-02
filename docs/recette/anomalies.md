@@ -365,14 +365,14 @@ Le développeur ne déclare pas cette tâche terminée. Testeur-qa vérifie, pui
 - **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
 - **Obtenu** : aucune ligne dans la cloche ni l'historique quand le collaborateur propose une mise à jour ; seul le bloc « Mises à jour à valider » de Mon équipe → Objectifs la signale.
 - **Gravité** : Majeure (selon le testeur)
-- **Statut** : **Ouverte, à trancher** : nouvelle notification = nouvelle règle (équivalent de RG-ENT-101 pour les objectifs). Aucun code avant l'accord d'Éloïse.
+- **Statut** : **Corrigée** (RG-ENT-104, D-724, validée par Éloïse le 02/01/2027), à revérifier sur l'aperçu.
 
 ### ANO-ENT7-02 — Objectifs : commande de refus introuvable depuis Mon équipe (7e passe, anomalie 2)
 - **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
 - **Obtenu** : le bloc « Mises à jour à valider » n'offre que « Valider les mises à jour sélectionnées », sans refus, motif ni valeur proposée.
 - **Cause (lecture du code)** : le refus avec motif existe (RG-ENT-41) dans « Entretiens et objectifs » de la fiche de la personne, volet « Compétences et talent » ; la fiche s'ouvre sur le volet « Identité » et Mon équipe ne renvoie pas vers elle.
 - **Gravité** : Majeure (accès) ; règle déjà codée.
-- **Statut** : **Ouverte, à trancher** : ajouter le refus dans le bloc (changement d'un écran validé) ou un lien vers le bon volet.
+- **Statut** : **Corrigée** (RG-ENT-104 : « Refuser » avec motif, valeur proposée et commentaire dans le bloc ; validée par Éloïse le 02/01/2027), à revérifier sur l'aperçu.
 
 ### ANO-ENT7-03 — Objectifs : le collaborateur change le statut sans validation (7e passe, anomalie 3)
 - **Date / testeur** : 02/01/2027 · contrôle externe (7e passe, production)
