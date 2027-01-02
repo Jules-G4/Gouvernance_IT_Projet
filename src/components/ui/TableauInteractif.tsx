@@ -156,7 +156,6 @@ export function TableauInteractif({
     if (!masquee) setFiltres((f) => ({ ...f, [cle]: "" })); // un filtre sur une colonne masquée ne reste pas actif
     setLargeurs(null); // les largeurs sont recalculées avec les nouvelles colonnes
     reinitPagination();
-    surRetablir?.();
   };
 
   /* ---------- Redimensionnement ---------- */
@@ -206,6 +205,7 @@ export function TableauInteractif({
     setLargeurs(null);
     setTri(triParDefaut);
     reinitPagination();
+    surRetablir?.();
   };
 
   const basculerPanneau = (p: Exclude<Panneau, null>) => setPanneau((x) => (x === p ? null : p));

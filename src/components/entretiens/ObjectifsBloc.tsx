@@ -46,7 +46,8 @@ function Avancement({ o, role, modifiable }: { o: ObjectifSuivi; role: "evalue" 
       else setMsg({ ok: false, t: "message" in r && r.message ? r.message : MSG });
     } catch { setMsg({ ok: false, t: MSG }); }
   }
-  const detail = m.mode === "chiffre" ? (m.sens === "reduire" ? `${m.realise ?? m.depart ?? 0} (de ${m.depart ?? "—"} vers ${m.cible ?? "—"}) ${m.unite ?? ""}` : `${m.realise ?? 0} sur ${m.cible ?? "—"} ${m.unite ?? ""}`).trim()
+  const fr = (v: number | null | undefined) => (v === null || v === undefined ? v : String(v).replace(".", ","));
+  const detail = m.mode === "chiffre" ? (m.sens === "reduire" ? `${fr(m.realise ?? m.depart ?? 0)} (de ${fr(m.depart) ?? "—"} vers ${fr(m.cible) ?? "—"}) ${m.unite ?? ""}` : `${fr(m.realise ?? 0)} sur ${fr(m.cible) ?? "—"} ${m.unite ?? ""}`).trim()
     : m.mode === "etapes" ? `${o.etapes.filter((e) => e.faite).length} étape${o.etapes.filter((e) => e.faite).length > 1 ? "s" : ""} sur ${o.etapes.length}`
     : m.commentaire ? m.commentaire : "Avancement estimé par ton manager";
   return (
