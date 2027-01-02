@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionDeciderAvancement, actionMajAvancement, actionMajObjectif } from "@/app/(app)/entretiens/actions";
-import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur } from "@/components/ui/base";
+import { Badge, Banniere, Bouton, Champ, EtatVide, LienBouton, Selecteur, ZoneTexte } from "@/components/ui/base";
 import { Icone } from "@/components/ui/Icone";
 import type { BlocEntretiensFiche, ObjectifSuivi } from "@/lib/entretiens/objectifs";
 import { dateFr, FLECHE, LIBELLE_OBJECTIF, NIVEAUX_QUALITATIF, STATUTS_OBJECTIF, type StatutObjectif } from "@/lib/entretiens/regles";
@@ -144,7 +144,7 @@ function Objectif({ o, modifiable, role }: { o: ObjectifSuivi; modifiable: boole
             <Selecteur ordreFixe id={`statut-objectif-${o.id}`} libelle={`Statut de l'objectif ${o.intitule}`} libelleMasque largeur="auto" value={statut} onChange={(x) => setStatut(x.target.value as StatutObjectif)}>
               {STATUTS_OBJECTIF.map((v) => <option key={v} value={v}>{LIBELLE_OBJECTIF[v]}</option>)}
             </Selecteur>
-            <Champ id={`commentaire-objectif-${o.id}`} libelle={`Commentaire sur l'objectif ${o.intitule}`} libelleMasque largeur="plein" maxLength={500} placeholder="Un mot sur l'avancement (facultatif)" value={commentaire} onChange={(x) => setCommentaire(x.target.value)} />
+            <ZoneTexte id={`commentaire-objectif-${o.id}`} libelle={`Commentaire sur l'objectif ${o.intitule}`} libelleMasque largeur="plein" maxLength={500} placeholder="Un mot sur l'avancement (facultatif)" value={commentaire} onChange={(x) => setCommentaire(x.target.value)} rows={2} />
             <Bouton variante="secondaire" compact onClick={enregistrer}>Enregistrer</Bouton>
           </div>
         </div>
