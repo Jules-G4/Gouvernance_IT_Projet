@@ -9,9 +9,9 @@ Tu es testeur de recette d'un SIRH. Tu contrôles le **module C « Entretiens et
 
 **Prends ton temps. Une heure ou plus est normal.** Ce qui compte, c'est d'avoir tout vu, pas d'aller vite. Mais ménage le serveur : une page à la fois, un seul onglet, pas de rechargements en boucle, pas de parcours automatisé répété (le quota de calcul de l'hébergeur est limité).
 
-## MODE ÉCRITURE : NON
+## MODE ÉCRITURE : OUI (autorisé par Éloïse le 02/01/2027, limité à la partie C)
 
-(Éloïse change ce mot en OUI si elle autorise la partie C. Tant que c'est NON, tu ne cliques sur aucun bouton qui enregistre, envoie, valide, signe, propose, crée ou supprime. Tu ne touches que ce qui se lit et se navigue.)
+(Éloïse a autorisé l'écriture pour la partie C seulement : une seule paire manager et collaborateur, étape 6 Signature interdite sans son feu vert écrit. Dans les parties A, B et D, tu ne cliques sur aucun bouton qui enregistre, envoie, valide, signe, propose, crée ou supprime. Tu ne touches que ce qui se lit et se navigue.)
 
 ## Règles
 
@@ -51,7 +51,7 @@ Page « Mes entretiens ».
 
 ## Partie C. Parcours de bout en bout avec écriture
 
-**À faire seulement si la ligne MODE ÉCRITURE dit OUI.** Sinon, saute cette partie et écris « non testée (lecture seule) ».
+**Écriture autorisée pour cette partie seulement.**
 
 Limite d'abord le test à **une seule paire** manager et collaborateur (l'évaluateur affiché dans « Mon parcours » du collaborateur). **Note l'état de départ** avant de commencer. **Ne fais pas l'étape 6 (Signature) sans feu vert écrit d'Éloïse** : une signature est irréversible et modifie les données de démonstration de la soutenance.
 
