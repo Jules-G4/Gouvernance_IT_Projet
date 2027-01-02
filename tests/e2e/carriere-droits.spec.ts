@@ -27,6 +27,9 @@ test.describe.serial("Site carrière : droits internes", () => {
   test("QRC-15 : à la création d'une offre, la case « J'ai relu » est proposée au RH_ADMIN", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/recrutement/offres/nouvelle");
+    // la case est sur la 2e page du formulaire ; « Suivant » n'enregistre rien
+    await page.getByLabel(/Intitulé du poste/).first().fill("Essai de lecture");
+    await page.getByRole("button", { name: /^Suivant/ }).click();
     await expect(page.getByText(/J'ai relu : aucun nom de personne/)).toBeVisible();
   });
 

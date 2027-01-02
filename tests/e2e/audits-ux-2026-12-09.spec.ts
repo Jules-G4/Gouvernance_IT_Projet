@@ -64,9 +64,10 @@ test.describe("People analytics (D-356 à D-359)", () => {
     await page.goto("/people-analytics?onglet=recrutement");
     // D-387 : onglets au lieu des ancres
     await expect(page.getByRole("tab", { name: "Entonnoir" })).toBeVisible();
-    await page.goto("/people-analytics?onglet=rapports");
-    await expect(page.getByRole("heading", { level: 2, name: "Construire un rapport" })).toBeVisible();
-    await page.getByLabel("Regrouper par").selectOption({ index: 1 });
+    // D-620 : Rapports = bibliothèque ; un rapport ouvert garde ses choix dans l'adresse
+    await page.goto("/people-analytics?onglet=rapports&jeu=effectifs&dim=service&mesure=effectif");
+    await expect(page.getByRole("heading", { level: 2, name: "Bibliothèque de rapports" })).toBeVisible();
+    await page.locator("#rp-dim").selectOption({ index: 1 });
     await expect(page).toHaveURL(/jeu=effectifs&dim=/);
   });
 });
@@ -95,7 +96,7 @@ test.describe("People analytics : tableau de bord (D-368)", () => {
   test("RH : onglet par défaut, tuiles, graphiques et filtres dans l'adresse", async ({ page }) => {
     await seConnecter(page, "rh");
     await page.goto("/people-analytics");
-    await expect(page.getByRole("link", { name: "Tableau de bord", exact: true })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Sections de People analytics" }).getByRole("link", { name: "Général" })).toBeVisible(); // D-620
     await expect(page.getByRole("list", { name: "Chiffres clés" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 3, name: "Évolution de l'effectif" })).toBeVisible();
     await page.getByLabel("Période").selectOption("6");
