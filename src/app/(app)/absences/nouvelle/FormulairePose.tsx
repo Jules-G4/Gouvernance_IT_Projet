@@ -114,7 +114,7 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
         <span className={s.bulleLigne}><span>{ECRAN.soldeActuel(type)}</span><strong>{soldeTexte(soldeActuel)}</strong></span>
         {enAttenteMemeType > 0 && <span className={s.bulleLigne}><span>{ECRAN.dejaDemande(`${nombreJours(enAttenteMemeType)} j`)}</span></span>}
         <span className={s.bulleLigne}><span>{ECRAN.soldeApres}</span><strong>{soldeTexte(Math.round((soldeActuel - enAttenteMemeType - dd) * 10) / 10)}</strong></span>
-        <span>{ECRAN.ceSoldeNeBougePas(maladie ? null : d.valideurComplet)}</span>
+        <span>{maladie ? ECRAN.ceSoldeNeBougePas(null) : `${ECRAN.reserveDebite(nombreJours(dd), dd > 1)}.`}</span> {/* RG-GTA-264 : la phrase demandée, à la place de « ton solde ne bouge pas » */}
       </>
     ) : null;
     // D-099 : Jules résume en 3 lignes (période et durée, solde restant, solde sans valeur) ; le détail du calcul est replié
@@ -228,9 +228,15 @@ export default function FormulairePose({ donnees: d, datesInitiales }: { donnees
           etiquette={ECRAN.typeEtiquette}
           valeur={type}
           onChange={changerType}
-          options={d.types.filter((t) => !TYPES_AUTRES_MOTIFS.includes(t)).map((t) => ({ valeur: t, libelle: LIBELLES_TYPES[t] }))}
+          options={d.types.filter((t) => !TYPES_AUTRES_MOTIFS.includes(t) && (t !== "TELETRAVAIL" || type === "TELETRAVAIL")).map((t) => ({ valeur: t, libelle: LIBELLES_TYPES[t] }))}
         />
         {particulierDispo && <ChampMotif autorises={d.types} valeur={TYPES_AUTRES_MOTIFS.includes(type) ? type : null} onChoisir={changerType} />}
+        {/* RG-GTA-263 : le télétravail est du temps de travail, pas une absence : il n'est plus une puce du choix de motif */}
+        {d.types.includes("TELETRAVAIL") && (
+          <Bouton type="button" variante="discret" compact onClick={() => changerType(type === "TELETRAVAIL" ? (d.types.includes("CP") ? "CP" : d.types[0]) : "TELETRAVAIL")}>
+            {type === "TELETRAVAIL" ? ECRAN.retourAbsences : ECRAN.demanderTeletravail}
+          </Bouton>
+        )}
         {d.types.length === 1 && <p className="texte-2">{ECRAN.freelanceAide(d.contrat)}</p>}
       </div>
 
