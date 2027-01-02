@@ -14,7 +14,7 @@ import { dateHeure } from "@/lib/format";
 import s from "./entretiens.module.css";
 
 const MSG = "Oups, ça n'a pas marché : rien n'a été modifié.";
-const LIBELLE_ACTION: Record<string, string> = { propose: "proposé", valide: "validé", refuse: "refusé", direct: "saisi" };
+const LIBELLE_ACTION: Record<string, string> = { propose: "proposée", valide: "validée", refuse: "refusée", direct: "saisie" };
 
 /** Avancement d'un objectif (E-02a, RG-ENT-40, 41) : barre de %, mise à jour par l'évalué, validation par l'évaluateur. */
 function Avancement({ o, role, modifiable }: { o: ObjectifSuivi; role: "evalue" | "evaluateur" | "lecture"; modifiable: boolean }) {

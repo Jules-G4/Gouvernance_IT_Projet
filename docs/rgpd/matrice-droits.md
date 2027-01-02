@@ -716,6 +716,14 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 
 Détail, risques R-RAP-01 à 06 et questions Q-RGPD-C-13, 14 : `docs/rgpd/module-c-et-assistant.md`, section « Audit du 28/12/2026 : rapport exportable des objectifs ».
 
+### 11.16 bis Module C : mises à jour d'objectifs à valider (D-724, RG-ENT-104) — Validée, codée (02/01/2027, `tests/entretiens-rg-ent-104.test.tsx`)
+
+| Ressource / action | RH_ADMIN | MANAGER | COLLABORATEUR | Contrôle serveur attendu | Contournement à tester |
+|---|---|---|---|---|---|
+| ENT-104-01 Ligne « a proposé une mise à jour de ses objectifs : à valider » | Aucune | Évaluateur de l'entretien seulement, en vue manager | Aucune | `misesAJourAValider` ne retient que les objectifs dont l'évaluateur est la personne connectée ; texte sans valeur ni commentaire | Un autre manager de la ligne et la RH ne reçoivent rien ; la personne évaluée n'en reçoit aucune |
+| ENT-104-02 Valeur proposée et commentaire dans Mon équipe | Non | Évaluateur seulement (`propose`, `commentaire` à null pour les autres) | Non | `syntheseObjectifs` ne lit la proposition que pour les objectifs évalués par la personne | Lecture de la synthèse par un manager non évaluateur : valeur et commentaire absents |
+| ENT-104-03 Refus avec motif | Non | Évaluateur seulement | Non (refusé) | `deciderAvancement` (RG-ENT-41) relit le rôle ; motif borné | Appel direct par la personne évaluée, par la RH ou un autre manager : refusé et tracé |
+
 ### 11.17 Agenda commun : réunions, invitations, salles (D-693, RG-CAL-06 à 18)
 
 Statut « Proposée ». Détail et contournements : `docs/rgpd/agenda-reunions.md`. Les droits ne dépendent **ni du rôle ni de la vue** : ils dépendent de la participation.

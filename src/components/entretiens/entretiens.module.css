@@ -180,7 +180,8 @@
 
 /* Section « Compétences » du panneau : une carte par compétence, nom et note sur la même ligne que le commentaire */
 .carteCompetence { display: grid; gap: var(--jules-esp-2); grid-template-columns: 1fr; padding: var(--jules-esp-3); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-champ); }
-@media (min-width: 640px) { .carteCompetence { grid-template-columns: minmax(12rem, 1fr) 2fr; align-items: end; } }
+/* 7e passe : à 768 px la note (« 4 — Dépassé les attentes ») et le commentaire étaient coupés côte à côte ; on les empile sous 1024 px. */
+@media (min-width: 1024px) { .carteCompetence { grid-template-columns: minmax(12rem, 1fr) 2fr; align-items: end; } }
 
 /* En-tête du panneau d'entretien : ruban (type et campagne) puis trois tuiles Statut, Évaluateur, Clôture */
 .enteteEntretien { display: flex; flex-direction: column; gap: var(--jules-esp-3); margin-top: var(--jules-esp-2); }
@@ -215,7 +216,9 @@
 .enteteObjectif { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); }
 .numeroObjectif { font-size: var(--jules-t-md); color: var(--jules-action-doux-texte); background: var(--jules-action-doux); padding: 2px var(--jules-esp-3); border-radius: var(--jules-radius-pilule); }
 .grilleObjectif { display: grid; gap: var(--jules-esp-3); grid-template-columns: 1fr; }
-@media (min-width: 640px) { .grilleObjectif { grid-template-columns: 3fr 2fr 1fr; align-items: start; } }
+/* 7e passe : à 768 px l'indicateur prend toute la ligne, l'échéance et le poids se partagent la suivante ; sur grand écran, trois colonnes. */
+@media (min-width: 640px) { .grilleObjectif { grid-template-columns: 1fr 1fr; align-items: start; } .grilleObjectif > :first-child { grid-column: 1 / -1; } }
+@media (min-width: 1024px) { .grilleObjectif { grid-template-columns: 3fr 2fr 1fr; } .grilleObjectif > :first-child { grid-column: auto; } }
 .questionMesure { margin: 0; font-weight: var(--jules-poids-action); }
 .choixMesure { display: inline-flex; flex-wrap: wrap; gap: var(--jules-esp-2); }
 .choixMesureBouton { min-height: var(--jules-hauteur-bouton-dense); padding: 0 var(--jules-esp-4); border: 1px solid var(--jules-bordure-douce); border-radius: var(--jules-radius-pilule); background: var(--jules-surface-2); color: var(--jules-texte-2); cursor: pointer; font: inherit; }
@@ -588,6 +591,12 @@
 .ligneRelance .barrePilotage { grid-column: 2 / 5; order: 1; }
 .messageRelance { grid-column: 2 / 5; order: 2; margin: 0; font-size: var(--jules-t-md); }
 .messageRelance:empty { display: none; }
+/* 7e passe (anomalie 10) : sous 1024 px la ligne passe à la ligne au lieu de déborder (boutons « Relancer » coupés à 768 px). */
+@media (max-width: 1023px) {
+  .ligneRelance { display: flex; flex-wrap: wrap; }
+  .nomRelance { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+  .ligneRelance .barrePilotage, .messageRelance { flex: 1 1 100%; }
+}
 .messageRelance[data-ok="0"] { color: var(--jules-erreur-texte, var(--jules-brun)); }
 .pasEnRetard { white-space: nowrap; }
 .rangRelance { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--jules-attention-texte); color: var(--jules-blanc); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); }
