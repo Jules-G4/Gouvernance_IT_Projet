@@ -46,7 +46,10 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
   const jours = choisi ? calculerDuree({ debut, fin: fin || debut, debutApresMidi: false, finAMidi: false }) : 0;
   const passe = choisi && aujourdhui !== undefined && debut < aujourdhui; // RG-GTA-67 : un jour passé n'est possible que pour le circuit RH
   const autorises = typesAutorises(donnees.contrat);
-  const frequents = passe ? [] : TYPES_FREQUENTS.filter((t) => autorises.includes(t) && t !== "Maladie");
+  // RG-GTA-263 : le télétravail n'est pas une absence ; il a sa propre entrée (lien « Demander du télétravail ») et n'apparaît plus parmi les motifs d'absence
+  const [modeTt, setModeTt] = useState(false);
+  const peutTt = !passe && autorises.includes("TELETRAVAIL");
+  const frequents = passe ? [] : modeTt ? (peutTt ? (["TELETRAVAIL"] as TypeAbsence[]) : []) : TYPES_FREQUENTS.filter((t) => autorises.includes(t) && t !== "Maladie" && t !== "TELETRAVAIL");
   const possibles = frequents.filter((t) => !soldeInsuffisantPour(t, jours, donnees));
   const bloques = frequents.filter((t) => soldeInsuffisantPour(t, jours, donnees));
   // RG-GTA-195 : « Autre motif » se traite dans le panneau (pas de seconde page) ; les cas du circuit RH (arrêt maladie…) gardent le formulaire complet
@@ -166,8 +169,15 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
           )}
           {!choisi ? <p className="texte-2">{ECRAN.panneauChoisirJour}</p> : jours === 0 && !passe ? <p className="texte-2">{ECRAN.aucunJourBulle}</p> : (
             <>
-              <ul className={s.panneauCartes}>
-                {possibles.filter((t) => t !== "TELETRAVAIL").map(carte)}
+              {modeTt && (
+                <div className={s.pileSerree}>
+                  <h4 className={s.titreSoldeInsuffisant}>{ECRAN.panneauTempsTravail}</h4>
+                  <ul className={s.panneauCartes}>{possibles.map(carte)}</ul>
+                  <button type="button" className={s.lienDiscret} onClick={() => setModeTt(false)}>{ECRAN.retourAbsences}</button>
+                </div>
+              )}
+              {!modeTt && <ul className={s.panneauCartes}>
+                {possibles.map(carte)}
                 {/* RG-GTA-192 (D-436) : « Autre motif » placé AVANT la rubrique « Solde insuffisant » ; RG-GTA-197 : arrêt maladie compris, bouton et non lien */}
                 <li className={`${s.carteMotif} ${ouvert ? s.carteMotifChoisie : ""}`}>
                   <button type="button" className={s.carteMotifBouton} aria-pressed={ouvert} aria-expanded={ouvert} aria-controls="panneau-autre-motif" onClick={basculerAutre}>
@@ -201,13 +211,8 @@ export default function PanneauDemande({ debut, fin, donnees, onFait, onFermer, 
                     </div>
                   )}
                 </li>
-              </ul>
-              {possibles.includes("TELETRAVAIL") && (
-                <div className={s.pileSerree}>
-                  <h4 className={s.titreSoldeInsuffisant}>{ECRAN.panneauTempsTravail}</h4>
-                  <ul className={s.panneauCartes}>{carte("TELETRAVAIL")}</ul>
-                </div>
-              )}
+              </ul>}
+              {!modeTt && peutTt && <button type="button" className={s.lienDiscret} onClick={() => setModeTt(true)}>{ECRAN.demanderTeletravail}</button>}
               {/* RG-GTA-191 : les motifs grisés (solde insuffisant) sont rangés sous leur propre rubrique, en pastilles (RG-GTA-199) */}
               {bloques.length > 0 && (
                 <div className={s.pileSerree}>

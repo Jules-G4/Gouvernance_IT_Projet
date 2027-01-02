@@ -439,3 +439,72 @@ Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). 
 ### RG-GTA-247 — Télétravail à part des absences
 **Statut** : Proposée
 **Règle** : dans le panneau de demande, le télétravail est sous « Temps de travail (pas une absence) », hors de la liste des motifs d'absence.
+
+## Retours du 02/01/2027 (15 points)
+
+### RG-GTA-248 — Un seul « j » et « réservé / débité »
+**Statut** : Proposée
+**Règle** : « CP : 1,0 j réservé sur 8,0 j. Débités à la validation. » (un seul « j »). Après l'envoi : « Ta demande … est En attente. 1 jour réservé, débité à la validation. Disponible après la demande : … » (plus de « Ton solde reste à … »).
+**Critères d'acceptation** : Étant donné 1 jour de CP en attente sur 8 j, quand la collaboratrice ouvre « Mes soldes », alors elle lit « 1,0 j réservé sur 8,0 j. ».
+
+### RG-GTA-249 — Accords marqués « Démo : »
+**Statut** : Proposée
+**Règle** : quand l'accord collectif ou la convention individuelle d'une fiche vient de la démonstration, la fiche affiche « Démo : … » sous la mention ; un cadre (1020) reste non coché.
+
+### RG-GTA-250 — Un seul compteur « À traiter »
+**Statut** : Proposée
+**Règle** : le compteur du menu RH et celui de l'onglet « À traiter » (ex. « À valider ») sont le même nombre : demandes, arrêts, feuilles et signalements à traiter.
+
+### RG-GTA-251 — Équipe du manager : un seul chiffre
+**Statut** : Proposée
+**Règle** : l'écran « Mon équipe » affiche un seul effectif (le badge) ; le bloc « Mon périmètre » ne répète pas un second nombre.
+
+### RG-GTA-252 — Planning de toutes les équipes pour le RH
+**Statut** : Proposée
+**Règle** : en vue RH, « Planning » (menu et onglet « Temps et absences ») affiche les absences de toutes les personnes actives, en lecture seule. Le droit est relu sur le serveur (RH_ADMIN en vue RH) ; manager et collaborateur gardent leur périmètre.
+
+### RG-GTA-253 — Recherche sur « L'équipe » du RH
+**Statut** : Proposée
+**Règle** : une barre « Chercher une personne » filtre la liste (nom, prénom, sans accent) ; la touche « / » y place le curseur.
+
+### RG-GTA-254 — Temps relatif et fil unique
+**Statut** : Proposée
+**Règle** : chaque ligne du fil « À traiter » dit « il y a 2 h » (« à l'instant », « il y a 3 j », puis la date au-delà de 7 jours) ; le fil mélange absences, arrêts, feuilles et signalements, le plus récent d'abord. Les entretiens gardent leur écran (hors de ce fil).
+
+### RG-GTA-255 — Sélection multiple, « Tout valider »
+**Statut** : Proposée
+**Règle** : cases à cocher + « Tout sélectionner » + « Tout valider (n) » pour absences, feuilles et signalements (RH et manager). Chaque décision est contrôlée côté serveur comme une décision seule ; les arrêts maladie ne se valident pas en lot (vérification individuelle).
+
+### RG-GTA-256 — Annuler pendant 5 secondes
+**Statut** : Proposée
+**Règle** : après « Valider », un message « Validé pour X. Annuler » reste 5 s ; la décision n'est envoyée au serveur qu'à l'issue du délai ; « Annuler » remet la ligne ; quitter la page valide immédiatement.
+
+### RG-GTA-257 — Squelette de chargement
+**Statut** : Proposée
+**Règle** : pendant le chargement de « Temps et absences », un squelette (rond + deux traits) s'affiche tout de suite, sans écran vide.
+
+### RG-GTA-258 — Mobile : une rangée sur « Mes absences »
+**Statut** : Proposée
+**Règle** : à 640 px et moins, bouton principal + deux icônes sur une seule rangée, au-dessus des soldes.
+
+### RG-GTA-259 — Mobile : menu « ⋯ » des tableaux
+**Statut** : Proposée
+**Règle** : à 480 px et moins, Colonnes / Filtres / Exporter se rangent derrière un bouton « ⋯ ».
+
+### RG-GTA-260 — Notifications de feuille de temps
+**Statut** : Proposée
+**Règle** : la cloche de la collaboratrice annonce « Ta feuille de temps de la semaine du … a été validée » (7 jours) et « … est à renvoyer » (tant qu'elle est à corriger, y compris après une absence validée, RG-GTA-244).
+
+### RG-GTA-261 — Réimport : manager jamais vidé
+**Statut** : Proposée
+**Règle** : une colonne `id_manager` vide dans un réimport ne retire pas le manager déjà enregistré.
+**Critères d'acceptation** : Étant donné 1001 (manager 1002) et un fichier où 1001 a `id_manager` vide, quand on réimporte, alors 1001 garde 1002 et aucun changement de manager n'est annoncé.
+
+### RG-GTA-262 — Aperçu avant l'import
+**Statut** : Proposée
+**Règle** : avant « Confirmer l'import », la fenêtre annonce : personnes créées, fiches mises à jour et sans changement, changements de manager (avant → après), lignes à décider et rejetées. Lecture seule : rien n'est écrit, le fichier n'est pas conservé.
+
+### RG-GTA-263 — Télétravail hors du panneau d'absence
+**Statut** : Proposée
+**Remplace** : RG-GTA-247 (le télétravail n'est plus présenté dans le panneau d'absence).
+**Règle** : le panneau de demande ne propose plus le télétravail parmi les motifs ; un lien « Demander du télétravail (ce n'est pas une absence) » ouvre le même panneau en mode télétravail (même circuit, RG-GTA-176 inchangée).

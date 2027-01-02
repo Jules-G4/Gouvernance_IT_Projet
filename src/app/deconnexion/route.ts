@@ -1,5 +1,6 @@
 /**
  * Fermeture de session forcée (inactivité de 30 minutes, compte devenu inactif) puis retour à la connexion.
+ * D-714 : seule la session de CE navigateur est fermée (scope « local ») ; les autres appareils du même compte restent connectés.
  * La déconnexion volontaire passe par l'action serveur seDeconnecter (formulaire POST).
  */
 import { NextResponse, type NextRequest } from "next/server";
@@ -11,7 +12,7 @@ const MOTIFS = new Set(["expiree", "inactif"]);
 export async function GET(request: NextRequest) {
   try {
     const supabase = await clientServeur();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
   } catch {
     // Session déjà absente ou service indisponible : on renvoie quand même vers la connexion.
   }

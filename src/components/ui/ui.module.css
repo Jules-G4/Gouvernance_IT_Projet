@@ -523,3 +523,22 @@ button.onglet { font-family: inherit; cursor: pointer; }
 .fenetreEnteteCentree .fenetreTitres h2 { margin: 0; }
 .fenetreEnteteCentree .fenetreActionsEntete { position: absolute; top: var(--jules-esp-6); right: 0; }
 @media (max-width: 700px) { .fenetreEnteteCentree .fenetreTitres { padding: 0 6rem 0 0; align-items: flex-start; text-align: left; } }
+
+/* RG-GTA-257 : squelette du fil (rond + deux traits), qui pulse doucement */
+.squeletteFil { display: flex; align-items: center; gap: var(--jules-esp-4); padding: var(--jules-esp-3) 0; border-bottom: 1px solid var(--jules-bordure-douce); }
+.squeletteRond { width: 44px; height: 44px; border-radius: 50%; background: var(--jules-surface-2); flex: none; animation: squeletteBat 1.2s ease-in-out infinite; }
+.squeletteTraits { display: grid; gap: var(--jules-esp-2); flex: 1; }
+.squeletteTraits span { display: block; height: 12px; border-radius: 6px; background: var(--jules-surface-2); animation: squeletteBat 1.2s ease-in-out infinite; }
+.squeletteTraits span:first-child { width: 35%; }
+.squeletteTraits span:last-child { width: 70%; }
+@keyframes squeletteBat { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .squeletteRond, .squeletteTraits span { animation: none; } }
+
+/* RG-GTA-259 : menu « ⋯ » des outils de tableau à 390 px */
+.outilsTableau { display: contents; }
+.boutonPlus { display: none; min-width: 44px; min-height: 44px; border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-radius-champ); background: var(--jules-blanc); font-size: 1.25rem; cursor: pointer; }
+@media (max-width: 480px) {
+  .boutonPlus { display: inline-flex; align-items: center; justify-content: center; }
+  .outilsTableau { display: none; }
+  .outilsTableau.outilsOuverts { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); width: 100%; order: 3; }
+}

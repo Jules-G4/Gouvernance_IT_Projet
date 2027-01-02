@@ -59,6 +59,11 @@ const SERVEUR_SEULEMENT = new Set<string>([
   "entretien_signaux",
   // Module C (D-673, RG-ENT-99) : avis interne d'une tierce personne, écrit par fonctions SQL security definer, aucun droit pour anon ni authenticated.
   "entretien_avis",
+  // D-693 (RG-CAL-06 à 13) : réunions de l'agenda commun, lues par le serveur après contrôle de la participation, écrites par fonctions SQL.
+  "agenda_salles",
+  "agenda_reunions",
+  "agenda_invitations",
+  "agenda_journal",
   // GTA (D-704, RG-GTA-203 à 207) : régime de temps de travail, écrit par la fonction SQL enregistrer_temps_travail (service_role seulement) après contrôle du rôle RH_ADMIN ; aucun droit pour anon ni authenticated.
   "temps_travail",
   // GTA (D-705, RG-GTA-208 à 213) : feuilles de temps hebdomadaires, écrites par les fonctions SQL ft_enregistrer et ft_decider (service_role seulement) après contrôle des droits ; aucun droit pour anon ni authenticated.

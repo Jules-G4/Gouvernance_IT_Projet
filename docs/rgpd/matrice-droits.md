@@ -716,6 +716,21 @@ Le plancher est une donnée **publique** (pas personnelle) : l'afficher dans le 
 
 Détail, risques R-RAP-01 à 06 et questions Q-RGPD-C-13, 14 : `docs/rgpd/module-c-et-assistant.md`, section « Audit du 28/12/2026 : rapport exportable des objectifs ».
 
+### 11.17 Agenda commun : réunions, invitations, salles (D-693, RG-CAL-06 à 18)
+
+Statut « Proposée ». Détail et contournements : `docs/rgpd/agenda-reunions.md`. Les droits ne dépendent **ni du rôle ni de la vue** : ils dépendent de la participation.
+
+| N° | Ressource / action | Organisateur | Invité | Toute autre personne (RH et ligne hiérarchique comprises) |
+|---|---|---|---|---|
+| AGE-06 | Créer une réunion | — | — | Toute personne active (elle devient organisatrice) |
+| AGE-07 | Lire titre, horaire, lieu, description, liste des invités | Oui | Oui | Non (introuvable) |
+| AGE-08 | Lire les réponses | Toutes | La sienne | Non |
+| AGE-09 | Modifier, annuler (avant le début) | Oui | Non | Non |
+| AGE-10 | Répondre (avant le début) | Non | La sienne | Non |
+| AGE-11 | Occupation d'une salle | « Salle occupée » seul | idem | idem |
+| AGE-12 | Arrivées dans l'agenda | Périmètre du module Onboarding, sans nom ; rien en vue Collaborateur | | |
+| AGE-13 | Événements D-203 dans l'agenda | Leur auteur seulement | | |
+
 ## Historique du document
 
 | Date | Modification | Auteur |

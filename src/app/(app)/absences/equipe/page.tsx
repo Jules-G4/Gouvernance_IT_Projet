@@ -14,7 +14,7 @@ import { contexteEquipe } from "@/lib/temps-travail/adaptateurs";
 import { equipeRh } from "@/lib/temps-travail/equipe";
 import { TA, FT } from "@/lib/libelles-temps-travail";
 import { ALT_JULES, ERREUR } from "@/lib/libelles";
-import Link from "next/link";
+import ListeEquipeClient from "@/components/temps-absences/ListeEquipeClient";
 
 export const metadata: Metadata = { title: `${TA.equipe} · ${TA.titre}` };
 
@@ -33,19 +33,10 @@ export default async function PageEquipe() {
     <>
       <OngletsTempsAbsences actif="equipe" aValider={null} />
       <p className={s.gris}>{TA.calculReposGeneral}</p>
-      <ul className={`${s.liste} ${s.equipeListe}`}>
-        {r.lignes.map((l) => (
-          <li key={l.id} className={s.ligne}>
-            <span className={s.avatar} aria-hidden="true">{l.prenom.charAt(0)}{l.nom.charAt(0)}</span>
-            <div className={s.corps}>
-              <Link href={`/collaborateurs/${l.id}`} className={s.nom}>{l.prenom} {l.nom}</Link>
-              <p className={s.detail}>
-                {[`${l.regime} ${l.heures}`, `CP ${j(l.cp)}`, `RTT ${j(l.rtt)}`, l.reposForfait !== null ? `repos du forfait ${j(l.reposForfait)}` : "", l.prochaineAbsence ? `prochaine absence ${dateFr(l.prochaineAbsence)}` : ""].filter(Boolean).join(" · ")}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <ListeEquipeClient lignes={r.lignes.map((l) => ({
+        id: l.id, prenom: l.prenom, nom: l.nom,
+        detail: [`${l.regime} ${l.heures}`, `CP ${j(l.cp)}`, `RTT ${j(l.rtt)}`, l.reposForfait !== null ? `repos du forfait ${j(l.reposForfait)}` : "", l.prochaineAbsence ? `prochaine absence ${dateFr(l.prochaineAbsence)}` : ""].filter(Boolean).join(" · "),
+      }))} />
     </>
   );
 }

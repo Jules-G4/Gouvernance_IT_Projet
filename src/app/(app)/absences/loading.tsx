@@ -1,6 +1,6 @@
-// D-363 : squelette de chargement de cette rubrique (affiché après 400 ms), au lieu de l'écran de chargement générique.
+// D-363, RG-GTA-257 : squelette de chargement de cette rubrique, affiché tout de suite (plus d'écran vide) sous forme de fil rond + deux traits.
 import SqueletteChargement from "@/components/ui/SqueletteChargement";
 
 export default function Chargement() {
-  return <SqueletteChargement />;
+  return <SqueletteChargement immediat avatars lignes={5} />;
 }

@@ -87,7 +87,7 @@ export async function proxy(request: NextRequest) {
     const etat = await verifierActivite(request.cookies.get(COOKIE_ACTIVITE)?.value, utilisateur, maintenant);
     if (etat !== "valide") {
       // Jamais de cookie renouvelé pour une date invalide ou expirée, même sur une page publique
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" });
       if (publique) {
         reponse.cookies.delete(COOKIE_ACTIVITE);
         return reponse;

@@ -9,12 +9,12 @@ import { FenetreConfirmation, ZoneDepot } from "@/components/ui/interactifs";
 import { TAILLE_MAX_OCTETS } from "@/lib/import/constantes";
 import { tailleLisible } from "@/lib/format";
 import { ALT_JULES, IMPORT } from "@/lib/libelles";
-import { lancerImport, type ResultatLancement } from "./actions";
+import { apercuImport, lancerImport, type ApercuImport, type ResultatLancement } from "./actions";
 import s from "@/components/pages/pages.module.css";
 
 type Etat =
   | { phase: "attente"; fichier: File | null; refus: string | null }
-  | { phase: "confirmation"; fichier: File }
+  | { phase: "confirmation"; fichier: File; apercu: ApercuImport | null }
   | { phase: "enCours"; fichier: File }
   | { phase: "resultat"; fichier: File; resultat: ResultatLancement };
 
@@ -136,8 +136,13 @@ export default function ImportClient() {
             <Bouton
               pleineLargeurMobile
               onClick={() => {
-                if (fichier && etat.phase !== "resultat") setEtat({ phase: "confirmation", fichier });
-                else setAide(true);
+                if (fichier && etat.phase !== "resultat") {
+                  setEtat({ phase: "confirmation", fichier, apercu: null });
+                  // RG-GTA-262 : l'aperçu se charge pendant que la fenêtre s'ouvre (lecture seule côté serveur)
+                  const fd = new FormData();
+                  fd.set("fichier", fichier);
+                  apercuImport(fd).then((apercu) => setEtat((e) => (e.phase === "confirmation" ? { ...e, apercu } : e))).catch(() => setEtat((e) => (e.phase === "confirmation" ? { ...e, apercu: { type: "indisponible" } } : e)));
+                } else setAide(true);
               }}
             >
               {IMPORT.lancer}
@@ -166,6 +171,24 @@ export default function ImportClient() {
           onAnnuler={annulerConfirmation}
         >
           <p>{IMPORT.confirmationIntro(etat.fichier.name)}</p>
+          {etat.apercu === null && <p className="texte-2" role="status">{IMPORT.apercuChargement}</p>}
+          {etat.apercu?.type === "apercu" && (
+            <div role="status">
+              <p><strong>{IMPORT.apercuTitre}</strong></p>
+              <ul>
+                <li>{IMPORT.apercuCreations(etat.apercu.creations)}</li>
+                <li>{IMPORT.apercuMaj(etat.apercu.misesAJour, etat.apercu.sansChangement)}</li>
+                <li>{IMPORT.apercuManagers(etat.apercu.changementsManager.length)}</li>
+                {etat.apercu.incoherences + etat.apercu.rejets > 0 && <li>{IMPORT.apercuAttention(etat.apercu.incoherences, etat.apercu.rejets)}</li>}
+              </ul>
+              {etat.apercu.changementsManager.length > 0 && (
+                <ul>
+                  {etat.apercu.changementsManager.map((c) => <li key={c.id}>{c.nom} : {c.avant} → {c.apres}</li>)}
+                </ul>
+              )}
+            </div>
+          )}
+          {etat.apercu && etat.apercu.type !== "apercu" && etat.apercu.type !== "acces" && <p className="texte-2">{IMPORT.apercuIndispo}</p>}
           <ul>
             {IMPORT.confirmationPoints.map((p) => (
               <li key={p}>{p}</li>

@@ -318,3 +318,14 @@
 .feuilleLigne dt { color: var(--jules-feuille-texte-2); }
 .feuilleLigne dd { margin: 0; font-weight: 700; text-align: right; }
 .feuilleDetail { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+
+/* RG-GTA-258 : sur téléphone, une seule rangée (bouton principal + deux icônes) pour voir les soldes tout de suite */
+.rangeeActions { display: flex; flex-wrap: wrap; gap: var(--jules-esp-3); align-items: center; }
+@media (max-width: 640px) {
+  .rangeeActions { flex-wrap: nowrap; gap: var(--jules-esp-2); width: 100%; }
+  .rangeeActions > :first-child { flex: 1; min-width: 0; }
+  .rangeeActions > a { flex: none; width: 48px; padding: 0; justify-content: center; }
+  .libelleBouton { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+.lienDiscret { align-self: flex-start; border: 0; background: none; padding: 0; min-height: 44px; color: var(--jules-action); font: inherit; text-decoration: underline; cursor: pointer; }

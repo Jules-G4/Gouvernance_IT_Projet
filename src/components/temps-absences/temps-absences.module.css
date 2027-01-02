@@ -46,3 +46,15 @@
 .gestion summary { display: flex; min-height: 56px; align-items: center; cursor: pointer; list-style: none; }
 .gestion details[open] summary { color: var(--jules-action); }
 .gestion details section { padding: var(--jules-esp-2) 0 var(--jules-esp-4); }
+
+.recherche { width: 100%; max-width: 24rem; min-height: 44px; padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-champ); border-radius: var(--jules-rayon-champ, 10px); background: var(--jules-blanc); font: inherit; }
+
+/* RG-GTA-254 à 256 : temps relatif, sélection multiple, annulation pendant 5 secondes */
+.gauche { display: inline-flex; align-items: center; gap: var(--jules-esp-2); }
+.case { width: 20px; height: 20px; accent-color: var(--jules-action); }
+.enteteLigne { display: flex; align-items: baseline; gap: var(--jules-esp-3); flex-wrap: wrap; }
+.temps { color: var(--jules-texte-2); font-size: var(--jules-t-xs); }
+.barreLot { display: flex; align-items: center; justify-content: space-between; gap: var(--jules-esp-3); padding: var(--jules-esp-2) 0; position: sticky; top: 0; background: var(--jules-papier); z-index: 2; }
+.toutSel { display: inline-flex; align-items: center; gap: var(--jules-esp-2); color: var(--jules-texte-2); }
+.annulation { position: fixed; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: calc(100% - 2rem); bottom: 5.5rem; display: flex; align-items: center; gap: var(--jules-esp-4); padding: var(--jules-esp-3) var(--jules-esp-5); background: var(--jules-brun); color: var(--jules-blanc); border-radius: var(--jules-ra-pilule, 999px); box-shadow: var(--jules-ombre-2, 0 4px 16px rgba(0,0,0,.2)); z-index: 40; }
+.lienAnnuler { border: 0; background: none; color: var(--jules-action-doux); font: inherit; font-weight: var(--jules-poids-action); text-decoration: underline; cursor: pointer; min-height: 44px; }
