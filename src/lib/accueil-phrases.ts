@@ -145,6 +145,16 @@ export function phraseEtape(statut: string, libelleStatut: string): string | nul
   return i < 0 ? null : PROGRESSION.etape(i + 1, NB_ETAPES_ENTRETIEN, libelleStatut);
 }
 
+/**
+ * RG-ENT-102 : « Ton entretien : étape 5 sur 6 (Relecture) », calculé sur le parcours affiché (6 étapes pour un annuel, 5 sinon) ;
+ * null si le parcours est terminé ou si l'entretien n'en fait pas partie (non réalisé, départ, annulé).
+ */
+export function phraseEtapeParcours(cases: readonly { titre: string; etat: string }[], statut: string): string | null {
+  if (!(ETAPES_ENTRETIEN as readonly string[]).includes(statut)) return null;
+  const i = cases.findIndex((c) => c.etat === "ici");
+  return i < 0 ? null : PROGRESSION.etape(i + 1, cases.length, cases[i].titre);
+}
+
 /** « 5 entretiens signés sur 9 » ; null s'il n'y a rien à compter. */
 export const phraseSignes = (signes: number, total: number): string | null => (total > 0 ? PROGRESSION.signes(signes, total) : null);
 
