@@ -36,3 +36,9 @@ Finalité : organiser des réunions internes. Base légale : intérêt légitime
 - La cloche et « À faire maintenant » affichent le titre et la personne qui invite, à la seule personne invitée. `notifications_historique` garde ce texte : un titre ne doit contenir ni motif d'absence, ni nom de candidat, ni évaluation (rappel sous le champ Description, à la charge de l'organisateur).
 - Créneaux d'entretien : lus pour les seuls entretiens de ma liste ; réponse par les actions du module C, contrôlées côté serveur (personne évaluée seulement). Le motif de refus n'est jamais affiché par le calendrier.
 - Contournements à tester : `?invitation=` avec l'identifiant d'autrui ; en vue de gestion, aucun écran de réponse à un entretien.
+
+## Disponibilité des invités (RG-CAL-21, D-720, 02/01/2027)
+- Toute personne qui planifie voit, pour les invités qu'elle a choisis, « Disponible » ou « Pas disponible » sur le créneau saisi : choix d'Éloïse SCHMIT.
+- Le serveur ne renvoie que des identifiants : ni source, ni titre, ni motif (y compris santé).
+- Limite assumée : en essayant plusieurs créneaux, une personne peut déduire qu'un collègue est indisponible une journée entière, sans en connaître la raison. Lecture limitée aux jours à venir et à 30 personnes par demande ; non journalisée.
+- À tester : appel sans session (rien), jour passé (rien), identifiant d'une réunion d'autrui à exclure (ignoré).

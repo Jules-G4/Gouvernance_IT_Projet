@@ -78,6 +78,7 @@ a.puceLien:hover, a.puceLien:focus-visible { outline: 2px solid var(--jules-acti
 .panneau, .formulaire { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
 .creneau { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--jules-esp-2); align-items: end; }
 .invites { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
+.invites li { display: flex; align-items: center; gap: var(--jules-esp-2); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--jules-esp-2); }
 .note { font-size: var(--jules-t-sm); color: var(--jules-texte-2); margin: 0; }
 .quand::first-letter { text-transform: uppercase; }
