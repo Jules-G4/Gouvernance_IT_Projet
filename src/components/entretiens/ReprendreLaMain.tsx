@@ -37,7 +37,7 @@ export default function ReprendreLaMain({ id, evalue, apres }: { id: string; eva
         <dialog className={c.modalePilotage} aria-labelledby={`titre-reprise-${id}`} data-testid="modale-reprise" ref={(el) => { if (el && !el.open) el.showModal(); }} onCancel={(e) => { e.preventDefault(); fermer(); }}>
           <div className={c.modaleCorps}>
             <h2 id={`titre-reprise-${id}`}>Pourquoi rouvrir l&apos;entretien ?</h2>
-            <p className="legende">{evalue} verra que tu as rouvert l&apos;entretien pour le corriger. {evalue} devra le relire avant de signer. Tes saisies sont conservées.</p>
+            <p className="legende">Le parcours de {evalue} montre que l&apos;entretien est rouvert, mais aucune notification n&apos;est envoyée avant que tu le renvoies. {evalue} devra le relire avant de signer. Tes saisies sont conservées.</p>
             <Selecteur id={`motif-reprise-${id}`} libelle="Motif" obligatoire ordreFixe value={motif} erreur={erreurMotif ?? undefined} onChange={(e) => { setMotif(e.target.value); setErreurMotif(null); }}>
               <option value="">Choisis un motif</option>
               {MOTIFS_REPRISE.map((m) => <option key={m.code} value={m.code}>{m.libelle}</option>)}
