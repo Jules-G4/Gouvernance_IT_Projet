@@ -32,7 +32,7 @@ const VUE_DEFAUT = { 1091: "rh", 1002: "manager", 1094: "manager", 1004: "collab
 function monter(id: Id, vue: "rh" | "manager" | "collaborateur" = VUE_DEFAUT[id]) {
   const notes: Parameters<JournalAssistant["noter"]>[0][] = [];
   const c: ContexteAssistant = {
-    moi: { id, profil: ROLE[id] }, vue, limiteur: { consommer: async () => true }, journal: { noter: async (e) => { notes.push(e); } },
+    moi: { id, profil: ROLE[id] }, vue, dateRef: DATE, limiteur: { consommer: async () => true }, journal: { noter: async (e) => { notes.push(e); } },
     sources: sourcesDepuisServices(contexteAbs(fabriquerDepotAbs().depot, id, DATE, vue), ctxRec(id, ROLE[id], vue)),
   };
   return { c, notes };

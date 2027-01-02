@@ -224,6 +224,8 @@ describe("RG-CAR-09, 10, 11, 13 : dépôt tout ou rien", () => {
     expect(await deposer(email.toUpperCase(), { ref: ref4 })).toEqual({ ok: false, code: "CAR_DOUBLON" });
   });
   it("RG-CAR-09 : offre pourvue, annulée, clôture dépassée à l'instant de l'envoi : refus en bloc, aucune carte", async () => {
+    // la base croit être le 16/12/2026 : la clôture du scénario ne doit pas dépendre du jour où les tests tournent
+    await db.exec(`create or replace function public.date_du_jour_paris() returns date language sql stable as $$ select date '2026-12-16' $$`);
     const o = await offrePubliee(db, { intitule: "Offre fermante", date_cloture: "2026-12-20" });
     const ref = String((await q(db, "select reference_publique r from offres_emploi where id=$1", [o]))[0].r);
     const avant = await nb(db, "select count(*) n from candidatures");
@@ -234,6 +236,7 @@ describe("RG-CAR-09, 10, 11, 13 : dépôt tout ou rien", () => {
     expect(await deposer("x@example.org", { ref: "0".repeat(32) })).toEqual({ ok: false, code: "CAR_OFFRE_FERMEE" });
     expect(await nb(db, "select count(*) n from candidatures where lower(email) in ('tard@example.org','annule@example.org','x@example.org')")).toBe(0);
     expect(avant).toBeGreaterThan(0);
+    await db.exec(`create or replace function public.date_du_jour_paris() returns date language sql stable as $$ select (now() at time zone 'Europe/Paris')::date $$`);
   });
   it("RG-CAR-11 : 3 candidatures acceptées au plus par 24 h pour une même adresse, toutes offres confondues ; autre jour après 24 h", async () => {
     const refs: string[] = [];
