@@ -14,9 +14,9 @@ import { jourLong } from "@/lib/agenda/regles";
 import { AUTRE_LIEU, LIBELLE_REPONSE, messageReunion, SANS_LIEU, type Reponse, type ReunionVue } from "@/lib/agenda/reunions-regles";
 import type { ReponseReunion } from "@/lib/agenda/reunions";
 import s from "./agenda.module.css";
+import ChoixHeure from "./ChoixHeure";
 import { rendreFocus } from "./fermeture";
 
-const HEURES = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`);
 const STATUT: Record<Reponse, "succes" | "erreur" | "attention"> = { acceptee: "succes", refusee: "erreur", en_attente: "attention" };
 type Choix = { salles: string[]; personnes: { id: number; libelle: string }[] };
 
@@ -78,8 +78,8 @@ export default function PanneauReunion({ nouvelle, reunion, choix, retour, aujou
             <Champ id="reu-titre" libelle="Titre" value={f.titre} onChange={champ("titre")} maxLength={100} obligatoire />
             <div className={s.creneau}>
               <Champ id="reu-date" libelle="Date" type="date" aide="" value={f.jour} min={aujourdhui} max="2027-12-31" onChange={champ("jour")} />
-              <Selecteur id="reu-debut" libelle="Début" ordreFixe value={f.debut} onChange={champ("debut")}>{HEURES.map((h) => <option key={h}>{h}</option>)}</Selecteur>
-              <Selecteur id="reu-fin" libelle="Fin" ordreFixe value={f.fin} onChange={champ("fin")}>{HEURES.map((h) => <option key={h}>{h}</option>)}</Selecteur>
+              <ChoixHeure id="reu-debut" libelle="Début" value={f.debut} onChange={(v) => { setF((x) => ({ ...x, debut: v })); setErreur(null); }} />
+              <ChoixHeure id="reu-fin" libelle="Fin" value={f.fin} onChange={(v) => { setF((x) => ({ ...x, fin: v })); setErreur(null); }} />
             </div>
             <Selecteur id="reu-lieu" libelle="Lieu" ordreFixe value={f.lieu} onChange={champ("lieu")}>
               <option value={SANS_LIEU}>Aucun</option>
