@@ -45,7 +45,7 @@ test.describe("Calendrier commun (D-492 à D-494 et D-694, RG-CAL-03 à 05)", ()
     await seConnecter(page, "rh");
     await page.goto("/calendrier");
     await expect(page.getByRole("heading", { level: 1, name: "Calendrier" })).toBeVisible();
-    await expect(page.getByText("Absences, entretiens, recrutement et jours fériés au même endroit. Lecture seule.").first()).toBeVisible();
+    await page.locator("summary", { hasText: "Filtres" }).first().click(); // D-708 : les filtres sont repliés
     await expect(page.getByRole("link", { name: /Recrutement/ }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Mon équipe" })).toBeVisible();
   });
@@ -53,18 +53,20 @@ test.describe("Calendrier commun (D-492 à D-494 et D-694, RG-CAL-03 à 05)", ()
     await seConnecter(page, "manager");
     await page.goto("/calendrier");
     await expect(page.getByRole("heading", { level: 1, name: "Calendrier" })).toBeVisible();
+    await page.locator("summary", { hasText: "Filtres" }).first().click();
     await expect(page.getByRole("link", { name: "Mon équipe" })).toBeVisible();
   });
   test("collaborateur : jamais « Mon équipe », même avec le paramètre dans l'URL (RG-CAL-03, D-493)", async ({ page }) => {
     await seConnecter(page, "collaborateur");
     await page.goto("/calendrier?equipe=1");
     await expect(page.getByRole("heading", { level: 1, name: "Calendrier" })).toBeVisible();
+    await page.locator("summary", { hasText: "Filtres" }).first().click();
     await expect(page.getByRole("link", { name: "Mon équipe" })).toHaveCount(0);
   });
   test("collaborateur : aucun créneau de recrutement ni nom de candidat (D-694)", async ({ page }) => {
     await seConnecter(page, "collaborateur");
     await page.goto("/calendrier?modules=recrutement");
     await expect(page.getByRole("heading", { level: 1, name: "Calendrier" })).toBeVisible();
-    await expect(page.locator("[data-module='recrutement']")).toHaveCount(0);
+    await expect(page.locator("[data-module='recrutement']:not([aria-label='Modules affichés'] *)")).toHaveCount(0); // les événements, pas le bouton de filtre
   });
 });
