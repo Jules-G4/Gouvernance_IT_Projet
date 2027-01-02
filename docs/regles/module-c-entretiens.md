@@ -2076,6 +2076,22 @@ Textes fixes, **sans contenu d'entretien, sans e-mail**, avec un lien vers l'ent
 - **Étant donné** la réouverture, **alors** aucune proposition de créneau n'est redemandée.
 **Simplification assumée** : le parcours reste calculé d'après l'état ; il n'enregistre pas l'historique de chaque étape.
 
+### RG-ENT-104 — Mises à jour d'objectifs à valider : notification du manager et refus depuis Mon équipe
+**Statut** : Validée
+**Validation** : 02/01/2027 (D-724, Éloïse SCHMIT : « Oui, tout en A » après la 7e passe de recette)
+**Source** : CDC §8.4 ; RG-ENT-41 (refus avec motif, déjà Validée) ; RG-ENT-101 (même logique de notification) ; 7e passe, anomalies 1 et 2
+**Règle** : (1) quand une personne évaluée propose une mise à jour d'objectif (RG-ENT-41), son **évaluateur** reçoit dans la cloche et dans « À faire maintenant » **une ligne par personne** : « {Prénom NOM} a proposé une mise à jour de ses objectifs : à valider. » (ou « {n} mises à jour »), avec le lien « Valider ou refuser » vers Mon équipe. Aucune valeur, aucun commentaire dans la ligne ; aucun e-mail ; la ligne disparaît quand les mises à jour sont validées ou refusées. Les autres managers de la ligne et la RH ne reçoivent rien. (2) Dans le bloc « Mises à jour à valider » de Mon équipe, l'évaluateur voit la **valeur proposée** (en %) et le **commentaire** de la personne, peut **valider** (case et bouton, en masse) ou **refuser** une mise à jour avec un **motif obligatoire** ; l'ancien avancement reste. Les autres managers de la ligne voient « à valider par son évaluateur », sans valeur ni commande. Les droits sont relus côté serveur (RG-ENT-41).
+**Rôles concernés** : MANAGER évaluateur (reçoit, valide, refuse), COLLABORATEUR (propose), autres MANAGER et RH_ADMIN (aucune ligne).
+**Cas limites** :
+- Deux mises à jour en attente de la même personne : une seule ligne, « 2 mises à jour ».
+- Évaluateur remplacé (RG-ENT-14) : le nouvel évaluateur reçoit la ligne (l'évaluateur est relu à chaque affichage).
+- Refus sans motif : refusé avec un message, rien n'est modifié.
+**Critères d'acceptation** :
+- **Étant donné** Christophe FONTAINE qui propose 104 % sur un objectif de son annuel signé, **quand** Adrien FRANCOIS (évaluateur) ouvre la cloche, **alors** il lit « Christophe FONTAINE a proposé une mise à jour de ses objectifs : à valider. » **et** la ligne ne contient ni « 104 » ni le commentaire ; Christophe n'en reçoit aucune.
+- **Étant donné** la même mise à jour, **quand** Adrien ouvre Mon équipe → Objectifs, **alors** il lit « 104 % proposé » et le commentaire, **et** « Refuser » est proposé ; **quand** il refuse sans motif, **alors** un message demande le motif ; **quand** il refuse avec un motif, **alors** l'avancement validé reste l'ancien.
+- **Étant donné** un autre manager de la ligne (Camille), **alors** il lit « à valider par son évaluateur », sans valeur ni bouton « Refuser ».
+**Simplification assumée** : pas d'e-mail ; la personne évaluée n'a pas de ligne dédiée au refus (elle voit l'historique et le motif dans « Mes objectifs »).
+
 ### Questions fermées des idées de process (28/12/2026)
 - **Q-PRO-01** — Reprendre un objectif non terminé : A : oui, copie de l'intitulé et de l'indicateur seulement · B : non, ressaisie complète. **Recommandation : A** (petit, utile, respecte la non-modifiabilité).
 - **Q-PRO-02** — Dates de campagne : A : conforme, ajouter seulement l'aide à l'écran · B : rendre la date de début bloquante pour la mi-année. **Recommandation : A.**

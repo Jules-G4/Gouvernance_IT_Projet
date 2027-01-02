@@ -38,7 +38,7 @@ export function plateauEntretien(d: DonneesPlateau): CasePlateau[] {
     { id: "programmation", titre: "Programmation", sous: date ? `Date choisie : ${dateCourte(date)}` : fait.programmation ? "Entretien programmé" : "À planifier" },
     ...(d.annuel ? [{ id: "preparation" as const, titre: "Préparation", sous: fait.preparation ? "Préparation faite" : "Ressenti par compétence" }] : []),
     { id: "entretien", titre: "Entretien", sous: date ? `${dateCourte(date)} à ${heure(date)}` : fait.entretien ? "Entretien réalisé" : "Date à fixer" },
-    { id: "redaction", titre: "Rédaction", sous: d.role === "evaluateur" ? "Formulaire à compléter" : `${d.autre} rédige` },
+    { id: "redaction", titre: "Rédaction", sous: fait.redaction ? "Formulaire envoyé" : d.role === "evaluateur" ? "Formulaire à compléter" : `${d.autre} rédige` },   // 7e passe : une étape « Fait » n'annonce plus « à compléter » ni « rédige »
     { id: "relecture", titre: "Relecture", sous: "Vu et pris connaissance" },
     { id: "signature", titre: "Signature", sous: signe ? "Entretien signé" : "Entretien à signer" },
   ];
