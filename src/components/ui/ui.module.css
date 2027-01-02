@@ -470,8 +470,8 @@ button.onglet { font-family: inherit; cursor: pointer; }
     background:
       linear-gradient(90deg, var(--jules-blanc) 30%, transparent) left center / 2.5rem 100% no-repeat local,
       linear-gradient(270deg, var(--jules-blanc) 30%, transparent) right center / 2.5rem 100% no-repeat local,
-      linear-gradient(90deg, color-mix(in srgb, var(--jules-brun) 18%, transparent), transparent) left center / 0.9rem 100% no-repeat scroll,
-      linear-gradient(270deg, color-mix(in srgb, var(--jules-brun) 18%, transparent), transparent) right center / 0.9rem 100% no-repeat scroll,
+      linear-gradient(90deg, color-mix(in srgb, var(--jules-brun) 32%, transparent), transparent) left center / 1.4rem 100% no-repeat scroll,
+      linear-gradient(270deg, color-mix(in srgb, var(--jules-brun) 32%, transparent), transparent) right center / 1.4rem 100% no-repeat scroll,
       var(--jules-blanc);
   }
   .tableau[data-fixe="oui"] { table-layout: fixed; width: auto; }

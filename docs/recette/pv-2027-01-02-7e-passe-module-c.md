@@ -1,0 +1,48 @@
+# PV de recette : 7e passe du module C (02/01/2027)
+
+Contrôle externe par IA de recette, production (`gouvernance-it-projet.vercel.app`, release du 02/01/2027), 13 pouces (1280 × 900) et tablette (768 × 1024), trois rôles, **avec écriture** (D-723). Aucune signature posée. Rapport reçu d'Éloïse SCHMIT (PDF, 13 pages).
+
+## Verdict : **Recette OK avec réserves. Pas de « 100 % vert » déclarable.**
+
+Les parcours de bout en bout fonctionnent. Le manager est notifié à chaque avancée de la personne évaluée (RG-ENT-101 à 103 vérifiées sur Julie FONTAINE et Jean ROUSSEL). Trois réserves restent ouvertes sur les **objectifs** (règles ou parcours à trancher) ; aucune n'est un défaut de droit ou de donnée.
+
+| Critère | 4e passe | 6e passe | 7e passe |
+|---|---|---|---|
+| Clarté | 8,8 | 8,9 | 9,1 |
+| Épure | 8,3 | 8,4 | 8,5 |
+| Cohérence | 8,0 | 8,0 | 8,2 |
+| Élégance | 7,9 | 8,0 | 8,1 |
+
+## 1. Corrections de la 6e passe
+
+- A4 (motif de réouverture), A5 (espacement des filtres, 8 px), A7 (cartes du parcours), A10 (icône Périmètre) : **OK**.
+- A6 (tableau de campagne) : déclaré KO, aucune ombre relevée (943 / 975 px). Le dégradé existait mais restait trop discret : renforcé (ANO-ENT7-04).
+
+## 2. Règles du jour (D-722)
+
+RG-ENT-101 (créneau choisi, préparation faite, Vu : le manager reçoit une ligne sans contenu), RG-ENT-102 (« étape X sur 6 », carte après Vu) et RG-ENT-103 (réouverture : étapes 1 à 3 conservées, date conservée, étape « Rédaction — À toi ») : **OK**. Aucune notification de contenu, aucune ligne en double, aucune ligne pour la RH.
+
+## 3. Anomalies (11 entrées, voir `docs/recette/anomalies.md`, ANO-ENT7-01 à 11)
+
+| Statut | Anomalies |
+|---|---|
+| **Corrigées** (visuel, à revérifier sur l'aperçu) | 04 ombre du tableau ; 07 libellés de l'historique des objectifs ; 08 PDF : colonne « Indicateur » ; 09 PDF : cadres de signature ; 10 Pilotage à 768 px ; 11 champs à 768 px et sous-titres de l'étape Rédaction |
+| **À trancher par l'équipe** | 01 notification au manager d'une mise à jour d'objectif (nouvelle règle) ; 02 refus de mise à jour introuvable depuis Mon équipe (la règle RG-ENT-41 existe, l'accès est en cause) ; 03 statut d'objectif changé par le collaborateur (RG-ENT-15 et RG-ENT-41 se contredisent) ; 05 suffixe « (À faire) » de l'historique (page commune) ; 06 saisie perdue au rechargement |
+
+## 4. Constats sur les objectifs d'un entretien signé (à ne pas lire comme des anomalies)
+
+Possible : mettre à jour l'avancement (validation par le manager), changer le statut, consulter l'historique. **Impossible** : marquer un objectif obsolète, ajouter un objectif après signature, corriger un objectif signé. Conforme au CDC §8.3 (un entretien signé n'est plus modifiable). À présenter comme limite connue ou comme évolution possible (ajustement daté et historisé, sans modifier l'entretien signé), à instruire par `rh-metier` seulement sur demande de l'équipe.
+
+## 5. Tests automatiques
+
+- `tsc --noEmit` : vert. Vitest `tests/entretiens` et `tests/ecrans` : 643 tests verts (nouveau fichier `tests/entretiens-7e-passe-rendus.test.ts`).
+- E2E Playwright : **non lancé** (quota Vercel) ; rendu des corrections **non vérifié sur l'application** (l'ombre du tableau l'a été sur une page de test reprenant la même structure).
+
+## 6. Non testé par la recette
+
+Signature et ce qui la suit (interdite), refus d'une mise à jour d'objectif (commande non trouvée), réouverture chez une personne qui n'a pas encore lu son entretien (notification absente : à confirmer), téléchargement des exports.
+
+## 7. Réserves
+
+- L'entretien annuel 2027 de Christophe FONTAINE est verrouillé (Vu fait), avec les textes de test des passes précédentes (D-723).
+- Les corrections de la section 3 ne sont **pas en production** tant que la PR n'est pas fusionnée puis publiée.
