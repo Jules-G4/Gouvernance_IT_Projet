@@ -37,6 +37,8 @@ beforeAll(async () => {
     create schema auth; create table auth.users (id uuid primary key default gen_random_uuid());
     create function auth.uid() returns uuid language sql as $$ select null::uuid $$;`);
   for (const f of readdirSync(DOSSIER).sort()) await db.exec(readFileSync(path.join(DOSSIER, f), "utf8"));
+  // le scénario se déroule mi-décembre 2026 : « absence non commencée » ne doit pas dépendre du jour où les tests tournent
+  await db.exec(`create or replace function public.date_du_jour_paris() returns date language sql stable as $$ select date '2026-12-15' $$`);
   await personne(1004, "RH", 1002, "COLLABORATEUR", 13.4, 2);
   await personne(1002, "RH", 1094, "MANAGER", 8.4, 0.7);
   await personne(1009, "RH", 1002, "COLLABORATEUR", 1.7, 6.1);

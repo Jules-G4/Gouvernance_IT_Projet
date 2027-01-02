@@ -322,6 +322,8 @@ describe("RG-CAR-09, 10 ; CT-CAR-05, 08, 17 : doublon neutre et offre fermée", 
     expect((await q(db, "select source, nom from candidatures where lower(email)='lea.marchand@example.org'"))[0]).toEqual({ source: "LinkedIn", nom: "MARCHAND" });
   });
   it("RG-CAR-09 : offre pourvue, annulée ou clôturée au moment de l'envoi : refus en bloc, aucune carte ni fichier", async () => {
+    // la base croit être le 16/12/2026 : la clôture du scénario ne doit pas dépendre du jour où les tests tournent
+    await db.exec(`create or replace function public.date_du_jour_paris() returns date language sql stable as $$ select date '2026-12-16' $$`);
     const o = await offrePubliee(db, { intitule: "Offre qui ferme", date_cloture: "2026-12-30" });
     const ref = await refDe(o);
     const fichiers = stock.de("cv-candidats").size;
@@ -332,6 +334,7 @@ describe("RG-CAR-09, 10 ; CT-CAR-05, 08, 17 : doublon neutre et offre fermée", 
     expect(await deposer(entree("annule@example.org", { ref, fichier: pdf }), OPTIONS)).toEqual({ statut: "offre_fermee" });
     expect(await compte("select count(*) n from candidatures where email in ('tard@example.org','annule@example.org')")).toBe(0);
     expect(stock.de("cv-candidats").size).toBe(fichiers);
+    await db.exec(`create or replace function public.date_du_jour_paris() returns date language sql stable as $$ select (now() at time zone 'Europe/Paris')::date $$`);
   });
   it("RG-CAR-09 point 5 : échec du dépôt du fichier → la carte est retirée, message « problème », rien n'est conservé", async () => {
     const base = (globalThis as unknown as { __client: Record<string, unknown> }).__client;
