@@ -15,6 +15,8 @@ import OngletsTempsAbsences from "@/components/temps-absences/OngletsTempsAbsenc
 import { contexteFeuille, contexteSignalement } from "@/lib/temps-travail/adaptateurs";
 import { TA } from "@/lib/libelles-temps-travail";
 import { feuillesAValider } from "@/lib/temps-travail/feuille-services";
+import { contexteRec } from "@/lib/recrutement/contexte";
+import { resumeAccueilEntretiens } from "@/lib/entretiens/tableaux";
 import { signalementsRecus } from "@/lib/temps-travail/signalements";
 
 export const metadata: Metadata = { title: ECRAN.titreOngletAValider };
@@ -37,6 +39,10 @@ export default async function PageAValider() {
   const listeFeuilles = feuilles && feuilles.statut === "ok" ? feuilles.feuilles : [];
   const listeSignalements = recus && recus.statut === "ok" ? recus.lignes.filter((l) => l.statut === "nouveau") : [];
   const listeArrets = arrets ?? []; // RG-GTA-227 : les justificatifs d'arrêt à vérifier sont dans la file unique
+  // RG-GTA-265 : les entretiens à conduire rejoignent le même fil (un nombre, jamais un nom ni un contenu) ; illisibles, ils n'empêchent pas le reste
+  const cr = await contexteRec().catch(() => null);
+  const ent = cr && cr.etat === "actif" ? await resumeAccueilEntretiens(cr.ctx).catch(() => null) : null;
+  const entretiens = ent && ent.aTraiter > 0 ? { n: ent.aTraiter, enRetard: ent.enRetard } : null;
   const total = r.cartes.length + listeFeuilles.length + listeSignalements.length + listeArrets.length;
   const entierRh = g.ctx.moi.profil === "RH_ADMIN" && g.ctx.vue === "rh";
   return (
@@ -46,7 +52,7 @@ export default async function PageAValider() {
         : <OngletsAbsences actif="valider" role={g.ctx.moi.profil} vue={g.ctx.vue} aValider={total} delegation={delegationVisible(g.ctx)} />}
       {!entierRh && <h1>{ECRAN.titreAValider}</h1>}
       {entierRh && <p style={{ textAlign: "right", margin: 0 }}><Link href="/absences/historique">{TA.historique}</Link></p>}{/* RG-GTA-240 : « Historique des demandes » remonté au-dessus de la liste */}
-      <FileATraiterClient cartes={r.cartes} feuilles={listeFeuilles} signalements={listeSignalements} arrets={listeArrets} remplacements={r.remplacements} repli={r.repli} />
+      <FileATraiterClient cartes={r.cartes} feuilles={listeFeuilles} signalements={listeSignalements} arrets={listeArrets} entretiens={entretiens} remplacements={r.remplacements} repli={r.repli} />
     </>
   );
 }

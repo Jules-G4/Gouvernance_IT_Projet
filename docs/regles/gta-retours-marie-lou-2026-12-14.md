@@ -508,3 +508,16 @@ Sources : prompt de Marie-Lou du 24/12 ; ordre de livraison du 29/12 (point 4). 
 **Statut** : Proposée
 **Remplace** : RG-GTA-247 (le télétravail n'est plus présenté dans le panneau d'absence).
 **Règle** : le panneau de demande ne propose plus le télétravail parmi les motifs ; un lien « Demander du télétravail (ce n'est pas une absence) » ouvre le même panneau en mode télétravail (même circuit, RG-GTA-176 inchangée).
+
+## Retours du 02/01/2027, second passage (17 h 58)
+
+### RG-GTA-264 — Formulaire de demande : réservé plutôt que « ton solde ne bouge pas »
+**Statut** : Proposée
+**Règle** : dans la bulle de Jules du formulaire de demande, la phrase « Ton solde ne bouge pas tant que … n'a pas validé » est remplacée par « 1 jour réservé, débité à la validation. » (le solde après la demande reste affiché). Le télétravail n'est plus une puce du choix de motif : un bouton « Demander du télétravail (ce n'est pas une absence) » le sélectionne. Une absence validée renvoie « à corriger » toute feuille envoyée ou validée dont la semaine contient un jour ouvré de l'absence, que ce jour ait été déclaré ou non (migration 20270102000100). L'effectif de l'équipe du manager n'apparaît qu'une fois (le compte « N lignes » du tableau ne s'affiche que si un filtre réduit la liste). Squelette de chargement immédiat sur toutes les rubriques. Trois cadres de la démonstration (1014, 1015, 1020) ont des accords non cochés pour montrer l'alerte.
+
+### RG-GTA-265 — Les entretiens à conduire dans le fil « À traiter »
+**Statut** : Proposée
+**Règle** : pour un manager, le fil « À traiter » ajoute une ligne « Entretiens : N entretiens à conduire, dont M en retard » (nombres seulement) avec le lien « Voir les entretiens » ; elle n'entre pas dans le compteur du menu (l'écran entretiens a le sien).
+
+### RG-GTA-262 (précisée) — L'aperçu d'import s'affiche dès le choix du fichier
+**Règle** : l'aperçu (créations, mises à jour, changements de manager) apparaît sous « Fichier prêt » dès que le fichier est choisi, et reste rappelé dans la fenêtre de confirmation.
