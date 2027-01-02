@@ -1493,6 +1493,7 @@ migrations(mig, nom) as (
     ('20261229000400', '20261229000400_regler_solde_n1'),
     ('20261229000900', '20261229000900_agenda_reunions'),
     ('20261230000100', '20261230000100_feuille_rouvrir_pour_absence'),
+    ('20270102000100', '20270102000100_feuille_rouvrir_jours_ouvres'),
     ('20261214000053', '20261214000053_cdd_salarie_remplace'),
     ('20261214000054', '20261214000054_conge_n1_solde_annee_suivante'),
     ('20261215000059', '20261215000059_parcours_entretien_par_contrat'),

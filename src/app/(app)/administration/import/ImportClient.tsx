@@ -14,7 +14,7 @@ import s from "@/components/pages/pages.module.css";
 
 type Etat =
   | { phase: "attente"; fichier: File | null; refus: string | null }
-  | { phase: "confirmation"; fichier: File; apercu: ApercuImport | null }
+  | { phase: "confirmation"; fichier: File }
   | { phase: "enCours"; fichier: File }
   | { phase: "resultat"; fichier: File; resultat: ResultatLancement };
 
@@ -29,12 +29,20 @@ function controler(f: File): string | null {
 export default function ImportClient() {
   const [etat, setEtat] = useState<Etat>({ phase: "attente", fichier: null, refus: null });
   const [aide, setAide] = useState(false);
+  /** RG-GTA-262 : l'aperçu se calcule dès le choix du fichier (lecture seule) et reste visible avant la confirmation. */
+  const [apercu, setApercu] = useState<ApercuImport | null>(null);
   const [, demarrer] = useTransition();
   const routeur = useRouter();
 
   const choisir = useCallback((f: File) => {
     setAide(false);
+    setApercu(null);
     setEtat({ phase: "attente", fichier: controler(f) ? null : f, refus: controler(f) });
+    if (!controler(f)) {
+      const fd = new FormData();
+      fd.set("fichier", f);
+      apercuImport(fd).then(setApercu).catch(() => setApercu({ type: "indisponible" }));
+    }
   }, []);
   const annulerConfirmation = useCallback(() => {
     setEtat((e) => (e.phase === "confirmation" ? { phase: "attente", fichier: e.fichier, refus: null } : e));
@@ -85,6 +93,26 @@ export default function ImportClient() {
     );
   }
 
+  const blocApercu = (<>
+          {apercu === null && <p className="texte-2" role="status">{IMPORT.apercuChargement}</p>}
+          {apercu?.type === "apercu" && (
+            <div role="status">
+              <p><strong>{IMPORT.apercuTitre}</strong></p>
+              <ul>
+                <li>{IMPORT.apercuCreations(apercu.creations)}</li>
+                <li>{IMPORT.apercuMaj(apercu.misesAJour, apercu.sansChangement)}</li>
+                <li>{IMPORT.apercuManagers(apercu.changementsManager.length)}</li>
+                {apercu.incoherences + apercu.rejets > 0 && <li>{IMPORT.apercuAttention(apercu.incoherences, apercu.rejets)}</li>}
+              </ul>
+              {apercu.changementsManager.length > 0 && (
+                <ul>
+                  {apercu.changementsManager.map((c) => <li key={c.id}>{c.nom} : {c.avant} → {c.apres}</li>)}
+                </ul>
+              )}
+            </div>
+          )}
+          {apercu && apercu.type !== "apercu" && apercu.type !== "acces" && <p className="texte-2">{IMPORT.apercuIndispo}</p>}
+  </>);
   const fichier = etat.phase === "attente" ? etat.fichier : etat.fichier;
   const refus = etat.phase === "attente" ? etat.refus : etat.phase === "resultat" && etat.resultat.type === "refus" ? etat.resultat.message : null;
   const indisponible = etat.phase === "resultat" && etat.resultat.type === "indisponible";
@@ -124,6 +152,7 @@ export default function ImportClient() {
               idAide={aide ? "aide-fichier" : undefined}
             />
           )}
+          {fichier && etat.phase === "attente" && blocApercu}
           {refus && <Banniere statut="erreur">{refus}</Banniere>}
           {aide && !fichier && <p id="aide-fichier" className="texte-2" role="status">{IMPORT.aideAucunFichier}</p>}
           <div className={s.ligneActionsDroite}>
@@ -137,11 +166,7 @@ export default function ImportClient() {
               pleineLargeurMobile
               onClick={() => {
                 if (fichier && etat.phase !== "resultat") {
-                  setEtat({ phase: "confirmation", fichier, apercu: null });
-                  // RG-GTA-262 : l'aperçu se charge pendant que la fenêtre s'ouvre (lecture seule côté serveur)
-                  const fd = new FormData();
-                  fd.set("fichier", fichier);
-                  apercuImport(fd).then((apercu) => setEtat((e) => (e.phase === "confirmation" ? { ...e, apercu } : e))).catch(() => setEtat((e) => (e.phase === "confirmation" ? { ...e, apercu: { type: "indisponible" } } : e)));
+                  setEtat({ phase: "confirmation", fichier });
                 } else setAide(true);
               }}
             >
@@ -171,24 +196,7 @@ export default function ImportClient() {
           onAnnuler={annulerConfirmation}
         >
           <p>{IMPORT.confirmationIntro(etat.fichier.name)}</p>
-          {etat.apercu === null && <p className="texte-2" role="status">{IMPORT.apercuChargement}</p>}
-          {etat.apercu?.type === "apercu" && (
-            <div role="status">
-              <p><strong>{IMPORT.apercuTitre}</strong></p>
-              <ul>
-                <li>{IMPORT.apercuCreations(etat.apercu.creations)}</li>
-                <li>{IMPORT.apercuMaj(etat.apercu.misesAJour, etat.apercu.sansChangement)}</li>
-                <li>{IMPORT.apercuManagers(etat.apercu.changementsManager.length)}</li>
-                {etat.apercu.incoherences + etat.apercu.rejets > 0 && <li>{IMPORT.apercuAttention(etat.apercu.incoherences, etat.apercu.rejets)}</li>}
-              </ul>
-              {etat.apercu.changementsManager.length > 0 && (
-                <ul>
-                  {etat.apercu.changementsManager.map((c) => <li key={c.id}>{c.nom} : {c.avant} → {c.apres}</li>)}
-                </ul>
-              )}
-            </div>
-          )}
-          {etat.apercu && etat.apercu.type !== "apercu" && etat.apercu.type !== "acces" && <p className="texte-2">{IMPORT.apercuIndispo}</p>}
+          {blocApercu}
           <ul>
             {IMPORT.confirmationPoints.map((p) => (
               <li key={p}>{p}</li>

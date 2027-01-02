@@ -52,7 +52,7 @@ function texteCellule(l: LigneTableau, cle: string): string {
 }
 
 export function TableauInteractif({
-  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null, panneauInitial, exporter, epure = false, surRetablir,
+  legende, colonnes, lignes, parPage, cleStockage, masqueesParDefaut = [], filtresParDefaut = {}, triParDefaut = null, panneauInitial, exporter, epure = false, compteSeulementFiltre = false, surRetablir,
 }: {
   legende: string; colonnes: ColonneTableau[]; lignes: LigneTableau[]; parPage?: number;
   cleStockage?: string; masqueesParDefaut?: string[]; filtresParDefaut?: Record<string, string>;
@@ -62,6 +62,8 @@ export function TableauInteractif({
   panneauInitial?: "colonnes" | "filtres";
   /** Emplacement du bouton « Exporter en Excel » : reçoit l'état courant (colonnes affichées, filtres, tri, nombre de lignes après filtres). */
   exporter?: (etat: EtatTableau) => ReactNode;
+  /** RG-GTA-264 : n'affiche « N lignes » que si un filtre réduit la liste (le badge de l'écran porte déjà l'effectif). */
+  compteSeulementFiltre?: boolean;
   /** RG-GTA-224 : barre épurée : ni « Colonnes » ni « Filtres », seulement l'export discret (colonnes par défaut, aucun filtre). */
   epure?: boolean;
   /** Appelé par « Rétablir l'affichage » pour remettre à zéro ce que la page garde à côté du tableau (recherche, cartes). */
@@ -262,7 +264,7 @@ export function TableauInteractif({
           nbLignes: filtrees.length,
         })}
         </div>
-        <p className={s.compteTableau} role="status">{TABLEAU.nombre(filtrees.length, lignes.length)}</p>
+        {(!compteSeulementFiltre || filtrees.length !== lignes.length) && <p className={s.compteTableau} role="status">{TABLEAU.nombre(filtrees.length, lignes.length)}</p>}
       </div>
 
       {panneau === "colonnes" && (

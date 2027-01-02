@@ -6,7 +6,7 @@ import p from "@/components/pages/pages.module.css";
 import s from "./ui.module.css";
 
 /** RG-GTA-257 : `immediat` affiche le squelette tout de suite (pas d'écran vide) ; `avatars` dessine des lignes « rond + deux traits » comme le fil « À traiter ». */
-export default function SqueletteChargement({ lignes = 6, libelle = "Chargement en cours", immediat = false, avatars = false }: { lignes?: number; libelle?: string; immediat?: boolean; avatars?: boolean }) {
+export default function SqueletteChargement({ lignes = 6, libelle = "Chargement en cours", immediat = true, avatars = false }: { lignes?: number; libelle?: string; immediat?: boolean; avatars?: boolean }) {
   return (
     <div className={immediat ? undefined : p.chargementDiffere} role="status" aria-busy="true" aria-label={libelle}>
       <div className={s.squelettePage} aria-hidden="true">

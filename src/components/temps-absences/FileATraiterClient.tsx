@@ -29,7 +29,8 @@ type Element =
   | { sorte: "absence"; cle: string; c: CarteDemande }
   | { sorte: "feuille"; cle: string; f: FeuilleAValider }
   | { sorte: "signalement"; cle: string; g: SignalementRecu }
-  | { sorte: "arret"; cle: string; a: ArretAVerifier };
+  | { sorte: "arret"; cle: string; a: ArretAVerifier }
+  | { sorte: "entretien"; cle: string; n: number; enRetard: number };
 
 const initiales = (prenom: string, nom: string) => `${prenom.charAt(0)}${nom.charAt(0)}`.toUpperCase();
 
@@ -47,7 +48,9 @@ export function ilYA(iso: string | null | undefined, maintenant: number | null):
 
 export type ArretAVerifier = { id: string; personne: string; envoyeeLe: string | null; depose: boolean };
 
-export default function FileATraiterClient({ cartes, feuilles, signalements, arrets = [], remplacements, repli }: {
+export default function FileATraiterClient({ cartes, feuilles, signalements, arrets = [], entretiens = null, remplacements, repli }: {
+  /** RG-GTA-265 : entretiens à conduire (nombres seulement), dans le même fil que les absences et les feuilles. */
+  entretiens?: { n: number; enRetard: number } | null;
   cartes: CarteDemande[]; feuilles: FeuilleAValider[]; signalements: SignalementRecu[]; /** RG-GTA-227 : justificatifs d'arrêt à vérifier (RH). */ arrets?: ArretAVerifier[]; remplacements: BanniereDelegation[]; repli: string[];
 }) {
   const routeur = useRouter();
@@ -87,16 +90,17 @@ export default function FileATraiterClient({ cartes, feuilles, signalements, arr
     ...cartes.map((c): Element => ({ sorte: "absence", cle: `a-${c.id}`, c })),
     ...feuilles.map((f): Element => ({ sorte: "feuille", cle: `f-${f.id}`, f })),
     ...arrets.map((a): Element => ({ sorte: "arret", cle: `r-${a.id}`, a })),
+    ...(entretiens && entretiens.n > 0 ? [{ sorte: "entretien", cle: "e-entretiens", n: entretiens.n, enRetard: entretiens.enRetard } as Element] : []),
     ...signalements.filter((g) => g.statut === "nouveau").map((g): Element => ({ sorte: "signalement", cle: `s-${g.id}`, g })),
   ];
-  const dateDe = (e: Element) => (e.sorte === "absence" ? e.c.envoyeeLe : e.sorte === "feuille" ? e.f.envoyeeLe : e.sorte === "arret" ? e.a.envoyeeLe : e.g.creeLe) ?? "";
+  const dateDe = (e: Element) => (e.sorte === "absence" ? e.c.envoyeeLe : e.sorte === "feuille" ? e.f.envoyeeLe : e.sorte === "arret" ? e.a.envoyeeLe : e.sorte === "entretien" ? null : e.g.creeLe) ?? "";
   elements.sort((a, b) => dateDe(b).localeCompare(dateDe(a))); // RG-GTA-254 : fil unique, le plus récent d'abord
   const restants = elements.filter((e) => !faits.has(e.cle) && !masques.has(e.cle));
-  const selectionnables = restants.filter((e) => e.sorte !== "arret");
+  const selectionnables = restants.filter((e) => e.sorte !== "arret" && e.sorte !== "entretien");
   const basculer = (cle: string) => setSelection((x) => { const n = new Set(x); if (n.has(cle)) n.delete(cle); else n.add(cle); return n; });
   const gauche = (e: Element, ini: string) => (
     <span className={s.gauche}>
-      {e.sorte !== "arret" && <input type="checkbox" className={s.case} checked={selection.has(e.cle)} onChange={() => basculer(e.cle)} aria-label={TA.selectionner} />}
+      {e.sorte !== "arret" && e.sorte !== "entretien" && <input type="checkbox" className={s.case} checked={selection.has(e.cle)} onChange={() => basculer(e.cle)} aria-label={TA.selectionner} />}
       <span className={s.avatar} aria-hidden="true">{ini}</span>
     </span>
   );
@@ -225,6 +229,18 @@ export default function FileATraiterClient({ cartes, feuilles, signalements, arr
                       <button type="button" className={s.lien} onClick={() => setRenvoi(null)}>{TA.annuler}</button>
                     </div>
                   )}
+                </li>
+              );
+            }
+            if (e.sorte === "entretien") {
+              return (
+                <li key={e.cle} className={s.ligne}>
+                  <span className={s.gauche}><span className={s.avatar} aria-hidden="true">E</span></span>
+                  <div className={s.corps}>
+                    <div className={s.enteteLigne}><span className={s.nom}>{TA.entretiensTitre}</span></div>
+                    <p className={s.detail}><span className={`${s.point} ${s.pointSignalement}`} aria-hidden="true" />{TA.entretiensDetail(e.n, e.enRetard)}</p>
+                  </div>
+                  <div className={s.actions}><LienBouton href="/entretiens?onglet=a_realiser">{TA.entretiensLien}</LienBouton></div>
                 </li>
               );
             }
