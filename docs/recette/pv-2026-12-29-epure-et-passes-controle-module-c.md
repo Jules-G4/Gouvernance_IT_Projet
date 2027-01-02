@@ -4,7 +4,7 @@ Décisions : D-698 (épure), D-699 (créneaux dans la cloche), D-700 (finitions)
 
 ## Verdict : **Recette OK avec réserves. Pas de « 100 % vert » déclarable.**
 
-Aucun défaut bloquant ou majeur ouvert sur le module C. Réserves en section 5.
+Aucun défaut bloquant ou majeur ouvert sur le module C. Tout est en production (PR 501 et 514). Réserves en section 5.
 
 ## 1. Contrôle externe par IA de recette (4 passes, lecture seule, production)
 
@@ -44,10 +44,13 @@ Accueils des trois rôles, cloche (340 px à 1280, 314 à 340 px à 768), naviga
 3. Sous-onglet Potentiel : contrôlé par l'IA de recette à la passe 4 (compteur, boutons du lot), pas de saisie réelle (lecture seule).
 4. A5 : la visite guidée de l'accueil recouvre « Prochaine action » à la première connexion (accueil, hors module C).
 5. N3 : recouvrement de 85 px sous la barre d'actions du panneau, gravité faible, ombre en signal.
-6. N4 : « Objectif atteint à la date prévu » : texte stocké dans les données de démo (migration `20261215000220`), à corriger par une migration de données si l'équipe le décide.
+6. N4 « à la date prévu » : **corrigé et mesuré en production**. Les 150 commentaires en base disent bien « prévue » ; le champ de commentaire du suivi d'objectif (Mes objectifs) coupait le dernier caractère à 1280 px (227 px de large pour 231 px de texte). Il fait 287 px pour 287 px de texte à 1280 px et 374 px pour 374 px à 768 px après la release.
 7. Des messages de la page sont présents deux fois dans le HTML (zone d'annonce ou composant partagé), à vérifier hors module C.
 8. Les 20 échecs hors module C du run complet (Onboarding, People analytics, navigation, socle) n'ont pas été rejoués.
 
 ## 5 bis. Déploiement
 
-Release `develop` vers `main` : PR 501 (production du 29/12/2026). Corrections ultérieures : PR 509 vers `develop`, non encore en production au moment de ce PV.
+- Release `develop` vers `main` du 29/12/2026 : PR 501 (épure, Talents, corrections des passes 2 et 3).
+- Corrections des passes 3 et 4, tests E2E mis à jour et PV : PR 509 vers `develop`, puis release PR 514 vers `main` (commit `befd3f04`), build de production prêt le 29/12/2026. Rien d'autre n'était dans cette release.
+- Mesure en production après la release (lecture seule, compte collaborateur) : largeur du champ de commentaire du suivi d'objectif égale à celle du texte, à 1280 px comme à 768 px.
+- Reste à faire : cinquième passe de l'IA de contrôle sur la production (prompt préparé), à lancer après cette release.

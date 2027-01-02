@@ -17,10 +17,12 @@ export default function ReprendreLaMain({ id, evalue, apres }: { id: string; eva
   const [commentaire, setCommentaire] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
+  const [erreurMotif, setErreurMotif] = useState<string | null>(null);
   const declencheur = useRef<HTMLButtonElement>(null);
-  function fermer() { setOuvert(false); setMotif(""); setCommentaire(""); setErreur(null); declencheur.current?.focus(); }
+  function fermer() { setOuvert(false); setErreurMotif(null); setMotif(""); setCommentaire(""); setErreur(null); declencheur.current?.focus(); }
   async function confirmer() {
     if (occupe) return;
+    if (motif === "") { setErreurMotif("Choisis un motif pour rouvrir l'entretien."); return; }
     setOccupe(true); setErreur(null);
     try {
       const r = await actionReprendreMain(id, motif, commentaire);
@@ -36,7 +38,7 @@ export default function ReprendreLaMain({ id, evalue, apres }: { id: string; eva
           <div className={c.modaleCorps}>
             <h2 id={`titre-reprise-${id}`}>Pourquoi rouvrir l&apos;entretien ?</h2>
             <p className="legende">{evalue} verra que tu as rouvert l&apos;entretien pour le corriger. Il ou elle devra le relire avant de signer. Tes saisies sont conservées.</p>
-            <Selecteur id={`motif-reprise-${id}`} libelle="Motif" obligatoire ordreFixe value={motif} onChange={(e) => setMotif(e.target.value)}>
+            <Selecteur id={`motif-reprise-${id}`} libelle="Motif" obligatoire ordreFixe value={motif} erreur={erreurMotif ?? undefined} onChange={(e) => { setMotif(e.target.value); setErreurMotif(null); }}>
               <option value="">Choisis un motif</option>
               {MOTIFS_REPRISE.map((m) => <option key={m.code} value={m.code}>{m.libelle}</option>)}
             </Selecteur>
@@ -47,7 +49,7 @@ export default function ReprendreLaMain({ id, evalue, apres }: { id: string; eva
             {erreur && <p role="alert">{erreur}</p>}
             <div className={c.modaleActions}>
               <Bouton variante="secondaire" onClick={fermer}>Annuler</Bouton>
-              <Bouton enCours={occupe} disabled={motif === ""} onClick={confirmer}>Rouvrir l&apos;entretien</Bouton>
+              <Bouton enCours={occupe} onClick={confirmer}>Rouvrir l&apos;entretien</Bouton>
             </div>
           </div>
         </dialog>

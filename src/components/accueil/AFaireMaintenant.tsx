@@ -37,7 +37,8 @@ import { listeOnboardings } from "@/lib/recrutement/onboarding";
 import { listeOffres } from "@/lib/recrutement/offres";
 import { decisionsRecentesDemandes, nbDemandesEnAttente } from "@/lib/recrutement/demandes";
 import { tachesRecrutement } from "@/lib/recrutement/a-faire";
-import { phraseEtape } from "@/lib/accueil-phrases";
+import { phraseEtapeParcours } from "@/lib/accueil-phrases";
+import { plateauEntretien } from "@/lib/entretiens/plateau";
 import { tableauDeBord } from "@/lib/tableau-de-bord/services";
 import { dateDuJourParis } from "@/lib/import/outils";
 import { effacerMasques, lireMasques, type VueTaches } from "@/lib/accueil-taches-masquees";
@@ -67,7 +68,7 @@ const sourceEntretiensCollaborateur = () => proteger(async () => {
   // L'étape de l'entretien est une information : si elle ne peut pas être lue, elle n'est simplement pas affichée (comme l'ancienne progression)
   const [e, mes] = await Promise.all([resumeAccueilEntretiens(ctx), listeEntretiens(ctx, "mes").catch(() => null)]);
   const l = mes?.statut === "ok" ? mes.lignes[0] : undefined; // non signés d'abord : l'entretien en cours
-  return sourceOk([...lignesEntretiensCollaborateur(e), ligneEtapeEntretien(l ? phraseEtape(l.statut, l.statutLibelle) : null, l?.id), ...(mes?.statut === "ok" ? lignesRappels(mes.lignes, ctx.dateRef, false) : [])]);
+  return sourceOk([...lignesEntretiensCollaborateur(e), ligneEtapeEntretien(l ? phraseEtapeParcours(plateauEntretien({ role: "evalue", annuel: l.annuel === true, statut: l.statut as never, dateEntretien: l.dateEntretien ?? null, preparationFaite: l.preparationFaite === true, vu: l.vu === true, repris: l.signal === "reprise", autre: l.evaluateur, aujourdhui: ctx.dateRef }), l.statut) : null, l?.id), ...(mes?.statut === "ok" ? lignesRappels(mes.lignes, ctx.dateRef, false) : [])]);
 });
 /** Manager : les entretiens annuels qu'il conduit (D-141 : plus les siens). */
 const sourceEntretiensGestion = (ordre: number) => proteger(async () => {

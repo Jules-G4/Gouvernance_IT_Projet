@@ -18,7 +18,7 @@ F["Général"] = [
 ("Assistant de recherche globale (palette)", "En prod", "-", "Tous", "pv-palette", ""),
 ("Agenda de l'accueil (widget Google Agenda)", "Retiré", "P3", "-", "roadmap.md", "Widget et page /agenda conservés mais non affichés ; synchro Google Agenda = .ics seulement"),
 ("Calendrier commun : module Recrutement (mes entretiens de candidats, sans nom)", "En cours", "P1", "RH, Manager", "RG-CAL-05, D-495", "Codé et testé en Vitest ; E2E à rejouer en ligne"),
-("Calendrier commun : réunions (inviter, répondre, salles), vue Jour, arrivées, « Planifier »", "En cours", "P1", "Tous", "RG-CAL-06 à 20, D-693, D-696, D-708, D-709, D-710", "Grille horaire, écran d'invitation, cloche rouge ; testé en Vitest ; migration appliquée en production le 29/12 ; 1re passe de contrôle corrigée (D-710), à revérifier"),
+("Calendrier commun : réunions (inviter, répondre, salles), vue Jour, arrivées, « Planifier »", "En cours", "P1", "Tous", "RG-CAL-06 à 21, D-693, D-696, D-708, D-709, D-710, D-720, D-721", "Grille horaire, écran d'invitation, cloche rouge ; testé en Vitest ; migration appliquée en production le 29/12 ; 1re passe de contrôle corrigée (D-710), à revérifier"),
 ("Bloc « À faire » de l'accueil", "Abandonné", "-", "Tous", "D-439", "Supprimé sur demande d'Elsa ; tâches gardées dans la cloche « À faire » du header"),
 ("Envoi automatique des e-mails (boîte Jules, Resend)", "À développer", "P1", "RH", "Demande Elsa 15/12 ; D-116 (aucun e-mail réel jusqu'ici)", "COURRIEL_API_CLE et COURRIEL_EXPEDITEUR à poser dans Vercel par Elsa (semaine du 21/12) ; voir module Recrutement pour la partie fonctionnelle"),
 ("Gel de l'application après le 10/01/2027 23 h 59", "À confirmer", "P2", "-", "CLAUDE.md §4", "Aucune modification après l'envoi L1-L4"),

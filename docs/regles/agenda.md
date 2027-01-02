@@ -37,6 +37,7 @@
 **Validation** : 29/12/2026, Éloïse SCHMIT (D-696)
 **Source** : D-693.
 **Règle** : toute personne connectée et active crée une réunion, dans toutes les vues. Titre obligatoire (1 à 100 caractères) ; date du jour ou future, au plus tard le 31/12/2027 ; heure de début et de fin par pas de 15 minutes, le même jour, fin après début (heure de Paris) ; lieu : aucun, une salle de la liste, ou « Autre lieu » (100 caractères) ; description facultative (255). L'organisateur est la personne connectée.
+**Saisie de l'heure** (D-721) : on tape l'heure (« 9h », « 930 », « 09:15 ») ou on la choisit dans la liste ouverte par la flèche ; quarts d'heure seulement.
 **Critères d'acceptation** :
 - **Étant donné** 1004, **quand** il crée « Point paie » le 07/01/2027 de 10:00 à 11:00, **alors** la réunion apparaît dans son calendrier avec 1004 comme organisateur.
 - **Quand** la fin est 09:45 pour un début à 10:00, **alors** la création est refusée avec le champ en cause.
@@ -122,3 +123,9 @@
 **Règle** : ne montre que l'invitation demandée, relue parmi celles de la personne connectée. Réunion : Refuser ou Accepter. Entretien (personne évaluée, hors vue de gestion) : choisir un créneau et Accepter, ou refuser tous les créneaux avec un motif facultatif de 200 caractères (RG-ENT-71, actions du module C inchangées).
 **Critères** : **étant donné** l'identifiant d'une invitation d'une autre personne, **alors** l'écran répond « Tu as déjà répondu, ou cette invitation n'existe plus. »
 
+### RG-CAL-21 — Disponibilité des invités
+**Statut** : Validée
+**Validation** : 02/01/2027, Éloïse SCHMIT (D-720)
+**Règle** : en créant ou modifiant une réunion, chaque invité choisi affiche « Disponible » ou « Pas disponible » pour le créneau saisi, quel que soit le rôle de la personne qui planifie. « Pas disponible » : absence validée, réunion organisée ou acceptée, entretien d'évaluation au créneau choisi, entretien de recrutement où la personne est interlocutrice, événement personnel. Aucune source, aucun titre, aucun motif. Avertissement seulement : l'invitation reste possible.
+**Cas limites** : deux créneaux qui se touchent ne se recouvrent pas ; une demi-journée d'absence ne prend que sa moitié (coupure à 12:00) ; une demande d'absence en attente et une invitation sans réponse ne comptent pas ; la réunion modifiée ne compte pas ; si une source est illisible, rien n'est affiché.
+**Critères** : **Étant donné** 1002 absent (validé) le 07/01/2027, **quand** 1004 l'invite ce jour de 10:00 à 11:00, **alors** « Pas disponible » s'affiche, sans motif, et la réunion peut être enregistrée.

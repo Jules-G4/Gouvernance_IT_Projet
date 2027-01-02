@@ -4,6 +4,7 @@
  * (1) un entretien PLANIFIÉ (créneau accepté) dans les 7 prochains jours, pour la personne évaluée comme pour l'évaluateur ;
  * (2) la clôture d'une campagne dans les 7 prochains jours, pour l'évaluateur qui a encore des entretiens à finaliser.
  * (3) RG-ENT-92 : à J-3, la personne évaluée qui n'a pas préparé son entretien annuel lit « prépare-le avant » (cette ligne remplace celle des 7 jours).
+ * RG-ENT-101 : l'évaluateur est prévenu (une ligne par entretien) quand la personne évaluée choisit un créneau, prépare son entretien ou fait « Vu et pris connaissance » ; aucune confirmation du manager.
  * Aucun contenu d'entretien : un prénom-nom, une date, un nombre. La lecture des lignes (droits de RG-ENT-26 et RG-ENT-28) est faite par le service.
  */
 import type { LigneFaire } from "@/lib/accueil-faire-maintenant";
@@ -14,7 +15,7 @@ export const HORIZON_RAPPEL_JOURS = 7;
 export const HORIZON_PREPARATION_JOURS = 3;
 /** Une ligne de liste d'entretiens, réduite à ce que le rappel lit. */
 export interface LigneRappel {
-  id: string; evalue: string; evaluateur: string; statut: string; campagne: string; dateEntretien?: string | null; dateCloture?: string; evaluateurEstMoi?: boolean; annuel?: boolean; preparationFaite?: boolean; signal?: "reprise" | "rappel_signature"; planification?: string; creneauxProposes?: { jour: string; heure: string }[];
+  id: string; evalue: string; evaluateur: string; statut: string; campagne: string; dateEntretien?: string | null; dateCloture?: string; evaluateurEstMoi?: boolean; annuel?: boolean; preparationFaite?: boolean; vu?: boolean; signal?: "reprise" | "rappel_signature"; planification?: string; creneauxProposes?: { jour: string; heure: string }[];
 }
 
 const OUVERT = new Set(["brouillon", "en_cours", "soumis"]);
@@ -70,6 +71,23 @@ export function lignesRappels(lignes: readonly LigneRappel[], aujourdhui: string
         texte: refuses.length === 1 ? `Créneaux refusés : ${refuses[0].evalue} n'a pas pu retenir les créneaux proposés.` : `Créneaux refusés : ${refuses.length} personnes évaluées n'ont pas pu retenir les créneaux proposés.`,
         lien: { href: refuses.length === 1 ? `/entretiens?onglet=a_realiser&ouvrir=${encodeURIComponent(refuses[0].id)}` : "/entretiens?onglet=a_realiser", libelle: "Proposer d'autres dates" },
       });
+    }
+    // RG-ENT-101 : avancées de la personne évaluée, calculées d'après l'état (elles disparaissent d'elles-mêmes) ; textes fixes, jamais de contenu
+    for (const l of lignes) {
+      if (l.evaluateurEstMoi !== true) continue;
+      const lien = (libelle: string) => ({ href: `/entretiens?onglet=a_realiser&ouvrir=${encodeURIComponent(l.id)}`, libelle });
+      if (l.statut === "soumis" && l.vu === true) {
+        sortie.push({ id: `avance-vu-${l.id}`, ordre: 0.15, attention: true, nombre: 1, texte: `${l.evalue} a pris connaissance de son entretien : il est à signer.`, lien: lien("Signer l'entretien") });
+      }
+      if (l.dateEntretien && (l.statut === "brouillon" || l.statut === "en_cours" || l.statut === "soumis")) {
+        const [jour, heure = ""] = l.dateEntretien.split(" ");
+        if (jours(aujourdhui, jour) > HORIZON_RAPPEL_JOURS) {
+          sortie.push({ id: `avance-creneau-${l.id}`, ordre: 0.3, attention: false, nombre: 1, texte: `${l.evalue} a choisi la date de votre entretien : ${dateFr(jour).slice(0, 5)} à ${heure.replace(":", " h ").trim()}.`, lien: lien("Ouvrir l'entretien") });
+        }
+      }
+      if (l.annuel === true && l.preparationFaite === true && (l.statut === "brouillon" || l.statut === "en_cours")) {
+        sortie.push({ id: `avance-preparation-${l.id}`, ordre: 0.45, attention: false, nombre: 1, texte: `${l.evalue} a préparé son entretien.`, lien: lien("Ouvrir l'entretien") });
+      }
     }
     const parCampagne = new Map<string, { n: number; cloture: string }>();
     for (const l of lignes) {

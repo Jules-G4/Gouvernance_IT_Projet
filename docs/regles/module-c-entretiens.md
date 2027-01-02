@@ -2025,6 +2025,57 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 - **Étant donné** la fiche signée avec la case de consentement cochée, **quand** 1091 ouvre la fiche, **alors** il voit « Proposer l'ajout au vivier » ; **sans** consentement, le bouton est absent.
 **Simplification assumée** : pas de campagne dédiée ni de formulaire personnalisable ; pas d'extraction centrale ; pas de lien automatique avec le vivier.
 
+### RG-ENT-101 — Le manager est prévenu des avancées de la personne évaluée (cloche)
+**Statut** : Validée
+**Validation** : 02/01/2027 (D-722, Éloïse SCHMIT : « Valide toutes les A ») (6ᵉ passe de recette du 02/01/2027 : anomalie A2 ; Éloïse SCHMIT : « go », et « Adrien reçoit la confirmation de Christophe, c'est tout » : pas de confirmation du manager) ; questions Q-ENT-30 à 32
+**Source** : CDC §8.1 (alertes dès la connexion, entretiens à compléter) ; RG-ENT-71 (créneaux, sens manager vers personne évaluée), RG-ENT-74, RG-ENT-90 ; RG-ENT-26 et 28 (aucun contenu d'évaluation dans une alerte). **Ajout de l'équipe**, hors CDC §8.
+**Constat (code)** : la cloche et « À faire maintenant » sont **calculées** depuis l'état des entretiens (`src/lib/entretiens/rappels.ts`) et archivées chaque jour dans l'historique (90 jours). Le sens évaluateur vers personne évaluée existe (proposition de créneaux, réouverture RG-ENT-90, rappel de signature RG-ENT-91). **Le sens inverse n'existe pas** : l'évaluateur n'est prévenu ni du choix d'un créneau, ni de la préparation, ni de la prise de connaissance.
+**Règle proposée** : l'**évaluateur** reçoit, dans sa cloche et dans « À faire maintenant », **une ligne par entretien** dans trois cas, calculée d'après l'état et qui disparaît d'elle-même :
+1. **Créneau choisi** : « {Nom} a choisi la date de votre entretien : {jj/mm} à {h}. » tant que l'entretien est ouvert et que la date est à **plus de 7 jours** (au-delà, la ligne de rappel RG-ENT-74 prend le relais). **Aucune confirmation du manager** : les créneaux viennent de lui.
+2. **Préparation faite** (entretien annuel) : « {Nom} a préparé son entretien. » tant que l'entretien n'est pas Soumis. Aucun contenu du ressenti dans la ligne.
+3. **Prise de connaissance** : « {Nom} a pris connaissance de son entretien : il est à signer. » tant que l'entretien est Soumis avec « Vu » et non Signé ; ligne « à traiter » (attention), lien vers l'entretien.
+Textes fixes, **sans contenu d'entretien, sans e-mail**, avec un lien vers l'entretien concerné. La RH ne reçoit pas ces lignes (vue de gestion : RG-ENT-28). L'évaluateur n'en reçoit jamais pour un entretien signé, annulé ou non réalisé.
+**Rôles concernés** : MANAGER évaluateur, RH_ADMIN évaluateur désigné (reçoivent) ; COLLABORATEUR évalué (déclenche, ne voit pas ces lignes).
+**Cas limites** :
+- Évaluateur réaffecté (RG-ENT-89) : les lignes suivent le nouvel évaluateur, calculées sur l'état courant.
+- Créneau reprogrammé ou refusé : la ligne 1 disparaît (plus de date choisie) ; le refus garde sa ligne RG-ENT-71.
+- Entretien non annuel (mi-année, parcours) : pas de ligne 2.
+- Plusieurs événements cumulés : une ligne par cas, triées par urgence (3 avant 1 avant 2).
+**Critères d'acceptation** :
+- **Étant donné** l'entretien annuel 2027 de Christophe FONTAINE évalué par Adrien FRANCOIS, **quand** Christophe choisit le 20/01/2027 à 10 h 00 alors qu'on est le 02/01/2027, **alors** la cloche d'Adrien affiche « Christophe FONTAINE a choisi la date de votre entretien : 20/01 à 10 h 00. » avec lien, et **aucune étape de confirmation** n'est demandée à Adrien.
+- **Étant donné** la même paire au 13/01/2027 (date à 7 jours), **alors** la ligne 1 est remplacée par le rappel « Entretien avec Christophe FONTAINE dans 7 jours ».
+- **Étant donné** Christophe qui enregistre son ressenti sur « Formation », **alors** Adrien lit « Christophe FONTAINE a préparé son entretien. » sans le texte du ressenti.
+- **Étant donné** l'entretien Soumis, **quand** Christophe fait « Vu et pris connaissance », **alors** Adrien lit « … pris connaissance de son entretien : il est à signer. » ; **quand** Adrien signe, **alors** la ligne disparaît.
+- **Étant donné** la RH (1001), **alors** elle ne reçoit aucune de ces lignes.
+**Simplification assumée** : notification **calculée** (état), pas d'événement stocké ni d'e-mail ; une ligne reste affichée tant que la situation dure.
+
+### RG-ENT-102 — Textes d'avancement alignés sur le parcours en 6 étapes
+**Statut** : Validée
+**Validation** : 02/01/2027 (D-722, Éloïse SCHMIT : « Valide toutes les A ») (6ᵉ passe : anomalies A9 et A11 ; questions Q-ENT-33)
+**Source** : D-672 (plateau « jeu de l'oie » à 6 étapes) ; RG-ENT-71, 90, 91.
+**Règle proposée** : (a) la phrase d'avancement de la personne évaluée (« Ton entretien : étape X sur N ») se **calcule sur le parcours affiché** (6 étapes pour un annuel, 5 sinon), avec le **nom de l'étape en cours** (« Relecture ») et non plus sur les 4 statuts ; (b) la carte d'appel et la bannière de la personne évaluée **suivent l'étape en cours** : avant « Vu », « Ton entretien est prêt à lire… » ; **après « Vu »**, « Tu as pris connaissance de ton entretien : il est maintenant à signer par {évaluateur}. »
+**Rôles concernés** : COLLABORATEUR évalué.
+**Critères d'acceptation** :
+- **Étant donné** Christophe FONTAINE à l'étape 5 « Relecture » le 02/01/2027, **alors** la phrase lit « Ton entretien : étape 5 sur 6 (Relecture) ».
+- **Étant donné** « Vu et pris connaissance » fait le 02/01/2027, **alors** la carte et la bannière ne lui redemandent plus de lire ou de cocher, et annoncent la signature d'Adrien FRANCOIS.
+**Simplification assumée** : aucune (texte seulement).
+
+### RG-ENT-103 — Reprendre la main garde les étapes déjà faites
+**Statut** : Validée
+**Validation** : 02/01/2027 (D-722, Éloïse SCHMIT : « Valide toutes les A ») (6ᵉ passe : anomalie A1 ; questions Q-ENT-34 et 35)
+**Source** : CDC §8.3 (entretien non modifiable une fois signé : inchangé) ; RG-ENT-90 (réouverture seulement sans « Vu », tout ce qui est saisi est conservé) ; D-672.
+**Constat (code)** : `ent_reprendre_main` repasse seulement le statut de Soumis à En cours (saisies, date et préparation conservées). Le parcours affiché est **calculé** (`plateau.ts`) : comme il tenait les étapes 1 à 4 pour faites **parce que l'entretien était Soumis**, il les défait à la réouverture quand aucune date ni préparation n'est enregistrée, et affiche « Programmation : À planifier ».
+**Règle proposée** : après une réouverture (signal « reprise » existant, RG-ENT-90), le parcours **garde « Fait »** pour Programmation, Préparation et Entretien, et place l'étape en cours sur **Rédaction** (« À toi » pour l'évaluateur). Aucune nouvelle date n'est demandée ; si une date existe, elle est conservée. Aucun changement en base ni aux droits. Entretien Signé : inchangé.
+**Rôles concernés** : MANAGER évaluateur (reprend la main), COLLABORATEUR évalué (voit le parcours).
+**Cas limites** :
+- Réouverture d'un entretien sans date enregistrée : étape 1 « Fait » sans date affichée (ce qui était déjà le cas avant la réouverture).
+- Nouvelle soumission puis nouvelle réouverture : même résultat.
+- Réouverture impossible après « Vu » ou signature (RG-ENT-90) : inchangé.
+**Critères d'acceptation** :
+- **Étant donné** l'entretien Soumis de Christophe FONTAINE, étapes 1 à 4 « Fait », **quand** Adrien FRANCOIS reprend la main (motif « Information manquante »), **alors** les étapes 1 à 3 restent « Fait », l'étape 4 « Rédaction » est « En cours — À toi » pour Adrien, et Christophe lit le même parcours.
+- **Étant donné** la réouverture, **alors** aucune proposition de créneau n'est redemandée.
+**Simplification assumée** : le parcours reste calculé d'après l'état ; il n'enregistre pas l'historique de chaque étape.
+
 ### Questions fermées des idées de process (28/12/2026)
 - **Q-PRO-01** — Reprendre un objectif non terminé : A : oui, copie de l'intitulé et de l'indicateur seulement · B : non, ressaisie complète. **Recommandation : A** (petit, utile, respecte la non-modifiabilité).
 - **Q-PRO-02** — Dates de campagne : A : conforme, ajouter seulement l'aide à l'écran · B : rendre la date de début bloquante pour la mi-année. **Recommandation : A.**
@@ -2035,3 +2086,10 @@ Source commune : CDC §8.1 (suivi des campagnes), §8.3 (workflow : Soumis → �
 - **Q-PRO-07** — Les alternants sont-ils concernés : A : non, annuelles seulement · B : oui, une fiche en fin d'alternance. **Recommandation : A.**
 - **Q-PRO-08** — Délais de déclenchement : A : 1 mois (mission < 3 mois), 2 mois (> 3 mois) · B : un seul délai de 1 mois. **Recommandation : A.**
 - **Q-PRO-09** — Vivier : A : consentement dans la fiche et ajout manuel par la RH (exige que l'équipe du module B étende RG-VIV-03) · B : aucun lien avec le vivier. **Recommandation : A si Q-PRO-06 = A, sinon B.**
+
+- **Q-ENT-30** — Quand la personne évaluée choisit un créneau : A : le manager est seulement prévenu, pas de confirmation (il a proposé les créneaux) · B : il doit confirmer. **Recommandation : A** (tranchée par Éloïse SCHMIT le 02/01/2027, à consigner si validée).
+- **Q-ENT-31** — Ligne « a préparé son entretien » : A : oui, sans contenu · B : non, seulement créneau et prise de connaissance. **Recommandation : A** (le manager peut lire la préparation avant l'entretien, RG-ENT-26).
+- **Q-ENT-32** — Les lignes du manager sont-elles aussi envoyées par e-mail : A : non, cloche seulement (comme RG-ENT-71) · B : oui. **Recommandation : A** (aucun e-mail dans le projet).
+- **Q-ENT-33** — Phrase d'avancement : A : étape X sur 6 avec nom de l'étape · B : la supprimer (le parcours suffit). **Recommandation : A.**
+- **Q-ENT-34** — Après réouverture : A : étape en cours = Rédaction, étapes 1 à 3 acquises · B : retour à l'étape exacte où l'entretien était avant l'envoi. **Recommandation : A** (B est identique ici et demande un historique).
+- **Q-ENT-35** — Faut-il conserver la date de l'entretien déjà fixée : A : oui · B : redemander un créneau. **Recommandation : A.**

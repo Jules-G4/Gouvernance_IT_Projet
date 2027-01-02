@@ -53,7 +53,7 @@ export default function ListeEntretiens({ lignes, vide, montrerEvaluateur = fals
       {enCours && (
         <PlateauEntretien
           titre="Mon parcours" sousTitre={enCours.campagne}
-          cases={plateauEntretien({ role: "evalue", annuel: enCours.annuel === true, statut: enCours.statut, dateEntretien: enCours.dateEntretien ?? null, preparationFaite: enCours.preparationFaite === true, vu: enCours.vu === true, autre: enCours.evaluateur, aujourdhui: new Date().toISOString().slice(0, 10) })}
+          cases={plateauEntretien({ role: "evalue", annuel: enCours.annuel === true, statut: enCours.statut, dateEntretien: enCours.dateEntretien ?? null, preparationFaite: enCours.preparationFaite === true, vu: enCours.vu === true, repris: enCours.signal === "reprise", autre: enCours.evaluateur, aujourdhui: new Date().toISOString().slice(0, 10) })}
         />
       )}
       {carte && (
