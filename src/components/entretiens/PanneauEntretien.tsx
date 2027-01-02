@@ -237,7 +237,7 @@ export default function PanneauEntretien({ id, onFermer, nomPrevu }: { id: strin
                             <option value="a_laise">À l&apos;aise</option>
                             <option value="a_developper">À développer</option>
                           </Selecteur>
-                          <Champ id={`prepa-com-${k.rang}`} libelle={`Commentaire : ${k.competence}`} libelleMasque maxLength={500} placeholder="Un mot d'explication (facultatif)" value={prepa[k.rang]?.commentaire ?? ""} onChange={(x) => setPrepa((p) => ({ ...p, [k.rang]: { ressenti: p[k.rang]?.ressenti ?? "", commentaire: x.target.value } }))} />
+                          <ZoneTexte id={`prepa-com-${k.rang}`} libelle={`Commentaire : ${k.competence}`} libelleMasque maxLength={500} placeholder="Un mot d'explication (facultatif)" value={prepa[k.rang]?.commentaire ?? ""} onChange={(x) => setPrepa((p) => ({ ...p, [k.rang]: { ressenti: p[k.rang]?.ressenti ?? "", commentaire: x.target.value } }))} rows={2} />
                         </>
                       ) : k.ressenti ? (
                         <span className={s.ressentiPrepa} data-ressenti={k.ressenti}>{k.ressenti === "a_laise" ? "À l'aise" : "À développer"}{k.commentaire ? ` · ${k.commentaire}` : ""}</span>
@@ -277,7 +277,7 @@ export default function PanneauEntretien({ id, onFermer, nomPrevu }: { id: strin
                         <option value="">Note (1 à 5)</option>
                         {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{`${n} — ${NIVEAUX[n - 1]}`}</option>)}
                       </Selecteur>
-                      <Champ id={`commentaire-${k.rang}`} libelle={`Commentaire sur ${k.competence}`} libelleMasque placeholder="Exemple concret qui justifie la note (facultatif)" largeur="plein" maxLength={1000} value={notes[k.rang]?.commentaire ?? ""} onChange={(x) => setNotes((n) => ({ ...n, [k.rang]: { ...n[k.rang], commentaire: x.target.value } }))} />
+                      <ZoneTexte id={`commentaire-${k.rang}`} libelle={`Commentaire sur ${k.competence}`} libelleMasque placeholder="Exemple concret qui justifie la note (facultatif)" largeur="plein" maxLength={1000} value={notes[k.rang]?.commentaire ?? ""} onChange={(x) => setNotes((n) => ({ ...n, [k.rang]: { ...n[k.rang], commentaire: x.target.value } }))} rows={2} />
                     </div>
                   ) : (
                     <Lecture key={k.rang} libelle={k.competence}>{k.note ? `${k.note} / 5` : "Non noté"}{k.commentaire ? ` — ${k.commentaire}` : ""}</Lecture>
