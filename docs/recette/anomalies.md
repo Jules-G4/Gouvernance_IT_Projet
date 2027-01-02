@@ -454,3 +454,12 @@ Rapport : notes 9,2 / 8,6 / 8,3 / 8,2 (7ᵉ passe : 9,1 / 8,5 / 8,2 / 8,1). 7 co
 | ANO-ENT8-06 | Libellé « Réalisé (%) » sur un objectif en postes | Donnée de l'objectif (unité « % », cible 90 %) : le libellé reprend l'unité saisie ; le testeur a saisi des postes dans un taux | **Non retenue** |
 | ANO-ENT8-07 | Refus sans motif : message loin du champ, champ non signalé | Message sous le champ, champ marqué en erreur | **Corrigée** |
 | Style | « Il ou elle devra le relire » ; titre « Mises à jour à valider » pour un manager non évaluateur ; « 52.5 » ; PDF page 2 vide aux deux tiers ; messages de statut qui s'empilent ; commentaire de préparation sur une ligne ; cloche 2 contre 3 ; « Prochaine étape » du Proposé | | **Corrigés** : nom de la personne, titre « en attente », virgule française. **Laissés** : PDF (mise en page validée), messages empilés, préparation multi-ligne (champ validé), « Prochaine étape » (choix validé), cloche (voir 02) |
+
+## 9e passe du module C (02/01/2027, production)
+
+Rapport : **aucune anomalie** ; notes 9,4 / 8,7 / 8,6 / 8,3 (8ᵉ passe : 9,2 / 8,6 / 8,3 / 8,2). Acquis : « Rétablir l'affichage », texte de reprise de la main, décimales, statut d'objectif par le manager (D-727, écriture puis retour vérifiés), droits (autre manager, RH, collaborateur sans sélecteur), compteurs de la cloche justes sur 7 comptes (le badge montre le nombre « à répondre » quand il y en a, sinon le total : conception, pas un défaut ; ANO-ENT8-02 **close**).
+
+- **Non testés faute de mise à jour en attente** (aucune n'existe, le brief interdisait d'en créer) : motif de refus vide, titres « en attente / à valider », « n % proposé » et « Refuser » dans Mon équipe ; clic sur « Vu ». Couverts par les tests automatiques et vus à la 7ᵉ et 8ᵉ passes.
+- **Style corrigé** : les commentaires d'objectif et de préparation par compétence (et de notation) sont des zones de texte sur 2 lignes au lieu d'un champ d'une ligne tronqué.
+- **Style laissé** : libellé de l'onglet « Compétences et talent » de la fiche (page commune à d'autres modules) ; sens du badge de la cloche (composant commun) ; « Mis à jour le » (ne distingue pas statut et avancement).
+- **Donnée de démo** : l'historique de l'objectif « Taux de période d'essai validée » de Christophe FONTAINE contient deux lignes de la recette (« En cours → En cours » avec un commentaire sans apostrophes, puis les deux changements corrects). À garder ou à nettoyer avant la soutenance : décision d'Éloïse.
