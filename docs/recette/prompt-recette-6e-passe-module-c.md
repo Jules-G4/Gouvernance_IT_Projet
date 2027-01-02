@@ -19,7 +19,7 @@ Tu es testeur de recette d'un SIRH. Tu contrôles le **module C « Entretiens et
   - RH : `i.lefevre@entreprise.fr`
   - MANAGER : `a.francois@entreprise.fr` et `f.perrin@entreprise.fr`
   - COLLABORATEUR : `c.fontaine@entreprise.fr`
-  - Pour le parcours de l'entretien, repère dans « Mes entretiens » (vue collaborateur) le nom de l'évaluateur affiché, puis connecte-toi avec le compte de ce manager s'il existe dans la démo. Sinon, dis-le dans le rapport.
+  - Pour le parcours de l'entretien (partie C), la paire est fixée : Christophe FONTAINE (collaborateur) et Adrien FRANCOIS (manager).
 - Tailles : 1280 × 900, puis 768 × 1024. Teste aussi le clavier (Tab, Entrée, Échap).
 - Aucune donnée réelle. Aucun mot de passe ni jeton dans ton rapport.
 - Ne rediscute pas les choix tranchés : structure de Mon équipe, grille de créneaux, sections 1 à 5 du formulaire, page Pilotage, badge « Actif » et double bouton Ouvrir + « … » dans Formulaires, « Voir la liste › » dans les cases de la 9-box, PDF de Succession.
@@ -53,7 +53,7 @@ Page « Mes entretiens ».
 
 **Écriture autorisée pour cette partie seulement.**
 
-Limite d'abord le test à **une seule paire** manager et collaborateur (l'évaluateur affiché dans « Mon parcours » du collaborateur). **Note l'état de départ** avant de commencer. **Ne fais pas l'étape 6 (Signature) sans feu vert écrit d'Éloïse** : une signature est irréversible et modifie les données de démonstration de la soutenance.
+Limite d'abord le test à **une seule paire**, désignée par Éloïse : le collaborateur **Christophe FONTAINE** (`c.fontaine@entreprise.fr`) et son manager **Adrien FRANCOIS** (`a.francois@entreprise.fr`). Vérifie que « Mon parcours » de Christophe affiche bien Adrien comme évaluateur ; sinon, arrête-toi et dis-le. Ne touche à aucune autre personne. **Note l'état de départ** avant de commencer. **Ne fais pas l'étape 6 (Signature) sans feu vert écrit d'Éloïse** : une signature est irréversible et modifie les données de démonstration de la soutenance.
 
 Joue la scène en alternant les comptes. Vérifie à **chaque transition** trois choses : (a) l'étape « En cours » de « Mon parcours » change, des deux côtés, (b) la personne concernée reçoit une **notification dans la cloche**, avec un lien qui ouvre le bon écran, (c) le compteur de la cloche baisse après lecture.
 
