@@ -2,6 +2,8 @@
  * Branchement du bloc « Temps de travail » sur Supabase et sur la session (RG-GTA-203 à 207). SERVEUR UNIQUEMENT.
  * La clé de service n'est utilisée qu'après les contrôles de services.ts. L'écriture passe par la fonction SQL enregistrer_temps_travail.
  */
+import { feuillesAValider } from "./feuille-services";
+import { signalementsRecus } from "./signalements";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { managerDirectActif, managerInactif, type PersonneAbs } from "@/lib/absences/valideur";
@@ -311,6 +313,16 @@ export async function rouvrirFeuillesPourDemande(idDemande: string): Promise<num
   }
 }
 
+/** RG-GTA-260 : mes feuilles validées récemment ou à corriger, pour la cloche (ne lève jamais). */
+export async function mesFeuillesPourCloche(idCollaborateur: number): Promise<{ id: string; semaine: string; statut: "validee" | "a_corriger"; decideLe: string | null; motif: string | null }[]> {
+  try {
+    const { data } = await admin().from("feuilles_temps").select("id, semaine, statut, decide_le, motif").eq("id_collaborateur", idCollaborateur).in("statut", ["validee", "a_corriger"]).order("semaine", { ascending: false }).limit(6);
+    return (data ?? []).map((r) => ({ id: String(r.id), semaine: String(r.semaine), statut: r.statut as "validee" | "a_corriger", decideLe: r.decide_le ? String(r.decide_le) : null, motif: r.motif ? String(r.motif) : null }));
+  } catch {
+    return [];
+  }
+}
+
 /** RG-GTA-244 : semaines de MES feuilles « à corriger » (3 au plus), pour le bandeau de « Mes absences ». */
 export async function mesFeuillesACorriger(idCollaborateur: number): Promise<string[]> {
   try {
@@ -318,5 +330,23 @@ export async function mesFeuillesACorriger(idCollaborateur: number): Promise<str
     return (data ?? []).map((r) => String(r.semaine));
   } catch {
     return [];
+  }
+}
+
+
+/**
+ * RG-GTA-250 : un seul compteur « À traiter » (menu, onglet, accueil) = demandes + arrêts à vérifier + feuilles + signalements.
+ * Renvoie le nombre de feuilles à valider et de signalements nouveaux de la personne connectée (0 si ni manager ni RH). Ne lève jamais d'erreur.
+ */
+export async function compterFeuillesEtSignalements(): Promise<number> {
+  try {
+    const [cf, cs] = await Promise.all([contexteFeuille(), contexteSignalement()]);
+    const [f, g] = await Promise.all([
+      cf.etat === "actif" ? feuillesAValider(cf.ctx).catch(() => null) : null,
+      cs.etat === "actif" ? signalementsRecus(cs.ctx).catch(() => null) : null,
+    ]);
+    return (f && f.statut === "ok" ? f.feuilles.length : 0) + (g && g.statut === "ok" ? g.lignes.filter((l) => l.statut === "nouveau").length : 0);
+  } catch {
+    return 0;
   }
 }

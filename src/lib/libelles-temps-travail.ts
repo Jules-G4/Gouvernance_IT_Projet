@@ -1,5 +1,6 @@
 /** Textes du bloc « Temps de travail » (RG-GTA-203 à 207). Tutoiement (D-094). Aucune règle ici. */
 export const TT = {
+  demo: "Démo :",
   n1Titre: "Compteur N+1",
   n1Mention: "Compteur réglé par le RH, sans acquisition légale.",
   n1Valeur: "Jours (négatif : déjà pris par anticipation)",
@@ -135,9 +136,19 @@ export const FIL = {
 export const TA = {
   titre: "Temps et absences",
   etiquetteOnglets: "Temps et absences",
-  aValider: "À valider",
+  aValider: "À traiter",
   equipe: "L'équipe",
   regles: "Gestion",
+  planning: "Planning",
+  selectionner: "Sélectionner cette ligne",
+  toutSelectionner: "Tout sélectionner",
+  toutValider: (n: number) => `Tout valider (${n})`,
+  lotValide: (n: number) => `${n} ${n > 1 ? "éléments validés" : "élément validé"}.`,
+  lotFait: (n: number) => `${n} ${n > 1 ? "éléments validés" : "élément validé"}.`,
+  valideePour: (prenom: string) => `Validé pour ${prenom}.`,
+  annulerDecision: "Annuler",
+  rechercherPersonne: "Chercher une personne (touche /)",
+  aucunResultat: "Personne ne correspond à cette recherche.",
   contexte: "Ce qui attend une décision, l'équipe et les règles de gestion.",
   gestionLignes: { regularisations: "Régularisations", delegations: "Délégations", compteurs: "Compteurs et règles" },
   pastille: (n: number) => `${n} à valider`,

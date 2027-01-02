@@ -18,6 +18,7 @@ import { contexteServeur } from "@/lib/collaborateurs/adaptateurs";
 import { etatVue } from "@/lib/collaborateurs/services";
 import { contexteAbsences } from "@/lib/absences/adaptateurs";
 import { resumeAccueil } from "@/lib/absences/services";
+import { compterFeuillesEtSignalements } from "@/lib/temps-travail/adaptateurs";
 import { suggestionsPour } from "@/lib/assistant/fiches";
 import { catalogueMemorisable, cheminsAutorises } from "@/lib/assistant/service";
 import { jetonValide } from "@/lib/assistant/memoire";
@@ -53,7 +54,7 @@ export default async function LayoutApplication({ children }: { children: React.
       const a = await contexteAbsences();
       if (a.etat === "actif") {
         const r = await resumeAccueil(a.ctx);
-        if (r.statut === "ok") return { aValider: r.aValider, delegation: r.designe };
+        if (r.statut === "ok") return { aValider: r.aValider === null ? null : r.aValider + (r.arretsAVerifier ?? 0) + (await compterFeuillesEtSignalements()), delegation: r.designe }; // RG-GTA-250 : un seul compteur
       }
     } catch {
       /* repli ci-dessous */

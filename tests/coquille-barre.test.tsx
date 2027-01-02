@@ -83,7 +83,7 @@ describe("D-250 : onboarding dans la barre latérale", () => {
 describe("D-274 : navigation recentrée sur les 3 spécialités pour le RH", () => {
   it("RH : Accueil, Recrutement, Onboarding, People analytics, puis le socle", async () => {
     const { entreesLaterales, entreesBas } = await import("@/components/coquille/navigation");
-    expect(entreesLaterales("RH_ADMIN", 0).map((e) => e.href)).toEqual(["/", "/recrutement", "/onboarding", "/people-analytics", "/absences", "/entretiens", "/calendrier", "/collaborateurs"]);
+    expect(entreesLaterales("RH_ADMIN", 0).map((e) => e.href)).toEqual(["/", "/recrutement", "/onboarding", "/people-analytics", "/absences", "/absences/planning", "/entretiens", "/calendrier", "/collaborateurs"]);
     expect(entreesBas("RH_ADMIN", 0).map((e) => e.href)).toEqual(["/", "/recrutement", "/absences", "/entretiens", "/collaborateurs"]);
   });
   it("manager et collaborateur gardent leur ordre ; le recrutement a son icône propre", async () => {

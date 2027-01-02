@@ -5,6 +5,8 @@
  * D-141 (retours du 01/12/2026) : seules les tâches du rôle (RG-GTA-151, 152) ; les tâches cochées « C'est fait » sont masquées
  * jusqu'à du nouveau (RG-GTA-150, table taches_masquees) ; l'ancienne carte « Entretiens de recrutement » devient une ligne.
  */
+import { lignesFeuilles } from "@/lib/temps-travail/notifications-feuille";
+import { mesFeuillesPourCloche } from "@/lib/temps-travail/adaptateurs";
 import { arriveesMaterielEnRetard } from "@/lib/recrutement/cycle";
 import { alertesPeopleAnalytics } from "@/lib/recrutement/alertes-pa-regles";
 import { statistiques } from "@/lib/recrutement/statistiques";
@@ -154,6 +156,13 @@ const sourceRappels = () => proteger(async () => {
   return r.statut === "ok" ? sourceOk(r.rappels.map(ligneRappel)) : sourcePanne;
 });
 
+/** RG-GTA-260 : mes feuilles de temps validées ou à renvoyer (cloche et tâches, vue collaborateur). */
+const sourceFeuilles = () => proteger(async () => {
+  const c = await contexteAbsences();
+  if (c.etat !== "actif") return sourcePanne;
+  return sourceOk(lignesFeuilles(await mesFeuillesPourCloche(c.ctx.moi.id), c.ctx.dateRef));
+});
+
 /** D-291 : questionnaire d'intégration de la personne connectée (vue collaborateur). */
 const sourceQuestionnaire = () => proteger(async () => {
   const c = await contexteRec();
@@ -207,7 +216,7 @@ async function lireSources(demandes?: SourceFaire): Promise<Lecture> {
   const { vue } = c.ctx;
   const { profil, id: moiId } = c.ctx.moi;
   if (vue === "collaborateur") {
-    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceEntretiensCollaborateur(), sourceRappels(), sourceQuestionnaire(), sourceParrainage()]) };
+    return { etat: "carte", moiId, vue, sources: await Promise.all([sourceEntretiensCollaborateur(), sourceRappels(), sourceFeuilles(), sourceQuestionnaire(), sourceParrainage()]) };
   }
   if (vue === "manager" && profil !== "COLLABORATEUR") {
     const d = demandes ?? await proteger(async () => {
