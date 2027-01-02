@@ -32,5 +32,5 @@ Demande d'Éloïse SCHMIT après la 8ᵉ passe : « regarde si on n'a aucun éca
 ## Ajouts qui ne contredisent pas le CDC
 Créneaux d'entretien, préparation du collaborateur, « Reprendre la main » avant le « Vu » (RG-ENT-90, 103), avis interne (RG-ENT-99), mises à jour d'objectifs à valider (RG-ENT-41, 104), Pilotage RH, Succession et vivier, exports. Tous sont validés et consignés. Le CDC §2.1 prévoit un seul module ; le choix de deux modules est D-001 (réponse de l'enseignant non consignée, Q-CDC-01).
 
-## Point de rédaction à corriger (règle Validée : ton accord d'abord)
+## Point de rédaction (corrigé le 02/01/2027, D-729, accord d'Éloïse)
 RG-ENT-05 écrit « sans retour arrière » et « aucune réouverture (S-ENT-05) » alors que RG-ENT-90 (Validée) permet à l'évaluateur de rouvrir un entretien Soumis avant le « Vu ». Le CDC ne l'interdit pas ; c'est le texte de RG-ENT-05 qui est à harmoniser.
