@@ -59,6 +59,7 @@ export default function PanneauEntretien({ id, onFermer, nomPrevu }: { id: strin
   const [e, setE] = useState<EntretienVue | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [vuFait, setVuFait] = useState(false); // 8e passe : le bouton « Vu » disparaît dès l'action réussie, sans attendre le rechargement du panneau
   // 7e passe : un message de confirmation (« Enregistré. ») ne reste pas affiché après l'action suivante
   useEffect(() => { if (!info) return; const t = setTimeout(() => setInfo(null), 6000); return () => clearTimeout(t); }, [info]);
   const [occupe, setOccupe] = useState(false);
@@ -501,7 +502,7 @@ export default function PanneauEntretien({ id, onFermer, nomPrevu }: { id: strin
             <div className={`${s.actions} ${s.barreActionsPied}`}>
               {(e.droits.editerEvaluateur || e.droits.editerEvalue) && <Bouton variante="secondaire" enCours={occupe} onClick={enregistrer}>Enregistrer</Bouton>}
               {e.droits.soumettre && <Bouton enCours={occupe} onClick={() => agir(() => actionSoumettre(id), "Entretien soumis : la personne évaluée est notifiée.", true)}>Soumettre</Bouton>}
-              {e.droits.vu && <Bouton enCours={occupe} onClick={() => agir(() => actionVu(id), "Prise de connaissance enregistrée.", true)}>Vu et pris connaissance</Bouton>}
+              {e.droits.vu && !vuFait && <Bouton enCours={occupe} onClick={() => agir(async () => { const r = await actionVu(id); if (r.statut === "ok") setVuFait(true); return r; }, "Prise de connaissance enregistrée.", true)}>Vu et pris connaissance</Bouton>}
               {e.droits.finaliser && <Bouton enCours={occupe} onClick={() => agir(() => actionFinaliser(id), "Entretien finalisé et signé.")}>Finalisé</Bouton>}
               {e.droits.pdf && <a className={`${ui.bouton} ${ui.secondaire}`} href={`/entretiens/${id}/pdf`} download>Télécharger le PDF</a>}
               {e.droits.reprendre && <ReprendreLaMain id={id} evalue={e.evalue.nom} apres={async () => { setInfo("Tu peux corriger l'entretien. Pense à le soumettre de nouveau."); await charger(); routeur.refresh(); }} />}

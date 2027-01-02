@@ -17,6 +17,7 @@ export default function ObjectifsEquipe({ syn }: { syn: SyntheseObjectifs | null
   const routeur = useRouter();
   const [coches, setCoches] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState("");
+  const [erreurMotif, setErreurMotif] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [refusId, setRefusId] = useState<string | null>(null);   // RG-ENT-104 : refus avec motif depuis ce bloc (RG-ENT-41)
   const [motif, setMotif] = useState("");
@@ -24,8 +25,8 @@ export default function ObjectifsEquipe({ syn }: { syn: SyntheseObjectifs | null
   const statuts = Object.keys(syn.parStatut) as (keyof typeof syn.parStatut)[];
   const validables = syn.enAttente.filter((x) => x.evaluateurMoi);
   async function refuser(id: string) {
-    if (motif.trim() === "") { setMessage("Écris le motif du refus : la personne le lira."); return; }
-    setOccupe(true); setMessage("");
+    if (motif.trim() === "") { setErreurMotif("Écris le motif du refus : la personne le lira."); return; }
+    setOccupe(true); setMessage(""); setErreurMotif(null);
     try {
       const r = await actionDeciderAvancement(id, "refuse", motif.trim());
       setMessage(r.statut === "ok" ? "Mise à jour refusée : l'ancien avancement reste." : "Oups, ça n'a pas marché : rien n'a été modifié.");
@@ -65,7 +66,7 @@ export default function ObjectifsEquipe({ syn }: { syn: SyntheseObjectifs | null
       )}
       {syn.enAttente.length > 0 && (
         <div>
-          <h4>Mises à jour à valider ({syn.enAttente.length})</h4>
+          <h4>{validables.length > 0 ? "Mises à jour à valider" : "Mises à jour en attente"} ({syn.enAttente.length})</h4>
           <ul className={c.listeAlertes}>
             {syn.enAttente.map((o) => (
               <li key={o.id}>
@@ -76,11 +77,11 @@ export default function ObjectifsEquipe({ syn }: { syn: SyntheseObjectifs | null
                       {o.commentaire && <p className="legende">{`« ${o.commentaire} »`}</p>}
                       {refusId === o.id ? (
                         <div className={c.actions}>
-                          <Champ id={`motif-equipe-${o.id}`} libelle="Motif du refus" maxLength={500} value={motif} onChange={(x) => setMotif(x.target.value)} />
+                          <Champ id={`motif-equipe-${o.id}`} libelle="Motif du refus" maxLength={500} value={motif} erreur={erreurMotif} onChange={(x) => { setMotif(x.target.value); setErreurMotif(null); }} />
                           <Bouton variante="secondaire" compact disabled={occupe} onClick={() => refuser(o.id)}>Confirmer le refus</Bouton>
-                          <Bouton variante="discret" compact onClick={() => { setRefusId(null); setMotif(""); }}>Annuler</Bouton>
+                          <Bouton variante="discret" compact onClick={() => { setRefusId(null); setMotif(""); setErreurMotif(null); }}>Annuler</Bouton>
                         </div>
-                      ) : <Bouton variante="discret" compact onClick={() => { setRefusId(o.id); setMotif(""); setMessage(""); }}>Refuser</Bouton>}
+                      ) : <Bouton variante="discret" compact onClick={() => { setRefusId(o.id); setMotif(""); setMessage(""); setErreurMotif(null); }}>Refuser</Bouton>}
                     </>
                   )
                   : <span>{o.personne} : {o.intitule} <span className="legende">(à valider par son évaluateur)</span></span>}
