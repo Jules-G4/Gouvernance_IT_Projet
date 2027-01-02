@@ -183,7 +183,7 @@ function Objectif({ o, modifiable, role }: { o: ObjectifSuivi; modifiable: boole
   );
 }
 
-/** `lectureSeule` : sur la fiche d'une personne, on lit seulement ; la mise à jour se fait dans « Mes objectifs » (lien affiché à la personne concernée, ou à son évaluateur vers le suivi d'équipe). */
+/** `lectureSeule` : sur la fiche d'une personne, on lit seulement, sauf pour l'évaluateur, qui met à jour le statut et l'avancement depuis la fiche (CDC §8.4, 8e passe) ; la mise à jour se fait dans « Mes objectifs » (lien affiché à la personne concernée, ou à son évaluateur vers le suivi d'équipe). */
 export default function ObjectifsBloc({ bloc, titre = "Objectifs en cours", lectureSeule = false, vueCollaborateur = false }: { bloc: BlocEntretiensFiche; titre?: string; lectureSeule?: boolean; vueCollaborateur?: boolean }) {
   const ob = bloc.objectifs;
   return (
@@ -205,7 +205,7 @@ export default function ObjectifsBloc({ bloc, titre = "Objectifs en cours", lect
             </p>
             <Badge statut="succes" icone={null}>Signé le {dateFr(ob.signeLe)}</Badge>
           </div>
-          <ul className={s.cartesObjectifs}>{ob.liste.map((o) => <Objectif key={o.id} o={o} modifiable={ob.peutMettreAJour && !lectureSeule} role={ob.role} />)}</ul>
+          <ul className={s.cartesObjectifs}>{ob.liste.map((o) => <Objectif key={o.id} o={o} modifiable={ob.peutMettreAJour && (!lectureSeule || ob.role === "evaluateur")} role={ob.role} />)}</ul>
         </>
       )}
       <h3 className={s.sousTitreSection}>Derniers entretiens annuels</h3>
