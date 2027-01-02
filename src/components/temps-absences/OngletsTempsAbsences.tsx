@@ -7,7 +7,7 @@ import { EnTetePage } from "@/components/ui/base";
 import { TA } from "@/lib/libelles-temps-travail";
 import s from "./temps-absences.module.css";
 
-export default function OngletsTempsAbsences({ actif, aValider }: { actif: "valider" | "equipe" | "regles"; aValider: number | null }) {
+export default function OngletsTempsAbsences({ actif, aValider }: { actif: "valider" | "equipe" | "planning" | "regles"; aValider: number | null }) {
   return (
     <div className={s.page}>
       <EnTetePage titre={TA.titre} sousTitre={TA.contexte} />
@@ -16,6 +16,7 @@ export default function OngletsTempsAbsences({ actif, aValider }: { actif: "vali
           {TA.aValider}{aValider ? <span className={s.pastille} aria-label={TA.pastille(aValider)}>{aValider}</span> : null}
         </Link>
         <Link href="/absences/equipe" className={s.onglet} aria-current={actif === "equipe" ? "page" : undefined}>{TA.equipe}</Link>
+        <Link href="/absences/planning" className={s.onglet} aria-current={actif === "planning" ? "page" : undefined}>{TA.planning}</Link>
         <Link href="/absences/regles" className={s.onglet} aria-current={actif === "regles" ? "page" : undefined}>{TA.regles}</Link>
       </nav>
     </div>

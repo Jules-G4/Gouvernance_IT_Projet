@@ -16,7 +16,7 @@ export default function OngletsAbsences({
 }: { actif: "valider" | "historique" | "planning" | "delegation" | "regularisations" | "equipe" | "regles"; role: string; vue: string; aValider: number | null; delegation?: boolean }) {
   if (role === "COLLABORATEUR" || vue === "collaborateur") return null;
   // RG-GTA-221 : le RH a une seule entrée « Temps et absences » à trois onglets ; historique, régularisations et délégation vivent sous « Règles »
-  if (role === "RH_ADMIN" && vue === "rh") return <OngletsTempsAbsences actif={actif === "valider" ? "valider" : actif === "equipe" ? "equipe" : "regles"} aValider={aValider} />;
+  if (role === "RH_ADMIN" && vue === "rh") return <OngletsTempsAbsences actif={actif === "valider" ? "valider" : actif === "equipe" ? "equipe" : actif === "planning" ? "planning" : "regles"} aValider={aValider} />;
   return (
     <Onglets
       etiquette={ECRAN.etiquetteOnglets}

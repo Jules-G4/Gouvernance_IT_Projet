@@ -479,13 +479,24 @@ export function fenetrePlanning(du: unknown, au: unknown): { du: DateIso; au: Da
   return n <= PLANNING_JOURS_MAX ? { du, au } : null;
 }
 
+/** RG-GTA-252 : base du planning RH = toutes les personnes actives au jour de référence (lecture seule, aucune donnée hors période). */
+async function baseRhGlobale(c: ContexteAbs, f: { du: DateIso; au: DateIso }): Promise<Base | Refus> {
+  const personnes = new Map((await c.depot.personnes()).map((p) => [p.id, p]));
+  const moi = personnes.get(c.moi.id);
+  if (!moi || !estActifLe(moi, c.dateRef)) return refuse;
+  const ids = [...personnes.values()].filter((p) => estActifLe(p, c.dateRef)).map((p) => p.id).sort((a, b) => a - b);
+  return { c, personnes, perimetre: "ligne", ids, idsEquipes: ids, idsLigne: ids, lundi: c.dateRef, nombre: 1, du: f.du, au: f.au };
+}
+
 export async function planningEquipe(c: ContexteAbs, entree: { du: unknown; au: unknown; focus?: unknown }): Promise<PlanningEquipe | Refus | { statut: "vide" }> {
   const f = fenetrePlanning(entree.du, entree.au);
   if (!f) {
     await tracerRefus(c, "planning refusé : fenêtre non autorisée");
     return refuse;
   }
-  const b = await preparerTableau(c, undefined);
+  // RG-GTA-252 : le RH (vue RH) voit le planning de TOUTES les équipes (personnes actives) ; le manager garde sa ligne (RG-GTA-170 à 173)
+  const rhGlobal = c.moi.profil === "RH_ADMIN" && c.vue === "rh";
+  const b = rhGlobal ? await baseRhGlobale(c, f) : await preparerTableau(c, undefined);
   if (!estBase(b)) return "vide" in b ? { statut: "vide" } : refuse;
   // équipes du manager par défaut (comme les stories) ; si la personne mise en avant est dans sa ligne mais hors de ses équipes directes, toute la ligne est montrée
   const demandeFocus = typeof entree.focus === "string" ? Number(entree.focus) : typeof entree.focus === "number" ? entree.focus : NaN;

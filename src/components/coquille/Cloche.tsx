@@ -62,6 +62,8 @@ export default function Cloche() {
   if (lignes === null) return null;
   const actions = lignes.filter((l) => !l.information);
   const infos = lignes.filter((l) => l.information);
+  // D-708 : une invitation sans réponse (réunion, ou créneaux d'entretien D-699) rend la cloche rouge et dit « N à répondre »
+  const aRepondre = actions.filter((l) => /^(reunion-invitation-|reunions-autres$|rappel-creneaux-(?!refuses))/.test(l.id)).length;
   const ligne = (l: LigneCloche) => (
     <li key={l.id} className={s.clocheLigne}>
       <Link href={l.href} onClick={() => setOuvert(false)}>{l.texte}</Link>
@@ -72,11 +74,12 @@ export default function Cloche() {
   );
   return (
     <div className={s.cloche} ref={racine}>
-      <button type="button" className={s.clocheBouton} aria-expanded={ouvert} aria-haspopup="true" aria-controls="cloche-liste"
-        aria-label={actions.length ? `Notifications : ${actions.length} à faire` : "Notifications : rien à faire"}
+      <button type="button" className={aRepondre ? `${s.clocheBouton} ${s.clocheUrgente}` : s.clocheBouton} aria-expanded={ouvert} aria-haspopup="true" aria-controls="cloche-liste"
+        aria-label={actions.length ? `Notifications : ${actions.length} à faire${aRepondre ? `, dont ${aRepondre} à répondre` : ""}` : "Notifications : rien à faire"}
         onClick={() => { setOuvert((o) => !o); if (!ouvert) void charger(true); }}>
         <Icone nom="cloche" taille={20} />
-        {actions.length > 0 && <span className={s.clochePastille} aria-hidden="true">{actions.length}</span>}
+        {aRepondre > 0 ? <span className={s.clocheReponse} aria-hidden="true">{aRepondre} à répondre</span>
+          : actions.length > 0 && <span className={s.clochePastille} aria-hidden="true">{actions.length}</span>}
       </button>
       {ouvert && (
         <div id="cloche-liste" className={s.clocheListe} role="region" aria-label="Notifications">

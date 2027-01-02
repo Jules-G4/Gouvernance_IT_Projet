@@ -19,9 +19,10 @@ describe("RG-GTA-185 panneau de demande", () => {
   it("affiche les types fréquents, Maladie dans le menu « Autre motif » (arrêt déclaré dans le panneau, RG-GTA-196)", () => {
     const h = renderToString(<PanneauDemande debut={"2026-12-16" as never} fin={"2026-12-17" as never} donnees={d} onFait={() => {}} />).replaceAll("<!-- -->", "");
     expect(h).toContain("Solde insuffisant");
-    expect(h).toContain("Télétravail");
+    expect(h).toContain("Demander du télétravail"); // RG-GTA-263 : le télétravail n'est plus un motif d'absence, il a son lien
+    expect(h).not.toContain("Temps de travail (pas une absence)");
     expect(h).not.toContain("Un clic envoie la demande"); // RG-GTA-191
-    expect(h.indexOf("Solde insuffisant")).toBeGreaterThan(h.indexOf("Télétravail")); // motifs grisés sous leur rubrique
+    expect(h.indexOf("Solde insuffisant")).toBeGreaterThan(h.indexOf("Autre motif")); // motifs grisés sous leur rubrique
     expect(h).toContain("Autre motif");
     expect(h).not.toContain("formulaire complet");
   });
@@ -86,7 +87,7 @@ describe("RG-GTA-199 panneau « Demande d'absence » en cartes", () => {
     const h = rendu(0, 0);
     expect(h).toContain("Demande d&#x27;absence");
     expect(h).toContain("Mercredi 6 janvier 2027");
-    expect(h).toContain(">TT<");
+    expect(h).not.toContain(">TT<"); // RG-GTA-263
     expect(h).toContain(">ANR<");
     expect(h).toContain("Absence non rémunérée");
   });

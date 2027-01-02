@@ -1,8 +1,8 @@
 /* Agenda commun (lot 1, D-492). Mois : grille ≥ 48 em ; en dessous, la liste par jour prend le relais. */
 .page { display: flex; flex-direction: column; gap: 16px; }
 .entetePeriode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.periode { margin: 0; font-size: var(--jules-t-xl); line-height: 1.2; text-transform: capitalize; }
-.barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.periode { margin: 0; font-size: var(--jules-t-xl); line-height: 1.2; }
+.periode::first-letter { text-transform: uppercase; }
 .fleches { display: flex; gap: 8px; }
 .inactif { opacity: 0.45; cursor: not-allowed; }
 .filtres { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
@@ -51,3 +51,114 @@ a.puceLien:hover, a.puceLien:focus-visible { outline: 2px solid var(--jules-acti
   .grille { display: grid; }
   .listeMobile { display: none; }
 }
+
+/* D-693 : couleurs par module (toujours avec icône et mot), planification et panneau de réunion. */
+.evenement[data-module="absences"] .evenementLien { border-left-color: var(--jules-information-texte); background: var(--jules-information-fond); }
+.evenement[data-module="reunions"] .evenementLien { border-left-color: var(--jules-action); background: var(--jules-action-doux); }
+.evenement[data-module="arrivees"] .evenementLien { border-left-color: var(--jules-terracotta-fonce); background: var(--jules-poudre); }
+.puce[data-module="absences"] .puceLien { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.puce[data-module="arrivees"] .puceLien { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); }
+.puce[data-module="feries"] .puceLien { background: var(--jules-surface-2); color: var(--jules-texte-2); }
+.pastille { display: inline-flex; padding: 2px; border-radius: var(--jules-radius-petit); }
+.pastille[data-module="absences"] { background: var(--jules-information-fond); color: var(--jules-information-texte); }
+.pastille[data-module="entretiens"] { background: var(--jules-attention-fond); color: var(--jules-attention-texte); }
+.pastille[data-module="recrutement"] { background: var(--jules-succes-fond); color: var(--jules-succes-texte); }
+.pastille[data-module="reunions"] { background: var(--jules-action-doux); color: var(--jules-action-doux-texte); }
+.pastille[data-module="arrivees"] { background: var(--jules-poudre); color: var(--jules-terracotta-fonce); }
+.pastille[data-module="feries"] { background: var(--jules-surface-2); color: var(--jules-texte-2); }
+.barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.annule { text-decoration: line-through; }
+.etat { font-size: var(--jules-t-xs); font-weight: var(--jules-poids-action); }
+.planifier { position: relative; }
+.planifier summary { list-style: none; cursor: pointer; }
+.planifier summary::-webkit-details-marker { display: none; }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 17rem; list-style: none; margin: 0; padding: var(--jules-esp-1); background: var(--jules-blanc); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); box-shadow: var(--jules-ombre-menu); }
+.menu a { display: flex; align-items: center; min-height: 40px; padding: 0 var(--jules-esp-3); border-radius: var(--jules-radius-champ); color: var(--jules-brun); text-decoration: none; }
+.menu a:hover, .menu a:focus-visible { background: var(--jules-action-doux); }
+.panneau, .formulaire { display: flex; flex-direction: column; gap: var(--jules-esp-3); }
+.creneau { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--jules-esp-2); align-items: end; }
+.invites { display: flex; flex-wrap: wrap; gap: var(--jules-esp-2); list-style: none; margin: 0; padding: 0; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--jules-esp-2); }
+.note { font-size: var(--jules-t-sm); color: var(--jules-texte-2); margin: 0; }
+.quand::first-letter { text-transform: uppercase; }
+.personnes { margin: 0; }
+.personnes div { display: flex; justify-content: space-between; gap: var(--jules-esp-2); padding: var(--jules-esp-2) 0; border-top: 1px solid var(--jules-bordure-douce); }
+.personnes dd { margin: 0; }
+@media (max-width: 30em) { .creneau { grid-template-columns: 1fr; } }
+
+/* D-708 : grille horaire, journée entière, réponse attendue (pointillés), filtres repliés et écran d'invitation. */
+.outils { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jules-esp-3); }
+.menu.filtres { display: flex; flex-direction: column; gap: var(--jules-esp-1); padding: var(--jules-esp-2); }
+.grilleHoraire { display: none; }
+@media (min-width: 48em) { .grilleHoraire { display: block; } }
+.journee { display: grid; background: var(--jules-surface-2); border-bottom: 3px double var(--jules-texte-2); }
+.journee ul { list-style: none; margin: 0; padding: 3px; display: flex; flex-direction: column; gap: 3px; min-width: 0; border-left: 1px solid var(--jules-bordure-douce); }
+.journee li > * { display: block; padding: 3px 10px; border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); font-size: var(--jules-t-sm); font-weight: var(--jules-poids-action); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.journee [data-module="absences"] > * { background: var(--jules-information-texte); }
+.journee [data-module="arrivees"] > * { background: var(--jules-terracotta-fonce); }
+.journee [data-module="feries"] > * { background: var(--jules-texte-2); }
+.journee [data-module="entretiens"] > * { background: var(--jules-attention-texte); }
+.etiquetteJournee { align-self: center; padding: var(--jules-esp-1); text-align: right; font-size: var(--jules-t-xs); color: var(--jules-texte-2); }
+.bloc { position: absolute; z-index: 1; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; padding: 2px var(--jules-esp-2); border-radius: var(--jules-radius-petit); border: 0 solid var(--jules-action); border-left-width: 4px; background: var(--jules-action-doux); color: var(--jules-brun); font-size: var(--jules-t-sm); line-height: 1.25; text-decoration: none; min-height: 24px; box-shadow: var(--jules-ombre-carte); }
+a.bloc:hover, a.bloc:focus-visible { outline: 2px solid var(--jules-action); z-index: 3; }
+.bloc[data-module="absences"] { border-color: var(--jules-information-texte); background: var(--jules-information-fond); }
+.bloc[data-module="entretiens"] { border-color: var(--jules-attention-texte); background: var(--jules-attention-fond); }
+.bloc[data-module="recrutement"] { border-color: var(--jules-succes-texte); background: var(--jules-succes-fond); }
+.bloc[data-module="arrivees"] { border-color: var(--jules-terracotta-fonce); background: var(--jules-poudre); }
+.bloc[data-attente="1"] { border-width: 2px; border-style: dashed; background: var(--jules-blanc); box-shadow: none; }
+.evenement[data-attente="1"] .evenementLien, .puce[data-attente="1"] .puceLien { background: var(--jules-blanc); border: 2px dashed var(--jules-action); }
+.evenement[data-module="entretiens"][data-attente="1"] .evenementLien, .puce[data-module="entretiens"][data-attente="1"] .puceLien { border-color: var(--jules-attention-texte); }
+.selection { position: absolute; left: 2px; right: 2px; z-index: 4; padding: 2px var(--jules-esp-2); border-radius: var(--jules-radius-petit); border: 2px dashed var(--jules-action); background: var(--jules-action-doux); font-size: var(--jules-t-sm); font-weight: 600; pointer-events: none; }
+.invitation { display: flex; flex-direction: column; gap: var(--jules-esp-2); }
+.invitation p { margin: 0; }
+.creneaux { display: flex; flex-direction: column; gap: var(--jules-esp-2); border: 0; margin: 0; padding: 0; }
+.creneaux legend { padding: 0 0 var(--jules-esp-2); font-size: var(--jules-t-sm); color: var(--jules-texte-2); }
+.creneaux label { display: flex; gap: var(--jules-esp-2); align-items: center; min-height: 44px; padding: 0 var(--jules-esp-3); border: 1px solid var(--jules-bordure-carte); border-radius: var(--jules-radius-champ); font-weight: var(--jules-poids-action); }
+
+/* D-709 : cliquer le vide d'une case du mois ouvre « Nouvelle réunion » ce jour-là ; les événements restent au-dessus. */
+.case { position: relative; }
+.creerJour { position: absolute; inset: 0; }
+.creerJour:hover, .creerJour:focus-visible { background: var(--jules-action-doux); opacity: 0.45; }
+.case .liste, .case .plus { position: relative; }
+.case .numero { pointer-events: none; }
+
+/* D-709 : toute case d'un jour ouvre « Nouvelle réunion » ; sur téléphone, le mois est une grille de points de couleur au-dessus de la liste. */
+.journee ul { position: relative; min-height: 28px; }
+.journee li.videJour { position: absolute; inset: 0; }
+.journee li.videJour > a { height: 100%; padding: 0; border-radius: 0; background: transparent; }
+.journee li.videJour > a:hover, .journee li.videJour > a:focus-visible { background: var(--jules-action-doux); }
+.journee li:not(.videJour) { position: relative; }
+@media (max-width: 47.99em) {
+  .grille { display: grid; }
+  .case { min-height: 52px; padding: 2px; }
+  .case .liste { flex-direction: row; flex-wrap: wrap; gap: 3px; pointer-events: none; }
+  .puceLien { width: 9px; height: 9px; padding: 0; border-radius: 50%; background: var(--jules-action) !important; }
+  .puceLien > * { display: none; }
+  .puce[data-module="absences"] .puceLien { background: var(--jules-information-texte) !important; }
+  .puce[data-module="entretiens"] .puceLien { background: var(--jules-attention-texte) !important; }
+  .puce[data-module="recrutement"] .puceLien { background: var(--jules-succes-texte) !important; }
+  .puce[data-module="arrivees"] .puceLien { background: var(--jules-terracotta-fonce) !important; }
+  .puce[data-module="feries"] .puceLien { background: var(--jules-texte-2) !important; }
+  .puce[data-attente="1"] .puceLien { background: var(--jules-blanc) !important; }
+  .case .plus { display: none; }
+}
+
+/* D-703, retours de recette : blocs étroits, message de période vide, repère du jour distinct du focus. */
+.texteBloc { overflow-wrap: anywhere; }
+.iconeBloc { display: none; }
+@media (max-width: 63.99em) {
+  .bloc { padding: 2px 4px; }
+  .bloc .moduleBloc { display: none; }
+  .iconeBloc { display: inline; }
+}
+.videGrille { display: none; margin: 0; color: var(--jules-texte-2); }
+@media (min-width: 48em) { .videGrille { display: block; } }
+.aujourdhui { outline: 0; }
+.aujourdhui .numero { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: var(--jules-radius-pilule); background: var(--jules-action); color: var(--jules-blanc); }
+
+/* D-710, 2e passe de contrôle : nom et statut d'absence sur deux lignes ; pastille du jour au-dessus du fond de focus. */
+.deuxLignes { display: inline-flex; flex-direction: column; vertical-align: top; max-width: calc(100% - 16px); line-height: 1.25; }
+.deuxLignes > span:not(:global(.sr-only)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.journee .deuxLignes { display: flex; max-width: 100%; }
+.journee li > *:has(.deuxLignes) { border-radius: var(--jules-radius-petit); }
+.case .numero { position: relative; z-index: 1; }

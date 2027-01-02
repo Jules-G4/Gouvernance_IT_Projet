@@ -73,11 +73,11 @@ export async function seConnecter(_precedent: EtatConnexion, donnees: FormData):
     .eq("auth_user_id", data.user.id)
     .maybeSingle();
   if (erreurFiche) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     return { ...etat, erreurGlobale: CONNEXION.erreurTechnique };
   }
   if (!fiche && !(await estFuturCollaborateur(data.user.id))) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     return { ...etat, erreurGlobale: CONNEXION.erreurInactif };
   }
 
@@ -96,7 +96,7 @@ export async function seConnecter(_precedent: EtatConnexion, donnees: FormData):
 export async function seDeconnecter(): Promise<void> {
   try {
     const supabase = await clientServeur();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
   } catch {
     // rien à faire : on renvoie vers la connexion
   }

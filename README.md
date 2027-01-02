@@ -73,6 +73,7 @@ Liste complète et numérotée : `docs/regles/simplifications.md` (S-IMP, S-RX, 
 - **Recrutement** : une offre = un poste ; pas de dépublication ni de réouverture ; « Intégré » non annulable ; checklist d'onboarding fixe (6 tâches) et un seul modèle de PDF ; conservation affichée (2 ans) mais **sans purge réelle** des cartes saisies par l'équipe pendant le projet (**exception** : les candidatures reçues par le site carrière sont purgées pour de vrai, voir plus bas).
 - **Entretiens** : pas de réouverture d'un entretien signé ; « signature » = deux validations horodatées (« Vu », « Finalisé »), pas de signature électronique ; potentiel et 9-box jamais visibles du collaborateur.
 - **Jules** : assistant à questions guidées, **sans IA générative** ; reconnaissance par mots-clés.
+- **Calendrier commun (D-693)** : une réunion n'est visible que de l'organisateur et des invités ; invitations dans la cloche seulement (aucun e-mail) ; accepter ou refuser, sans contre-proposition ; 4 salles fixes, « Autre lieu » sans contrôle de conflit ; les planificateurs d'entretien des modules B et C ne voient pas ces réunions ; arrivées affichées sans nom.
 - **Hors périmètre** : modules A (Formation), D (Administration du personnel) et E (Paie) ; Skills & Mobility, Career Copilot, synchronisation Google Agenda et e-mails réels renvoyés à un second temps (D-116).
 - **Application gelée** après l'envoi du 10/01/2027 à 23 h 59.
 

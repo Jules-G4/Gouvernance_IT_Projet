@@ -108,6 +108,7 @@ export const NAVIGATION = {
   equipe: "Équipe",
   absences: "Absences",
   tempsEtAbsences: "Temps et absences", // RG-GTA-221 : entrée unique du RH
+  planning: "Planning", // RG-GTA-252 : planning de toutes les équipes, RH
   calendrier: "Calendrier",
   recrutement: "Recrutement",
   peopleAnalytics: "People analytics", // D-267 : entrée RH (effectifs, recrutement, People Insights)
@@ -134,6 +135,7 @@ export const NAVIGATION = {
 /** Tableaux interactifs (D-052 point 8). */
 export const TABLEAU = {
   colonnes: "Colonnes",
+  plusDOutils: "Plus d'outils du tableau (colonnes, filtres, export)",
   filtres: "Filtres",
   retablir: "Rétablir l'affichage",
   titreColonnes: "Colonnes affichées",
@@ -273,6 +275,13 @@ export const IMPORT = {
   ] as string[][],
   // Confirmation (E-04, §3.3)
   confirmationTitre: "Confirmer l'import",
+  apercuChargement: "Calcul de l'aperçu…",
+  apercuTitre: "Ce que cet import va faire",
+  apercuCreations: (n: number) => `${n} ${n > 1 ? "personnes créées" : "personne créée"}`,
+  apercuMaj: (n: number, sans: number) => `${n} ${n > 1 ? "fiches mises à jour" : "fiche mise à jour"}, ${sans} sans changement`,
+  apercuManagers: (n: number) => (n === 0 ? "Aucun changement de manager" : `${n} ${n > 1 ? "changements de manager" : "changement de manager"} :`),
+  apercuAttention: (inc: number, rej: number) => `${inc} ${inc > 1 ? "lignes à décider" : "ligne à décider"} (incohérences), ${rej} ${rej > 1 ? "rejetées" : "rejetée"}`,
+  apercuIndispo: "L'aperçu n'est pas disponible pour le moment ; tu peux quand même confirmer, le rapport dira tout.",
   confirmationIntro: (nom: string) => `Tu vas importer « ${nom} ».`,
   confirmationPoints: [
     "Les nouveaux identifiants seront créés, avec un compte de connexion.",
@@ -739,7 +748,8 @@ export const LISTE = {
   retirerFiltre: "Retirer le filtre",
   perimetreRh: (n: number) => `Mon périmètre : toute l'entreprise · ${n} ${n > 1 ? "personnes actives" : "personne active"}`,
   perimetreRhAide: "Tu vois toutes les personnes de l'entreprise. Clique sur un service pour filtrer la liste.",
-  perimetreManager: (n: number) => `Mon périmètre : ma ligne hiérarchique · ${n} ${n > 1 ? "personnes actives" : "personne active"}`,
+  /** RG-GTA-251 : un seul chiffre par écran (celui du badge) ; le périmètre du manager n'en répète pas un second. */
+  perimetreManager: (_n: number) => "Mon périmètre : ma ligne hiérarchique",
   perimetreManagerAide: "Tu vois ton équipe, directe et indirecte, et ta propre fiche.",
   perimetreInactifs: (n: number) => `${n} ${n > 1 ? "personnes inactives" : "personne inactive"} en plus (statut à choisir dans le tableau).`,
   erreur: "La liste n'a pas pu être chargée. Vérifie ta connexion, puis recharge la page.",
